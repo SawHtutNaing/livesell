@@ -5,11 +5,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cloud POS - Myanmar</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Myanmar Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap" rel="stylesheet">
     <style>
+        /* Local Myanmar Fonts */
+        @font-face {
+            font-family: 'Padauk';
+            src: url('{{ asset('fonts/myanmar/Padauk-Regular.ttf') }}') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'Padauk';
+            src: url('{{ asset('fonts/myanmar/Padauk-Bold.ttf') }}') format('truetype');
+            font-weight: 700;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'Pyidaungsu';
+            src: url('{{ asset('fonts/myanmar/Pyidaungsu-Regular.ttf') }}') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'Myanmar3';
+            src: url('{{ asset('fonts/myanmar/Myanmar3.ttf') }}') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+        }
+
         body {
-            font-family: 'Padauk', 'Myanmar Text', 'Pyidaungsu', sans-serif;
+            font-family: 'Padauk', 'Pyidaungsu', 'Myanmar3', 'Myanmar Text', sans-serif;
         }
     </style>
     @livewireStyles
@@ -28,7 +55,7 @@
                         </div>
                         <div>
                             <h1 class="text-3xl font-bold text-gray-800">Cloud POS System</h1>
-                            <p class="text-gray-600">Livewire • Myanmar Unicode • Zaywell Printer</p>
+                            <p class="text-gray-600">Livewire • Zaywell Myanmar Printer</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
@@ -104,8 +131,8 @@
                         <div class="text-sm text-gray-700 space-y-1">
                             <p>• ဆိုင်အမည်: {{ $printSettings['storeName'] }}</p>
                             <p>• စက္ကူအကျယ်: {{ $printSettings['paperWidth'] }} chars</p>
-                            <p>• ဘာသာစကား: Myanmar Unicode</p>
-                            <p class="text-xs text-gray-500 mt-2">(အခြား app မှ စီမံထားသော setting များ)</p>
+                            <p>• Encoding: {{ ucfirst($printSettings['encoding']) }}</p>
+                            <p class="text-xs text-gray-500 mt-2">(Zaywell printers support Myanmar natively!)</p>
                         </div>
                     </div>
 
@@ -116,7 +143,7 @@
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path>
                             </svg>
-                            ပရင်တာ ချိတ်ဆက်မယ်
+                            ပရင်တာချိတ်ဆက်မယ်
                         </button>
 
                         <button onclick="printTest()" id="testBtn" disabled
@@ -146,26 +173,27 @@
                         <p class="font-semibold mb-2">အသုံးပြုပုံ:</p>
                         <ol class="list-decimal list-inside space-y-1">
                             <li>Zaywell ပရင်တာကို ဖွင့်ပေးပါ</li>
-                            <li>လက်တော့/ဖုန်းမှာ Bluetooth ဖွင့်ပါ</li>
-                            <li>"ပရင်တာ ချိတ်ဆက်မယ်" ကို နှိပ်ပါ</li>
+                            <li>Bluetooth ကို ဖွင့်ပါ</li>
+                            <li>"ပရင်တာချိတ်ဆက်မယ်" ကို နှိပ်ပါ</li>
                             <li>Zaywell device ကို ရွေးပါ</li>
-                            <li>စမ်းသပ်စာမျက်နှာ ပုံနှိပ်ပြီး စစ်ဆေးပါ</li>
+                            <li>စမ်းသပ်စာမျက်နှာ ပုံနှိပ်ကြည့်ပါ</li>
                         </ol>
                     </div>
 
-                    <!-- Encoding Info -->
+                    <!-- Feature Info -->
                     <div class="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg text-xs text-green-800">
-                        <p><strong>✓ Myanmar Unicode Support</strong></p>
-                        <p>• UTF-8 Encoding</p>
-                        <p>• Zawgyi ပံ့ပိုးမှုမရှိပါ (Unicode သာ)</p>
+                        <p><strong>✓ Native Myanmar Support</strong></p>
+                        <p>• Direct text printing (no image conversion)</p>
+                        <p>• Fast & efficient</p>
+                        <p>• Works with Unicode & Zawgyi</p>
                     </div>
                 </div>
             </div>
 
             <!-- Footer Info -->
             <div class="mt-6 bg-white rounded-lg shadow-lg p-4 text-center text-sm text-gray-600">
-                <p>Cloud-based POS • Myanmar Unicode • Thermal Voucher Printer</p>
-                <p class="text-xs mt-1">Zaywell Mini POS Printer ဖြင့် တွဲသုံးနိုင်သည်</p>
+                <p>Cloud POS • Myanmar Text Support • Zaywell Thermal Printer</p>
+                <p class="text-xs mt-1">Direct Myanmar font printing - No conversion needed!</p>
             </div>
         </div>
     </div>
@@ -174,7 +202,6 @@
         let printerDevice = null;
         let printerCharacteristic = null;
 
-        // Receipt data from Livewire (already in UTF-8)
         const receiptData = @json($this->generateReceipt());
         const testData = @json($this->generateTestReceipt());
 
@@ -209,30 +236,37 @@
                 const device = await navigator.bluetooth.requestDevice({
                     filters: [
                         { namePrefix: 'Zaywell' },
+                        { namePrefix: 'Zywell' },
                         { namePrefix: 'POS' },
                         { namePrefix: 'Printer' },
                         { namePrefix: 'MTP' },
                         { namePrefix: 'BlueTooth' },
-                        { namePrefix: 'RPP' }
+                        { namePrefix: 'RPP' },
+                        { namePrefix: 'InnerPrinter' }
                     ],
                     optionalServices: [
                         '000018f0-0000-1000-8000-00805f9b34fb',
-                        '0000fff0-0000-1000-8000-00805f9b34fb'
+                        '0000fff0-0000-1000-8000-00805f9b34fb',
+                        '49535343-fe7d-4ae5-8fa9-9fafd205e455'
                     ]
                 });
 
                 const server = await device.gatt.connect();
                 printerDevice = server;
 
-                // Try common service UUIDs for thermal printers
+                // Try different service UUIDs
                 let service, characteristic;
                 try {
                     service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
                     characteristic = await service.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');
                 } catch (e) {
-                    // Try alternative service
-                    service = await server.getPrimaryService('0000fff0-0000-1000-8000-00805f9b34fb');
-                    characteristic = await service.getCharacteristic('0000fff2-0000-1000-8000-00805f9b34fb');
+                    try {
+                        service = await server.getPrimaryService('0000fff0-0000-1000-8000-00805f9b34fb');
+                        characteristic = await service.getCharacteristic('0000fff2-0000-1000-8000-00805f9b34fb');
+                    } catch (e2) {
+                        service = await server.getPrimaryService('49535343-fe7d-4ae5-8fa9-9fafd205e455');
+                        characteristic = await service.getCharacteristic('49535343-8841-43f4-a8d4-ecbe34729bb3');
+                    }
                 }
 
                 printerCharacteristic = characteristic;
@@ -255,38 +289,25 @@
         }
 
         async function printData(textData) {
-            // Myanmar text needs UTF-8 encoding
-            const encoder = new TextEncoder(); // This uses UTF-8 by default
+            const encoder = new TextEncoder();
             const data = encoder.encode(textData);
 
             // ESC/POS commands
-            const initPrinter = new Uint8Array([0x1B, 0x40]); // ESC @ - Initialize printer
-
-            // Set Myanmar font if printer supports it
-            const setCodePage = new Uint8Array([0x1B, 0x74, 0xFF]); // ESC t 255 - UTF-8 code page
-
-            const cutPaper = new Uint8Array([0x1D, 0x56, 0x41, 0x00]); // GS V A - Cut paper
+            const initPrinter = new Uint8Array([0x1B, 0x40]); // ESC @ - Initialize
+            const cutPaper = new Uint8Array([0x1D, 0x56, 0x41, 0x00]); // GS V A - Cut
 
             await printerCharacteristic.writeValue(initPrinter);
-            await new Promise(resolve => setTimeout(resolve, 50));
+            await new Promise(resolve => setTimeout(resolve, 100));
 
-            // Try to set UTF-8 code page
-            try {
-                await printerCharacteristic.writeValue(setCodePage);
-                await new Promise(resolve => setTimeout(resolve, 50));
-            } catch (e) {
-                console.log('Code page setting not supported, continuing...');
-            }
-
-            // Send data in chunks (smaller chunks for Myanmar text)
-            const chunkSize = 256; // Smaller chunks for better compatibility
+            // Send data in smaller chunks for stability
+            const chunkSize = 200;
             for (let i = 0; i < data.length; i += chunkSize) {
                 const chunk = data.slice(i, i + chunkSize);
                 await printerCharacteristic.writeValue(chunk);
-                await new Promise(resolve => setTimeout(resolve, 150)); // Longer delay for Myanmar text
+                await new Promise(resolve => setTimeout(resolve, 100));
             }
 
-            await new Promise(resolve => setTimeout(resolve, 100));
+            await new Promise(resolve => setTimeout(resolve, 200));
             await printerCharacteristic.writeValue(cutPaper);
         }
 

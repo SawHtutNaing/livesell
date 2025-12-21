@@ -23,12 +23,13 @@ class CloudPos extends Component
         // Predefined print settings (from your other app)
         $this->printSettings = [
             'paperWidth' => 48,
-            'storeName' => 'COFFEE SHOP',
-            'storeAddress' => '123 Main Street',
+             'storeName' => 'ကော်ဖီဆိုင်',
+    'storeAddress' => 'လမ်းမကြီး ၁၂၃',
             'storePhone' => 'Tel: (555) 123-4567',
             'currency' => '$',
             'taxRate' => 0.10,
-            'footerText' => 'Thank you for your visit!',
+         'footerText' => 'လာရောက်အားပေးမှုအတွက် ကျေးဇူးတင်ပါသည်',
+
             'showLogo' => true,
         ];
     }

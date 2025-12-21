@@ -1,10 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="my">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cloud POS - Livewire</title>
+    <title>Cloud POS - Myanmar</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Myanmar Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Padauk', 'Myanmar Text', 'Pyidaungsu', sans-serif;
+        }
+    </style>
     @livewireStyles
 </head>
 <body class="bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -21,14 +28,14 @@
                         </div>
                         <div>
                             <h1 class="text-3xl font-bold text-gray-800">Cloud POS System</h1>
-                            <p class="text-gray-600">Livewire Integrated • Zaywell Printer</p>
+                            <p class="text-gray-600">Livewire • Myanmar Unicode • Zaywell Printer</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
                         <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path>
                         </svg>
-                        <span class="text-sm text-gray-600">Online</span>
+                        <span class="text-sm text-gray-600">အွန်လိုင်း</span>
                     </div>
                 </div>
             </div>
@@ -36,17 +43,17 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- Left Panel - Cart -->
                 <div class="bg-white rounded-lg shadow-lg p-6">
-                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Current Order</h2>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">လက်ရှိအော်ဒါ</h2>
 
                     <div class="space-y-3 mb-6">
                         @foreach($cart as $item)
                         <div class="flex justify-between items-center p-3 bg-gray-50 rounded">
                             <div>
                                 <p class="font-semibold text-gray-800">{{ $item['name'] }}</p>
-                                <p class="text-sm text-gray-600">Qty: {{ $item['qty'] }}</p>
+                                <p class="text-sm text-gray-600">အရေအတွက်: {{ $item['qty'] }}</p>
                             </div>
                             <p class="font-bold text-indigo-600">
-                                ${{ number_format($item['price'] * $item['qty'], 2) }}
+                                {{ number_format($item['price'] * $item['qty']) }} ကျပ်
                             </p>
                         </div>
                         @endforeach
@@ -54,33 +61,35 @@
 
                     <div class="border-t pt-4 space-y-2">
                         <div class="flex justify-between text-gray-700">
-                            <span>Subtotal:</span>
-                            <span>${{ number_format($this->subtotal, 2) }}</span>
+                            <span>စုစုပေါင်း:</span>
+                            <span>{{ number_format($this->subtotal) }} ကျပ်</span>
                         </div>
+                        @if($printSettings['taxRate'] > 0)
                         <div class="flex justify-between text-gray-700">
-                            <span>Tax (10%):</span>
-                            <span>${{ number_format($this->tax, 2) }}</span>
+                            <span>အခွန် ({{ $printSettings['taxRate'] * 100 }}%):</span>
+                            <span>{{ number_format($this->tax) }} ကျပ်</span>
                         </div>
+                        @endif
                         <div class="flex justify-between text-xl font-bold text-gray-900">
-                            <span>TOTAL:</span>
-                            <span>${{ number_format($this->total, 2) }}</span>
+                            <span>ပေးရန်:</span>
+                            <span>{{ number_format($this->total) }} ကျပ်</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Right Panel - Printer Control -->
                 <div class="bg-white rounded-lg shadow-lg p-6">
-                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Printer Control</h2>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">ပရင်တာထိန်းချုပ်မှု</h2>
 
                     <!-- Connection Status -->
                     <div class="mb-6 p-4 bg-gray-50 rounded-lg">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="font-semibold text-gray-700">Bluetooth Status:</span>
+                            <span class="font-semibold text-gray-700">ဘလူးတုသ် အခြေအနေ:</span>
                             <svg id="statusIcon" class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
                             </svg>
                         </div>
-                        <p id="statusText" class="text-sm text-gray-600">Not Connected</p>
+                        <p id="statusText" class="text-sm text-gray-600">မချိတ်ဆက်ရသေးပါ</p>
                     </div>
 
                     <!-- Print Settings Info -->
@@ -90,13 +99,13 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                             </svg>
-                            <h3 class="font-semibold text-gray-800">Format Settings</h3>
+                            <h3 class="font-semibold text-gray-800">ပုံစံချိန်ညှိမှုများ</h3>
                         </div>
                         <div class="text-sm text-gray-700 space-y-1">
-                            <p>• Store: {{ $printSettings['storeName'] }}</p>
-                            <p>• Paper Width: {{ $printSettings['paperWidth'] }} chars</p>
-                            <p>• Tax Rate: {{ $printSettings['taxRate'] * 100 }}%</p>
-                            <p class="text-xs text-gray-500 mt-2">(Settings managed by external app)</p>
+                            <p>• ဆိုင်အမည်: {{ $printSettings['storeName'] }}</p>
+                            <p>• စက္ကူအကျယ်: {{ $printSettings['paperWidth'] }} chars</p>
+                            <p>• ဘာသာစကား: Myanmar Unicode</p>
+                            <p class="text-xs text-gray-500 mt-2">(အခြား app မှ စီမံထားသော setting များ)</p>
                         </div>
                     </div>
 
@@ -107,7 +116,7 @@
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path>
                             </svg>
-                            Connect to Printer
+                            ပရင်တာ ချိတ်ဆက်မယ်
                         </button>
 
                         <button onclick="printTest()" id="testBtn" disabled
@@ -115,7 +124,7 @@
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                             </svg>
-                            Print Test Page
+                            စမ်းသပ်ပုံနှိပ်မယ်
                         </button>
 
                         <button onclick="printReceipt()" id="printBtn" disabled
@@ -123,7 +132,7 @@
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
                             </svg>
-                            Print Receipt
+                            ဘောက်ချာပုံနှိပ်မယ်
                         </button>
                     </div>
 
@@ -134,22 +143,29 @@
 
                     <!-- Instructions -->
                     <div class="mt-6 p-4 bg-gray-50 rounded-lg text-sm text-gray-600">
-                        <p class="font-semibold mb-2">Instructions:</p>
+                        <p class="font-semibold mb-2">အသုံးပြုပုံ:</p>
                         <ol class="list-decimal list-inside space-y-1">
-                            <li>Ensure your Zaywell printer is powered on</li>
-                            <li>Enable Bluetooth on your laptop/phone</li>
-                            <li>Click "Connect to Printer"</li>
-                            <li>Select your Zaywell device from the list</li>
-                            <li>Print test page to verify formatting</li>
+                            <li>Zaywell ပရင်တာကို ဖွင့်ပေးပါ</li>
+                            <li>လက်တော့/ဖုန်းမှာ Bluetooth ဖွင့်ပါ</li>
+                            <li>"ပရင်တာ ချိတ်ဆက်မယ်" ကို နှိပ်ပါ</li>
+                            <li>Zaywell device ကို ရွေးပါ</li>
+                            <li>စမ်းသပ်စာမျက်နှာ ပုံနှိပ်ပြီး စစ်ဆေးပါ</li>
                         </ol>
+                    </div>
+
+                    <!-- Encoding Info -->
+                    <div class="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg text-xs text-green-800">
+                        <p><strong>✓ Myanmar Unicode Support</strong></p>
+                        <p>• UTF-8 Encoding</p>
+                        <p>• Zawgyi ပံ့ပိုးမှုမရှိပါ (Unicode သာ)</p>
                     </div>
                 </div>
             </div>
 
             <!-- Footer Info -->
             <div class="mt-6 bg-white rounded-lg shadow-lg p-4 text-center text-sm text-gray-600">
-                <p>Cloud-based POS • Follows predefined print format from external settings app</p>
-                <p class="text-xs mt-1">Compatible with Zaywell Mini POS Printer via Bluetooth</p>
+                <p>Cloud-based POS • Myanmar Unicode • Thermal Voucher Printer</p>
+                <p class="text-xs mt-1">Zaywell Mini POS Printer ဖြင့် တွဲသုံးနိုင်သည်</p>
             </div>
         </div>
     </div>
@@ -158,7 +174,7 @@
         let printerDevice = null;
         let printerCharacteristic = null;
 
-        // Receipt data from Livewire
+        // Receipt data from Livewire (already in UTF-8)
         const receiptData = @json($this->generateReceipt());
         const testData = @json($this->generateTestReceipt());
 
@@ -183,10 +199,10 @@
 
         async function connectPrinter() {
             try {
-                showStatus('Connecting to printer...');
+                showStatus('ပရင်တာကို ချိတ်ဆက်နေပါသည်...');
 
                 if (!navigator.bluetooth) {
-                    showStatus('Bluetooth not supported in this browser', true);
+                    showStatus('ဒီ browser မှာ Bluetooth မပံ့ပိုးပါ', true);
                     return;
                 }
 
@@ -196,16 +212,30 @@
                         { namePrefix: 'POS' },
                         { namePrefix: 'Printer' },
                         { namePrefix: 'MTP' },
-                        { namePrefix: 'BlueTooth' }
+                        { namePrefix: 'BlueTooth' },
+                        { namePrefix: 'RPP' }
                     ],
-                    optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb']
+                    optionalServices: [
+                        '000018f0-0000-1000-8000-00805f9b34fb',
+                        '0000fff0-0000-1000-8000-00805f9b34fb'
+                    ]
                 });
 
                 const server = await device.gatt.connect();
                 printerDevice = server;
 
-                const service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
-                printerCharacteristic = await service.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');
+                // Try common service UUIDs for thermal printers
+                let service, characteristic;
+                try {
+                    service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
+                    characteristic = await service.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');
+                } catch (e) {
+                    // Try alternative service
+                    service = await server.getPrimaryService('0000fff0-0000-1000-8000-00805f9b34fb');
+                    characteristic = await service.getCharacteristic('0000fff2-0000-1000-8000-00805f9b34fb');
+                }
+
+                printerCharacteristic = characteristic;
 
                 // Update UI
                 document.getElementById('connectBtn').disabled = true;
@@ -216,77 +246,77 @@
 
                 document.getElementById('statusIcon').classList.remove('text-gray-400');
                 document.getElementById('statusIcon').classList.add('text-green-500');
-                document.getElementById('statusText').textContent = 'Connected to ' + device.name;
+                document.getElementById('statusText').textContent = device.name + ' နဲ့ ချိတ်ဆက်ပြီးပါပြီ';
 
-                showStatus('Connected successfully!');
+                showStatus('ချိတ်ဆက်မှု အောင်မြင်ပါသည်!');
             } catch (error) {
-                showStatus('Connection failed: ' + error.message, true);
+                showStatus('ချိတ်ဆက်မှု မအောင်မြင်ပါ: ' + error.message, true);
             }
+        }
+
+        async function printData(textData) {
+            // Myanmar text needs UTF-8 encoding
+            const encoder = new TextEncoder(); // This uses UTF-8 by default
+            const data = encoder.encode(textData);
+
+            // ESC/POS commands
+            const initPrinter = new Uint8Array([0x1B, 0x40]); // ESC @ - Initialize printer
+
+            // Set Myanmar font if printer supports it
+            const setCodePage = new Uint8Array([0x1B, 0x74, 0xFF]); // ESC t 255 - UTF-8 code page
+
+            const cutPaper = new Uint8Array([0x1D, 0x56, 0x41, 0x00]); // GS V A - Cut paper
+
+            await printerCharacteristic.writeValue(initPrinter);
+            await new Promise(resolve => setTimeout(resolve, 50));
+
+            // Try to set UTF-8 code page
+            try {
+                await printerCharacteristic.writeValue(setCodePage);
+                await new Promise(resolve => setTimeout(resolve, 50));
+            } catch (e) {
+                console.log('Code page setting not supported, continuing...');
+            }
+
+            // Send data in chunks (smaller chunks for Myanmar text)
+            const chunkSize = 256; // Smaller chunks for better compatibility
+            for (let i = 0; i < data.length; i += chunkSize) {
+                const chunk = data.slice(i, i + chunkSize);
+                await printerCharacteristic.writeValue(chunk);
+                await new Promise(resolve => setTimeout(resolve, 150)); // Longer delay for Myanmar text
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 100));
+            await printerCharacteristic.writeValue(cutPaper);
         }
 
         async function printTest() {
             if (!printerCharacteristic) {
-                showStatus('Please connect to printer first', true);
+                showStatus('ပရင်တာကို အရင်ချိတ်ဆက်ပါ', true);
                 return;
             }
 
             try {
-                showStatus('Printing test page...');
-
-                const encoder = new TextEncoder();
-                const data = encoder.encode(testData);
-
-                // ESC/POS commands
-                const initPrinter = new Uint8Array([0x1B, 0x40]); // Initialize
-                const cutPaper = new Uint8Array([0x1D, 0x56, 0x41, 0x00]); // Cut paper
-
-                await printerCharacteristic.writeValue(initPrinter);
-
-                // Send in chunks
-                const chunkSize = 512;
-                for (let i = 0; i < data.length; i += chunkSize) {
-                    const chunk = data.slice(i, i + chunkSize);
-                    await printerCharacteristic.writeValue(chunk);
-                    await new Promise(resolve => setTimeout(resolve, 100));
-                }
-
-                await printerCharacteristic.writeValue(cutPaper);
-
-                showStatus('Test page printed successfully!');
+                showStatus('စမ်းသပ်စာမျက်နှာ ပုံနှိပ်နေပါသည်...');
+                await printData(testData);
+                showStatus('စမ်းသပ်စာမျက်နှာ ပုံနှိပ်ပြီးပါပြီ!');
             } catch (error) {
-                showStatus('Print failed: ' + error.message, true);
+                showStatus('ပုံနှိပ်မှု မအောင်မြင်ပါ: ' + error.message, true);
             }
         }
 
         async function printReceipt() {
             if (!printerCharacteristic) {
-                showStatus('Please connect to printer first', true);
+                showStatus('ပရင်တာကို အရင်ချိတ်ဆက်ပါ', true);
                 return;
             }
 
             try {
-                showStatus('Printing receipt...');
-
-                const encoder = new TextEncoder();
-                const data = encoder.encode(receiptData);
-
-                const initPrinter = new Uint8Array([0x1B, 0x40]);
-                const cutPaper = new Uint8Array([0x1D, 0x56, 0x41, 0x00]);
-
-                await printerCharacteristic.writeValue(initPrinter);
-
-                const chunkSize = 512;
-                for (let i = 0; i < data.length; i += chunkSize) {
-                    const chunk = data.slice(i, i + chunkSize);
-                    await printerCharacteristic.writeValue(chunk);
-                    await new Promise(resolve => setTimeout(resolve, 100));
-                }
-
-                await printerCharacteristic.writeValue(cutPaper);
-
-                showStatus('Receipt printed successfully!');
+                showStatus('ဘောက်ချာ ပုံနှိပ်နေပါသည်...');
+                await printData(receiptData);
+                showStatus('ဘောက်ချာ ပုံနှိပ်ပြီးပါပြီ!');
             } catch (error) {
-                showStatus('Print failed: ' + error.message, true);
+                showStatus('ပုံနှိပ်မှု မအောင်မြင်ပါ: ' + error.message, true);
             }
         }
     </script>

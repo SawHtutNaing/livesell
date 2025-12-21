@@ -13,24 +13,24 @@ class CloudPos extends Component
 
     public function mount()
     {
-        // Sample cart data
+        // Sample cart data with Myanmar text
         $this->cart = [
-            ['id' => 1, 'name' => 'Cappuccino', 'price' => 4.50, 'qty' => 2],
-            ['id' => 2, 'name' => 'Croissant', 'price' => 3.00, 'qty' => 1],
-            ['id' => 3, 'name' => 'Orange Juice', 'price' => 3.50, 'qty' => 1],
+            ['id' => 1, 'name' => 'ကော်ဖီ (Cappuccino)', 'price' => 4500, 'qty' => 2],
+            ['id' => 2, 'name' => 'ခေါက်ဆွဲ (Noodles)', 'price' => 3000, 'qty' => 1],
+            ['id' => 3, 'name' => 'လိမ္မော်ရည် (Orange Juice)', 'price' => 3500, 'qty' => 1],
         ];
 
         // Predefined print settings (from your other app)
         $this->printSettings = [
-            'paperWidth' => 48,
-             'storeName' => 'ကော်ဖီဆိုင်',
-    'storeAddress' => 'လမ်းမကြီး ၁၂၃',
-            'storePhone' => 'Tel: (555) 123-4567',
-            'currency' => '$',
-            'taxRate' => 0.10,
-         'footerText' => 'လာရောက်အားပေးမှုအတွက် ကျေးဇူးတင်ပါသည်',
-
+            'paperWidth' => 32, // Myanmar text takes more space
+            'storeName' => 'ကော်ဖီဆိုင်', // Coffee Shop
+            'storeAddress' => 'အမှတ် ၁၂၃၊ ပင်မလမ်း', // 123 Main Street
+            'storePhone' => 'ဖုန်း: ၀၉-၁၂၃-၄၅၆၇၈၉', // Tel: 09-123-456789
+            'currency' => 'ကျပ်', // Kyat
+            'taxRate' => 0.00, // No tax or 5% if needed
+            'footerText' => 'ကျေးဇူးတင်ပါတယ်!', // Thank you!
             'showLogo' => true,
+            'language' => 'myanmar', // or 'english' or 'both'
         ];
     }
 
@@ -63,25 +63,30 @@ class CloudPos extends Component
         $receipt .= $this->centerText($this->printSettings['storeAddress']) . "\n";
         $receipt .= $this->centerText($this->printSettings['storePhone']) . "\n";
         $receipt .= $this->centerText('================================') . "\n";
-        $receipt .= $this->centerText(now()->format('Y-m-d H:i:s')) . "\n\n";
+        $receipt .= $this->centerText($this->formatMyanmarDate(now())) . "\n\n";
 
         // Items header
-        $receipt .= $this->formatLine('Item', 'Price') . "\n";
+        $receipt .= $this->formatLine('ပစ္စည်း', 'စျေး') . "\n"; // Item, Price
         $receipt .= str_repeat('-', $this->printSettings['paperWidth']) . "\n";
 
         // Cart items
         foreach ($this->cart as $item) {
-            $itemLine = "{$item['name']} x{$item['qty']}";
-            $itemTotal = number_format($item['price'] * $item['qty'], 2);
-            $receipt .= $this->formatLine($itemLine, $this->printSettings['currency'] . $itemTotal) . "\n";
+            $itemLine = "{$item['name']} x{$this->toMyanmarNumber($item['qty'])}";
+            $itemTotal = $this->formatMyanmarPrice($item['price'] * $item['qty']);
+            $receipt .= $itemLine . "\n";
+            $receipt .= $this->formatLine('', $itemTotal) . "\n";
         }
 
         $receipt .= str_repeat('-', $this->printSettings['paperWidth']) . "\n";
 
         // Totals
-        $receipt .= $this->formatLine('Subtotal:', $this->printSettings['currency'] . number_format($this->subtotal, 2)) . "\n";
-        $receipt .= $this->formatLine('Tax (10%):', $this->printSettings['currency'] . number_format($this->tax, 2)) . "\n";
-        $receipt .= $this->formatLine('TOTAL:', $this->printSettings['currency'] . number_format($this->total, 2)) . "\n\n";
+        $receipt .= $this->formatLine('စုစုပေါင်း:', $this->formatMyanmarPrice($this->subtotal)) . "\n";
+
+        if ($this->printSettings['taxRate'] > 0) {
+            $receipt .= $this->formatLine('အခွန် (' . ($this->printSettings['taxRate'] * 100) . '%):', $this->formatMyanmarPrice($this->tax)) . "\n";
+        }
+
+        $receipt .= $this->formatLine('ပေးရန်:', $this->formatMyanmarPrice($this->total)) . "\n\n";
 
         // Footer
         $receipt .= $this->centerText($this->printSettings['footerText']) . "\n";
@@ -94,20 +99,26 @@ class CloudPos extends Component
     public function generateTestReceipt()
     {
         $receipt = '';
-        $receipt .= $this->centerText('TEST PRINT') . "\n";
+        $receipt .= $this->centerText('စမ်းသပ်ပုံနှိပ်ခြင်း') . "\n"; // TEST PRINT
         $receipt .= $this->centerText('================================') . "\n";
         $receipt .= $this->centerText($this->printSettings['storeName']) . "\n\n";
-        $receipt .= "Format Settings:\n";
-        $receipt .= "Paper Width: {$this->printSettings['paperWidth']} chars\n";
-        $receipt .= "Currency: {$this->printSettings['currency']}\n";
-        $receipt .= "Tax Rate: " . ($this->printSettings['taxRate'] * 100) . "%\n\n";
-        $receipt .= $this->formatLine('Left Align', 'Right Align') . "\n";
+
+        $receipt .= "ပုံစံချိန်ညှိမှုများ:\n"; // Format Settings
+        $receipt .= "စက္ကူအကျယ်: {$this->printSettings['paperWidth']} chars\n";
+        $receipt .= "ငွေကြေး: {$this->printSettings['currency']}\n";
+        $receipt .= "ဘာသာစကား: Myanmar Unicode\n\n";
+
+        $receipt .= $this->formatLine('ဘယ်ဘက်', 'ညာဘက်') . "\n";
         $receipt .= str_repeat('-', $this->printSettings['paperWidth']) . "\n";
-        $receipt .= $this->centerText('Center Aligned Text') . "\n\n";
-        $receipt .= "Character Test:\n";
-        $receipt .= "0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ\n";
-        $receipt .= "abcdefghijklmnopqrstuvwxyz\n";
-        $receipt .= "!@#$%^&*()_+-=[]{}|;:,.<>?\n\n";
+        $receipt .= $this->centerText('အလယ်ချိန်ညှိ') . "\n\n";
+
+        $receipt .= "မြန်မာဂဏန်းစမ်းသပ်:\n";
+        $receipt .= "၀၁၂၃၄၅၆၇၈၉\n\n";
+
+        $receipt .= "မြန်မာစာလုံးစမ်းသပ်:\n";
+        $receipt .= "က ခ ဂ ဃ င စ ဆ ဇ ဈ ည\n";
+        $receipt .= "ကျေးဇူးတင်ပါတယ်\n\n";
+
         $receipt .= $this->centerText($this->printSettings['footerText']) . "\n";
         $receipt .= "\n\n\n";
 
@@ -117,23 +128,63 @@ class CloudPos extends Component
     private function formatLine($left, $right)
     {
         $width = $this->printSettings['paperWidth'];
-        $leftStr = (string) $left;
-        $rightStr = (string) $right;
-        $spaces = $width - strlen($leftStr) - strlen($rightStr);
-        return $leftStr . str_repeat(' ', max(0, $spaces)) . $rightStr;
+
+        // For Myanmar text, calculate display width more accurately
+        $leftLength = mb_strlen($left, 'UTF-8');
+        $rightLength = mb_strlen($right, 'UTF-8');
+
+        // Adjust for Myanmar characters (they often take more visual space)
+        $leftVisual = $this->getMyanmarVisualLength($left);
+        $rightVisual = $this->getMyanmarVisualLength($right);
+
+        $spaces = $width - $leftVisual - $rightVisual;
+        return $left . str_repeat(' ', max(1, $spaces)) . $right;
     }
 
     private function centerText($text)
     {
         $width = $this->printSettings['paperWidth'];
-        $padding = floor(($width - strlen($text)) / 2);
+        $visualLength = $this->getMyanmarVisualLength($text);
+        $padding = floor(($width - $visualLength) / 2);
         return str_repeat(' ', max(0, $padding)) . $text;
+    }
+
+    private function getMyanmarVisualLength($text)
+    {
+        // Myanmar combining characters don't take extra space
+        // This is approximate - adjust based on your printer
+        $length = mb_strlen($text, 'UTF-8');
+
+        // Count combining marks (they don't add width)
+        $combiningMarks = preg_match_all('/[\x{102B}-\x{103E}]/u', $text);
+
+        return $length - ($combiningMarks ?: 0);
+    }
+
+    private function toMyanmarNumber($number)
+    {
+        $englishDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+        $myanmarDigits = ['၀', '၁', '၂', '၃', '၄', '၅', '၆', '၇', '၈', '၉'];
+
+        return str_replace($englishDigits, $myanmarDigits, (string)$number);
+    }
+
+    private function formatMyanmarPrice($amount)
+    {
+        $formatted = number_format($amount, 0);
+        $myanmarNumber = $this->toMyanmarNumber($formatted);
+        return $myanmarNumber . ' ' . $this->printSettings['currency'];
+    }
+
+    private function formatMyanmarDate($date)
+    {
+        // Format: 2024-12-21 14:30:25
+        $dateStr = $date->format('Y-m-d H:i:s');
+        return $this->toMyanmarNumber($dateStr);
     }
 
     public function render()
     {
-        return view('livewire.cloud-pos')
-
-        ;
+        return view('livewire.cloud-pos');
     }
 }

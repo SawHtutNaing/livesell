@@ -440,23 +440,26 @@ async function printReceipt() {
     try {
         showStatus('ဘောက်ချာ ပုံနှိပ်နေပါသည်...');
 
-        // Generate canvas (already Myanmar text rendered!)
         const canvas = generateReceiptCanvas();
         const ctx = canvas.getContext('2d');
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
 
-        // Convert to 1-bit bitmap
         const width = canvas.width;
         const height = canvas.height;
         const threshold = 128;
+        const bytesPerLine = Math.ceil(width / 8);
+        const xL = bytesPerLine & 0xFF;
+        const xH = (bytesPerLine >> 8) & 0xFF;
+        const yL = 1 & 0xFF;  // Height 1 px per command
+        const yH = (1 >> 8) & 0xFF;
 
         // ESC/POS init
         const initPrinter = new Uint8Array([0x1B, 0x40]);
         await printerCharacteristic.writeValue(initPrinter);
         await new Promise(r => setTimeout(r, 100));
 
-        // Print bitmap line by line
-        const bytesPerLine = Math.ceil(width / 8);
+        // Optional: Set line spacing to 0 for tight control (ESC 3 0)
+        await printerCharacteristic.writeValue(new Uint8Array([0x1B, 0x33, 0x00]));
 
         for (let y = 0; y < height; y++) {
             let line = [];
@@ -466,30 +469,34 @@ async function printReceipt() {
                     const px = x + bit;
                     if (px < width) {
                         const i = (y * width + px) * 4;
-                        const brightness = imageData.data[i];
+                        // Better grayscale: average RGB
+                        const r = imageData.data[i];
+                        const g = imageData.data[i + 1];
+                        const b = imageData.data[i + 2];
+                        const brightness = (r + g + b) / 3;
                         if (brightness < threshold) {
-                            byte |= (1 << (7 - bit));
+                            byte |= (1 << (7 - bit));  // MSB left
                         }
                     }
                 }
                 line.push(byte);
             }
 
-            // ESC * command for bitmap
-            const xL = bytesPerLine & 0xFF;
-            const xH = (bytesPerLine >> 8) & 0xFF;
-            const cmd = new Uint8Array([0x1B, 0x2A, 0x00, xL, xH, ...line]);
+            // GS v 0 m=0 (normal density)
+            const cmd = new Uint8Array([0x1D, 0x76, 0x30, 0x00, xL, xH, yL, yH, ...line]);
             await printerCharacteristic.writeValue(cmd);
 
-            // Line feed
-            await printerCharacteristic.writeValue(new Uint8Array([0x0A]));
+            // NO LF here! GS v 0 advances by y dots (1 dot)
 
-            // Progress update
+            // Progress
             if (y % 20 === 0) {
-                showStatus(`ပုံနှိပ်နေသည်... ${Math.round(y/height*100)}%`);
+                showStatus(`ပုံနှိပ်နေသည်... ${Math.round(y / height * 100)}%`);
                 await new Promise(r => setTimeout(r, 5));
             }
         }
+
+        // Reset line spacing (ESC 2 for default)
+        await printerCharacteristic.writeValue(new Uint8Array([0x1B, 0x32]));
 
         // Feed and cut
         await new Promise(r => setTimeout(r, 200));
@@ -502,7 +509,6 @@ async function printReceipt() {
         showStatus('ပုံနှိပ်မှု မအောင်မြင်ပါ: ' + error.message, true);
     }
 }
-
     </script>
 
     @livewireScripts

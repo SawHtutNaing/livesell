@@ -30,7 +30,7 @@ class CloudPos extends Component
             'taxRate' => 0.00,
             'footerText' => 'ကျေးဇူးတင်ပါတယ်!',
             'showLogo' => true,
-            'encoding' => 'unicode', // 'unicode' or 'zawgyi'
+            'encoding' => 'zawgyi', // 'unicode' or 'zawgyi'
         ];
     }
 
@@ -124,6 +124,29 @@ class CloudPos extends Component
 
         return $receipt;
     }
+
+    public function generateReceiptHtml()
+{
+    $items = collect($this->cart)->map(function ($item) {
+        return [
+            'name' => $item['name'],
+            'qty' => $item['qty'],
+            'total' => $item['price'] * $item['qty'],
+        ];
+    })->toArray();
+
+    return view('receipts.simple-receipt', [
+        'storeName' => $this->printSettings['storeName'],
+        'storeAddress' => $this->printSettings['storeAddress'],
+        'storePhone' => $this->printSettings['storePhone'],
+        'date' => now()->format('Y-m-d H:i:s'),
+        'items' => $items,
+        'currency' => $this->printSettings['currency'],
+        'subtotal' => $this->subtotal,
+        'total' => $this->total,
+        'footerText' => $this->printSettings['footerText'],
+    ])->render();
+}
 
     private function formatLine($left, $right)
     {

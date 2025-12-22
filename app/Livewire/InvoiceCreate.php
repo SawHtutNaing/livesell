@@ -1,0 +1,145 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Models\Item;
+use App\Models\Unit;
+use App\Models\Invoice;
+use Livewire\Component;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
+
+#[Layout('layouts.app')]
+class InvoiceCreate extends Component
+{
+    // Invoice header
+    public string $invoice_number = '';
+    public string $buyer_name = '';
+    public string $buyer_phone = '';
+    public string $buyer_address = '';
+    public float $discount = 0;
+    public string $remark = '';
+
+    // Invoice items
+    public array $invoiceItems = [];
+    public $allItems = [];
+
+    // Totals
+    public float $total_price = 0;
+    public float $net_total = 0;
+
+    public function mount()
+    {
+        $this->invoice_number = 'INV-' . time();
+        $this->allItems = Item::where('left_stock', '>', 0)->get();
+        $this->addItem();
+    }
+
+    public function render()
+    {
+        $this->calculateTotals();
+        return view('livewire.invoice-create');
+    }
+
+    public function addItem()
+    {
+        $this->invoiceItems[] = [
+            'item_id' => null,
+            'unit_id' => null,
+            'unit_name' => '',
+            'quantity' => 1,
+            'price' => 0,
+            'total' => 0,
+            'stock' => 0,
+        ];
+    }
+
+    public function removeItem($index)
+    {
+        unset($this->invoiceItems[$index]);
+        $this->invoiceItems = array_values($this->invoiceItems);
+    }
+    
+    public function updatedInvoiceItems($value, $key)
+    {
+        $parts = explode('.', $key);
+        $index = $parts[0];
+        $field = $parts[1];
+
+        $itemData = &$this->invoiceItems[$index];
+
+        if ($field === 'item_id' && $itemData['item_id']) {
+            $item = Item::with('unit')->find($itemData['item_id']);
+            if ($item) {
+                $itemData['unit_id'] = $item->unit_id;
+                $itemData['unit_name'] = $item->unit->name;
+                $itemData['price'] = $item->sell_price;
+                $itemData['stock'] = $item->left_stock;
+            }
+        }
+        
+        $itemData['total'] = (int)$itemData['quantity'] * (float)$itemData['price'];
+        $this->calculateTotals();
+    }
+
+
+    public function calculateTotals()
+    {
+        $this->total_price = array_sum(array_column($this->invoiceItems, 'total'));
+        $this->net_total = $this->total_price - (float)$this->discount;
+    }
+
+    public function save()
+    {
+        $this->validate([
+            'buyer_name' => 'required|string|max:255',
+            'buyer_phone' => 'required|string|max:20',
+            'buyer_address' => 'nullable|string',
+            'discount' => 'required|numeric|min:0',
+            'invoiceItems' => 'required|array|min:1',
+            'invoiceItems.*.item_id' => 'required|exists:items,id',
+            'invoiceItems.*.quantity' => 'required|integer|min:1',
+        ]);
+
+        // Stock validation
+        foreach ($this->invoiceItems as $formItem) {
+            $item = Item::find($formItem['item_id']);
+            if ($item->left_stock < $formItem['quantity']) {
+                $this->addError('invoiceItems.'.$loop->index.'.quantity', 'Not enough stock. Available: ' . $item->left_stock);
+                return;
+            }
+        }
+
+
+        DB::transaction(function () {
+            $invoice = Invoice::create([
+                'invoice_number' => $this->invoice_number,
+                'invoice_type' => 'sell',
+                'buyer_name' => $this->buyer_name,
+                'buyer_phone' => $this->buyer_phone,
+                'buyer_address' => $this->buyer_address,
+                'seller_id' => Auth::id(),
+                'total_price' => $this->total_price,
+                'discount' => $this->discount,
+                'net_total' => $this->net_total,
+                'remark' => $this->remark,
+            ]);
+
+            foreach ($this->invoiceItems as $formItem) {
+                $invoice->items()->create([
+                    'item_id' => $formItem['item_id'],
+                    'quantity' => $formItem['quantity'],
+                    'unit_id' => $formItem['unit_id'],
+                ]);
+
+                // Decrease stock
+                $item = Item::find($formItem['item_id']);
+                $item->decrement('left_stock', $formItem['quantity']);
+            }
+        });
+
+        session()->flash('success', 'Sell invoice created successfully.');
+        return redirect()->route('invoices.list');
+    }
+}

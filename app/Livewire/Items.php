@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Models\Item;
+use App\Models\Unit;
+use Livewire\Component;
+use Livewire\WithPagination;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Validate;
+
+#[Layout('layouts.app')]
+class Items extends Component
+{
+    use WithPagination;
+
+    public ?Item $editing = null;
+    public string $search = '';
+
+    // Form fields
+    #[Validate('required|string|max:255')]
+    public string $name = '';
+
+    #[Validate('required|string|max:50|unique:items,code')]
+    public string $code = '';
+
+    #[Validate('nullable|date')]
+    public string $input_date;
+
+    #[Validate('required|integer|min:1')]
+    public int $quantity = 0;
+
+    #[Validate('required|exists:units,id')]
+    public int $unit_id;
+
+    #[Validate('required|numeric|min:0')]
+    public float $each_price = 0;
+
+    public float $total_cost_price = 0;
+
+    #[Validate('required|numeric|min:0')]
+    public float $sell_price = 0;
+
+    public function mount()
+    {
+        $this->input_date = now()->format('Y-m-d');
+    }
+
+    public function render()
+    {
+        $items = Item::with('unit')
+            ->where('name', 'like', "%{$this->search}%")
+            ->orWhere('code', 'like', "%{$this->search}%")
+            ->latest()
+            ->paginate(10);
+
+        $units = Unit::all();
+
+        return view('livewire.items', [
+            'items' => $items,
+            'units' => $units,
+        ]);
+    }
+
+    public function updated($propertyName)
+    {
+        if (in_array($propertyName, ['quantity', 'each_price'])) {
+            $this->total_cost_price = (int)$this->quantity * (float)$this->each_price;
+        }
+    }
+    
+    private function getValidationRules(): array
+    {
+        $rules = [
+            'name' => 'required|string|max:255',
+            'code' => 'required|string|max:50|unique:items,code',
+            'input_date' => 'nullable|date',
+            'quantity' => 'required|integer|min:0',
+            'unit_id' => 'required|exists:units,id',
+            'each_price' => 'required|numeric|min:0',
+            'sell_price' => 'required|numeric|min:0',
+        ];
+
+        if ($this->editing) {
+            $rules['code'] = 'required|string|max:50|unique:items,code,' . $this->editing->id;
+        }
+
+        return $rules;
+    }
+
+
+    public function save(): void
+    {
+        $this->validate($this->getValidationRules());
+
+        $data = [
+            'name' => $this->name,
+            'code' => $this->code,
+            'input_date' => $this->input_date,
+            'quantity' => $this->quantity,
+            'unit_id' => $this->unit_id,
+            'each_price' => $this->each_price,
+            'total_cost_price' => $this->total_cost_price,
+            'sell_price' => $this->sell_price,
+        ];
+
+        if ($this->editing) {
+            $this->editing->update($data);
+
+            // Adjust stock based on quantity change
+            $quantityDifference = $this->quantity - $this->editing->getOriginal('quantity');
+            $this->editing->increment('left_stock', $quantityDifference);
+
+
+            session()->flash('success', 'Item updated successfully.');
+        } else {
+            // New items have their left_stock initialized to their quantity
+            $data['left_stock'] = $this->quantity;
+            Item::create($data);
+
+            session()->flash('success', 'Item created successfully.');
+        }
+
+        $this->resetForm();
+    }
+
+    public function edit(Item $item): void
+    {
+        $this->editing = $item;
+        $this->name = $item->name;
+        $this->code = $item->code;
+        $this->input_date = $item->input_date ? $item->input_date->format('Y-m-d') : now()->format('Y-m-d');
+        $this->quantity = $item->quantity;
+        $this->unit_id = $item->unit_id;
+        $this->each_price = $item->each_price;
+        $this->total_cost_price = $item->total_cost_price;
+        $this->sell_price = $item->sell_price;
+    }
+
+    public function delete(Item $item): void
+    {
+        $item->delete();
+        session()->flash('success', 'Item deleted successfully.');
+        $this->resetForm();
+    }
+
+    public function cancel(): void
+    {
+        $this->resetForm();
+    }
+
+    private function resetForm(): void
+    {
+        $this->reset();
+        $this->mount();
+    }
+}

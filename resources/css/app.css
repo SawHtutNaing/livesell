@@ -1,3 +1,34 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+@font-face {
+    font-family: 'Padauk';
+    src: url('/fonts/myanmar/Padauk-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Padauk';
+    src: url('/fonts/myanmar/Padauk-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Pyidaungsu';
+    src: url('/fonts/myanmar/Pyidaungsu-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Myanmar3';
+    src: url('/fonts/myanmar/Myanmar3.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+
+* {
+    font-family: 'Padauk', 'Pyidaungsu', 'Myanmar3', 'Myanmar Text', sans-serif;
+}

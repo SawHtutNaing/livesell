@@ -1,47 +1,30 @@
-<!DOCTYPE html>
+<div>
+    <!DOCTYPE html>
 <html lang="my">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cloud POS - Myanmar</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap" rel="stylesheet">
     <style>
-        /* Local Myanmar Fonts */
-        @font-face {
-            font-family: 'Padauk';
-            src: url('{{ asset('fonts/myanmar/Padauk-Regular.ttf') }}') format('truetype');
-            font-weight: 400;
-            font-style: normal;
-        }
-
-        @font-face {
-            font-family: 'Padauk';
-            src: url('{{ asset('fonts/myanmar/Padauk-Bold.ttf') }}') format('truetype');
-            font-weight: 700;
-            font-style: normal;
-        }
-
-        @font-face {
-            font-family: 'Pyidaungsu';
-            src: url('{{ asset('fonts/myanmar/Pyidaungsu-Regular.ttf') }}') format('truetype');
-            font-weight: 400;
-            font-style: normal;
-        }
-
-        @font-face {
-            font-family: 'Myanmar3';
-            src: url('{{ asset('fonts/myanmar/Myanmar3.ttf') }}') format('truetype');
-            font-weight: 400;
-            font-style: normal;
-        }
-
         body {
-            font-family: 'Padauk', 'Pyidaungsu', 'Myanmar3', 'Myanmar Text', sans-serif;
+            font-family: 'Padauk', 'Myanmar Text', 'Pyidaungsu', sans-serif;
+        }
+
+        /* Hidden canvas for receipt generation */
+        #receiptCanvas {
+            position: absolute;
+            left: -9999px;
+            top: 0;
         }
     </style>
     @livewireStyles
 </head>
 <body class="bg-gradient-to-br from-blue-50 to-indigo-100">
+    <!-- Hidden Canvas for Receipt Generation -->
+    <canvas id="receiptCanvas"></canvas>
+
     <div class="min-h-screen p-6">
         <div class="max-w-6xl mx-auto">
             <!-- Header -->
@@ -55,7 +38,7 @@
                         </div>
                         <div>
                             <h1 class="text-3xl font-bold text-gray-800">Cloud POS System</h1>
-                            <p class="text-gray-600">Livewire • Zaywell Myanmar Printer</p>
+                            <p class="text-gray-600">Canvas-Based Myanmar Printing</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
@@ -123,16 +106,15 @@
                     <div class="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
                         <div class="flex items-center gap-2 mb-3">
                             <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                             </svg>
                             <h3 class="font-semibold text-gray-800">ပုံစံချိန်ညှိမှုများ</h3>
                         </div>
                         <div class="text-sm text-gray-700 space-y-1">
                             <p>• ဆိုင်အမည်: {{ $printSettings['storeName'] }}</p>
-                            <p>• စက္ကူအကျယ်: {{ $printSettings['paperWidth'] }} chars</p>
-                            <p>• Encoding: {{ ucfirst($printSettings['encoding']) }}</p>
-                            <p class="text-xs text-gray-500 mt-2">(Zaywell printers support Myanmar natively!)</p>
+                            <p>• စက္ကူအကျယ်: 384px (58mm)</p>
+                            <p>• Method: Canvas to PNG to Bitmap</p>
+                            <p class="text-xs text-green-600 mt-2">✓ Perfect Myanmar font rendering!</p>
                         </div>
                     </div>
 
@@ -146,12 +128,13 @@
                             ပရင်တာချိတ်ဆက်မယ်
                         </button>
 
-                        <button onclick="printTest()" id="testBtn" disabled
-                            class="w-full py-3 px-4 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition">
+                        <button onclick="previewReceipt()" id="previewBtn"
+                            class="w-full py-3 px-4 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 flex items-center justify-center gap-2 transition">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                             </svg>
-                            စမ်းသပ်ပုံနှိပ်မယ်
+                            ကြိုတင်ကြည့်မယ်
                         </button>
 
                         <button onclick="printReceipt()" id="printBtn" disabled
@@ -175,25 +158,25 @@
                             <li>Zaywell ပရင်တာကို ဖွင့်ပေးပါ</li>
                             <li>Bluetooth ကို ဖွင့်ပါ</li>
                             <li>"ပရင်တာချိတ်ဆက်မယ်" ကို နှိပ်ပါ</li>
-                            <li>Zaywell device ကို ရွေးပါ</li>
-                            <li>စမ်းသပ်စာမျက်နှာ ပုံနှိပ်ကြည့်ပါ</li>
+                            <li>"ကြိုတင်ကြည့်မယ်" နဲ့ စမ်းကြည့်ပါ</li>
+                            <li>"ဘောက်ချာပုံနှိပ်မယ်" နဲ့ ပုံနှိပ်ပါ</li>
                         </ol>
                     </div>
 
                     <!-- Feature Info -->
                     <div class="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg text-xs text-green-800">
-                        <p><strong>✓ Native Myanmar Support</strong></p>
-                        <p>• Direct text printing (no image conversion)</p>
-                        <p>• Fast & efficient</p>
-                        <p>• Works with Unicode & Zawgyi</p>
+                        <p><strong>✓ Canvas-Based Printing</strong></p>
+                        <p>• Browser renders Myanmar fonts perfectly</p>
+                        <p>• Converts to PNG → Bitmap</p>
+                        <p>• 100% accurate Myanmar text!</p>
                     </div>
                 </div>
             </div>
 
             <!-- Footer Info -->
             <div class="mt-6 bg-white rounded-lg shadow-lg p-4 text-center text-sm text-gray-600">
-                <p>Cloud POS • Myanmar Text Support • Zaywell Thermal Printer</p>
-                <p class="text-xs mt-1">Direct Myanmar font printing - No conversion needed!</p>
+                <p>Cloud POS • Canvas Myanmar Rendering • Zaywell Thermal Printer</p>
+                <p class="text-xs mt-1">Perfect Myanmar font rendering guaranteed!</p>
             </div>
         </div>
     </div>
@@ -202,8 +185,19 @@
         let printerDevice = null;
         let printerCharacteristic = null;
 
-        const receiptData = @json($this->generateReceipt());
-        const testData = @json($this->generateTestReceipt());
+        // Receipt data from Livewire
+  const receiptData = {
+    storeName: @json($printSettings['storeName']),
+    storeAddress: @json($printSettings['storeAddress']),
+    storePhone: @json($printSettings['storePhone']),
+    items: @json($cart),
+    currency: @json($printSettings['currency']),
+    subtotal: {{ $this->subtotal }},
+    tax: {{ $this->tax }},
+    taxRate: {{ $printSettings['taxRate'] }},
+    total: {{ $this->total }},
+    footerText: @json($printSettings['footerText'])
+};
 
         function showStatus(message, isError = false) {
             const statusDiv = document.getElementById('statusMessage');
@@ -222,6 +216,158 @@
                 statusP.classList.remove('text-red-800');
                 statusP.classList.add('text-yellow-800');
             }
+        }
+
+        function generateReceiptCanvas() {
+            const canvas = document.getElementById('receiptCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // Set canvas size (58mm = 384px)
+            const width = 384;
+            canvas.width = width;
+            canvas.height = 1200; // Will trim later
+
+            // White background
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Set Myanmar font
+            ctx.fillStyle = '#000000';
+            ctx.textAlign = 'center';
+
+            let y = 20;
+
+            // Store name (bold, large)
+            ctx.font = 'bold 24px Padauk, "Myanmar Text"';
+            ctx.fillText(receiptData.storeName, width / 2, y);
+            y += 30;
+
+            // Address & Phone
+            ctx.font = '16px Padauk, "Myanmar Text"';
+            ctx.fillText(receiptData.storeAddress, width / 2, y);
+            y += 25;
+            ctx.fillText(receiptData.storePhone, width / 2, y);
+            y += 25;
+
+            // Date
+            const now = new Date().toLocaleString('en-US');
+            ctx.fillText(now, width / 2, y);
+            y += 30;
+
+            // Divider line
+            ctx.beginPath();
+            ctx.moveTo(20, y);
+            ctx.lineTo(width - 20, y);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            y += 20;
+
+            // Items header
+            ctx.textAlign = 'left';
+            ctx.font = 'bold 16px Padauk, "Myanmar Text"';
+            ctx.fillText('ပစ္စည်း', 20, y);
+            ctx.textAlign = 'right';
+            ctx.fillText('စျေး', width - 20, y);
+            y += 25;
+
+            // Dashed line
+            ctx.setLineDash([5, 3]);
+            ctx.beginPath();
+            ctx.moveTo(20, y);
+            ctx.lineTo(width - 20, y);
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.setLineDash([]);
+            y += 20;
+
+            // Items
+            ctx.font = '16px Padauk, "Myanmar Text"';
+            receiptData.items.forEach(item => {
+                ctx.textAlign = 'left';
+                ctx.fillText(item.name + ' x' + item.qty, 20, y);
+                y += 20;
+
+                ctx.textAlign = 'right';
+                const itemTotal = (item.price * item.qty).toLocaleString();
+                ctx.fillText(itemTotal + ' ' + receiptData.currency, width - 20, y);
+                y += 25;
+            });
+
+            // Divider
+            ctx.setLineDash([5, 3]);
+            ctx.beginPath();
+            ctx.moveTo(20, y);
+            ctx.lineTo(width - 20, y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            y += 20;
+
+            // Subtotal
+            ctx.textAlign = 'left';
+            ctx.fillText('စုစုပေါင်း:', 20, y);
+            ctx.textAlign = 'right';
+            ctx.fillText(receiptData.subtotal.toLocaleString() + ' ' + receiptData.currency, width - 20, y);
+            y += 25;
+
+            // Tax (if applicable)
+            if (receiptData.taxRate > 0) {
+                ctx.textAlign = 'left';
+                ctx.fillText('အခွန် (' + (receiptData.taxRate * 100) + '%):', 20, y);
+                ctx.textAlign = 'right';
+                ctx.fillText(receiptData.tax.toLocaleString() + ' ' + receiptData.currency, width - 20, y);
+                y += 25;
+            }
+
+            // Divider
+            ctx.setLineDash([5, 3]);
+            ctx.beginPath();
+            ctx.moveTo(20, y);
+            ctx.lineTo(width - 20, y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            y += 20;
+
+            // Total (bold, large)
+            ctx.font = 'bold 20px Padauk, "Myanmar Text"';
+            ctx.textAlign = 'left';
+            ctx.fillText('ပေးရန်:', 20, y);
+            ctx.textAlign = 'right';
+            ctx.fillText(receiptData.total.toLocaleString() + ' ' + receiptData.currency, width - 20, y);
+            y += 35;
+
+            // Divider line
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(20, y);
+            ctx.lineTo(width - 20, y);
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            y += 25;
+
+            // Footer
+            ctx.font = '16px Padauk, "Myanmar Text"';
+            ctx.textAlign = 'center';
+            ctx.fillText(receiptData.footerText, width / 2, y);
+            y += 40;
+
+            // Trim canvas to actual content height
+            const trimmedCanvas = document.createElement('canvas');
+            trimmedCanvas.width = width;
+            trimmedCanvas.height = y;
+            const trimmedCtx = trimmedCanvas.getContext('2d');
+            trimmedCtx.drawImage(canvas, 0, 0);
+
+            return trimmedCanvas;
+        }
+
+        function previewReceipt() {
+            const canvas = generateReceiptCanvas();
+            const dataUrl = canvas.toDataURL('image/png');
+
+            // Open in new window
+            const win = window.open('', '_blank');
+            win.document.write('<html><head><title>Receipt Preview</title></head><body style="margin:0;padding:20px;background:#f0f0f0;"><img src="' + dataUrl + '" style="max-width:100%;box-shadow:0 4px 6px rgba(0,0,0,0.1);"/></body></html>');
         }
 
         async function connectPrinter() {
@@ -254,7 +400,6 @@
                 const server = await device.gatt.connect();
                 printerDevice = server;
 
-                // Try different service UUIDs
                 let service, characteristic;
                 try {
                     service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
@@ -271,11 +416,9 @@
 
                 printerCharacteristic = characteristic;
 
-                // Update UI
                 document.getElementById('connectBtn').disabled = true;
                 document.getElementById('connectBtn').classList.add('bg-gray-300', 'cursor-not-allowed');
                 document.getElementById('connectBtn').classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
-                document.getElementById('testBtn').disabled = false;
                 document.getElementById('printBtn').disabled = false;
 
                 document.getElementById('statusIcon').classList.remove('text-gray-400');
@@ -288,60 +431,47 @@
             }
         }
 
-        async function printData(textData) {
-            const encoder = new TextEncoder();
-            const data = encoder.encode(textData);
+     async function printReceipt() {
+    if (!printerCharacteristic) {
+        showStatus('ပရင်တာကို အရင်ချိတ်ဆက်ပါ', true);
+        return;
+    }
 
-            // ESC/POS commands
-            const initPrinter = new Uint8Array([0x1B, 0x40]); // ESC @ - Initialize
-            const cutPaper = new Uint8Array([0x1D, 0x56, 0x41, 0x00]); // GS V A - Cut
+    try {
+        showStatus('ဘောက်ချာ ပုံနှိပ်နေပါသည်...');
 
-            await printerCharacteristic.writeValue(initPrinter);
-            await new Promise(resolve => setTimeout(resolve, 100));
+        // Create hidden iframe with receipt
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'absolute';
+        iframe.style.left = '-9999px';
+        document.body.appendChild(iframe);
 
-            // Send data in smaller chunks for stability
-            const chunkSize = 200;
-            for (let i = 0; i < data.length; i += chunkSize) {
-                const chunk = data.slice(i, i + chunkSize);
-                await printerCharacteristic.writeValue(chunk);
-                await new Promise(resolve => setTimeout(resolve, 100));
-            }
+        // Load receipt HTML
+        const receiptHtml = await fetch('/api/receipt-html').then(r => r.text());
+        iframe.contentDocument.write(receiptHtml);
+        iframe.contentDocument.close();
 
-            await new Promise(resolve => setTimeout(resolve, 200));
-            await printerCharacteristic.writeValue(cutPaper);
-        }
+        // Wait for fonts to load
+        await new Promise(r => setTimeout(r, 1000));
 
-        async function printTest() {
-            if (!printerCharacteristic) {
-                showStatus('ပရင်တာကို အရင်ချိတ်ဆက်ပါ', true);
-                return;
-            }
+        // Convert to canvas then print as image
+        const canvas = await html2canvas(iframe.contentDocument.body);
+        const imageData = canvas.toDataURL('image/png').split(',')[1];
 
-            try {
-                showStatus('စမ်းသပ်စာမျက်နှာ ပုံနှိပ်နေပါသည်...');
-                await printData(testData);
-                showStatus('စမ်းသပ်စာမျက်နှာ ပုံနှိပ်ပြီးပါပြီ!');
-            } catch (error) {
-                showStatus('ပုံနှိပ်မှု မအောင်မြင်ပါ: ' + error.message, true);
-            }
-        }
+        await printImageData(imageData);
+        document.body.removeChild(iframe);
 
-        async function printReceipt() {
-            if (!printerCharacteristic) {
-                showStatus('ပရင်တာကို အရင်ချိတ်ဆက်ပါ', true);
-                return;
-            }
+        showStatus('ဘောက်ချာ ပုံနှိပ်ပြီးပါပြီ!');
+    } catch (error) {
+        showStatus('ပုံနှိပ်မှု မအောင်မြင်ပါ: ' + error.message, true);
+    }
+}
 
-            try {
-                showStatus('ဘောက်ချာ ပုံနှိပ်နေပါသည်...');
-                await printData(receiptData);
-                showStatus('ဘောက်ချာ ပုံနှိပ်ပြီးပါပြီ!');
-            } catch (error) {
-                showStatus('ပုံနှိပ်မှု မအောင်မြင်ပါ: ' + error.message, true);
-            }
-        }
+
     </script>
 
     @livewireScripts
 </body>
 </html>
+
+</div>

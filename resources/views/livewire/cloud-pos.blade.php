@@ -431,7 +431,7 @@
             }
         }
 
-     async function printReceipt() {
+async function printReceipt() {
     if (!printerCharacteristic) {
         showStatus('ပရင်တာကို အရင်ချိတ်ဆက်ပါ', true);
         return;
@@ -440,33 +440,68 @@
     try {
         showStatus('ဘောက်ချာ ပုံနှိပ်နေပါသည်...');
 
-        // Create hidden iframe with receipt
-        const iframe = document.createElement('iframe');
-        iframe.style.position = 'absolute';
-        iframe.style.left = '-9999px';
-        document.body.appendChild(iframe);
+        // Generate canvas (already Myanmar text rendered!)
+        const canvas = generateReceiptCanvas();
+        const ctx = canvas.getContext('2d');
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
 
-        // Load receipt HTML
-        const receiptHtml = await fetch('/api/receipt-html').then(r => r.text());
-        iframe.contentDocument.write(receiptHtml);
-        iframe.contentDocument.close();
+        // Convert to 1-bit bitmap
+        const width = canvas.width;
+        const height = canvas.height;
+        const threshold = 128;
 
-        // Wait for fonts to load
-        await new Promise(r => setTimeout(r, 1000));
+        // ESC/POS init
+        const initPrinter = new Uint8Array([0x1B, 0x40]);
+        await printerCharacteristic.writeValue(initPrinter);
+        await new Promise(r => setTimeout(r, 100));
 
-        // Convert to canvas then print as image
-        const canvas = await html2canvas(iframe.contentDocument.body);
-        const imageData = canvas.toDataURL('image/png').split(',')[1];
+        // Print bitmap line by line
+        const bytesPerLine = Math.ceil(width / 8);
 
-        await printImageData(imageData);
-        document.body.removeChild(iframe);
+        for (let y = 0; y < height; y++) {
+            let line = [];
+            for (let x = 0; x < width; x += 8) {
+                let byte = 0;
+                for (let bit = 0; bit < 8; bit++) {
+                    const px = x + bit;
+                    if (px < width) {
+                        const i = (y * width + px) * 4;
+                        const brightness = imageData.data[i];
+                        if (brightness < threshold) {
+                            byte |= (1 << (7 - bit));
+                        }
+                    }
+                }
+                line.push(byte);
+            }
+
+            // ESC * command for bitmap
+            const xL = bytesPerLine & 0xFF;
+            const xH = (bytesPerLine >> 8) & 0xFF;
+            const cmd = new Uint8Array([0x1B, 0x2A, 0x00, xL, xH, ...line]);
+            await printerCharacteristic.writeValue(cmd);
+
+            // Line feed
+            await printerCharacteristic.writeValue(new Uint8Array([0x0A]));
+
+            // Progress update
+            if (y % 20 === 0) {
+                showStatus(`ပုံနှိပ်နေသည်... ${Math.round(y/height*100)}%`);
+                await new Promise(r => setTimeout(r, 5));
+            }
+        }
+
+        // Feed and cut
+        await new Promise(r => setTimeout(r, 200));
+        await printerCharacteristic.writeValue(new Uint8Array([0x1B, 0x64, 0x05])); // Feed 5 lines
+        await new Promise(r => setTimeout(r, 300));
+        await printerCharacteristic.writeValue(new Uint8Array([0x1D, 0x56, 0x41, 0x00])); // Cut
 
         showStatus('ဘောက်ချာ ပုံနှိပ်ပြီးပါပြီ!');
     } catch (error) {
         showStatus('ပုံနှိပ်မှု မအောင်မြင်ပါ: ' + error.message, true);
     }
 }
-
 
     </script>
 

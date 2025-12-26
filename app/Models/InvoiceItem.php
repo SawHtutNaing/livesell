@@ -13,4 +13,11 @@ class InvoiceItem extends Model
     'unit_id',
 ];
 
+
+public function item(){
+        return $this->belongsTo(Item::class);
+}
+
+
+
 }

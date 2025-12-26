@@ -58,3 +58,58 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
 # livesell
+
+
+
+user management 
+
+will hve role_id 
+
+and 
+
+
+role -> admin , supervisor , staff 
+
+
+
+
+unit management 
+
+name , count 
+
+
+
+
+item management 
+
+name code input_date quantity  unit   each price  total_cose_price  sell_price left stock 
+
+
+
+
+invoice  generation
+
+
+two types of invoice -> sell or return
+
+sell invice 
+buyer name , phone ,  address , seller(invocie_genrate_auth_id)  ,  invoice number , invoice_type (sell , return ) ,  total_price , discount, net_total 
+
+and it's invocie_item
+
+invocie_id  ,  item_id , quantity , unit_id , 
+
+
+return invoice 
+
+original_invoice_id, received_date ,remark ,lost amount , receivered_id (auth_id) , invoice_type ( return ) 
+
+
+the sell adn return need to be in one invoice table 
+
+and the invocie item is the same 
+
+
+
+
+

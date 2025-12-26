@@ -17,5 +17,12 @@ class Item extends Model
     'sell_price',
     'left_stock',
 ];
+protected $casts = [
+    'input_date' => 'date'
+];
+
+public function unit(){
+    return $this->belongsTo(Unit::class);
+}
 
 }

@@ -65,7 +65,7 @@
                                 <tr>
                                     <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Name</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Count</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Created At</th>
+
                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
                                         <span class="sr-only">Edit</span>
                                     </th>
@@ -76,7 +76,7 @@
                                     <tr wire:key="{{ $unit->id }}">
                                         <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">{{ $unit->name }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $unit->count }}</td>
-                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $unit->created_at?->format('M d, Y') }}</td>
+                                        
                                         <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                             <button wire:click="edit({{ $unit->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
                                             <button wire:click="delete({{ $unit->id }})" wire:confirm="Are you sure you want to delete this unit?" class="ml-4 text-red-600 hover:text-red-900">Delete</button>

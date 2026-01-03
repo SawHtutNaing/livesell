@@ -24,6 +24,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('invoices', \App\Livewire\InvoiceList::class)->name('invoices.list');
     Route::get('invoices/create', \App\Livewire\InvoiceCreate::class)->name('invoices.create');
     Route::get('invoices/return', \App\Livewire\InvoiceReturn::class)->name('invoices.return');
+
+    // Expense Group Routes
+    Route::get('expense-groups', \App\Livewire\ExpenseGroups\ExpenseGroupList::class)->name('expense-groups.list');
+    Route::get('expense-groups/create', \App\Livewire\ExpenseGroups\ExpenseGroupCreate::class)->name('expense-groups.create');
+    Route::get('expense-groups/{expenseGroup}/edit', \App\Livewire\ExpenseGroups\ExpenseGroupEdit::class)->name('expense-groups.edit');
+
+    // Expense Detail Routes
+    Route::get('expense-groups/{expenseGroup}/details', \App\Livewire\ExpenseDetails\ExpenseDetailList::class)->name('expense-groups.details.list');
+    Route::get('expense-groups/{expenseGroup}/details/create', \App\Livewire\ExpenseDetails\ExpenseDetailCreate::class)->name('expense-groups.details.create');
+    Route::get('expense-details/{expenseDetail}/edit', \App\Livewire\ExpenseDetails\ExpenseDetailEdit::class)->name('expense-details.edit');
+
+    // Reports
+    Route::get('reports/inventory', \App\Livewire\Reports\InventoryReport::class)->name('reports.inventory');
+    Route::get('reports/top-sell', \App\Livewire\Reports\TopSellReport::class)->name('reports.top-sell');
+    Route::get('reports/profit-loss', \App\Livewire\Reports\ProfitLossReport::class)->name('reports.profit-loss');
 });
 
 require __DIR__.'/auth.php';

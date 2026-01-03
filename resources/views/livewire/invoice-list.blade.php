@@ -124,321 +124,335 @@
             </div>
         </div>
     </div>
+</div>
 
-    <script>
-        let printerCharacteristic = null;
-        let invoiceData = null;
+@push('scripts')
+<link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap" rel="stylesheet">
 
-        // Listen for Livewire event
-        window.addEventListener('invoice-data-ready', event => {
-            invoiceData = event.detail[0];
-            previewInvoice();
+<script>
+    let printerCharacteristic = null;
+    let invoiceData = null;
+
+    // Listen for Livewire event
+    window.addEventListener('invoice-data-ready', event => {
+        invoiceData = event.detail[0];
+        previewInvoice();
+    });
+
+    function showModal(title, message, isError = false) {
+        const modal = document.getElementById('statusModal');
+        const titleEl = document.getElementById('statusTitle');
+        const messageEl = document.getElementById('statusMessage');
+        const iconEl = document.getElementById('statusIcon');
+        const closeBtn = document.getElementById('closeModal');
+
+        titleEl.textContent = title;
+        messageEl.textContent = message;
+        modal.classList.remove('hidden');
+
+        if (isError) {
+            iconEl.className = 'mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100';
+            iconEl.innerHTML = '<svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>';
+            closeBtn.classList.remove('hidden');
+        } else {
+            iconEl.className = 'mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100';
+            closeBtn.classList.add('hidden');
+        }
+    }
+
+    function hideModal() {
+        document.getElementById('statusModal').classList.add('hidden');
+    }
+
+    document.getElementById('closeModal').addEventListener('click', hideModal);
+
+    function generateInvoiceCanvas() {
+        const canvas = document.getElementById('invoiceCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const width = 384;
+        canvas.width = width;
+        canvas.height = 1400;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#000000';
+        ctx.textAlign = 'center';
+
+        let y = 20;
+
+        // Invoice Header
+        ctx.font = 'bold 24px Padauk, "Myanmar Text", Arial';
+        ctx.fillText('INVOICE / ငွေတောင်းခံလွှာ', width / 2, y);
+        y += 30;
+
+        // Invoice Details
+        ctx.font = '14px Padauk, "Myanmar Text", Arial';
+        ctx.fillText('Invoice No: ' + invoiceData.invoice_number, width / 2, y);
+        y += 20;
+        ctx.fillText('Type: ' + invoiceData.invoice_type, width / 2, y);
+        y += 25;
+
+        // Divider
+        ctx.beginPath();
+        ctx.moveTo(20, y);
+        ctx.lineTo(width - 20, y);
+        ctx.stroke();
+        y += 20;
+
+        // Buyer & Seller Info
+        ctx.textAlign = 'left';
+        ctx.font = 'bold 14px Padauk, "Myanmar Text", Arial';
+        ctx.fillText('Buyer / ဝယ်သူ: ' + invoiceData.buyer_name, 20, y);
+        y += 18;
+        ctx.font = '12px Padauk, "Myanmar Text", Arial';
+        ctx.fillText('Phone / ဖုန်း: ' + invoiceData.buyer_phone, 20, y);
+        y += 18;
+        ctx.fillText('Seller / ရောင်းသူ: ' + invoiceData.seller, 20, y);
+        y += 18;
+        ctx.fillText('Date / ရက်စွဲ: ' + invoiceData.date, 20, y);
+        y += 25;
+
+        // Items Header
+        ctx.beginPath();
+        ctx.moveTo(20, y);
+        ctx.lineTo(width - 20, y);
+        ctx.stroke();
+        y += 20;
+
+        ctx.font = 'bold 14px Padauk, "Myanmar Text", Arial';
+        ctx.fillText('Item / ပစ္စည်း', 20, y);
+        ctx.textAlign = 'right';
+        ctx.fillText('Amount / စျေး', width - 20, y);
+        y += 20;
+
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(20, y);
+        ctx.lineTo(width - 20, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        y += 20;
+
+        // Items
+        ctx.font = '14px Padauk, "Myanmar Text", Arial';
+        invoiceData.items.forEach(item => {
+            ctx.textAlign = 'left';
+            ctx.fillText(`${item.name} x${item.qty}`, 20, y);
+            y += 18;
+            ctx.textAlign = 'right';
+            ctx.fillText(item.total?.toLocaleString() + ' ကျပ်', width - 20, y);
+            y += 22;
         });
 
-        function showModal(title, message, isError = false) {
-            const modal = document.getElementById('statusModal');
-            const titleEl = document.getElementById('statusTitle');
-            const messageEl = document.getElementById('statusMessage');
-            const iconEl = document.getElementById('statusIcon');
-            const closeBtn = document.getElementById('closeModal');
+        // Totals
+        y += 10;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(20, y);
+        ctx.lineTo(width - 20, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        y += 20;
 
-            titleEl.textContent = title;
-            messageEl.textContent = message;
-            modal.classList.remove('hidden');
+        ctx.font = '14px Padauk, "Myanmar Text", Arial';
+        ctx.textAlign = 'left';
+        ctx.fillText('Subtotal / စုစုပေါင်း:', 20, y);
+        ctx.textAlign = 'right';
+        ctx.fillText(invoiceData.subtotal + ' ကျပ်', width - 20, y);
+        y += 20;
 
-            if (isError) {
-                iconEl.className = 'mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100';
-                iconEl.innerHTML = '<svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>';
-                closeBtn.classList.remove('hidden');
-            } else {
-                iconEl.className = 'mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100';
-                closeBtn.classList.add('hidden');
-            }
-        }
-
-        function hideModal() {
-            document.getElementById('statusModal').classList.add('hidden');
-        }
-
-        document.getElementById('closeModal').addEventListener('click', hideModal);
-
-        /* ---------- CANVAS GENERATION ---------- */
-        function generateInvoiceCanvas() {
-            const canvas = document.getElementById('invoiceCanvas');
-            const ctx = canvas.getContext('2d');
-
-            const width = 384;
-            canvas.width = width;
-            canvas.height = 1400;
-
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = '#000000';
-            ctx.textAlign = 'center';
-
-            let y = 20;
-
-            // Invoice Header
-            ctx.font = 'bold 24px Padauk, "Myanmar Text"';
-            ctx.fillText('ငွေတောင်းခံလွှာ', width / 2, y);
-            y += 30;
-
-            // Invoice Details
-            ctx.font = '14px Padauk, "Myanmar Text"';
-            ctx.fillText('Invoice No: ' + invoiceData.invoice_number, width / 2, y);
-            y += 20;
-            ctx.fillText('Type: ' + invoiceData.invoice_type, width / 2, y);
-            y += 25;
-
-            // Divider
-            ctx.beginPath();
-            ctx.moveTo(20, y);
-            ctx.lineTo(width - 20, y);
-            ctx.stroke();
-            y += 20;
-
-            // Buyer & Seller Info
+        if (invoiceData.discount > 0) {
             ctx.textAlign = 'left';
-            ctx.font = 'bold 14px Padauk';
-            ctx.fillText('ဝယ်သူ: ' + invoiceData.buyer_name, 20, y);
-            y += 18;
-            ctx.font = '12px Padauk';
-            ctx.fillText('ဖုန်း: ' + invoiceData.buyer_phone, 20, y);
-            y += 18;
-            ctx.fillText('ရောင်းသူ: ' + invoiceData.seller, 20, y);
-            y += 18;
-            ctx.fillText('ရက်စွဲ: ' + invoiceData.date, 20, y);
-            y += 25;
-
-            // Items Header
-            ctx.beginPath();
-            ctx.moveTo(20, y);
-            ctx.lineTo(width - 20, y);
-            ctx.stroke();
-            y += 20;
-
-            ctx.font = 'bold 14px Padauk';
-            ctx.fillText('ပစ္စည်း', 20, y);
+            ctx.fillText('Discount / လျှော့စျေး:', 20, y);
             ctx.textAlign = 'right';
-            ctx.fillText('စျေး', width - 20, y);
+            ctx.fillText('-' + invoiceData.discount + ' ကျပ်', width - 20, y);
             y += 20;
+        }
 
-            ctx.setLineDash([3, 3]);
-            ctx.beginPath();
-            ctx.moveTo(20, y);
-            ctx.lineTo(width - 20, y);
-            ctx.stroke();
-            ctx.setLineDash([]);
+        if (invoiceData.tax > 0) {
+            ctx.textAlign = 'left';
+            ctx.fillText('Tax / အခွန်:', 20, y);
+            ctx.textAlign = 'right';
+            ctx.fillText(invoiceData.tax?.toLocaleString() + ' ကျပ်', width - 20, y);
             y += 20;
+        }
 
-            // Items
-            ctx.font = '14px Padauk';
-            invoiceData.items.forEach(item => {
-                ctx.textAlign = 'left';
-                ctx.fillText(`${item.name} x${item.qty}`, 20, y);
-                y += 18;
-                ctx.textAlign = 'right';
-                ctx.fillText(item.total.toLocaleString() + ' ကျပ်', width - 20, y);
-                y += 22;
+        y += 5;
+        ctx.beginPath();
+        ctx.moveTo(20, y);
+        ctx.lineTo(width - 20, y);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.lineWidth = 1;
+        y += 25;
+
+        ctx.font = 'bold 20px Padauk, "Myanmar Text", Arial';
+        ctx.textAlign = 'left';
+        ctx.fillText('Total / ပေးရန်:', 20, y);
+        ctx.textAlign = 'right';
+        ctx.fillText(invoiceData.total?.toLocaleString() + ' ကျပ်', width - 20, y);
+        y += 35;
+
+        // Footer
+        ctx.font = '14px Padauk, "Myanmar Text", Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('Thank You! / ကျေးဇူးတင်ပါတယ်!', width / 2, y);
+        y += 40;
+
+        // Trim canvas
+        const trimmedCanvas = document.createElement('canvas');
+        trimmedCanvas.width = width;
+        trimmedCanvas.height = y;
+        const trimmedCtx = trimmedCanvas.getContext('2d');
+        trimmedCtx.fillStyle = '#ffffff';
+        trimmedCtx.fillRect(0, 0, width, y);
+        trimmedCtx.drawImage(canvas, 0, 0);
+
+        return trimmedCanvas;
+    }
+
+    function previewInvoice() {
+        const canvas = generateInvoiceCanvas();
+        const dataUrl = canvas.toDataURL('image/png');
+
+        const win = window.open('', '_blank');
+        win.document.write('<html><head><title>Invoice Preview</title></head><body style="margin:0;padding:20px;background:#f0f0f0;"><img src="' + dataUrl + '" style="max-width:100%;box-shadow:0 4px 6px rgba(0,0,0,0.1);"/></body></html>');
+    }
+
+    async function connectAndPrint(invoiceId) {
+        try {
+            showModal('Connecting...', 'Please select your Zaywell printer');
+
+            if (!navigator.bluetooth) {
+                showModal('Error', 'Bluetooth not supported in this browser', true);
+                return;
+            }
+
+            const device = await navigator.bluetooth.requestDevice({
+                filters: [
+                    { namePrefix: 'Zaywell' },
+                    { namePrefix: 'Zywell' },
+                    { namePrefix: 'POS' },
+                    { namePrefix: 'Printer' },
+                    { namePrefix: 'MTP' },
+                    { namePrefix: 'BlueTooth' },
+                    { namePrefix: 'RPP' },
+                    { namePrefix: 'InnerPrinter' }
+                ],
+                optionalServices: [
+                    '000018f0-0000-1000-8000-00805f9b34fb',
+                    '0000fff0-0000-1000-8000-00805f9b34fb',
+                    '49535343-fe7d-4ae5-8fa9-9fafd205e455'
+                ]
             });
 
-            // Totals
-            y += 10;
-            ctx.setLineDash([3, 3]);
-            ctx.beginPath();
-            ctx.moveTo(20, y);
-            ctx.lineTo(width - 20, y);
-            ctx.stroke();
-            ctx.setLineDash([]);
-            y += 20;
+            showModal('Connecting...', 'Connecting to ' + device.name);
 
-            ctx.font = '14px Padauk';
-            ctx.textAlign = 'left';
-            ctx.fillText('စုစုပေါင်း:', 20, y);
-            ctx.textAlign = 'right';
-            ctx.fillText(invoiceData.subtotal.toLocaleString() + ' ကျပ်', width - 20, y);
-            y += 20;
+            const server = await device.gatt.connect();
+            let service, characteristic;
 
-            if (invoiceData.discount > 0) {
-                ctx.textAlign = 'left';
-                ctx.fillText('လျှော့စျေး:', 20, y);
-                ctx.textAlign = 'right';
-                ctx.fillText('-' + invoiceData.discount.toLocaleString() + ' ကျပ်', width - 20, y);
-                y += 20;
-            }
-
-            if (invoiceData.tax > 0) {
-                ctx.textAlign = 'left';
-                ctx.fillText('အခွန်:', 20, y);
-                ctx.textAlign = 'right';
-                ctx.fillText(invoiceData.tax.toLocaleString() + ' ကျပ်', width - 20, y);
-                y += 20;
-            }
-
-            y += 5;
-            ctx.beginPath();
-            ctx.moveTo(20, y);
-            ctx.lineTo(width - 20, y);
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            ctx.lineWidth = 1;
-            y += 25;
-
-            ctx.font = 'bold 20px Padauk';
-            ctx.textAlign = 'left';
-            ctx.fillText('ပေးရန်:', 20, y);
-            ctx.textAlign = 'right';
-            ctx.fillText(invoiceData.total.toLocaleString() + ' ကျပ်', width - 20, y);
-            y += 35;
-
-            // Footer
-            ctx.font = '14px Padauk';
-            ctx.textAlign = 'center';
-            ctx.fillText('ကျေးဇူးတင်ပါတယ်!', width / 2, y);
-            y += 40;
-
-            // Trim canvas
-            const trimmedCanvas = document.createElement('canvas');
-            trimmedCanvas.width = width;
-            trimmedCanvas.height = y;
-            const trimmedCtx = trimmedCanvas.getContext('2d');
-            trimmedCtx.fillStyle = '#ffffff';
-            trimmedCtx.fillRect(0, 0, width, y);
-            trimmedCtx.drawImage(canvas, 0, 0);
-
-            return trimmedCanvas;
-        }
-
-        /* ---------- PREVIEW ---------- */
-        function previewInvoice() {
-            const canvas = generateInvoiceCanvas();
-            const dataUrl = canvas.toDataURL('image/png');
-
-            const win = window.open('', '_blank');
-            win.document.write('<html><head><title>Invoice Preview</title></head><body style="margin:0;padding:20px;background:#f0f0f0;"><img src="' + dataUrl + '" style="max-width:100%;box-shadow:0 4px 6px rgba(0,0,0,0.1);"/></body></html>');
-        }
-
-        /* ---------- CONNECT & PRINT ---------- */
-        async function connectAndPrint(invoiceId) {
             try {
-                showModal('Connecting...', 'Please select your Zaywell printer');
-
-                if (!navigator.bluetooth) {
-                    showModal('Error', 'Bluetooth not supported in this browser', true);
-                    return;
-                }
-
-                const device = await navigator.bluetooth.requestDevice({
-                    filters: [
-                        { namePrefix: 'Zaywell' },
-                        { namePrefix: 'Zywell' },
-                        { namePrefix: 'POS' },
-                        { namePrefix: 'Printer' },
-                        { namePrefix: 'MTP' },
-                        { namePrefix: 'BlueTooth' },
-                        { namePrefix: 'RPP' },
-                        { namePrefix: 'InnerPrinter' }
-                    ],
-                    optionalServices: [
-                        '000018f0-0000-1000-8000-00805f9b34fb',
-                        '0000fff0-0000-1000-8000-00805f9b34fb',
-                        '49535343-fe7d-4ae5-8fa9-9fafd205e455'
-                    ]
-                });
-
-                showModal('Connecting...', 'Connecting to ' + device.name);
-
-                const server = await device.gatt.connect();
-                let service, characteristic;
-
+                service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
+                characteristic = await service.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');
+            } catch (e) {
                 try {
-                    service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
-                    characteristic = await service.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');
-                } catch (e) {
-                    try {
-                        service = await server.getPrimaryService('0000fff0-0000-1000-8000-00805f9b34fb');
-                        characteristic = await service.getCharacteristic('0000fff2-0000-1000-8000-00805f9b34fb');
-                    } catch (e2) {
-                        service = await server.getPrimaryService('49535343-fe7d-4ae5-8fa9-9fafd205e455');
-                        characteristic = await service.getCharacteristic('49535343-8841-43f4-a8d4-ecbe34729bb3');
+                    service = await server.getPrimaryService('0000fff0-0000-1000-8000-00805f9b34fb');
+                    characteristic = await service.getCharacteristic('0000fff2-0000-1000-8000-00805f9b34fb');
+                } catch (e2) {
+                    service = await server.getPrimaryService('49535343-fe7d-4ae5-8fa9-9fafd205e455');
+                    characteristic = await service.getCharacteristic('49535343-8841-43f4-a8d4-ecbe34729bb3');
+                }
+            }
+
+            printerCharacteristic = characteristic;
+
+            showModal('Loading...', 'Loading invoice data...');
+
+            // Trigger Livewire to prepare data
+            Livewire.dispatch('printInvoice', { invoiceId: invoiceId });
+
+            // Wait for invoice data to be ready
+            setTimeout(() => {
+                if (invoiceData) {
+                    printInvoiceCanvas();
+                }
+            }, 500);
+
+        } catch (error) {
+            showModal('Error', 'Failed to connect: ' + error.message, true);
+        }
+    }
+
+    async function printInvoiceCanvas() {
+        try {
+            showModal('Printing...', 'Generating receipt image...');
+
+            const canvas = generateInvoiceCanvas();
+            const ctx = canvas.getContext('2d');
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+            const width = canvas.width;
+            const height = canvas.height;
+            const bytesPerLine = Math.ceil(width / 8);
+
+            showModal('Printing...', 'Sending data to printer...');
+
+            // Initialize printer
+            await printerCharacteristic.writeValue(new Uint8Array([0x1B, 0x40]));
+            await new Promise(r => setTimeout(r, 100));
+
+            // Set line spacing to 0 for precise control
+            await printerCharacteristic.writeValue(new Uint8Array([0x1B, 0x33, 0x00]));
+
+            for (let y = 0; y < height; y++) {
+                let line = [];
+                for (let x = 0; x < width; x += 8) {
+                    let byte = 0;
+                    for (let bit = 0; bit < 8; bit++) {
+                        const px = x + bit;
+                        if (px < width) {
+                            const i = (y * width + px) * 4;
+                            const avg = (imageData.data[i] + imageData.data[i + 1] + imageData.data[i + 2]) / 3;
+                            if (avg < 128) byte |= (1 << (7 - bit));
+                        }
                     }
+                    line.push(byte);
                 }
 
-                printerCharacteristic = characteristic;
+                const cmd = new Uint8Array([
+                    0x1D, 0x76, 0x30, 0x00,
+                    bytesPerLine & 0xff,
+                    (bytesPerLine >> 8) & 0xff,
+                    0x01, 0x00,
+                    ...line
+                ]);
 
-                showModal('Loading...', 'Loading invoice data...');
+                await printerCharacteristic.writeValue(cmd);
 
-                // Trigger Livewire to prepare data
-                @this.call('prepareInvoicePrint', invoiceId).then(() => {
-                    // Wait for invoice data to be ready
-                    setTimeout(() => {
-                        if (invoiceData) {
-                            printInvoiceCanvas();
-                        }
-                    }, 500);
-                });
-
-            } catch (error) {
-                showModal('Error', 'Failed to connect: ' + error.message, true);
-            }
-        }
-
-        /* ---------- PRINT ---------- */
-        async function printInvoiceCanvas() {
-            try {
-                showModal('Printing...', 'Generating receipt image...');
-
-                const canvas = generateInvoiceCanvas();
-                const ctx = canvas.getContext('2d');
-                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-
-                const width = canvas.width;
-                const height = canvas.height;
-                const bytesPerLine = Math.ceil(width / 8);
-
-                showModal('Printing...', 'Sending data to printer...');
-
-                await printerCharacteristic.writeValue(new Uint8Array([0x1B, 0x40]));
-
-                for (let y = 0; y < height; y++) {
-                    let line = [];
-                    for (let x = 0; x < width; x += 8) {
-                        let byte = 0;
-                        for (let bit = 0; bit < 8; bit++) {
-                            const px = x + bit;
-                            if (px < width) {
-                                const i = (y * width + px) * 4;
-                                const avg = (imageData.data[i] + imageData.data[i + 1] + imageData.data[i + 2]) / 3;
-                                if (avg < 128) byte |= (1 << (7 - bit));
-                            }
-                        }
-                        line.push(byte);
-                    }
-
-                    const cmd = new Uint8Array([
-                        0x1D, 0x76, 0x30, 0x00,
-                        bytesPerLine & 0xff,
-                        (bytesPerLine >> 8) & 0xff,
-                        0x01, 0x00,
-                        ...line
-                    ]);
-
-                    await printerCharacteristic.writeValue(cmd);
-
-                    if (y % 50 === 0) {
-                        showModal('Printing...', `Progress: ${Math.round(y / height * 100)}%`);
-                    }
+                if (y % 50 === 0) {
+                    showModal('Printing...', `Progress: ${Math.round(y / height * 100)}%`);
+                    await new Promise(r => setTimeout(r, 5));
                 }
-
-                await printerCharacteristic.writeValue(new Uint8Array([0x1B, 0x64, 0x05]));
-                await printerCharacteristic.writeValue(new Uint8Array([0x1D, 0x56, 0x41, 0x00]));
-
-                showModal('Success!', 'Invoice printed successfully!', false);
-                setTimeout(hideModal, 2000);
-
-            } catch (error) {
-                showModal('Error', 'Printing failed: ' + error.message, true);
             }
+
+            // Reset line spacing
+            await printerCharacteristic.writeValue(new Uint8Array([0x1B, 0x32]));
+            await new Promise(r => setTimeout(r, 200));
+
+            // Feed paper
+            await printerCharacteristic.writeValue(new Uint8Array([0x1B, 0x64, 0x05]));
+            await new Promise(r => setTimeout(r, 300));
+
+            // Cut paper
+            await printerCharacteristic.writeValue(new Uint8Array([0x1D, 0x56, 0x41, 0x00]));
+
+            showModal('Success!', 'Invoice printed successfully!', false);
+            setTimeout(hideModal, 2000);
+
+        } catch (error) {
+            showModal('Error', 'Printing failed: ' + error.message, true);
         }
-    </script>
-</div>
+    }
+</script>
+@endpush

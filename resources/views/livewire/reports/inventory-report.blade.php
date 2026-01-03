@@ -1,0 +1,73 @@
+<div>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            {{ __('Inventory Report') }}
+        </h2>
+    </x-slot>
+
+    <div class="py-12">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6 text-gray-900">
+                    <div class="mb-4">
+                        <h3 class="font-semibold text-lg mb-2">{{ __('Filters') }}</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <x-input-label for="filterDate" :value="__('Input Date Less Than or Equal To')" />
+                                <x-text-input wire:model.live="filterDate" id="filterDate" class="block mt-1 w-full" type="date" />
+                            </div>
+                            <div>
+                                <x-input-label for="filterQuantity" :value="__('Left Quantity')" />
+                                <div class="flex mt-1">
+                                    <select wire:model.live="filterQuantityOperator" class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm mr-2">
+                                        <option value=">">{{__('>')}}</option>
+                                        <option value=">=">{{__('>=')}}</option>
+                                        <option value="<">{{__('<')}}</option>
+                                        <option value="<=">{{__('<=')}}</option>
+                                        <option value="=">{{__('=')}}</option>
+                                    </select>
+                                    <x-text-input wire:model.live="filterQuantity" id="filterQuantity" class="block w-full" type="number" step="1" />
+                                </div>
+                            </div>
+                            <div class="flex items-end">
+                                <x-secondary-button wire:click="resetFilters">
+                                    {{ __('Reset Filters') }}
+                                </x-secondary-button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="table-auto w-full">
+                            <thead>
+                                <tr>
+                                    <th class="px-4 py-2">{{ __('ID') }}</th>
+                                    <th class="px-4 py-2">{{ __('Name') }}</th>
+                                    <th class="px-4 py-2">{{ __('Code') }}</th>
+                                    <th class="px-4 py-2">{{ __('Input Date') }}</th>
+                                    <th class="px-4 py-2">{{ __('Quantity') }}</th>
+                                    <th class="px-4 py-2">{{ __('Left Stock') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($items as $item)
+                                    <tr>
+                                        <td class="border px-4 py-2">{{ $item->id }}</td>
+                                        <td class="border px-4 py-2">{{ $item->name }}</td>
+                                        <td class="border px-4 py-2">{{ $item->code }}</td>
+                                        <td class="border px-4 py-2">{{ $item->input_date->format('Y-m-d') }}</td>
+                                        <td class="border px-4 py-2">{{ $item->quantity }}</td>
+                                        <td class="border px-4 py-2">{{ $item->left_stock }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-4">
+                        {{ $items->links() }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

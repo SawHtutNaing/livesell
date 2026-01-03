@@ -18,7 +18,7 @@ class InvoiceList extends Component
     #[On('printInvoice')]
     public function prepareInvoicePrint($invoiceId)
     {
-        $invoice = Invoice::with(['seller', 'items.product'])->findOrFail($invoiceId);
+        $invoice = Invoice::with(['seller', 'items'])->findOrFail($invoiceId);
 
         $invoiceData = [
             'invoice_number' => $invoice->invoice_number,
@@ -28,18 +28,20 @@ class InvoiceList extends Component
             'seller' => $invoice->seller->name,
             'date' => $invoice->created_at->format('M d, Y H:i A'),
             'items' => $invoice->items->map(function ($item) {
+
                 return [
-                    'name' => $item->product->name,
+                    'name' => $item->item->name,
                     'qty' => $item->quantity,
-                    'price' => $item->unit_price,
-                    'total' => $item->quantity * $item->unit_price,
+                    'price' => $item->item->each_price,
+                    'total' => $item->quantity * $item->item->each_price,
                 ];
             })->toArray(),
-            'subtotal' => $invoice->sub_total,
-            'discount' => $invoice->discount_amount ?? 0,
+            'subtotal' => $invoice->total_price,
+            'discount' => $invoice->discount ?? 0,
             'tax' => $invoice->tax_amount ?? 0,
             'total' => $invoice->net_total,
         ];
+
 
         $this->dispatch('invoice-data-ready', $invoiceData);
     }

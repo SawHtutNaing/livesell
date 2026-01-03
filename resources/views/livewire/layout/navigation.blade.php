@@ -42,6 +42,24 @@ new class extends Component
                      <x-nav-link :href="route('invoices.list')" :active="request()->routeIs('invoices.list')" wire:navigate>
                         {{ __('Invoices') }}
                     </x-nav-link>
+                  <x-nav-link :href="route('expense-groups.list')" :active="request()->routeIs('expense-groups.list')" wire:navigate>
+                        {{ __('Expenses') }}
+                    </x-nav-link>
+
+
+                    <x-nav-link :href="route('reports.inventory')" :active="request()->routeIs('reports.inventory')" wire:navigate>
+                        {{ __('Reports Inventory') }}
+                    </x-nav-link>
+
+                    <x-nav-link :href="route('reports.top-sell')" :active="request()->routeIs('reports.top-sell')" wire:navigate>
+                        {{ __('Reports Top Sell') }}
+                    </x-nav-link>
+
+                    <x-nav-link :href="route('reports.profit-loss')" :active="request()->routeIs('reports.profit-loss')" wire:navigate>
+                        {{ __('Report Profit Loss') }}
+                    </x-nav-link>
+
+
                 </div>
             </div>
 
@@ -102,6 +120,12 @@ new class extends Component
              <x-responsive-nav-link :href="route('invoices.list')" :active="request()->routeIs('invoices.list')" wire:navigate>
                 {{ __('Invoices') }}
             </x-responsive-nav-link>
+
+               <x-responsive-nav-link :href="route('invoices.list')" :active="request()->routeIs('invoices.list')" wire:navigate>
+                {{ __('Expenses') }}
+            </x-responsive-nav-link>
+
+
         </div>
 
         <!-- Responsive Settings Options -->

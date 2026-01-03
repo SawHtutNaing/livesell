@@ -29,10 +29,15 @@
                                     <x-text-input wire:model.live="filterQuantity" id="filterQuantity" class="block w-full" type="number" step="1" />
                                 </div>
                             </div>
-                            <div class="flex items-end">
+                            <div>
+                                <x-input-label for="search" :value="__('Search Name/Code')" />
+                                <x-text-input wire:model.live.debounce.300ms="search" id="search" class="block mt-1 w-full" type="text" placeholder="Search by name or code..." />
+                            </div>
+                            <div class="flex items-end space-x-2">
                                 <x-secondary-button wire:click="resetFilters">
                                     {{ __('Reset Filters') }}
                                 </x-secondary-button>
+                                <button wire:click="export" class="rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600">Export to Excel</button>
                             </div>
                         </div>
                     </div>

@@ -6,6 +6,8 @@ use App\Models\InvoiceItem;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Carbon\Carbon;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\TopSellReportExport;
 
 class TopSellReport extends Component
 {
@@ -14,11 +16,13 @@ class TopSellReport extends Component
     public $startDate;
     public $endDate;
     public $limit = 10;
+    public string $search = '';
 
     protected $queryString = [
         'startDate' => ['except' => ''],
         'endDate' => ['except' => ''],
         'limit' => ['except' => 10],
+        'search' => ['except' => ''],
     ];
 
     public function mount()
@@ -33,12 +37,18 @@ class TopSellReport extends Component
             ->selectRaw('item_id, sum(quantity) as total_quantity_sold')
             ->when($this->startDate, function ($query) {
                 $query->whereHas('invoice', function ($subQuery) {
-                    $subQuery->whereDate('received_date', '>=', $this->startDate);
+                    $subQuery->whereDate('created_at', '>=', $this->startDate);
                 });
             })
             ->when($this->endDate, function ($query) {
                 $query->whereHas('invoice', function ($subQuery) {
-                    $subQuery->whereDate('received_date', '<=', $this->endDate);
+                    $subQuery->whereDate('created_at', '<=', $this->endDate);
+                });
+            })
+            ->when($this->search, function ($query) {
+                $query->whereHas('item', function ($subQuery) {
+                    $subQuery->where('name', 'like', "%{$this->search}%")
+                             ->orWhere('code', 'like', "%{$this->search}%");
                 });
             })
             ->groupBy('item_id')
@@ -58,5 +68,10 @@ class TopSellReport extends Component
         $this->endDate = Carbon::now()->endOfMonth()->format('Y-m-d');
         $this->limit = 10;
         $this->resetPage();
+    }
+
+    public function export()
+    {
+        return Excel::download(new TopSellReportExport($this->startDate, $this->endDate, $this->limit, $this->search), 'top_sell_report.xlsx');
     }
 }

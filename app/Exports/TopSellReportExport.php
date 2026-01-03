@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Exports;
+
+use App\Models\InvoiceItem;
+use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+
+class TopSellReportExport implements FromCollection, WithHeadings
+{
+    protected $startDate;
+    protected $endDate;
+    protected $limit;
+    protected $search;
+
+    public function __construct($startDate, $endDate, $limit, $search)
+    {
+        $this->startDate = $startDate;
+        $this->endDate = $endDate;
+        $this->limit = $limit;
+        $this->search = $search;
+    }
+
+    /**
+    * @return \Illuminate\Support\Collection
+    */
+    public function collection()
+    {
+        return InvoiceItem::query()
+            ->selectRaw('item_id, sum(quantity) as total_quantity_sold')
+            ->when($this->startDate, function ($query) {
+                $query->whereHas('invoice', function ($subQuery) {
+                    $subQuery->whereDate('created_at', '>=', $this->startDate);
+                });
+            })
+            ->when($this->endDate, function ($query) {
+                $query->whereHas('invoice', function ($subQuery) {
+                    $subQuery->whereDate('created_at', '<=', $this->endDate);
+                });
+            })
+            ->when($this->search, function ($query) {
+                $query->whereHas('item', function ($subQuery) {
+                    $subQuery->where('name', 'like', "%{$this->search}%")
+                             ->orWhere('code', 'like', "%{$this->search}%");
+                });
+            })
+            ->groupBy('item_id')
+            ->orderByDesc('total_quantity_sold')
+            ->with('item')
+            ->limit($this->limit)
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'Item ID' => $item->item->id,
+                    'Item Name' => $item->item->name,
+                    'Total Quantity Sold' => $item->total_quantity_sold,
+                ];
+            });
+    }
+
+    /**
+     * @return array
+     */
+    public function headings(): array
+    {
+        return [
+            'Item ID',
+            'Item Name',
+            'Total Quantity Sold',
+        ];
+    }
+}

@@ -6,6 +6,8 @@ use App\Models\Item;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Carbon\Carbon;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\InventoryReportExport;
 
 class InventoryReport extends Component
 {
@@ -14,11 +16,13 @@ class InventoryReport extends Component
     public $filterDate;
     public $filterQuantity;
     public $filterQuantityOperator = '>'; // Default to greater than
+    public string $search = '';
 
     protected $queryString = [
         'filterDate' => ['except' => ''],
         'filterQuantity' => ['except' => ''],
         'filterQuantityOperator' => ['except' => '>'],
+        'search' => ['except' => ''],
     ];
 
     public function mount()
@@ -34,8 +38,16 @@ class InventoryReport extends Component
     public function render()
     {
         $items = Item::query()
-            ->where('left_stock', $this->filterQuantityOperator, $this->filterQuantity)
-            ->whereDate('input_date', '<=', $this->filterDate)
+            ->where(function ($query) {
+                $query->where('left_stock', $this->filterQuantityOperator, $this->filterQuantity)
+                      ->whereDate('input_date', '<=', $this->filterDate);
+                if (!empty($this->search)) {
+                    $query->where(function ($q) {
+                        $q->where('name', 'like', "%{$this->search}%")
+                          ->orWhere('code', 'like', "%{$this->search}%");
+                    });
+                }
+            })
             ->paginate(10);
 
         return view('livewire.reports.inventory-report', [
@@ -49,5 +61,10 @@ class InventoryReport extends Component
         $this->filterQuantity = 0;
         $this->filterQuantityOperator = '>';
         $this->resetPage();
+    }
+
+    public function export()
+    {
+        return Excel::download(new InventoryReportExport($this->filterDate, $this->filterQuantity, $this->filterQuantityOperator, $this->search), 'inventory_report.xlsx');
     }
 }

@@ -7,6 +7,8 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\InvoicesExport;
 
 #[Layout('layouts.app')]
 class InvoiceList extends Component
@@ -14,6 +16,8 @@ class InvoiceList extends Component
     use WithPagination;
 
     public string $search = '';
+    public string $startDate = '';
+    public string $endDate = '';
 
     #[On('printInvoice')]
     public function prepareInvoicePrint($invoiceId)
@@ -49,13 +53,23 @@ class InvoiceList extends Component
     public function render()
     {
         $invoices = Invoice::with('seller')
-            ->where('invoice_number', 'like', "%{$this->search}%")
-            ->orWhere('buyer_name', 'like', "%{$this->search}%")
+            ->where(function ($query) {
+                $query->where('invoice_number', 'like', "%{$this->search}%")
+                      ->orWhere('buyer_name', 'like', "%{$this->search}%");
+            })
+            ->when($this->startDate && $this->endDate, function ($query) {
+                $query->whereBetween('created_at', [$this->startDate, $this->endDate]);
+            })
             ->latest()
             ->paginate(10);
 
         return view('livewire.invoice-list', [
             'invoices' => $invoices
         ]);
+    }
+
+    public function export()
+    {
+        return Excel::download(new InvoicesExport($this->search, $this->startDate, $this->endDate), 'invoices.xlsx');
     }
 }

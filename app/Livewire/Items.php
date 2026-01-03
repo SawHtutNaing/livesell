@@ -8,6 +8,8 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\ItemsExport;
 
 #[Layout('layouts.app')]
 class Items extends Component
@@ -16,6 +18,8 @@ class Items extends Component
 
     public ?Item $editing = null;
     public string $search = '';
+    public string $startDate = '';
+    public string $endDate = '';
 
     // Form fields
     #[Validate('required|string|max:255')]
@@ -49,8 +53,13 @@ class Items extends Component
     public function render()
     {
         $items = Item::with('unit')
-            ->where('name', 'like', "%{$this->search}%")
-            ->orWhere('code', 'like', "%{$this->search}%")
+            ->where(function ($query) {
+                $query->where('name', 'like', "%{$this->search}%")
+                      ->orWhere('code', 'like', "%{$this->search}%");
+            })
+            ->when($this->startDate && $this->endDate, function ($query) {
+                $query->whereBetween('input_date', [$this->startDate, $this->endDate]);
+            })
             ->latest()
             ->paginate(10);
 
@@ -68,6 +77,12 @@ class Items extends Component
             $this->total_cost_price = (int)$this->quantity * (float)$this->each_price;
         }
     }
+
+    public function export()
+    {
+        return Excel::download(new ItemsExport($this->search, $this->startDate, $this->endDate), 'items.xlsx');
+    }
+
     
     private function getValidationRules(): array
     {

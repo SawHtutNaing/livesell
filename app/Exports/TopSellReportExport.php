@@ -24,39 +24,40 @@ class TopSellReportExport implements FromCollection, WithHeadings
     /**
     * @return \Illuminate\Support\Collection
     */
-    public function collection()
-    {
-        return InvoiceItem::query()
-            ->selectRaw('item_id, sum(quantity) as total_quantity_sold')
-            ->when($this->startDate, function ($query) {
-                $query->whereHas('invoice', function ($subQuery) {
-                    $subQuery->whereDate('created_at', '>=', $this->startDate);
+        public function collection()
+        {
+            return InvoiceItem::query()
+                ->join('units', 'invoice_items.unit_id', '=', 'units.id')
+                ->selectRaw('invoice_items.item_id, sum(invoice_items.quantity * units.count) as total_quantity_sold')
+                ->when($this->startDate, function ($query) {
+                    $query->whereHas('invoice', function ($subQuery) {
+                        $subQuery->whereDate('created_at', '>=', $this->startDate);
+                    });
+                })
+                ->when($this->endDate, function ($query) {
+                    $query->whereHas('invoice', function ($subQuery) {
+                        $subQuery->whereDate('created_at', '<=', $this->endDate);
+                    });
+                })
+                ->when($this->search, function ($query) {
+                    $query->whereHas('item', function ($subQuery) {
+                        $subQuery->where('name', 'like', "%{$this->search}%")
+                                 ->orWhere('code', 'like', "%{$this->search}%");
+                    });
+                })
+                ->groupBy('invoice_items.item_id')
+                ->orderByDesc('total_quantity_sold')
+                ->with('item')
+                ->limit($this->limit)
+                ->get()
+                ->map(function ($item) {
+                    return [
+                        'Item ID' => $item->item->id,
+                        'Item Name' => $item->item->name,
+                        'Total Quantity Sold' => $item->total_quantity_sold,
+                    ];
                 });
-            })
-            ->when($this->endDate, function ($query) {
-                $query->whereHas('invoice', function ($subQuery) {
-                    $subQuery->whereDate('created_at', '<=', $this->endDate);
-                });
-            })
-            ->when($this->search, function ($query) {
-                $query->whereHas('item', function ($subQuery) {
-                    $subQuery->where('name', 'like', "%{$this->search}%")
-                             ->orWhere('code', 'like', "%{$this->search}%");
-                });
-            })
-            ->groupBy('item_id')
-            ->orderByDesc('total_quantity_sold')
-            ->with('item')
-            ->limit($this->limit)
-            ->get()
-            ->map(function ($item) {
-                return [
-                    'Item ID' => $item->item->id,
-                    'Item Name' => $item->item->name,
-                    'Total Quantity Sold' => $item->total_quantity_sold,
-                ];
-            });
-    }
+        }
 
     /**
      * @return array

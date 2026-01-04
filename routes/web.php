@@ -24,6 +24,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('invoices', \App\Livewire\InvoiceList::class)->name('invoices.list');
     Route::get('invoices/create', \App\Livewire\InvoiceCreate::class)->name('invoices.create');
     Route::get('invoices/return', \App\Livewire\InvoiceReturn::class)->name('invoices.return');
+    Route::get('invoices/{invoice}/edit', \App\Livewire\InvoiceEdit::class)->name('invoices.edit');
 
     // Expense Group Routes
     Route::get('expense-groups', \App\Livewire\ExpenseGroups\ExpenseGroupList::class)->name('expense-groups.list');

@@ -34,7 +34,8 @@ class TopSellReport extends Component
     public function render()
     {
         $topSellingItems = InvoiceItem::query()
-            ->selectRaw('item_id, sum(quantity) as total_quantity_sold')
+            ->join('units', 'invoice_items.unit_id', '=', 'units.id')
+            ->selectRaw('invoice_items.item_id, sum(invoice_items.quantity * units.count) as total_quantity_sold')
             ->when($this->startDate, function ($query) {
                 $query->whereHas('invoice', function ($subQuery) {
                     $subQuery->whereDate('created_at', '>=', $this->startDate);
@@ -51,7 +52,7 @@ class TopSellReport extends Component
                              ->orWhere('code', 'like', "%{$this->search}%");
                 });
             })
-            ->groupBy('item_id')
+            ->groupBy('invoice_items.item_id')
             ->orderByDesc('total_quantity_sold')
             ->with('item') // Eager load the item relationship
             ->limit($this->limit)

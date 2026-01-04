@@ -68,6 +68,26 @@ class InvoiceList extends Component
         ]);
     }
 
+    public function delete(Invoice $invoice): void
+    {
+        // Restore item quantities to stock
+        foreach ($invoice->items as $invoiceItem) {
+            $item = Item::find($invoiceItem->item_id);
+            if ($item) {
+                $item->increment('left_stock', $invoiceItem->quantity);
+            }
+        }
+
+        $invoice->items()->delete(); // Delete associated invoice items
+        $invoice->delete();
+        session()->flash('success', 'Invoice deleted successfully.');
+    }
+
+    public function edit(Invoice $invoice)
+    {
+        return redirect()->route('invoices.edit', $invoice);
+    }
+
     public function export()
     {
         return Excel::download(new InvoicesExport($this->search, $this->startDate, $this->endDate), 'invoices.xlsx');

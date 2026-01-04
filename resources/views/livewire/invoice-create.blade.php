@@ -56,13 +56,20 @@
                                 <tbody class="divide-y divide-gray-200 bg-white">
                                     @foreach ($invoiceItems as $index => $item)
                                         <tr wire:key="item-{{ $index }}">
-                                            <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                                <select wire:model.live="invoiceItems.{{ $index }}.item_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                                                    <option value="">Select Item</option>
-                                                    @foreach($allItems as $stockItem)
-                                                        <option value="{{ $stockItem->id }}">{{ $stockItem->name }} ({{ $stockItem->code }})</option>
-                                                    @endforeach
-                                                </select>
+                                                <div class="relative">
+                                                    <input type="text" wire:model.live.debounce.300ms="invoiceItems.{{ $index }}.search" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" placeholder="Search by name or code">
+                                                    @if(!empty($item['searchResults']))
+                                                        <div class="absolute z-10 mt-1 w-full bg-white shadow-lg rounded-md border border-gray-200">
+                                                            <ul class="py-1">
+                                                                @foreach($item['searchResults'] as $result)
+                                                                    <li wire:click="$set('invoiceItems.{{ $index }}.item_id', {{ $result['id'] }})" class="px-4 py-2 text-sm text-gray-700 hover:bg-indigo-600 hover:text-white cursor-pointer">
+                                                                        {{ $result['name'] }} ({{ $result['code'] }})
+                                                                    </li>
+                                                                @endforeach
+                                                            </ul>
+                                                        </div>
+                                                    @endif
+                                                </div>
                                                 @error('invoiceItems.'.$index.'.item_id') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
                                             </td>
                                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
@@ -72,7 +79,9 @@
                                                 <input type="number" wire:model.live="invoiceItems.{{ $index }}.quantity" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 sm:text-sm" min="1" max="{{ $item['stock'] }}">
                                                  @error('invoiceItems.'.$index.'.quantity') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
                                             </td>
-                                            <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($item['price'], 2) }}</td>
+                                            <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                                <input type="number" step="0.01" wire:model.live="invoiceItems.{{ $index }}.price" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 sm:text-sm">
+                                            </td>
                                             <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($item['total'], 2) }}</td>
                                             <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                                 <button type="button" wire:click="removeItem({{ $index }})" class="text-red-600 hover:text-red-900">&times; Remove</button>

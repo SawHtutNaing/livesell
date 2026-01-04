@@ -11,6 +11,7 @@ class InvoiceItem extends Model
     'item_id',
     'quantity',
     'unit_id',
+    'each_price',
 ];
 
 

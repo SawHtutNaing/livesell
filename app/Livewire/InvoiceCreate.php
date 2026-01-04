@@ -23,7 +23,6 @@ class InvoiceCreate extends Component
 
     // Invoice items
     public array $invoiceItems = [];
-    public $allItems = [];
 
     // Totals
     public float $total_price = 0;
@@ -32,7 +31,6 @@ class InvoiceCreate extends Component
     public function mount()
     {
         $this->invoice_number = 'INV-' . time();
-        $this->allItems = Item::where('left_stock', '>', 0)->get();
         $this->addItem();
     }
 
@@ -52,6 +50,8 @@ class InvoiceCreate extends Component
             'price' => 0,
             'total' => 0,
             'stock' => 0,
+            'search' => '',
+            'searchResults' => [],
         ];
     }
 
@@ -69,6 +69,15 @@ class InvoiceCreate extends Component
 
         $itemData = &$this->invoiceItems[$index];
 
+        if ($field === 'search' && strlen($itemData['search']) > 1) {
+            $itemData['searchResults'] = Item::where('name', 'like', '%' . $itemData['search'] . '%')
+                ->orWhere('code', 'like', '%' . $itemData['search'] . '%')
+                ->where('left_stock', '>', 0)
+                ->limit(5)
+                ->get()
+                ->toArray();
+        }
+
         if ($field === 'item_id' && $itemData['item_id']) {
             $item = Item::with('unit')->find($itemData['item_id']);
             if ($item) {
@@ -76,6 +85,8 @@ class InvoiceCreate extends Component
                 $itemData['unit_name'] = $item->unit->name;
                 $itemData['price'] = $item->sell_price;
                 $itemData['stock'] = $item->left_stock;
+                $itemData['search'] = $item->name;
+                $itemData['searchResults'] = [];
             }
         }
         
@@ -131,6 +142,7 @@ class InvoiceCreate extends Component
                     'item_id' => $formItem['item_id'],
                     'quantity' => $formItem['quantity'],
                     'unit_id' => $formItem['unit_id'],
+                    'each_price' => $formItem['price'],
                 ]);
 
                 // Decrease stock

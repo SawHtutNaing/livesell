@@ -21,6 +21,8 @@ class Invoice extends Model
         'total_price',
         'discount',
         'net_total',
+        'delivery_id',
+        'delivery_cost',
     ];
 
     protected $casts = [
@@ -28,6 +30,11 @@ class Invoice extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
+
+    public function delivery()
+    {
+        return $this->belongsTo(Delivery::class);
+    }
 
 
 public function seller(){

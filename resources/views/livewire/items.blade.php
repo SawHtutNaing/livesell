@@ -6,8 +6,7 @@
                 <p class="mt-2 text-sm text-gray-700">Manage all stock items in your inventory.</p>
             </div>
         </div>
-
-        @if (session()->has('success'))
+   @if (session()->has('success'))
             <div class="mt-4 rounded-md bg-green-50 p-4">
                 <div class="flex">
                     <div class="flex-shrink-0">
@@ -22,6 +21,7 @@
             </div>
         @endif
 
+        @can('manage-items')
         <div class="mt-8 bg-white p-6 rounded-lg shadow-md">
             <h2 class="text-lg font-medium leading-6 text-gray-900">{{ $editing ? 'Edit Item' : 'Create Item' }}</h2>
             <form wire:submit.prevent="save" class="mt-6 space-y-6">
@@ -71,7 +71,7 @@
                         <label for="total_cost_price" class="block text-sm font-medium leading-6 text-gray-900">Total Cost</label>
                         <input type="text" readonly id="total_cost_price" value="{{ number_format($total_cost_price, 2) }}" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-500 bg-gray-100 shadow-sm ring-1 ring-inset ring-gray-300 sm:text-sm">
                     </div>
-                    
+
                     <div class="sm:col-span-3">
                         <label for="sell_price" class="block text-sm font-medium leading-6 text-gray-900">Sell Price</label>
                         <input type="number" step="0.01" wire:model.live="sell_price" id="sell_price" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
@@ -89,6 +89,7 @@
                 </div>
             </form>
         </div>
+        @endcan
 
 
         <div class="mt-8 flow-root">
@@ -96,7 +97,9 @@
                 <input type="text" wire:model.live.debounce.300ms="search" placeholder="Search by name or code..." class="block w-full sm:w-1/3 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                 <input type="date" wire:model.live="startDate" class="block w-full sm:w-1/3 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" title="Start Date">
                 <input type="date" wire:model.live="endDate" class="block w-full sm:w-1/3 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" title="End Date">
+                @can('manage-items')
                 <button wire:click="export" class="rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600">Export to Excel</button>
+                @endcan
             </div>
             <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
                 <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
@@ -110,7 +113,9 @@
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Cost Price</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Sell Price</th>
                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+                                        @can('manage-items')
                                         <span class="sr-only">Edit</span>
+                                        @endcan
                                     </th>
                                 </tr>
                             </thead>
@@ -123,12 +128,14 @@
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($item->total_cost_price, 2) }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($item->sell_price, 2) }}</td>
                                         <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                                            @can('manage-items')
                                             <button wire:click="edit({{ $item->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
                                             <button wire:click="delete({{ $item->id }})" wire:confirm="Are you sure you want to delete this item?" class="ml-4 text-red-600 hover:text-red-900">Delete</button>
+                                            @endcan
                                         </td>
                                     </tr>
                                 @empty
-                                    <tr>
+                                 <tr>
                                         <td colspan="6" class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-center">
                                             No items found.
                                         </td>

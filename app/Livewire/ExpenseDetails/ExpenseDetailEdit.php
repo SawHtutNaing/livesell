@@ -4,6 +4,12 @@ namespace App\Livewire\ExpenseDetails;
 
 use App\Models\ExpenseDetail;
 use Livewire\Component;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Authorize;
+
+#[Authorize('manage-expenses')]
+#[Layout('layouts.app')]
+
 
 class ExpenseDetailEdit extends Component
 {

@@ -63,7 +63,7 @@
                                 <p class="text-sm text-gray-600">အရေအတွက်: {{ $item['qty'] }}</p>
                             </div>
                             <p class="font-bold text-indigo-600">
-                                {{ number_format($item['price'] * $item['qty']) }} ကျပ်
+                                {{ number_format($item['price'] * $item['qty']) }} {{ $settings->currency ?? 'ကျပ်' }}
                             </p>
                         </div>
                         @endforeach
@@ -72,17 +72,17 @@
                     <div class="border-t pt-4 space-y-2">
                         <div class="flex justify-between text-gray-700">
                             <span>စုစုပေါင်း:</span>
-                            <span>{{ number_format($this->subtotal) }} ကျပ်</span>
+                            <span>{{ number_format($this->subtotal) }} {{ $settings->currency ?? 'ကျပ်' }}</span>
                         </div>
                         @if($printSettings['taxRate'] > 0)
                         <div class="flex justify-between text-gray-700">
                             <span>အခွန် ({{ $printSettings['taxRate'] * 100 }}%):</span>
-                            <span>{{ number_format($this->tax) }} ကျပ်</span>
+                            <span>{{ number_format($this->tax) }} {{ $settings->currency ?? 'ကျပ်' }}</span>
                         </div>
                         @endif
                         <div class="flex justify-between text-xl font-bold text-gray-900">
                             <span>ပေးရန်:</span>
-                            <span>{{ number_format($this->total) }} ကျပ်</span>
+                            <span>{{ number_format($this->total) }} {{ $settings->currency ?? 'ကျပ်' }}</span>
                         </div>
                     </div>
                 </div>

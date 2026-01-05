@@ -34,6 +34,23 @@
                         <label for="buyer_address" class="block text-sm font-medium leading-6 text-gray-900">Buyer Address</label>
                         <textarea wire:model.live="buyer_address" id="buyer_address" rows="2" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300"></textarea>
                     </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="delivery_id" class="block text-sm font-medium leading-6 text-gray-900">Delivery Service</label>
+                        <select wire:model.live="delivery_id" id="delivery_id" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                            <option value="">Select Delivery (Optional)</option>
+                            @foreach($deliveries as $delivery)
+                                <option value="{{ $delivery->id }}">{{ $delivery->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('delivery_id') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="delivery_cost" class="block text-sm font-medium leading-6 text-gray-900">Delivery Cost</label>
+                        <input type="number" step="0.01" wire:model.live="delivery_cost" id="delivery_cost" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300">
+                        @error('delivery_cost') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                    </div>
                 </div>
             </div>
 

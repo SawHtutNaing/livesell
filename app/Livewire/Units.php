@@ -6,8 +6,10 @@ use App\Models\Unit;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Authorize;
 use Livewire\Attributes\Validate;
 
+#[Authorize('manage-units')]
 #[Layout('layouts.app')]
 class Units extends Component
 {

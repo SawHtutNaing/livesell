@@ -22,7 +22,7 @@
             </div>
         @endif
 
-
+        @can('manage-units')
         <div class="mt-8 bg-white p-6 rounded-lg shadow-md">
             <h2 class="text-lg font-medium leading-6 text-gray-900">{{ $editing ? 'Edit Unit' : 'Create Unit' }}</h2>
             <form wire:submit.prevent="save" class="mt-6 space-y-6">
@@ -54,6 +54,7 @@
                 </div>
             </form>
         </div>
+        @endcan
 
 
         <div class="mt-8 flow-root">
@@ -67,7 +68,9 @@
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Count</th>
 
                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+                                        @can('manage-units')
                                         <span class="sr-only">Edit</span>
+                                        @endcan
                                     </th>
                                 </tr>
                             </thead>
@@ -78,8 +81,10 @@
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $unit->count }}</td>
                                         
                                         <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                                            @can('manage-units')
                                             <button wire:click="edit({{ $unit->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
                                             <button wire:click="delete({{ $unit->id }})" wire:confirm="Are you sure you want to delete this unit?" class="ml-4 text-red-600 hover:text-red-900">Delete</button>
+                                            @endcan
                                         </td>
                                     </tr>
                                 @empty

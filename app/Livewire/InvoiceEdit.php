@@ -5,13 +5,16 @@ namespace App\Livewire;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Item;
+use App\Models\Delivery; // Import Delivery model
 use Livewire\Component;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Authorize;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Validate;
 use Illuminate\Validation\Rule;
 use Carbon\Carbon;
 
+#[Authorize('manage-invoices')]
 #[Layout('layouts.app')]
 class InvoiceEdit extends Component
 {
@@ -31,6 +34,12 @@ class InvoiceEdit extends Component
 
     #[Validate('nullable|string|max:255')]
     public string $remark = '';
+    
+    // Delivery fields
+    #[Validate('nullable|exists:deliveries,id')]
+    public ?int $delivery_id = null;
+    #[Validate('nullable|numeric|min:0')]
+    public ?float $delivery_cost = null;
 
     public string $invoice_type; // 'sell' or 'return'
     public array $invoiceItems = [];
@@ -51,6 +60,8 @@ class InvoiceEdit extends Component
         $this->remark = $invoice->remark ?? '';
         $this->invoice_type = $invoice->invoice_type;
         $this->discount = $invoice->discount;
+        $this->delivery_id = $invoice->delivery_id;
+        $this->delivery_cost = $invoice->delivery_cost;
 
         foreach ($invoice->items as $item) {
             $this->invoiceItems[] = [
@@ -107,6 +118,12 @@ class InvoiceEdit extends Component
             }
         }
     }
+    
+    public function updatedDeliveryCost()
+    {
+        $this->calculateTotals();
+    }
+
 
     public function removeItem($index)
     {
@@ -123,7 +140,7 @@ class InvoiceEdit extends Component
             $this->total_price += $item['subtotal'];
         }
 
-        $this->net_total = $this->total_price - $this->discount;
+        $this->net_total = $this->total_price - $this->discount + (float)$this->delivery_cost;
         if ($this->net_total < 0) {
             $this->net_total = 0;
         }
@@ -137,6 +154,8 @@ class InvoiceEdit extends Component
             'buyer_address' => 'nullable|string|max:255',
             'received_date' => 'required|date',
             'remark' => 'nullable|string|max:255',
+            'delivery_id' => 'nullable|exists:deliveries,id',
+            'delivery_cost' => 'nullable|numeric|min:0',
             'invoiceItems' => 'required|array|min:1',
             'invoiceItems.*.item_id' => 'required|exists:items,id',
             'invoiceItems.*.quantity' => 'required|integer|min:1',
@@ -170,6 +189,8 @@ class InvoiceEdit extends Component
                 'total_price' => $this->total_price,
                 'discount' => $this->discount,
                 'net_total' => $this->net_total,
+                'delivery_id' => $this->delivery_id,
+                'delivery_cost' => $this->delivery_cost,
             ]);
 
             $newItemIds = [];
@@ -214,6 +235,9 @@ class InvoiceEdit extends Component
 
     public function render()
     {
-        return view('livewire.invoice-edit');
+        $deliveries = Delivery::all(); // Fetch deliveries
+        return view('livewire.invoice-edit', [
+            'deliveries' => $deliveries,
+        ]);
     }
 }

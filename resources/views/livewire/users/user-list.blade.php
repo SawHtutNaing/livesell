@@ -6,7 +6,9 @@
                 <p class="mt-2 text-sm text-gray-700">A list of all the users in your account including their name, and email.</p>
             </div>
             <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
+                @can('manage-users')
                 <a href="{{ route('users.create') }}" class="block rounded-md bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Add user</a>
+                @endcan
             </div>
         </div>
 
@@ -39,7 +41,9 @@
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Email</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Role</th>
                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+                                        @can('manage-users')
                                         <span class="sr-only">Edit</span>
+                                        @endcan
                                     </th>
                                 </tr>
                             </thead>
@@ -50,8 +54,10 @@
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $user->email }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $user->role->name }}</td>
                                         <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                                            @can('manage-users')
                                             <a href="{{ route('users.edit', $user) }}" class="text-indigo-600 hover:text-indigo-900">Edit</a>
                                             <button wire:click="delete({{ $user->id }})" wire:confirm="Are you sure you want to delete this user?" class="ml-4 text-red-600 hover:text-red-900">Delete</button>
+                                            @endcan
                                         </td>
                                     </tr>
                                 @empty

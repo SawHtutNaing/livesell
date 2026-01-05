@@ -5,8 +5,12 @@ namespace App\Livewire\Reports;
 use App\Models\ExpenseDetail;
 use App\Models\Invoice;
 use Livewire\Component;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Authorize;
 use Carbon\Carbon;
 
+#[Authorize('view-reports')]
+#[Layout('layouts.app')]
 class ProfitLossReport extends Component
 {
     public $startDate;

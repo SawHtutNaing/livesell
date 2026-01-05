@@ -5,10 +5,14 @@ namespace App\Livewire\Reports;
 use App\Models\Item;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Authorize;
 use Carbon\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\InventoryReportExport;
 
+#[Authorize('view-reports')]
+#[Layout('layouts.app')]
 class InventoryReport extends Component
 {
     use WithPagination;

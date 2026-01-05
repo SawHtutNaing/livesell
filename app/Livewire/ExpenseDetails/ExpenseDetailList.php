@@ -5,9 +5,13 @@ namespace App\Livewire\ExpenseDetails;
 use App\Models\ExpenseGroup;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Authorize;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ExpenseDetailsExport;
 
+#[Authorize('manage-expenses')]
+#[Layout('layouts.app')]
 class ExpenseDetailList extends Component
 {
     use WithPagination;

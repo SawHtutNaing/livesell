@@ -6,12 +6,14 @@
                 <p class="mt-2 text-sm text-gray-700">A list of all the invoices.</p>
             </div>
             <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
+                @can('manage-invoices')
                 <a href="{{ route('invoices.create') }}" class="inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                     Create Sell Invoice
                 </a>
                 <a href="{{ route('invoices.return') }}" class="inline-flex items-center rounded-md bg-yellow-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-yellow-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600 ml-2">
                     Create Return Invoice
                 </a>
+                @endcan
             </div>
         </div>
 
@@ -35,7 +37,9 @@
                 <input type="text" wire:model.live.debounce.300ms="search" placeholder="Search by invoice number or buyer..." class="block w-full sm:w-1/3 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                 <input type="date" wire:model.live="startDate" class="block w-full sm:w-1/3 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" title="Start Date">
                 <input type="date" wire:model.live="endDate" class="block w-full sm:w-1/3 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" title="End Date">
+                @can('manage-invoices')
                 <button wire:click="export" class="rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600">Export to Excel</button>
+                @endcan
             </div>
             <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
                 <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
@@ -46,10 +50,14 @@
                                     <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Invoice #</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Type</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Buyer</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Delivery Service</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Delivery Cost</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Total</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Seller</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Date</th>
+                                    @can('manage-invoices')
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Actions</th>
+                                    @endcan
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-200 bg-white">
@@ -62,9 +70,12 @@
                                             </span>
                                         </td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $invoice->buyer_name }}</td>
-                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($invoice->net_total, 2) }} ကျပ်</td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $invoice->delivery->name ?? 'N/A' }}</td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($invoice->delivery_cost, 2) }}</td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($invoice->net_total, 2) }} {{ $settings->currency ?? 'ကျပ်' }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $invoice->seller->name }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $invoice->created_at->format('M d, Y') }}</td>
+                                        @can('manage-invoices')
                                         <td class="px-3 py-4 text-sm">
                                             <button
                                                 onclick="connectAndPrint({{ $invoice->id }})"
@@ -86,10 +97,11 @@
                                             <a href="{{ route('invoices.edit', $invoice->id) }}" class="inline-flex items-center rounded-md bg-yellow-600 px-2 py-1 text-white text-xs hover:bg-yellow-700 mr-2">Edit</a>
                                             <button wire:click="delete({{ $invoice->id }})" wire:confirm="Are you sure you want to delete this invoice?" class="inline-flex items-center rounded-md bg-red-600 px-2 py-1 text-white text-xs hover:bg-red-700">Delete</button>
                                         </td>
+                                        @endcan
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="7" class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-center">
+                                        <td colspan="9" class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-center">
                                             No invoices found.
                                         </td>
                                     </tr>
@@ -249,7 +261,7 @@
             ctx.fillText(`${item.name} x${item.qty}`, 20, y);
             y += 18;
             ctx.textAlign = 'right';
-            ctx.fillText(item.total?.toLocaleString() + ' ကျပ်', width - 20, y);
+            ctx.fillText(item.total?.toLocaleString() + ' ' + (invoiceData.currency ?? 'ကျပ်'), width - 20, y);
             y += 22;
         });
 
@@ -267,14 +279,14 @@
         ctx.textAlign = 'left';
         ctx.fillText('Subtotal / စုစုပေါင်း:', 20, y);
         ctx.textAlign = 'right';
-        ctx.fillText(invoiceData.subtotal + ' ကျပ်', width - 20, y);
+        ctx.fillText(invoiceData.subtotal + ' ' + (invoiceData.currency ?? 'ကျပ်'), width - 20, y);
         y += 20;
 
         if (invoiceData.discount > 0) {
             ctx.textAlign = 'left';
             ctx.fillText('Discount / လျှော့စျေး:', 20, y);
             ctx.textAlign = 'right';
-            ctx.fillText('-' + invoiceData.discount + ' ကျပ်', width - 20, y);
+            ctx.fillText('-' + invoiceData.discount + ' ' + (invoiceData.currency ?? 'ကျပ်'), width - 20, y);
             y += 20;
         }
 
@@ -282,7 +294,7 @@
             ctx.textAlign = 'left';
             ctx.fillText('Tax / အခွန်:', 20, y);
             ctx.textAlign = 'right';
-            ctx.fillText(invoiceData.tax?.toLocaleString() + ' ကျပ်', width - 20, y);
+            ctx.fillText(invoiceData.tax?.toLocaleString() + ' ' + (invoiceData.currency ?? 'ကျပ်'), width - 20, y);
             y += 20;
         }
 
@@ -299,7 +311,7 @@
         ctx.textAlign = 'left';
         ctx.fillText('Total / ပေးရန်:', 20, y);
         ctx.textAlign = 'right';
-        ctx.fillText(invoiceData.total?.toLocaleString() + ' ကျပ်', width - 20, y);
+        ctx.fillText(invoiceData.total?.toLocaleString() + ' ' + (invoiceData.currency ?? 'ကျပ်'), width - 20, y);
         y += 35;
 
         // Footer

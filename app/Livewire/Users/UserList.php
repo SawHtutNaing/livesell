@@ -6,7 +6,9 @@ use App\Models\User;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Authorize;
 
+#[Authorize('manage-users')]
 #[Layout('layouts.app')]
 class UserList extends Component
 {

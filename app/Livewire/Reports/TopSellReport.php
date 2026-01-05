@@ -5,10 +5,14 @@ namespace App\Livewire\Reports;
 use App\Models\InvoiceItem;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Authorize;
 use Carbon\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\TopSellReportExport;
 
+#[Authorize('view-reports')]
+#[Layout('layouts.app')]
 class TopSellReport extends Component
 {
     use WithPagination;

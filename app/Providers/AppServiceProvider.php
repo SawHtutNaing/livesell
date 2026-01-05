@@ -3,6 +3,13 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Gate;
+use App\Models\User;
+use App\Models\Role;
+use App\Models\Invoice;
+use App\Observers\InvoiceObserver;
+use Illuminate\Support\Facades\View; // Add this line
+use App\Models\Setting; // Add this line
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +26,46 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Share settings with all views
+        $settings = Setting::firstOrCreate([]);
+        View::share('settings', $settings);
+
+        Invoice::observe(InvoiceObserver::class); // Add this line
+
+        Gate::define('manage-users', function (User $user) {
+            return $user->role->name === 'admin';
+        });
+
+        Gate::define('manage-invoices', function (User $user) {
+            return $user->role->name === 'admin' || $user->role->name === 'staff';
+        });
+
+        Gate::define('manage-items', function (User $user) {
+            return $user->role->name === 'admin' || $user->role->name === 'supervisor';
+        });
+
+        Gate::define('manage-units', function (User $user) {
+            return $user->role->name === 'admin' || $user->role->name === 'supervisor';
+        });
+
+        Gate::define('manage-deliveries', function (User $user) {
+            return $user->role->name === 'admin';
+        });
+
+        Gate::define('manage-settings', function (User $user) {
+            return $user->role->name === 'admin';
+        });
+
+        Gate::define('view-logs', function (User $user) {
+            return $user->role->name === 'admin' || $user->role->name === 'supervisor';
+        });
+
+        Gate::define('manage-expenses', function (User $user) {
+            return $user->role->name === 'admin';
+        });
+
+        Gate::define('view-reports', function (User $user) {
+            return $user->role->name === 'admin';
+        });
     }
 }

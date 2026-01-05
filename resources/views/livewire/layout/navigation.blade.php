@@ -50,10 +50,14 @@ new class extends Component
     <!-- Logo -->
     <div class="h-16 flex items-center justify-center border-b px-4">
         <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center justify-center w-full">
-            <x-application-logo
-                class="h-9 w-auto fill-current text-gray-800 transition-all duration-300"
-                x-show="$store.sidebar.open"
-            />
+            @if ($settings->logo)
+                <img src="{{ Storage::url($settings->logo) }}" alt="{{ $settings->shop_name_title_one ?? 'Cloud POS' }}" class="h-9 w-auto object-contain transition-all duration-300" x-show="$store.sidebar.open" />
+            @else
+                <x-application-logo
+                    class="h-9 w-auto fill-current text-gray-800 transition-all duration-300"
+                    x-show="$store.sidebar.open"
+                />
+            @endif
             <svg
                 class="h-8 w-auto text-gray-800 transition-all duration-300"
                 x-show="!$store.sidebar.open"
@@ -78,7 +82,7 @@ new class extends Component
         </x-nav-link>
     <br/>
 
-
+        @can('manage-units')
         <x-nav-link :href="route('units')" :active="request()->routeIs('units')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
@@ -88,9 +92,9 @@ new class extends Component
             <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Units</span>
         </x-nav-link>
     <br/>
+        @endcan
 
-
-
+        @can('manage-items')
         <x-nav-link :href="route('items')" :active="request()->routeIs('items')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
@@ -100,8 +104,9 @@ new class extends Component
             <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Items</span>
         </x-nav-link>
     <br/>
+        @endcan
 
-
+        @can('manage-invoices')
         <x-nav-link :href="route('invoices.list')" :active="request()->routeIs('invoices.list')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -113,7 +118,9 @@ new class extends Component
             <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Invoices</span>
         </x-nav-link>
     <br/>
+        @endcan
 
+        @can('manage-expenses')
         <x-nav-link :href="route('expense-groups.list')" :active="request()->routeIs('expense-groups.list')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="12" y1="1" x2="12" y2="23"></line>
@@ -122,7 +129,9 @@ new class extends Component
             <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Expenses</span>
         </x-nav-link>
     <br/>
+        @endcan
 
+        @can('view-reports')
         <x-nav-link :href="route('reports.inventory')" :active="request()->routeIs('reports.inventory')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M9 11l3 3L22 4"></path>
@@ -148,7 +157,9 @@ new class extends Component
             <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Profit & Loss</span>
         </x-nav-link>
     <br/>
+        @endcan
 
+        @can('manage-users')
         <x-nav-link :href="route('users.index')" :active="request()->routeIs('users.index')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -159,7 +170,45 @@ new class extends Component
             <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Users</span>
         </x-nav-link>
     <br/>
-    </nav>
+        @endcan
+
+        @can('manage-settings')
+        <x-nav-link :href="route('settings')" :active="request()->routeIs('settings')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0-.33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Settings</span>
+        </x-nav-link>
+    <br/>
+        @endcan
+
+        @can('manage-deliveries')
+        <x-nav-link :href="route('deliveries.index')" :active="request()->routeIs('deliveries.index')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="1" y="3" width="15" height="13"></rect>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Deliveries</span>
+        </x-nav-link>
+    <br/>
+        @endcan
+
+        @can('view-logs')
+        <x-nav-link :href="route('invoice-logs')" :active="request()->routeIs('invoice-logs')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Invoice Logs</span>
+        </x-nav-link>
+    <br/>
+        @endcan
 
     <!-- User Section at Bottom -->
     <div class="absolute bottom-0 left-0 right-0 border-t border-gray-200 bg-white">

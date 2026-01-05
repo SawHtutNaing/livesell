@@ -4,6 +4,11 @@ namespace App\Livewire\ExpenseGroups;
 
 use App\Models\ExpenseGroup;
 use Livewire\Component;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Authorize;
+
+#[Authorize('manage-expenses')]
+#[Layout('layouts.app')]
 
 class ExpenseGroupCreate extends Component
 {

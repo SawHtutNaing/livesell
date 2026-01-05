@@ -5,11 +5,15 @@ namespace App\Livewire;
 use App\Models\Item;
 use App\Models\Unit;
 use App\Models\Invoice;
+use App\Models\Delivery; // Import Delivery model
 use Livewire\Component;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Authorize;
+use Livewire\Attributes\Validate; // Import Validate attribute
 
+#[Authorize('manage-invoices')]
 #[Layout('layouts.app')]
 class InvoiceCreate extends Component
 {
@@ -20,6 +24,12 @@ class InvoiceCreate extends Component
     public string $buyer_address = '';
     public float $discount = 0;
     public string $remark = '';
+    
+    // Delivery fields
+    #[Validate('nullable|exists:deliveries,id')]
+    public ?int $delivery_id = null;
+    #[Validate('nullable|numeric|min:0')]
+    public ?float $delivery_cost = null;
 
     // Invoice items
     public array $invoiceItems = [];
@@ -37,7 +47,10 @@ class InvoiceCreate extends Component
     public function render()
     {
         $this->calculateTotals();
-        return view('livewire.invoice-create');
+        $deliveries = Delivery::all(); // Fetch deliveries
+        return view('livewire.invoice-create', [
+            'deliveries' => $deliveries,
+        ]);
     }
 
     public function addItem()
@@ -94,11 +107,10 @@ class InvoiceCreate extends Component
         $this->calculateTotals();
     }
 
-
     public function calculateTotals()
     {
         $this->total_price = array_sum(array_column($this->invoiceItems, 'total'));
-        $this->net_total = $this->total_price - (float)$this->discount;
+        $this->net_total = $this->total_price - (float)$this->discount + (float)$this->delivery_cost;
     }
 
     public function save()
@@ -108,6 +120,8 @@ class InvoiceCreate extends Component
             'buyer_phone' => 'required|string|max:20',
             'buyer_address' => 'nullable|string',
             'discount' => 'required|numeric|min:0',
+            'delivery_id' => 'nullable|exists:deliveries,id',
+            'delivery_cost' => 'nullable|numeric|min:0',
             'invoiceItems' => 'required|array|min:1',
             'invoiceItems.*.item_id' => 'required|exists:items,id',
             'invoiceItems.*.quantity' => 'required|integer|min:1',
@@ -122,7 +136,6 @@ class InvoiceCreate extends Component
             }
         }
 
-
         DB::transaction(function () {
             $invoice = Invoice::create([
                 'invoice_number' => $this->invoice_number,
@@ -135,6 +148,8 @@ class InvoiceCreate extends Component
                 'discount' => $this->discount,
                 'net_total' => $this->net_total,
                 'remark' => $this->remark,
+                'delivery_id' => $this->delivery_id,
+                'delivery_cost' => $this->delivery_cost,
             ]);
 
             foreach ($this->invoiceItems as $formItem) {

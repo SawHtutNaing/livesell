@@ -6,10 +6,14 @@ use App\Models\Invoice;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Authorize;
 use Livewire\Attributes\On;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\InvoicesExport;
+use App\Models\Item;
+use App\Models\Setting; // Add this line
 
+#[Authorize('manage-invoices')]
 #[Layout('layouts.app')]
 class InvoiceList extends Component
 {
@@ -22,7 +26,8 @@ class InvoiceList extends Component
     #[On('printInvoice')]
     public function prepareInvoicePrint($invoiceId)
     {
-        $invoice = Invoice::with(['seller', 'items'])->findOrFail($invoiceId);
+        $invoice = Invoice::with(['seller', 'items.item', 'delivery'])->findOrFail($invoiceId); // Eager load delivery
+        $settings = Setting::firstOrCreate([]); // Retrieve settings
 
         $invoiceData = [
             'invoice_number' => $invoice->invoice_number,
@@ -36,8 +41,8 @@ class InvoiceList extends Component
                 return [
                     'name' => $item->item->name,
                     'qty' => $item->quantity,
-                    'price' => $item->item->each_price,
-                    'total' => $item->quantity * $item->item->each_price,
+                    'price' => $item->each_price, // Use invoice item's each_price
+                    'total' => $item->quantity * $item->each_price,
                 ];
             })->toArray(),
             'subtotal' => $invoice->total_price,
@@ -45,6 +50,9 @@ class InvoiceList extends Component
             'tax' => $invoice->tax_amount ?? 0,
             'total' => $invoice->net_total,
             'remark' => $invoice->remark ?? '',
+            'currency' => $settings->currency ?? 'MMK', // Add currency to invoiceData
+            'delivery_name' => $invoice->delivery->name ?? null, // Add delivery name
+            'delivery_cost' => $invoice->delivery_cost ?? 0, // Add delivery cost
         ];
 
 
@@ -53,7 +61,7 @@ class InvoiceList extends Component
 
     public function render()
     {
-        $invoices = Invoice::with('seller')
+        $invoices = Invoice::with('seller', 'delivery') // Eager load delivery
             ->where(function ($query) {
                 $query->where('invoice_number', 'like', "%{$this->search}%")
                       ->orWhere('buyer_name', 'like', "%{$this->search}%");

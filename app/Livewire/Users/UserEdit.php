@@ -6,9 +6,11 @@ use App\Models\Role;
 use App\Models\User;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Authorize;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
+#[Authorize('manage-users')]
 #[Layout('layouts.app')]
 class UserEdit extends Component
 {

@@ -10,6 +10,7 @@ use App\Models\Invoice;
 use App\Observers\InvoiceObserver;
 use Illuminate\Support\Facades\View; // Add this line
 use App\Models\Setting; // Add this line
+use Illuminate\Support\Facades\Schema;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,8 +28,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Share settings with all views
+    if (Schema::hasTable('settings')) {
         $settings = Setting::firstOrCreate([]);
         View::share('settings', $settings);
+    }
 
         Invoice::observe(InvoiceObserver::class); // Add this line
 

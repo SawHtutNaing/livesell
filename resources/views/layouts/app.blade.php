@@ -17,21 +17,86 @@
     {{-- ✅ Allow pushed styles --}}
     @stack('styles')
 </head>
-<body class="font-sans antialiased">
-    <div class="min-h-screen bg-gray-100">
+<body class="font-sans antialiased bg-gray-100">
+    <div
+        x-data="{ sidebarOpen: window.innerWidth >= 768 }"
+        x-init="
+            Alpine.store('sidebar', { open: window.innerWidth >= 768 });
+            window.addEventListener('resize', () => {
+                if (window.innerWidth >= 768) {
+                    Alpine.store('sidebar', { open: true });
+                }
+            });
+        "
+        class="min-h-screen"
+    >
+        <!-- Sidebar Navigation -->
         <livewire:layout.navigation />
 
-        @if (isset($header))
-            <header class="bg-white shadow">
-                <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                    {{ $header }}
+        <!-- Main Content -->
+        <div
+            class="transition-all duration-300 ease-in-out min-h-screen"
+            :class="{
+                'ml-64': $store.sidebar.open && window.innerWidth >= 768,
+                'ml-20': !$store.sidebar.open && window.innerWidth >= 768,
+                'ml-0': window.innerWidth < 768
+            }"
+        >
+            <!-- Top Header Bar -->
+            <header class="h-16 bg-white border-b flex items-center justify-between px-4 md:px-6 sticky top-0 z-30">
+                <!-- Hamburger Button -->
+                <button
+                    @click="$store.sidebar.open = !$store.sidebar.open"
+                    class="text-gray-600 focus:outline-none inline-flex items-center justify-center p-2 rounded-md hover:text-gray-900 hover:bg-gray-100 transition duration-150 ease-in-out"
+                >
+                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+                        <path
+                            :class="{'hidden': $store.sidebar.open, 'inline-flex': !$store.sidebar.open }"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16"
+                        />
+                        <path
+                            :class="{'hidden': !$store.sidebar.open, 'inline-flex': $store.sidebar.open }"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12"
+                        />
+                    </svg>
+                </button>
+
+                <!-- Logo (visible on mobile when sidebar is closed) -->
+                <div class="md:hidden" x-show="!$store.sidebar.open">
+                    <a href="{{ route('dashboard') }}" wire:navigate>
+                        <x-application-logo class="h-8 w-auto fill-current text-gray-800" />
+                    </a>
+                </div>
+
+                <!-- Spacer -->
+                <div class="flex-grow"></div>
+
+                <!-- Optional: Add quick actions, notifications, etc. here -->
+                <div class="flex items-center space-x-4">
+                    <!-- You can add additional header items here -->
                 </div>
             </header>
-        @endif
 
-        <main>
-            {{ $slot }}
-        </main>
+            <!-- Page Header (Optional) -->
+            @if (isset($header))
+                <div class="bg-white shadow">
+                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                        {{ $header }}
+                    </div>
+                </div>
+            @endif
+
+            <!-- Main Content Area -->
+            <main class="p-4 md:p-6">
+                {{ $slot }}
+            </main>
+        </div>
     </div>
 
     {{-- ✅ Livewire scripts --}}

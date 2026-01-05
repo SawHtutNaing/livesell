@@ -44,6 +44,7 @@ class InvoiceList extends Component
             'discount' => $invoice->discount ?? 0,
             'tax' => $invoice->tax_amount ?? 0,
             'total' => $invoice->net_total,
+            'remark' => $invoice->remark ?? '',
         ];
 
 

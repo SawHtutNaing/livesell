@@ -47,8 +47,8 @@
                                     <tr>
                                         <th scope="col" class="w-1/2 py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Item</th>
                                         <th scope="col" class="w-1/6 px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Stock</th>
-                                        <th scope="col" class="w-1/6 px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Qty</th>
-                                        <th scope="col" class="w-1/6 px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Price</th>
+                                        <th scope="col" class="w-1/6 px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Each Price</th>
+                                        <th scope="col" class="w-1/6 px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Total Price</th>
                                         <th scope="col" class="w-1/6 px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Total</th>
                                         <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6"></th>
                                     </tr>

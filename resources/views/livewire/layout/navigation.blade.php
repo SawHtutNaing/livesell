@@ -16,137 +16,183 @@ new class extends Component
     }
 }; ?>
 
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}" wire:navigate>
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                    </a>
-                </div>
+<!-- Overlay (mobile only) -->
+<div x-data="{}" x-init="
+    if (!$store.sidebar) {
+        Alpine.store('sidebar', {
+            open: window.innerWidth >= 768
+        });
+    }
+">
+    <div
+    x-show="$store.sidebar.open && window.innerWidth < 768"
+    @click="$store.sidebar.open = false"
+    class="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"
+    style="display: none;"
+    x-transition:enter="transition-opacity ease-linear duration-300"
+    x-transition:enter-start="opacity-0"
+    x-transition:enter-end="opacity-100"
+    x-transition:leave="transition-opacity ease-linear duration-300"
+    x-transition:leave-start="opacity-100"
+    x-transition:leave-end="opacity-0"
+></div>
 
-                <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('units')" :active="request()->routeIs('units')" wire:navigate>
-                        {{ __('Units') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('items')" :active="request()->routeIs('items')" wire:navigate>
-                        {{ __('Items') }}
-                    </x-nav-link>
-                     <x-nav-link :href="route('invoices.list')" :active="request()->routeIs('invoices.list')" wire:navigate>
-                        {{ __('Invoices') }}
-                    </x-nav-link>
-                  <x-nav-link :href="route('expense-groups.list')" :active="request()->routeIs('expense-groups.list')" wire:navigate>
-                        {{ __('Expenses') }}
-                    </x-nav-link>
+<!-- Sidebar -->
+<aside
+    class="fixed top-0 left-0 z-50 h-screen bg-white border-r border-gray-200 transition-all duration-300 ease-in-out"
+    :class="{
+        'w-64': $store.sidebar.open,
+        'w-20': !$store.sidebar.open && window.innerWidth >= 768,
+        '-translate-x-full md:translate-x-0': !$store.sidebar.open && window.innerWidth < 768,
+        'translate-x-0': $store.sidebar.open
+    }"
+>
+    <!-- Logo -->
+    <div class="h-16 flex items-center justify-center border-b px-4">
+        <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center justify-center w-full">
+            <x-application-logo
+                class="h-9 w-auto fill-current text-gray-800 transition-all duration-300"
+                x-show="$store.sidebar.open"
+            />
+            <svg
+                class="h-8 w-auto text-gray-800 transition-all duration-300"
+                x-show="!$store.sidebar.open"
+                style="display: none;"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+            >
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </a>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="mt-4 px-3 space-y-1 overflow-y-auto pb-4" style="max-height: calc(100vh - 5rem);">
+        <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Dashboard</span>
+        </x-nav-link>
+    <br/>
 
 
-                    <x-nav-link :href="route('reports.inventory')" :active="request()->routeIs('reports.inventory')" wire:navigate>
-                        {{ __('Reports Inventory') }}
-                    </x-nav-link>
-
-                    <x-nav-link :href="route('reports.top-sell')" :active="request()->routeIs('reports.top-sell')" wire:navigate>
-                        {{ __('Reports Top Sell') }}
-                    </x-nav-link>
-
-                    <x-nav-link :href="route('reports.profit-loss')" :active="request()->routeIs('reports.profit-loss')" wire:navigate>
-                        {{ __('Report Profit Loss') }}
-                    </x-nav-link>
+        <x-nav-link :href="route('units')" :active="request()->routeIs('units')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <path d="M3 9h18"></path>
+                <path d="M9 21V9"></path>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Units</span>
+        </x-nav-link>
+    <br/>
 
 
-                </div>
-            </div>
 
-            <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <div x-data="{{ json_encode(['name' => auth()->user()->name]) }}" x-text="name" x-on:profile-updated.window="name = $event.detail.name"></div>
+        <x-nav-link :href="route('items')" :active="request()->routeIs('items')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Items</span>
+        </x-nav-link>
+    <br/>
 
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                        </button>
-                    </x-slot>
 
-                    <x-slot name="content">
-                        <x-dropdown-link :href="route('profile')" wire:navigate>
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
+        <x-nav-link :href="route('invoices.list')" :active="request()->routeIs('invoices.list')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Invoices</span>
+        </x-nav-link>
+    <br/>
 
-                        <!-- Authentication -->
-                        <button wire:click="logout" class="w-full text-start">
-                            <x-dropdown-link>
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </button>
-                    </x-slot>
-                </x-dropdown>
-            </div>
+        <x-nav-link :href="route('expense-groups.list')" :active="request()->routeIs('expense-groups.list')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="1" x2="12" y2="23"></line>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Expenses</span>
+        </x-nav-link>
+    <br/>
 
-            <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        <x-nav-link :href="route('reports.inventory')" :active="request()->routeIs('reports.inventory')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Inventory Report</span>
+        </x-nav-link>
+    <br/>
+
+        <x-nav-link :href="route('reports.top-sell')" :active="request()->routeIs('reports.top-sell')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Top Sell Report</span>
+        </x-nav-link>
+    <br/>
+
+        <x-nav-link :href="route('reports.profit-loss')" :active="request()->routeIs('reports.profit-loss')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="1" x2="12" y2="23"></line>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Profit & Loss</span>
+        </x-nav-link>
+    <br/>
+    </nav>
+
+    <!-- User Section at Bottom -->
+    <div class="absolute bottom-0 left-0 right-0 border-t border-gray-200 bg-white">
+        <div class="p-3">
+            <div x-data="{ open: false }" @click.away="open = false" class="relative">
+                <button @click="open = !open" class="flex items-center w-full px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-md transition duration-150 ease-in-out">
+                    <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
                     </svg>
+                    <div x-show="$store.sidebar.open" class="flex items-center justify-between w-full">
+                        <span x-data="{{ json_encode(['name' => auth()->user()->name]) }}" x-text="name" x-on:profile-updated.window="name = $event.detail.name" class="truncate"></span>
+                        <svg class="ml-2 h-4 w-4 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
                 </button>
+
+                <!-- Dropdown Menu -->
+                <div x-show="open"
+                     x-transition:enter="transition ease-out duration-200"
+                     x-transition:enter-start="opacity-0 scale-95"
+                     x-transition:enter-end="opacity-100 scale-100"
+                     x-transition:leave="transition ease-in duration-75"
+                     x-transition:leave-start="opacity-100 scale-100"
+                     x-transition:leave-end="opacity-0 scale-95"
+                     class="absolute bottom-full left-0 mb-2 w-48 rounded-md shadow-lg z-50"
+                     style="display: none;"
+                     @click="open = false">
+                    <div class="rounded-md ring-1 ring-black ring-opacity-5 py-1 bg-white">
+                        <div class="px-4 py-2 text-xs text-gray-500 border-b">
+                            {{ auth()->user()->email }}
+                        </div>
+                        <a href="{{ route('profile') }}" wire:navigate class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            {{ __('Profile') }}
+                        </a>
+                        <button wire:click="logout" class="w-full text-left block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            {{ __('Log Out') }}
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
+</aside>
 
-    <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
-             <x-responsive-nav-link :href="route('units')" :active="request()->routeIs('units')" wire:navigate>
-                {{ __('Units') }}
-            </x-responsive-nav-link>
-             <x-responsive-nav-link :href="route('items')" :active="request()->routeIs('items')" wire:navigate>
-                {{ __('Items') }}
-            </x-responsive-nav-link>
-             <x-responsive-nav-link :href="route('invoices.list')" :active="request()->routeIs('invoices.list')" wire:navigate>
-                {{ __('Invoices') }}
-            </x-responsive-nav-link>
-
-               <x-responsive-nav-link :href="route('invoices.list')" :active="request()->routeIs('invoices.list')" wire:navigate>
-                {{ __('Expenses') }}
-            </x-responsive-nav-link>
-
-
-        </div>
-
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800" x-data="{{ json_encode(['name' => auth()->user()->name]) }}" x-text="name" x-on:profile-updated.window="name = $event.detail.name"></div>
-                <div class="font-medium text-sm text-gray-500">{{ auth()->user()->email }}</div>
-            </div>
-
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile')" wire:navigate>
-                    {{ __('Profile') }}
-                </x-responsive-nav-link>
-
-                <!-- Authentication -->
-                <button wire:click="logout" class="w-full text-start">
-                    <x-responsive-nav-link>
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
-                </button>
-            </div>
-        </div>
-    </div>
-</nav>
+</div>

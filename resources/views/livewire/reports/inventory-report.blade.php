@@ -61,8 +61,8 @@
                                         <td class="border px-4 py-2">{{ $item->name }}</td>
                                         <td class="border px-4 py-2">{{ $item->code }}</td>
                                         <td class="border px-4 py-2">{{ $item->input_date->format('Y-m-d') }}</td>
-                                        <td class="border px-4 py-2">{{ $item->quantity }}</td>
-                                        <td class="border px-4 py-2">{{ $item->left_stock }}</td>
+                                        <td class="border px-4 py-2">{{ $item->quantity }} / {{ $item->unit->name }}  </td>
+                                        <td class="border px-4 py-2">{{ $item->left_stock }} / {{ $item->unit->name }} </td>
                                     </tr>
                                 @endforeach
                             </tbody>

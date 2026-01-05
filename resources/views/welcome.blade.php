@@ -175,9 +175,8 @@
 
                 <!-- Nav Links -->
                 <div class="hidden md:flex items-center gap-8 animate-fade-in delay-200">
-                    <a href="#about" class="text-sm font-medium hover:text-red-600 transition-colors duration-300">About</a>
-                    <a href="#features" class="text-sm font-medium hover:text-red-600 transition-colors duration-300">Features</a>
-                    <a href="#contact" class="text-sm font-medium hover:text-red-600 transition-colors duration-300">Contact</a>
+                    <a href="{{ route('dashboard')}}" class="text-sm font-medium hover:text-red-600 transition-colors duration-300">Login</a>
+                    
                 </div>
 
                 <!-- Mobile Menu Button -->

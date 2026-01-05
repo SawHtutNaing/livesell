@@ -218,6 +218,9 @@
         ctx.fillText('Date / ရက်စွဲ: ' + invoiceData.date, 20, y);
         y += 25;
 
+          ctx.fillText('Remark / မှတ်ချက်: ' + invoiceData.remark, 20, y);
+        y += 25;
+
         // Items Header
         ctx.beginPath();
         ctx.moveTo(20, y);

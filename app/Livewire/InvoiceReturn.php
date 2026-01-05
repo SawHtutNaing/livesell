@@ -29,7 +29,7 @@ class InvoiceReturn extends Component
     // Totals
     public float $total_price = 0;
     public float $net_total = 0;
-    
+
     public function mount()
     {
         $this->invoice_number = 'RTN-' . time();
@@ -74,14 +74,14 @@ class InvoiceReturn extends Component
             ];
         }
     }
-    
+
     public function updatedReturnItems($value, $key)
     {
         $parts = explode('.', $key);
         $index = $parts[0];
-        
+
         $itemData = &$this->returnItems[$index];
-        
+
         // Ensure return quantity does not exceed original quantity
         if ((int)$itemData['return_quantity'] > (int)$itemData['original_quantity']) {
             $itemData['return_quantity'] = (int)$itemData['original_quantity'];
@@ -114,7 +114,7 @@ class InvoiceReturn extends Component
             'returnItems' => 'required|array|min:1',
             'returnItems.*.return_quantity' => 'required|integer|min:0',
         ]);
-        
+
         $itemsToReturn = array_filter($this->returnItems, fn($item) => $item['return_quantity'] > 0);
 
         if (empty($itemsToReturn)) {
@@ -143,6 +143,7 @@ class InvoiceReturn extends Component
             foreach ($itemsToReturn as $formItem) {
                 $returnInvoice->items()->create([
                     'item_id' => $formItem['item_id'],
+                    'each_price' => 0,
                     'quantity' => $formItem['return_quantity'],
                     'unit_id' => $formItem['unit_id'],
                 ]);

@@ -48,7 +48,7 @@ class ProfitLossReport extends Component
         foreach ($invoiceItems as $invoiceItem) {
             if ($invoiceItem->item) {
                 // Assuming 'each_price' in Item model is the cost price
-                $this->totalCogs += $invoiceItem->quantity * $invoiceItem->item->each_price;
+                $this->totalCogs += ($invoiceItem->quantity * $invoiceItem->item->each_price) - $invoiceItem->discount - $invoiceItem->lost_amount;
             }
         }
 

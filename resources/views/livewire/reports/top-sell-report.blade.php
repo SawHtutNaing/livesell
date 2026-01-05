@@ -41,7 +41,7 @@
                         <table class="table-auto w-full">
                             <thead>
                                 <tr>
-                                    <th class="px-4 py-2">{{ __('Item ID') }}</th>
+                                    <th class="px-4 py-2">{{ __('Item Code') }}</th>
                                     <th class="px-4 py-2">{{ __('Item Name') }}</th>
                                     <th class="px-4 py-2">{{ __('Total Quantity Sold') }}</th>
                                 </tr>
@@ -49,7 +49,7 @@
                             <tbody>
                                 @forelse ($topSellingItems as $item)
                                     <tr>
-                                        <td class="border px-4 py-2">{{ $item->item->id }}</td>
+                                        <td class="border px-4 py-2">{{ $item->item->code }}</td>
                                         <td class="border px-4 py-2">{{ $item->item->name }}</td>
                                         <td class="border px-4 py-2">{{ $item->total_quantity_sold }}</td>
                                     </tr>

@@ -148,6 +148,17 @@ new class extends Component
             <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Profit & Loss</span>
         </x-nav-link>
     <br/>
+
+        <x-nav-link :href="route('users.index')" :active="request()->routeIs('users.index')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Users</span>
+        </x-nav-link>
+    <br/>
     </nav>
 
     <!-- User Section at Bottom -->

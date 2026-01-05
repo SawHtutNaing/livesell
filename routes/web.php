@@ -40,6 +40,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('reports/inventory', \App\Livewire\Reports\InventoryReport::class)->name('reports.inventory');
     Route::get('reports/top-sell', \App\Livewire\Reports\TopSellReport::class)->name('reports.top-sell');
     Route::get('reports/profit-loss', \App\Livewire\Reports\ProfitLossReport::class)->name('reports.profit-loss');
+
+    // User Management
+    Route::get('users', \App\Livewire\Users\UserList::class)->name('users.index');
+    Route::get('users/create', \App\Livewire\Users\UserCreate::class)->name('users.create');
+    Route::get('users/{user}/edit', \App\Livewire\Users\UserEdit::class)->name('users.edit');
 });
 
 require __DIR__.'/auth.php';

@@ -13,6 +13,8 @@ Route::view('profile', 'profile')
     ->name('profile');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('database/download', [\App\Http\Controllers\DatabaseController::class, 'download'])
+        ->name('database.download');
     Route::get('units', \App\Livewire\Units::class)
         ->middleware('can:manage-units')
         ->name('units');

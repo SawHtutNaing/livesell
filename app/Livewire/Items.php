@@ -6,16 +6,19 @@ use App\Models\Item;
 use App\Models\Unit;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\WithFileUploads;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Authorize;
 use Livewire\Attributes\Validate;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ItemsExport;
+use Illuminate\Support\Facades\Storage;
 
 #[Layout('layouts.app')]
 class Items extends Component
 {
     use WithPagination;
+    use WithFileUploads;
 
     public ?Item $editing = null;
     public string $search = '';
@@ -46,6 +49,9 @@ class Items extends Component
     #[Validate('required|numeric|min:0')]
     public float $sell_price = 0;
 
+    #[Validate('nullable|image|max:1024')] // 1MB Max
+    public $image;
+
     public function mount()
     {
         $this->input_date = now()->format('Y-m-d');
@@ -56,7 +62,7 @@ class Items extends Component
         $items = Item::with('unit')
             ->where(function ($query) {
                 $query->where('name', 'like', "%{$this->search}%")
-                      ->orWhere('code', 'like', "%{$this->search}%");
+                    ->orWhere('code', 'like', "%{$this->search}%");
             })
             ->when($this->startDate && $this->endDate, function ($query) {
                 $query->whereBetween('input_date', [$this->startDate, $this->endDate]);
@@ -84,7 +90,7 @@ class Items extends Component
         return Excel::download(new ItemsExport($this->search, $this->startDate, $this->endDate), 'items.xlsx');
     }
 
-    
+
     private function getValidationRules(): array
     {
         $rules = [
@@ -95,10 +101,12 @@ class Items extends Component
             'unit_id' => 'required|exists:units,id',
             'each_price' => 'required|numeric|min:0',
             'sell_price' => 'required|numeric|min:0',
+            'image' => 'nullable|image|max:1024', // 1MB Max
         ];
 
         if ($this->editing) {
             $rules['code'] = 'required|string|max:50|unique:items,code,' . $this->editing->id;
+            $rules['image'] = 'nullable|image|max:1024'; // Allow updating image
         }
 
         return $rules;
@@ -120,7 +128,14 @@ class Items extends Component
             'sell_price' => $this->sell_price,
         ];
 
+        if ($this->image) {
+            $data['image'] = $this->image->store('items', 'public');
+        }
+
         if ($this->editing) {
+            if ($this->image && $this->editing->image) {
+                Storage::disk('public')->delete($this->editing->image);
+            }
             $this->editing->update($data);
 
             // Adjust stock based on quantity change
@@ -151,10 +166,14 @@ class Items extends Component
         $this->each_price = $item->each_price;
         $this->total_cost_price = $item->total_cost_price;
         $this->sell_price = $item->sell_price;
+        $this->image = null;
     }
 
     public function delete(Item $item): void
     {
+        if ($item->image) {
+            Storage::disk('public')->delete($item->image);
+        }
         $item->delete();
         session()->flash('success', 'Item deleted successfully.');
         $this->resetForm();

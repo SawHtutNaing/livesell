@@ -16,6 +16,7 @@ class Item extends Model
     'total_cost_price',
     'sell_price',
     'left_stock',
+    'image',
 ];
 protected $casts = [
     'input_date' => 'date'

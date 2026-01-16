@@ -45,4 +45,10 @@ public function items(){
     return $this->hasMany(InvoiceItem::class);
 
 }
+
+public function originalInvoice(){
+    return $this->belongsTo(Invoice::class, 'original_invoice_id' , 'id');
+
+
+}
 }

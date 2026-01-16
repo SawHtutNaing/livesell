@@ -3,10 +3,17 @@
         <div class="sm:flex sm:items-center">
             <div class="sm:flex-auto">
                 <h1 class="text-base font-semibold leading-6 text-gray-900">Items</h1>
-                <p class="mt-2 text-sm text-gray-700">Manage all stock items in your inventory.</p>
+                <p class="mt-2 text-sm text-gray-700">A list of all the items in your business.</p>
+            </div>
+             <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
+                <button wire:click="export" type="button"
+                    class="block rounded-md bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                    Export to Excel
+                </button>
             </div>
         </div>
-   @if (session()->has('success'))
+
+        @if (session()->has('success'))
             <div class="mt-4 rounded-md bg-green-50 p-4">
                 <div class="flex">
                     <div class="flex-shrink-0">
@@ -25,58 +32,96 @@
         <div class="mt-8 bg-white p-6 rounded-lg shadow-md">
             <h2 class="text-lg font-medium leading-6 text-gray-900">{{ $editing ? 'Edit Item' : 'Create Item' }}</h2>
             <form wire:submit.prevent="save" class="mt-6 space-y-6">
-                <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-12">
-                    <div class="sm:col-span-4">
+                <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
+                    <div class="sm:col-span-3">
                         <label for="name" class="block text-sm font-medium leading-6 text-gray-900">Item Name</label>
-                        <input type="text" wire:model.live="name" id="name" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                        @error('name') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                        <div class="mt-2">
+                            <input type="text" wire:model.live="name" id="name" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                            @error('name') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
+                        </div>
                     </div>
 
-                    <div class="sm:col-span-4">
-                        <label for="code" class="block text-sm font-medium leading-6 text-gray-900">Item Code</label>
-                        <input type="text" wire:model.live="code" id="code" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                        @error('code') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                    <div class="sm:col-span-3">
+                        <label for="code" class="block text-sm font-medium leading-6 text-gray-900">Code</label>
+                        <div class="mt-2">
+                            <input type="text" wire:model.live="code" id="code" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                            @error('code') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
+                        </div>
                     </div>
-
-                     <div class="sm:col-span-4">
+                    
+                    <div class="sm:col-span-3">
                         <label for="input_date" class="block text-sm font-medium leading-6 text-gray-900">Date</label>
-                        <input type="date" wire:model.live="input_date" id="input_date" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                        @error('input_date') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                        <div class="mt-2">
+                            <input type="date" wire:model.live="input_date" id="input_date" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                            @error('input_date') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
+                        </div>
                     </div>
 
                     <div class="sm:col-span-3">
                         <label for="quantity" class="block text-sm font-medium leading-6 text-gray-900">Quantity</label>
-                        <input type="number" wire:model.live="quantity" id="quantity" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                        @error('quantity') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                        <div class="mt-2">
+                            <input type="number" wire:model.live="quantity" id="quantity" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                            @error('quantity') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
+                        </div>
                     </div>
 
                     <div class="sm:col-span-3">
                         <label for="unit_id" class="block text-sm font-medium leading-6 text-gray-900">Unit</label>
-                        <select wire:model.live="unit_id" id="unit_id" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                            <option value="">Select Unit</option>
-                            @foreach($units as $unit)
-                                <option value="{{ $unit->id }}">{{ $unit->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('unit_id') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                        <div class="mt-2">
+                            <select wire:model.live="unit_id" id="unit_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                                <option value="">Select a unit</option>
+                                @foreach($units as $unit)
+                                    <option value="{{ $unit->id }}">{{ $unit->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('unit_id') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
+                        </div>
                     </div>
-
+                    
                     <div class="sm:col-span-3">
                         <label for="each_price" class="block text-sm font-medium leading-6 text-gray-900">Each Price</label>
-                        <input type="number" step="0.01" wire:model.live="each_price" id="each_price" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                        @error('each_price') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                        <div class="mt-2">
+                            <input type="number" step="0.01" wire:model.live="each_price" id="each_price" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                            @error('each_price') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
+                        </div>
                     </div>
 
-                    <div class="sm:col-span-3">
-                        <label for="total_cost_price" class="block text-sm font-medium leading-6 text-gray-900">Total Cost</label>
-                        <input type="text" readonly id="total_cost_price" value="{{ number_format($total_cost_price, 2) }}" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-500 bg-gray-100 shadow-sm ring-1 ring-inset ring-gray-300 sm:text-sm">
+                     <div class="sm:col-span-3">
+                        <label for="total_cost_price" class="block text-sm font-medium leading-6 text-gray-900">Total Cost Price</label>
+                        <div class="mt-2">
+                            <input type="number" step="0.01" wire:model.live="total_cost_price" id="total_cost_price" readonly class="block w-full rounded-md border-0 py-1.5 bg-gray-100 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                        </div>
                     </div>
 
                     <div class="sm:col-span-3">
                         <label for="sell_price" class="block text-sm font-medium leading-6 text-gray-900">Sell Price</label>
-                        <input type="number" step="0.01" wire:model.live="sell_price" id="sell_price" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                        @error('sell_price') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                        <div class="mt-2">
+                            <input type="number" step="0.01" wire:model.live="sell_price" id="sell_price" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                            @error('sell_price') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
+                        </div>
                     </div>
+                    
+                    <div class="sm:col-span-6">
+                        <label for="image" class="block text-sm font-medium leading-6 text-gray-900">Item Image</label>
+                        <div class="mt-2">
+                            <input type="file" wire:model="image" id="image" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 focus:outline-none">
+                            @error('image') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
+
+                            @if ($image)
+                                <div class="mt-4">
+                                    <span class="block text-sm font-medium leading-6 text-gray-900">Image Preview:</span>
+                                    <img src="{{ $image->temporaryUrl() }}" class="mt-2 h-20 w-20 object-cover rounded-lg">
+                                </div>
+                            @elseif($editing && $editing->image)
+                                 <div class="mt-4">
+                                    <span class="block text-sm font-medium leading-6 text-gray-900">Current Image:</span>
+                                    <img src="{{ asset('storage/' . $editing->image) }}" alt="{{ $editing->name }}" class="mt-2 h-20 w-20 object-cover rounded-lg">
+                                </div>
+                            @endif
+                             <div wire:loading wire:target="image">Uploading...</div>
+                        </div>
+                    </div>
+
                 </div>
 
                 <div class="flex items-center justify-end gap-x-6">
@@ -93,25 +138,22 @@
 
 
         <div class="mt-8 flow-root">
-             <div class="my-4 flex flex-col sm:flex-row gap-4">
-                <input type="text" wire:model.live.debounce.300ms="search" placeholder="Search by name or code..." class="block w-full sm:w-1/3 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                <input type="date" wire:model.live="startDate" class="block w-full sm:w-1/3 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" title="Start Date">
-                <input type="date" wire:model.live="endDate" class="block w-full sm:w-1/3 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" title="End Date">
-                @can('manage-items')
-                <button wire:click="export" class="rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600">Export to Excel</button>
-                @endcan
-            </div>
+             <div class="my-4">
+                 <input wire:model.live.debounce.300ms="search" type="search" placeholder="Search items..." class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+             </div>
             <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
                 <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
                     <div class="shadow-sm ring-1 ring-black ring-opacity-5 sm:rounded-lg">
                         <table class="min-w-full divide-y divide-gray-300">
                             <thead class="bg-gray-50">
                                 <tr>
+                                    <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Image</th>
                                     <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Name</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Code</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Date</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Quantity</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Stock</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Cost Price</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Unit</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Each Price</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Sell Price</th>
                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
                                         @can('manage-items')
@@ -123,12 +165,25 @@
                             <tbody class="divide-y divide-gray-200 bg-white">
                                 @forelse ($items as $item)
                                     <tr wire:key="{{ $item->id }}">
+                                        <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                                            @if ($item->image)
+                                                <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}" class="h-20 w-20 object-cover rounded-lg">
+                                            @else
+                                                <div class="h-20 w-20 rounded-lg bg-gray-200 flex items-center justify-center">
+                                                    <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l-1.586-1.586a2 2 0 00-2.828 0L6 14m6-6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                                    </svg>
+                                                </div>
+                                            @endif
+                                        </td>
                                         <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">{{ $item->name }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->code }}</td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->input_date->format('d/m/Y') }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->quantity }}</td>
-                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->left_stock }} {{ $item->unit->name }}</td>
-                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($item->total_cost_price, 2) }}</td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->unit->name }}</td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($item->each_price, 2) }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($item->sell_price, 2) }}</td>
+                                        
                                         <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                             @can('manage-items')
                                             <button wire:click="edit({{ $item->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
@@ -137,8 +192,8 @@
                                         </td>
                                     </tr>
                                 @empty
-                                 <tr>
-                                        <td colspan="6" class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-center">
+                                    <tr>
+                                        <td colspan="9" class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-center">
                                             No items found.
                                         </td>
                                     </tr>

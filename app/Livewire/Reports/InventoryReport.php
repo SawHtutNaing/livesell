@@ -43,7 +43,8 @@ class InventoryReport extends Component
     {
         $items = Item::query()
             ->where(function ($query) {
-                $query->where('left_stock', $this->filterQuantityOperator, $this->filterQuantity)
+                $query
+                ->where('left_stock', $this->filterQuantityOperator, $this->filterQuantity)
                       ->whereDate('input_date', '<=', $this->filterDate);
                 if (!empty($this->search)) {
                     $query->where(function ($q) {

@@ -46,7 +46,6 @@ class InvoiceCreate extends Component
 
     public function mount()
     {
-        $this->invoice_number = 'INV-' . time();
         $this->addItem();
     }
 
@@ -152,7 +151,6 @@ class InvoiceCreate extends Component
 
         DB::transaction(function () {
             $invoice = Invoice::create([
-                'invoice_number' => $this->invoice_number,
                 'invoice_type' => 'sell',
                 'buyer_name' => $this->buyer_name,
                 'buyer_phone' => $this->buyer_phone,
@@ -169,6 +167,10 @@ class InvoiceCreate extends Component
                 'transition_id' => $this->transition_id,
                 'township_id' => $this->township_id,
             ]);
+
+            // Generate invoice number based on invoice ID
+            $generatedInvoiceNumber = 'DD' . str_pad($invoice->id, 6, '0', STR_PAD_LEFT);
+            $invoice->update(['invoice_number' => $generatedInvoiceNumber]);
 
             foreach ($this->invoiceItems as $formItem) {
                 $invoice->items()->create([

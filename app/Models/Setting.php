@@ -16,5 +16,6 @@ class Setting extends Model
         'logo',
         'phone_number',
         'thank_you_text',
+        'this_month_target',
     ];
 }

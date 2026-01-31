@@ -48,7 +48,7 @@
                             @error('code') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                         </div>
                     </div>
-                    
+
                     <div class="sm:col-span-3">
                         <label for="input_date" class="block text-sm font-medium leading-6 text-gray-900">Date</label>
                         <div class="mt-2">
@@ -77,7 +77,7 @@
                             @error('unit_id') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                         </div>
                     </div>
-                    
+
                     <div class="sm:col-span-3">
                         <label for="each_price" class="block text-sm font-medium leading-6 text-gray-900">Each Price</label>
                         <div class="mt-2">
@@ -100,7 +100,7 @@
                             @error('sell_price') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                         </div>
                     </div>
-                    
+
                     <div class="sm:col-span-6">
                         <label for="image" class="block text-sm font-medium leading-6 text-gray-900">Item Image</label>
                         <div class="mt-2">
@@ -153,8 +153,12 @@
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Date</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Quantity</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Unit</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Total Quantity</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Left Stock</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Total Stock</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Each Price</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Sell Price</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Action</th>
                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
                                         @can('manage-items')
                                         <span class="sr-only">Edit</span>
@@ -181,9 +185,12 @@
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->input_date->format('d/m/Y') }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->quantity }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->unit->name }}</td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->unit->count * $item->quantity  }}</td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->left_stock }}</td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{  $item->unit->count * $item->left_stock }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($item->each_price, 2) }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($item->sell_price, 2) }}</td>
-                                        
+
                                         <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                             @can('manage-items')
                                             <button wire:click="edit({{ $item->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>

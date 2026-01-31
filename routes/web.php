@@ -75,6 +75,26 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('invoice-logs', \App\Livewire\Logs\InvoiceLogs::class)
         ->middleware('can:view-logs')
         ->name('invoice-logs');
+
+    // Owner Management
+    Route::get('owners', \App\Livewire\Owners::class)
+        ->middleware('can:manage-owners')
+        ->name('owners.index');
+
+    // Shop Management
+    Route::get('shops', \App\Livewire\Shops::class)
+        ->middleware('can:manage-shops')
+        ->name('shops.index');
+
+    // Township Management
+    Route::get('townships', \App\Livewire\Townships::class)
+        ->middleware('can:manage-townships')
+        ->name('townships.index');
+
+    // Buyer Management
+    Route::get('buyers', \App\Livewire\Buyers::class)
+        ->middleware('can:manage-buyers')
+        ->name('buyers.index');
 });
 
 require __DIR__.'/auth.php';

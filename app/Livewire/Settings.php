@@ -38,6 +38,9 @@ class Settings extends Component
     #[Validate('nullable|string|max:500')]
     public $thank_you_text;
 
+    #[Validate('required|integer')]
+    public $this_month_target;
+
     public function mount()
     {
         $this->setting = Setting::firstOrCreate([]);
@@ -47,6 +50,7 @@ class Settings extends Component
         $this->current_logo_path = $this->setting->logo;
         $this->phone_number = $this->setting->phone_number;
         $this->thank_you_text = $this->setting->thank_you_text;
+        $this->this_month_target = $this->setting->this_month_target;
     }
 
     public function render()
@@ -64,6 +68,7 @@ class Settings extends Component
             'currency' => $this->currency,
             'phone_number' => $this->phone_number,
             'thank_you_text' => $this->thank_you_text,
+            'this_month_target' => $this->this_month_target,
         ];
 
         if ($this->logo) {

@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Models\Shop;
+use Livewire\Component;
+use Livewire\WithPagination;
+use Livewire\WithFileUploads;
+
+class Shops extends Component
+{
+    use WithPagination, WithFileUploads;
+
+    public $name, $phone, $address, $logo, $thankyou_text, $shop_id;
+    public $isOpen = 0;
+    public $search = '';
+    public $existingLogo;
+
+    public function render()
+    {
+        $shops = Shop::where('name', 'like', '%' . $this->search . '%')->paginate(10);
+        return view('livewire.shops.index', [
+            'shops' => $shops
+        ]);
+    }
+
+    public function create()
+    {
+        $this->resetInputFields();
+        $this->openModal();
+    }
+
+    public function openModal()
+    {
+        $this->isOpen = true;
+    }
+
+    public function closeModal()
+    {
+        $this->isOpen = false;
+    }
+
+    private function resetInputFields()
+    {
+        $this->name = '';
+        $this->phone = '';
+        $this->address = '';
+        $this->logo = null;
+        $this->thankyou_text = '';
+        $this->shop_id = '';
+        $this->existingLogo = null;
+    }
+
+    public function store()
+    {
+        $this->validate([
+            'name' => 'required',
+            'phone' => 'nullable',
+            'address' => 'nullable',
+            'logo' => 'nullable|image|max:1024', // 1MB Max
+            'thankyou_text' => 'nullable',
+        ]);
+
+        $logoPath = $this->existingLogo;
+        if ($this->logo) {
+            $logoPath = $this->logo->store('logos', 'public');
+        }
+
+        Shop::updateOrCreate(['id' => $this->shop_id], [
+            'name' => $this->name,
+            'phone' => $this->phone,
+            'address' => $this->address,
+            'logo' => $logoPath,
+            'thankyou_text' => $this->thankyou_text,
+        ]);
+
+        session()->flash('message',
+            $this->shop_id ? 'Shop Updated Successfully.' : 'Shop Created Successfully.');
+
+        $this->closeModal();
+        $this->resetInputFields();
+    }
+
+    public function edit($id)
+    {
+        $shop = Shop::findOrFail($id);
+        $this->shop_id = $id;
+        $this->name = $shop->name;
+        $this->phone = $shop->phone;
+        $this->address = $shop->address;
+        $this->thankyou_text = $shop->thankyou_text;
+        $this->existingLogo = $shop->logo;
+
+
+        $this->openModal();
+    }
+
+    public function delete($id)
+    {
+        Shop::find($id)->delete();
+        session()->flash('message', 'Shop Deleted Successfully.');
+    }
+}

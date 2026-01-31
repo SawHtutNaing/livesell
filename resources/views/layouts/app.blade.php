@@ -12,7 +12,7 @@
     @else
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
     @endif
-    
+
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
@@ -83,7 +83,7 @@
                 <!-- Spacer -->
                 <div class="flex-grow"></div>
 
-                <!-- Optional: Add quick actions, notifications, etc. here -->
+                <!-- Optional: Add quick actions, notifications, esidebartc. here -->
                 <div class="flex items-center space-x-4">
                     <!-- You can add additional header items here -->
                 </div>

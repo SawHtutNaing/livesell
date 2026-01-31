@@ -79,7 +79,20 @@
                     </div>
 
                     <div class="sm:col-span-3">
-                        <label for="each_price" class="block text-sm font-medium leading-6 text-gray-900">Each Price</label>
+                        <label for="owner_id" class="block text-sm font-medium leading-6 text-gray-900">Owner</label>
+                        <div class="mt-2">
+                            <select wire:model.live="owner_id" id="owner_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                                <option value="">Select an owner</option>
+                                @foreach($owners as $owner)
+                                    <option value="{{ $owner->id }}">{{ $owner->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('owner_id') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="each_price" class="block text-sm font-medium leading-6 text-gray-900">Original Price</label>
                         <div class="mt-2">
                             <input type="number" step="0.01" wire:model.live="each_price" id="each_price" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                             @error('each_price') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
@@ -138,8 +151,14 @@
 
 
         <div class="mt-8 flow-root">
-             <div class="my-4">
+             <div class="my-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
                  <input wire:model.live.debounce.300ms="search" type="search" placeholder="Search items..." class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                 <select wire:model.live="owner_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                     <option value="">All Owners</option>
+                     @foreach($owners as $owner)
+                         <option value="{{ $owner->id }}">{{ $owner->name }}</option>
+                     @endforeach
+                 </select>
              </div>
             <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
                 <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
@@ -149,6 +168,7 @@
                                 <tr>
                                     <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Image</th>
                                     <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Name</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Owner</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Code</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Date</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Quantity</th>
@@ -156,7 +176,7 @@
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Total Quantity</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Left Stock</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Total Stock</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Each Price</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Original Price</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Sell Price</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Action</th>
                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
@@ -181,6 +201,7 @@
                                             @endif
                                         </td>
                                         <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">{{ $item->name }}</td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->owner?->name }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->code }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->input_date->format('d/m/Y') }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->quantity }}</td>
@@ -200,7 +221,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="9" class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-center">
+                                        <td colspan="10" class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-center">
                                             No items found.
                                         </td>
                                     </tr>

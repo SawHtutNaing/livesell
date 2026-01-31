@@ -6,6 +6,8 @@ use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Item;
 use App\Models\Delivery;
+use App\Models\Shop;
+use App\Models\Township;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Authorize;
@@ -40,6 +42,11 @@ class InvoiceEdit extends Component
     public float $total_price = 0;
     public float $discount = 0;
     public float $net_total = 0;
+
+    public ?int $shop_id = null;
+    public string $order_status = 'pending';
+    public ?string $transition_id = null;
+    public ?int $township_id = null;
     
     // Fields for 'sell' type
     #[Validate('nullable|exists:deliveries,id')]
@@ -68,6 +75,10 @@ class InvoiceEdit extends Component
         $this->received_date = $invoice->received_date ? $invoice->received_date->format('Y-m-d') : Carbon::now()->format('Y-m-d');
         $this->remark = $invoice->remark ?? '';
         $this->discount = $invoice->discount;
+        $this->shop_id = $invoice->shop_id;
+        $this->order_status = $invoice->order_status;
+        $this->transition_id = $invoice->transition_id;
+        $this->township_id = $invoice->township_id;
         
 
         if ($this->invoice_type === 'sell') {
@@ -219,6 +230,10 @@ class InvoiceEdit extends Component
             'remark' => 'nullable|string|max:255',
             'delivery_id' => 'nullable|exists:deliveries,id',
             'delivery_cost' => 'nullable|numeric|min:0',
+            'shop_id' => 'required|exists:shops,id',
+            'order_status' => 'required|in:pending,completed',
+            'transition_id' => 'nullable|string|max:255',
+            'township_id' => 'required|exists:townships,id',
             'invoiceItems' => 'required|array|min:1',
             'invoiceItems.*.quantity' => 'required|integer|min:1',
             'invoiceItems.*.each_price' => 'required|numeric|min:0',
@@ -239,6 +254,10 @@ class InvoiceEdit extends Component
                 'net_total' => $this->net_total,
                 'delivery_id' => $this->delivery_id,
                 'delivery_cost' => $this->delivery_cost,
+                'shop_id' => $this->shop_id,
+                'order_status' => $this->order_status,
+                'transition_id' => $this->transition_id,
+                'township_id' => $this->township_id,
             ]);
 
             $newItemIds = [];
@@ -317,8 +336,12 @@ class InvoiceEdit extends Component
     public function render()
     {
         $deliveries = Delivery::all();
+        $shops = Shop::all();
+        $townships = Township::all();
         return view('livewire.invoice-edit', [
             'deliveries' => $deliveries,
+            'shops' => $shops,
+            'townships' => $townships,
         ]);
     }
 }

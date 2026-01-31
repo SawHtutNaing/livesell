@@ -61,7 +61,7 @@ class Buyers extends Component
         ]);
 
         session()->flash('message',
-            $this->buyer_id ? 'Buyer Updated Successfully.' : 'Buyer Created Successfully.');
+            $this->buyer_id ? 'CustomerUpdated Successfully.' : 'CustomerCreated Successfully.');
 
         $this->closeModal();
         $this->resetInputFields();
@@ -81,6 +81,6 @@ class Buyers extends Component
     public function delete($id)
     {
         Buyer::find($id)->delete();
-        session()->flash('message', 'Buyer Deleted Successfully.');
+        session()->flash('message', 'CustomerDeleted Successfully.');
     }
 }

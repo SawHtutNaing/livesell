@@ -6,6 +6,8 @@ use App\Models\Item;
 use App\Models\Unit;
 use App\Models\Invoice;
 use App\Models\Delivery; // Import Delivery model
+use App\Models\Shop;
+use App\Models\Township; // Import Township model
 use Livewire\Component;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -24,6 +26,10 @@ class InvoiceCreate extends Component
     public string $buyer_address = '';
     public float $discount = 0;
     public string $remark = '';
+    public ?int $shop_id = null;
+    public string $order_status = 'pending';
+    public ?string $transition_id = null;
+    public ?int $township_id = null;
     
     // Delivery fields
     #[Validate('nullable|exists:deliveries,id')]
@@ -48,8 +54,12 @@ class InvoiceCreate extends Component
     {
         $this->calculateTotals();
         $deliveries = Delivery::all(); // Fetch deliveries
+        $shops = Shop::all();
+        $townships = Township::all();
         return view('livewire.invoice-create', [
             'deliveries' => $deliveries,
+            'shops' => $shops,
+            'townships' => $townships,
         ]);
     }
 
@@ -122,6 +132,10 @@ class InvoiceCreate extends Component
             'discount' => 'required|numeric|min:0',
             'delivery_id' => 'nullable|exists:deliveries,id',
             'delivery_cost' => 'nullable|numeric|min:0',
+            'shop_id' => 'required|exists:shops,id',
+            'order_status' => 'required|in:pending,completed',
+            'transition_id' => 'nullable|string|max:255',
+            'township_id' => 'required|exists:townships,id',
             'invoiceItems' => 'required|array|min:1',
             'invoiceItems.*.item_id' => 'required|exists:items,id',
             'invoiceItems.*.quantity' => 'required|integer|min:1',
@@ -150,6 +164,10 @@ class InvoiceCreate extends Component
                 'remark' => $this->remark,
                 'delivery_id' => $this->delivery_id,
                 'delivery_cost' => $this->delivery_cost,
+                'shop_id' => $this->shop_id,
+                'order_status' => $this->order_status,
+                'transition_id' => $this->transition_id,
+                'township_id' => $this->township_id,
             ]);
 
             foreach ($this->invoiceItems as $formItem) {

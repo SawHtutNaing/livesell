@@ -16,4 +16,9 @@ class Shop extends Model
         'logo',
         'thankyou_text',
     ];
+
+    public function invoices()
+    {
+        return $this->hasMany(Invoice::class);
+    }
 }

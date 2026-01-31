@@ -3,6 +3,8 @@
 namespace App\Livewire;
 
 use App\Models\Invoice;
+use App\Models\Shop;
+use App\Models\Township;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
@@ -22,11 +24,14 @@ class InvoiceList extends Component
     public string $search = '';
     public string $startDate = '';
     public string $endDate = '';
+    public ?int $shop_id = null;
+    public ?string $order_status = null;
+    public ?int $township_id = null;
 
     #[On('printInvoice')]
     public function prepareInvoicePrint($invoiceId)
     {
-        $invoice = Invoice::with(['seller', 'items.item', 'delivery'])->findOrFail($invoiceId); // Eager load delivery
+        $invoice = Invoice::with(['seller', 'items.item', 'delivery', 'shop', 'township'])->findOrFail($invoiceId); // Eager load delivery
         $settings = Setting::firstOrCreate([]); // Retrieve settings
 
         $invoiceData = [
@@ -53,6 +58,8 @@ class InvoiceList extends Component
             'currency' => $settings->currency ?? 'MMK', // Add currency to invoiceData
             'delivery_name' => $invoice->delivery->name ?? null, // Add delivery name
             'delivery_cost' => $invoice->delivery_cost ?? 0, // Add delivery cost
+            'shop_name' => $invoice->shop->name ?? null,
+            'township_name' => $invoice->township->name ?? null,
         ];
 
 
@@ -61,7 +68,7 @@ class InvoiceList extends Component
 
     public function render()
     {
-        $invoices = Invoice::with('seller', 'delivery') // Eager load delivery
+        $invoices = Invoice::with('seller', 'delivery', 'shop', 'township') // Eager load delivery
             ->where(function ($query) {
                 $query->where('invoice_number', 'like', "%{$this->search}%")
                       ->orWhere('buyer_name', 'like', "%{$this->search}%");
@@ -69,11 +76,25 @@ class InvoiceList extends Component
             ->when($this->startDate && $this->endDate, function ($query) {
                 $query->whereBetween('created_at', [$this->startDate, $this->endDate]);
             })
+            ->when($this->shop_id, function ($query) {
+                $query->where('shop_id', $this->shop_id);
+            })
+            ->when($this->order_status, function ($query) {
+                $query->where('order_status', $this->order_status);
+            })
+            ->when($this->township_id, function ($query) {
+                $query->where('township_id', $this->township_id);
+            })
             ->latest()
             ->paginate(10);
 
+        $shops = Shop::all();
+        $townships = Township::all();
+
         return view('livewire.invoice-list', [
-            'invoices' => $invoices
+            'invoices' => $invoices,
+            'shops' => $shops,
+            'townships' => $townships,
         ]);
     }
 

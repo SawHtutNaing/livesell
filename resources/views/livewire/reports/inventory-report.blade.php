@@ -50,6 +50,8 @@
                                     <th class="px-4 py-2">{{ __('Name') }}</th>
                                     <th class="px-4 py-2">{{ __('Code') }}</th>
                                     <th class="px-4 py-2">{{ __('Input Date') }}</th>
+                                    <th class="px-4 py-2">{{ __('Total Quantity') }}</th>
+
                                     <th class="px-4 py-2">{{ __('Quantity') }}</th>
                                     <th class="px-4 py-2">{{ __('Left Stock') }}</th>
                                 </tr>
@@ -61,6 +63,8 @@
                                         <td class="border px-4 py-2">{{ $item->name }}</td>
                                         <td class="border px-4 py-2">{{ $item->code }}</td>
                                         <td class="border px-4 py-2">{{ $item->input_date->format('Y-m-d') }}</td>
+                                        <td class="border px-4 py-2">{{ $item->quantity * $item->unit->count }}  </td>
+
                                         <td class="border px-4 py-2">{{ $item->quantity }} / {{ $item->unit->name }}  </td>
                                         <td class="border px-4 py-2">{{ $item->left_stock }} / {{ $item->unit->name }} </td>
                                     </tr>

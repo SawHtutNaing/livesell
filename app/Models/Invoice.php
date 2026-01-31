@@ -23,6 +23,10 @@ class Invoice extends Model
         'net_total',
         'delivery_id',
         'delivery_cost',
+        'shop_id',
+        'order_status',
+        'transition_id',
+        'township_id',
     ];
 
     protected $casts = [
@@ -34,6 +38,16 @@ class Invoice extends Model
     public function delivery()
     {
         return $this->belongsTo(Delivery::class);
+    }
+
+    public function shop()
+    {
+        return $this->belongsTo(Shop::class);
+    }
+
+    public function township()
+    {
+        return $this->belongsTo(Township::class);
     }
 
 

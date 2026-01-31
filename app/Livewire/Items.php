@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Item;
 use App\Models\Unit;
+use App\Models\Owner;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\WithFileUploads;
@@ -24,6 +25,7 @@ class Items extends Component
     public string $search = '';
     public string $startDate = '';
     public string $endDate = '';
+    public ?int $owner_id = null;
 
     // Form fields
     #[Validate('required|string|max:255')]
@@ -59,7 +61,7 @@ class Items extends Component
 
     public function render()
     {
-        $items = Item::with('unit')
+        $items = Item::with('unit', 'owner')
             ->where(function ($query) {
                 $query->where('name', 'like', "%{$this->search}%")
                     ->orWhere('code', 'like', "%{$this->search}%");
@@ -67,14 +69,19 @@ class Items extends Component
             ->when($this->startDate && $this->endDate, function ($query) {
                 $query->whereBetween('input_date', [$this->startDate, $this->endDate]);
             })
+            ->when($this->owner_id, function ($query) {
+                $query->where('owner_id', $this->owner_id);
+            })
             ->latest()
             ->paginate(10);
 
         $units = Unit::all();
+        $owners = Owner::all();
 
         return view('livewire.items', [
             'items' => $items,
             'units' => $units,
+            'owners' => $owners,
         ]);
     }
 
@@ -99,6 +106,7 @@ class Items extends Component
             'input_date' => 'nullable|date',
             'quantity' => 'required|integer|min:0',
             'unit_id' => 'required|exists:units,id',
+            'owner_id' => 'required|exists:owners,id',
             'each_price' => 'required|numeric|min:0',
             'sell_price' => 'required|numeric|min:0',
             'image' => 'nullable|image|max:1024', // 1MB Max
@@ -123,6 +131,7 @@ class Items extends Component
             'input_date' => $this->input_date,
             'quantity' => $this->quantity,
             'unit_id' => $this->unit_id,
+            'owner_id' => $this->owner_id,
             'each_price' => $this->each_price,
             'total_cost_price' => $this->total_cost_price,
             'sell_price' => $this->sell_price,
@@ -163,6 +172,7 @@ class Items extends Component
         $this->input_date = $item->input_date ? $item->input_date->format('Y-m-d') : now()->format('Y-m-d');
         $this->quantity = $item->quantity;
         $this->unit_id = $item->unit_id;
+        $this->owner_id = $item->owner_id;
         $this->each_price = $item->each_price;
         $this->total_cost_price = $item->total_cost_price;
         $this->sell_price = $item->sell_price;

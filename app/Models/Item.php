@@ -17,6 +17,7 @@ class Item extends Model
     'sell_price',
     'left_stock',
     'image',
+    'owner_id',
 ];
 protected $casts = [
     'input_date' => 'date'
@@ -24,6 +25,10 @@ protected $casts = [
 
 public function unit(){
     return $this->belongsTo(Unit::class);
+}
+
+public function owner(){
+    return $this->belongsTo(Owner::class);
 }
 
 }

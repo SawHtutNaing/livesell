@@ -14,25 +14,62 @@
 
         <form wire:submit.prevent="save">
             <div class="mt-8 bg-white p-6 rounded-lg shadow-md">
-                <h2 class="text-lg font-medium leading-6 text-gray-900">Buyer Information</h2>
+                <h2 class="text-lg font-medium leading-6 text-gray-900">Customer Information</h2>
                 <div class="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
                     <div class="sm:col-span-2">
                         <label for="invoice_number" class="block text-sm font-medium leading-6 text-gray-900">Invoice #</label>
                         <input type="text" readonly wire:model="invoice_number" id="invoice_number" class="mt-2 block w-full rounded-md border-0 py-1.5 bg-gray-100 text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300">
                     </div>
                      <div class="sm:col-span-2">
-                        <label for="buyer_name" class="block text-sm font-medium leading-6 text-gray-900">Buyer Name</label>
+                        <label for="buyer_name" class="block text-sm font-medium leading-6 text-gray-900">Customer Name</label>
                         <input type="text" wire:model.live="buyer_name" id="buyer_name" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300">
                         @error('buyer_name') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
                     </div>
                     <div class="sm:col-span-2">
-                        <label for="buyer_phone" class="block text-sm font-medium leading-6 text-gray-900">Buyer Phone</label>
+                        <label for="buyer_phone" class="block text-sm font-medium leading-6 text-gray-900">Customer Phone</label>
                         <input type="text" wire:model.live="buyer_phone" id="buyer_phone" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300">
                         @error('buyer_phone') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
                     </div>
                     <div class="sm:col-span-6">
-                        <label for="buyer_address" class="block text-sm font-medium leading-6 text-gray-900">Buyer Address</label>
+                        <label for="buyer_address" class="block text-sm font-medium leading-6 text-gray-900">Customer Address</label>
                         <textarea wire:model.live="buyer_address" id="buyer_address" rows="2" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300"></textarea>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label for="shop_id" class="block text-sm font-medium leading-6 text-gray-900">Shop</label>
+                        <select wire:model.live="shop_id" id="shop_id" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                            <option value="">Select a shop</option>
+                            @foreach($shops as $shop)
+                                <option value="{{ $shop->id }}">{{ $shop->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('shop_id') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label for="order_status" class="block text-sm font-medium leading-6 text-gray-900">Order Status</label>
+                        <select wire:model.live="order_status" id="order_status" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                            <option value="pending">Pending</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                        @error('order_status') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label for="transition_id" class="block text-sm font-medium leading-6 text-gray-900">Transition ID</label>
+                        <input type="text" wire:model.live="transition_id" id="transition_id" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300">
+                        @error('transition_id') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label for="township_id" class="block text-sm font-medium leading-6 text-gray-900">Township</label>
+                        <select wire:model.live="township_id" id="township_id" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                            <option value="">Select a township</option>
+                            @foreach($townships as $township)
+                                <option value="{{ $township->id }}">{{ $township->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('township_id') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="sm:col-span-3">
@@ -64,7 +101,7 @@
                                     <tr>
                                         <th scope="col" class="w-1/2 py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Item</th>
                                         <th scope="col" class="w-1/6 px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Stock</th>
-                                        <th scope="col" class="w-1/6 px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Each Price</th>
+                                        <th scope="col" class="w-1/6 px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Original Price</th>
                                         <th scope="col" class="w-1/6 px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Total Price</th>
                                         <th scope="col" class="w-1/6 px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Total</th>
                                         <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6"></th>

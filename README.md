@@ -82,7 +82,7 @@ name , count
 
 item management 
 
-name code input_date quantity  unit   each price  total_cose_price  sell_price left stock 
+name code input_date quantity  unit   Original Price  total_cose_price  sell_price left stock 
 
 
 

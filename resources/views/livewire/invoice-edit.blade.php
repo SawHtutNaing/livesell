@@ -22,19 +22,19 @@
                             <div class="border-b border-gray-900/10 pb-6">
                                 <div class="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
                                     <div class="sm:col-span-3">
-                                        <label for="buyer_name" class="block text-sm font-medium leading-6 text-gray-900">Buyer Name</label>
+                                        <label for="buyer_name" class="block text-sm font-medium leading-6 text-gray-900">Customer Name</label>
                                         <input wire:model.live="buyer_name" id="buyer_name" type="text" class="mt-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300" required />
                                         @error('buyer_name') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                                     </div>
 
                                     <div class="sm:col-span-3">
-                                        <label for="buyer_phone" class="block text-sm font-medium leading-6 text-gray-900">Buyer Phone</label>
+                                        <label for="buyer_phone" class="block text-sm font-medium leading-6 text-gray-900">Customer Phone</label>
                                         <input wire:model.live="buyer_phone" id="buyer_phone" type="text" class="mt-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300" />
                                          @error('buyer_phone') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                                     </div>
-                                    
+
                                      <div class="sm:col-span-4">
-                                        <label for="buyer_address" class="block text-sm font-medium leading-6 text-gray-900">Buyer Address</label>
+                                        <label for="buyer_address" class="block text-sm font-medium leading-6 text-gray-900">Customer Address</label>
                                         <input wire:model.live="buyer_address" id="buyer_address" name="buyer_address" type="text" class="mt-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300" autocomplete="buyer_address" />
                                         @error('buyer_address') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                                     </div>
@@ -60,6 +60,43 @@
                                         <label for="delivery_cost" class="block text-sm font-medium leading-6 text-gray-900">Delivery Cost</label>
                                         <input type="number" step="0.01" wire:model.live="delivery_cost" id="delivery_cost" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300">
                                         @error('delivery_cost') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <label for="shop_id" class="block text-sm font-medium leading-6 text-gray-900">Shop</label>
+                                        <select wire:model.live="shop_id" id="shop_id" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                                            <option value="">Select a shop</option>
+                                            @foreach($shops as $shop)
+                                                <option value="{{ $shop->id }}">{{ $shop->name }}</option>
+                                            @endforeach
+                                        </select>
+                                        @error('shop_id') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <label for="order_status" class="block text-sm font-medium leading-6 text-gray-900">Order Status</label>
+                                        <select wire:model.live="order_status" id="order_status" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                                            <option value="pending">Pending</option>
+                                            <option value="completed">Completed</option>
+                                        </select>
+                                        @error('order_status') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <label for="transition_id" class="block text-sm font-medium leading-6 text-gray-900">Transition ID</label>
+                                        <input type="text" wire:model.live="transition_id" id="transition_id" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300">
+                                        @error('transition_id') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <label for="township_id" class="block text-sm font-medium leading-6 text-gray-900">Township</label>
+                                        <select wire:model.live="township_id" id="township_id" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                                            <option value="">Select a township</option>
+                                            @foreach($townships as $township)
+                                                <option value="{{ $township->id }}">{{ $township->name }}</option>
+                                            @endforeach
+                                        </select>
+                                        @error('township_id') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
                                     </div>
 
                                     <div class="sm:col-span-6">
@@ -125,7 +162,7 @@
                         @if($originalInvoice)
                             <div class="border-b border-gray-900/10 pb-6">
                                 <h2 class="text-base font-semibold leading-7 text-gray-900">Return Details for Original Invoice #{{ $originalInvoice->invoice_number }}</h2>
-                                <p><strong>Buyer:</strong> {{ $originalInvoice->buyer_name }}</p>
+                                <p><strong>Customer:</strong> {{ $originalInvoice->buyer_name }}</p>
                                 <p><strong>Phone:</strong> {{ $originalInvoice->buyer_phone }}</p>
                             </div>
                             <form wire:submit.prevent="save" class="space-y-6 mt-6">

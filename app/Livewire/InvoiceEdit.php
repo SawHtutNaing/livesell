@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Validate;
 use Illuminate\Validation\Rule;
 use Carbon\Carbon;
+use App\Models\Buyer;
 
 #[Authorize('manage-invoices')]
 #[Layout('layouts.app')]
@@ -59,6 +60,29 @@ class InvoiceEdit extends Component
     public ?Invoice $originalInvoice = null;
     public array $returnItems = [];
     public float $lost_amount = 0;
+public array $buyerSearchResults = [];
+
+public function updatedBuyerPhone()
+{
+    if (strlen($this->buyer_phone) > 2) {
+        $this->buyerSearchResults = Buyer::where('phone', 'like', '%' . $this->buyer_phone . '%')
+            ->limit(5)
+            ->get()
+            ->toArray();
+    } else {
+        $this->buyerSearchResults = [];
+    }
+}
+public function selectBuyer($buyerId)
+{
+    $buyer = Buyer::find($buyerId);
+    if ($buyer) {
+        $this->buyer_name = $buyer->name;
+        $this->buyer_phone = $buyer->phone;
+        $this->buyer_address = $buyer->address;
+        $this->buyerSearchResults = [];
+    }
+}
 
 
     protected $listeners = ['itemAdded' => 'addItem', 'itemUpdated' => 'updateItemQuantity', 'itemRemoved' => 'removeItem'];
@@ -241,6 +265,17 @@ class InvoiceEdit extends Component
 
         // Stock validation and update logic for sell invoice
         DB::transaction(function () {
+
+            if ($this->buyer_phone) {
+        Buyer::firstOrCreate(
+            ['phone' => $this->buyer_phone],
+            [
+                'name' => $this->buyer_name,
+                'address' => $this->buyer_address,
+            ]
+        );
+    }
+
             $originalItems = $this->invoice->items()->get()->keyBy('item_id');
 
             $this->invoice->update([

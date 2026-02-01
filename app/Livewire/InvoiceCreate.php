@@ -208,6 +208,17 @@ public function selectBuyer($buyerId)
         }
 
         DB::transaction(function () {
+
+            if ($this->buyer_phone) {
+        Buyer::firstOrCreate(
+            ['phone' => $this->buyer_phone],
+            [
+                'name' => $this->buyer_name,
+                'address' => $this->buyer_address,
+            ]
+        );
+    }
+
             $invoice = Invoice::create([
                 'invoice_type' => 'sell',
                 'buyer_name' => $this->buyer_name,

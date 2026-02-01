@@ -27,12 +27,24 @@
                                         @error('buyer_name') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                                     </div>
 
-                                    <div class="sm:col-span-3">
-                                        <label for="buyer_phone" class="block text-sm font-medium leading-6 text-gray-900">Customer Phone</label>
-                                        <input wire:model.live="buyer_phone" id="buyer_phone" type="text" class="mt-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300" />
-                                         @error('buyer_phone') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                                    </div>
-
+                               <div class="sm:col-span-2">
+    <label for="buyer_phone" class="block text-sm font-medium leading-6 text-gray-900">Customer Phone</label>
+    <div class="relative">
+        <input type="text" wire:model.live="buyer_phone" id="buyer_phone" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300">
+        @if(!empty($buyerSearchResults))
+            <div class="absolute z-50 mt-1 w-full bg-white shadow-lg rounded-md border border-gray-200 max-h-60 overflow-y-auto">
+                <ul class="py-1">
+                    @foreach($buyerSearchResults as $buyer)
+                        <li wire:click="selectBuyer({{ $buyer['id'] }})" class="px-4 py-2 text-sm text-gray-700 hover:bg-indigo-600 hover:text-white cursor-pointer">
+                            {{ $buyer['name'] }} - {{ $buyer['phone'] }}
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+    </div>
+    @error('buyer_phone') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+</div>
                                      <div class="sm:col-span-4">
                                         <label for="buyer_address" class="block text-sm font-medium leading-6 text-gray-900">Customer Address</label>
                                         <input wire:model.live="buyer_address" id="buyer_address" name="buyer_address" type="text" class="mt-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300" autocomplete="buyer_address" />

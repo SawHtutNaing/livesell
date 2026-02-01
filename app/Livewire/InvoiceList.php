@@ -146,6 +146,7 @@ class InvoiceList extends Component
                 'order_status' => 'pending',
                 'transition_id' => $originalInvoice->transition_id,
                 'township_id' => $originalInvoice->township_id,
+                'original_invoice_id' => $originalInvoice->original_invoice_id,
             ]);
 
             // Generate invoice number

@@ -27,7 +27,7 @@
                                 });
                             "
                              class="text-4xl font-bold text-indigo-600 mt-2">
-                            $<span x-text="count.toLocaleString()"></span>
+                            <span x-text="count.toLocaleString()"></span>
                         </div>
                     </div>
 

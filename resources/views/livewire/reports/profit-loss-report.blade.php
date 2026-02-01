@@ -33,12 +33,33 @@
 
                     <div class="mt-8">
                         <h3 class="font-semibold text-lg mb-2">{{ __('Summary') }}</h3>
-                        <div class="bg-gray-100 p-4 rounded-lg">
-                            <p class="text-lg"><strong>{{ __('Total Revenue:') }}</strong> {{ number_format($totalRevenue, 2) }}</p>
-                            <p class="text-lg"><strong>{{ __('Total Cost of Goods Sold (COGS):') }}</strong> {{ number_format($totalCogs, 2) }}</p>
-                            <p class="text-lg"><strong>{{ __('Total Expenses:') }}</strong> {{ number_format($totalExpenses, 2) }}</p>
-                            <hr class="my-2">
-                            <p class="text-xl"><strong>{{ __('Net Profit/Loss:') }}</strong> <span class="{{ $profitLoss >= 0 ? 'text-green-600' : 'text-red-600' }}">{{ number_format($profitLoss, 2) }}</span></p>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200 border border-gray-300">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Metric') }}</th>
+                                        <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Value') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ __('Total Revenue') }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">{{ number_format($totalRevenue, 2) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ __('Total Cost of Goods Sold (COGS)') }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">{{ number_format($totalCogs, 2) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ __('Total Expenses') }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">{{ number_format($totalExpenses, 2) }}</td>
+                                    </tr>
+                                    <tr class="bg-gray-50">
+                                        <td class="px-6 py-4 whitespace-nowrap text-base font-bold text-gray-900">{{ __('Net Profit') }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-base font-bold text-right {{ $profitLoss >= 0 ? 'text-green-600' : 'text-red-600' }}">{{ number_format($profitLoss, 2) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>

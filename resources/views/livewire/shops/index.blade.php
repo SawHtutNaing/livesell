@@ -20,7 +20,10 @@
             @include('livewire.shops.create')
         @endif
 
-        <table class="min-w-full divide-y divide-gray-200 mt-4">
+        <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+            <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+                <div class="shadow-sm ring-1 ring-black ring-opacity-5 sm:rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -57,6 +60,9 @@
                 @endforeach
             </tbody>
         </table>
+                </div>
+            </div>
+        </div>
 
         <div class="mt-4">
             {{ $shops->links() }}

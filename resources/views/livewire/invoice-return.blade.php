@@ -76,14 +76,14 @@
                 </div>
                  @error('returnItems') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
 
-                <div class="mt-6 flex justify-between items-start">
+                <div class="mt-6 flex flex-col lg:flex-row lg:justify-between lg:items-start gap-6">
                     <div>
                         <div class="mt-4">
                             <label for="remark" class="block text-sm font-medium leading-6 text-gray-900">Remark</label>
                             <textarea wire:model.live="remark" id="remark" rows="3" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300"></textarea>
                         </div>
                     </div>
-                    <div class="w-1/3">
+                    <div class="w-full lg:w-1/3">
                         <div class="flex justify-between py-2 border-b">
                             <span class="text-sm font-medium text-gray-700">Return Subtotal</span>
                             <span class="text-sm font-medium text-gray-900">{{ number_format($total_price, 2) }}</span>

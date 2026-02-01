@@ -28,7 +28,7 @@
                                 <x-input-label for="search" :value="__('Search Item Name/Code')" />
                                 <x-text-input wire:model.live.debounce.300ms="search" id="search" class="block mt-1 w-full" type="text" placeholder="Search by item name or code..." />
                             </div>
-                            <div class="flex items-end space-x-2">
+                            <div class="flex flex-col sm:flex-row items-end space-y-2 sm:space-y-0 sm:space-x-2">
                                 <x-secondary-button wire:click="resetFilters">
                                     {{ __('Reset Filters') }}
                                 </x-secondary-button>

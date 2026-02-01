@@ -139,8 +139,8 @@
                                                 @forelse ($invoiceItems as $index => $item)
                                                     <tr wire:key="item-{{ $index }}">
                                                         <td class="py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">{{ $item['name'] }}</td>
-                                                        <td><input type="number" wire:model.live="invoiceItems.{{ $index }}.quantity" class="w-20 rounded"></td>
-                                                        <td><input type="number" wire:model.live="invoiceItems.{{ $index }}.each_price" step="0.01" class="w-24 rounded"></td>
+                                                        <td><input type="number" wire:model.live="invoiceItems.{{ $index }}.quantity" class="w-full rounded"></td>
+                                                        <td><input type="number" wire:model.live="invoiceItems.{{ $index }}.each_price" step="0.01" class="w-full rounded"></td>
                                                         <td>{{ number_format($item['subtotal'], 2) }}</td>
                                                         <td><button type="button" wire:click="removeItem({{ $index }})" class="text-red-600">Remove</button></td>
                                                     </tr>
@@ -195,7 +195,7 @@
                                                 <tr wire:key="return-item-{{ $index }}">
                                                     <td class="py-4 pl-4 pr-3 text-sm font-medium text-gray-900">{{ $item['item_name'] }}</td>
                                                     <td class="px-3 py-4 text-sm">{{ $item['original_quantity'] }}</td>
-                                                    <td><input type="number" wire:model.live="returnItems.{{ $index }}.return_quantity" class="w-24 rounded-md" max="{{ $item['original_quantity'] }}"></td>
+                                                    <td><input type="number" wire:model.live="returnItems.{{ $index }}.return_quantity" class="w-full rounded-md" max="{{ $item['original_quantity'] }}"></td>
                                                     <td class="px-3 py-4 text-sm">{{ number_format($item['price'], 2) }}</td>
                                                     <td class="px-3 py-4 text-sm">{{ number_format($item['total'], 2) }}</td>
                                                 </tr>

@@ -20,7 +20,7 @@
                                 <x-input-label for="endDate" :value="__('End Date')" />
                                 <x-text-input wire:model.live="endDate" id="endDate" class="block mt-1 w-full" type="date" />
                             </div>
-                            <div class="flex items-end space-x-2">
+                            <div class="flex flex-col sm:flex-row items-end space-y-2 sm:space-y-0 sm:space-x-2">
                                 <x-primary-button wire:click="generateReport">
                                     {{ __('Generate Report') }}
                                 </x-primary-button>

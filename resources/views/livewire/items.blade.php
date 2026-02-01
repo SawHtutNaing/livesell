@@ -131,7 +131,6 @@
                                     <img src="{{ asset('storage/' . $editing->image) }}" alt="{{ $editing->name }}" class="mt-2 h-20 w-20 object-cover rounded-lg">
                                 </div>
                             @endif
-                             <div wire:loading wire:target="image">Uploading...</div>
                         </div>
                     </div>
 

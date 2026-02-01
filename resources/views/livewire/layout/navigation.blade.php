@@ -154,7 +154,7 @@ new class extends Component
                 <line x1="12" y1="1" x2="12" y2="23"></line>
                 <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Profit & Loss</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Profit</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -211,7 +211,7 @@ new class extends Component
                 <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Buyers</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Customers</span>
         </x-nav-link>
     <br/>
         @endcan

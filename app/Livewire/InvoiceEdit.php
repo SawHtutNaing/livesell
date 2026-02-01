@@ -37,7 +37,7 @@ class InvoiceEdit extends Component
 
     #[Validate('nullable|string|max:255')]
     public string $remark = '';
-    
+
     public string $invoice_type;
     public float $total_price = 0;
     public float $discount = 0;
@@ -47,7 +47,7 @@ class InvoiceEdit extends Component
     public string $order_status = 'pending';
     public ?string $transition_id = null;
     public ?int $township_id = null;
-    
+
     // Fields for 'sell' type
     #[Validate('nullable|exists:deliveries,id')]
     public ?int $delivery_id = null;
@@ -79,7 +79,7 @@ class InvoiceEdit extends Component
         $this->order_status = $invoice->order_status;
         $this->transition_id = $invoice->transition_id;
         $this->township_id = $invoice->township_id;
-        
+
 
         if ($this->invoice_type === 'sell') {
             $this->delivery_id = $invoice->delivery_id;
@@ -123,7 +123,7 @@ class InvoiceEdit extends Component
     public function addItem($item_id)
     {
         if ($this->invoice_type !== 'sell') return;
-        
+
         $item = Item::find($item_id);
         if ($item) {
             foreach ($this->invoiceItems as $key => $invoiceItem) {
@@ -150,7 +150,7 @@ class InvoiceEdit extends Component
     public function updatedInvoiceItems($value, $key)
     {
         if ($this->invoice_type !== 'sell') return;
-        
+
         $parts = explode('.', $key);
         $index = $parts[0];
         $field = $parts[1];
@@ -164,7 +164,7 @@ class InvoiceEdit extends Component
             }
         }
     }
-    
+
     public function removeItem($index)
     {
         if ($this->invoice_type !== 'sell') return;
@@ -266,12 +266,12 @@ class InvoiceEdit extends Component
                 $item = Item::find($itemData['item_id']);
                 $originalItem = $originalItems->get($itemData['item_id']);
                 $quantityChange = $itemData['quantity'] - ($originalItem ? $originalItem->quantity : 0);
-                
+
                 if ($quantityChange > 0 && $item->left_stock < $quantityChange) {
                     $this->addError('invoiceItems.'.array_search($itemData, $this->invoiceItems).'.quantity', 'Not enough stock.');
                     return;
                 }
-                
+
                 $item->decrement('left_stock', $quantityChange);
 
                 $this->invoice->items()->updateOrCreate(
@@ -279,7 +279,7 @@ class InvoiceEdit extends Component
                     ['quantity' => $itemData['quantity'], 'each_price' => $itemData['each_price'], 'unit_id' => $item->unit_id]
                 );
             }
-            
+
             $removedItems = $originalItems->whereNotIn('item_id', $newItemIds);
             foreach ($removedItems as $removedItem) {
                 Item::find($removedItem->item_id)?->increment('left_stock', $removedItem->quantity);
@@ -298,7 +298,7 @@ class InvoiceEdit extends Component
             'lost_amount' => 'required|numeric|min:0',
             'returnItems.*.return_quantity' => 'required|integer|min:0',
         ]);
-        
+
         DB::transaction(function () {
             $originalReturnItems = $this->invoice->items()->get()->keyBy('item_id');
 
@@ -315,9 +315,9 @@ class InvoiceEdit extends Component
                     $item = Item::find($itemData['item_id']);
                     $originalReturnItem = $originalReturnItems->get($itemData['item_id']);
                     $quantityChange = $itemData['return_quantity'] - ($originalReturnItem ? $originalReturnItem->quantity : 0);
-    
+
                     $item->increment('left_stock', $quantityChange);
-    
+
                     $this->invoice->items()->updateOrCreate(
                         ['item_id' => $itemData['item_id']],
                         ['quantity' => $itemData['return_quantity'], 'each_price' => $itemData['price'], 'unit_id' => $itemData['unit_id']]

@@ -48,9 +48,9 @@
                 'ml-0': window.innerWidth < 768
             }"
         >
-            <!-- Top Header Bar -->
+
             <header class="h-16 bg-white border-b flex items-center justify-between px-4 md:px-6 sticky top-0 z-30">
-                <!-- Hamburger Button -->
+
                 <button
                     @click="$store.sidebar.open = !$store.sidebar.open"
                     class="text-gray-600 focus:outline-none inline-flex items-center justify-center p-2 rounded-md hover:text-gray-900 hover:bg-gray-100 transition duration-150 ease-in-out"

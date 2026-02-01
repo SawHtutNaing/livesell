@@ -119,7 +119,7 @@ public function selectBuyer($buyerId)
                 ];
             }
         } elseif ($this->invoice_type === 'return') {
-            $this->lost_amount = $invoice->lost_amount;
+            $this->lost_amount = $invoice->lost_amount ?? 0.00;
             $this->originalInvoice = $invoice->originalInvoice;
 
             if($this->originalInvoice) {

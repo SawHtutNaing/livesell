@@ -14,6 +14,8 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\InvoicesExport;
 use App\Models\Item;
 use App\Models\Setting; // Add this line
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 #[Authorize('manage-invoices')]
 #[Layout('layouts.app')]
@@ -122,4 +124,37 @@ class InvoiceList extends Component
     {
         return Excel::download(new InvoicesExport($this->search, $this->startDate, $this->endDate), 'invoices.xlsx');
     }
+    public function copyInvoice($invoiceId)
+{
+    DB::transaction(function () use ($invoiceId) {
+        $originalInvoice = Invoice::find($invoiceId);
+
+        if ($originalInvoice) {
+            $newInvoice = Invoice::create([
+                'invoice_type' => $originalInvoice->invoice_type,
+                'buyer_name' => $originalInvoice->buyer_name,
+                'buyer_phone' => $originalInvoice->buyer_phone,
+                'buyer_address' => $originalInvoice->buyer_address,
+                'seller_id' => Auth::id(),
+                'total_price' => 0,
+                'discount' => $originalInvoice->discount,
+                'net_total' => 0,
+                'remark' => $originalInvoice->remark,
+                'delivery_id' => $originalInvoice->delivery_id,
+                'delivery_cost' => $originalInvoice->delivery_cost,
+                'shop_id' => $originalInvoice->shop_id,
+                'order_status' => 'pending',
+                'transition_id' => $originalInvoice->transition_id,
+                'township_id' => $originalInvoice->township_id,
+            ]);
+
+            // Generate invoice number
+            $generatedInvoiceNumber = 'DD' . str_pad($newInvoice->id, 6, '0', STR_PAD_LEFT);
+            $newInvoice->update(['invoice_number' => $generatedInvoiceNumber]);
+
+            session()->flash('success', 'Invoice copied successfully.');
+
+        }
+    });
+}
 }

@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Authorize;
-use Livewire\Attributes\Validate;
 use App\Models\Buyer;
+
 #[Authorize('manage-invoices')]
 #[Layout('layouts.app')]
 class InvoiceCreate extends Component
@@ -32,14 +32,9 @@ class InvoiceCreate extends Component
     public ?int $township_id = null;
     public array $buyerSearchResults = [];
 
-
-
-
     // Delivery fields
-    #[Validate('nullable|exists:deliveries,id')]
     public ?int $delivery_id = null;
-    #[Validate('nullable|numeric|min:0')]
-    public ?float $delivery_cost = null;
+    public ?float $delivery_cost = 0;
 
     // Invoice items
     public array $invoiceItems = [];
@@ -51,33 +46,35 @@ class InvoiceCreate extends Component
     public function mount()
     {
         $this->addItem();
+        $this->delivery_cost = 0;
+        $this->discount = 0;
     }
-    public function updatedBuyerPhone()
-{
-    if (strlen($this->buyer_phone) > 2) {
-        $this->buyerSearchResults = Buyer::where('phone', 'like', '%' . $this->buyer_phone . '%')
-            ->limit(5)
-            ->get()
-            ->toArray();
-    } else {
-        $this->buyerSearchResults = [];
-    }
-}
-public function selectBuyer($buyerId)
-{
-    $buyer = Buyer::find($buyerId);
-    if ($buyer) {
-        $this->buyer_name = $buyer->name;
-        $this->buyer_phone = $buyer->phone;
-        $this->buyer_address = $buyer->address;
-        $this->buyerSearchResults = [];
-    }
-}
 
+    public function updatedBuyerPhone()
+    {
+        if (strlen($this->buyer_phone) > 2) {
+            $this->buyerSearchResults = Buyer::where('phone', 'like', '%' . $this->buyer_phone . '%')
+                ->limit(5)
+                ->get()
+                ->toArray();
+        } else {
+            $this->buyerSearchResults = [];
+        }
+    }
+
+    public function selectBuyer($buyerId)
+    {
+        $buyer = Buyer::find($buyerId);
+        if ($buyer) {
+            $this->buyer_name = $buyer->name;
+            $this->buyer_phone = $buyer->phone;
+            $this->buyer_address = $buyer->address;
+            $this->buyerSearchResults = [];
+        }
+    }
 
     public function render()
     {
-        $this->calculateTotals();
         $deliveries = Delivery::all();
         $shops = Shop::all();
         $townships = Township::all();
@@ -107,6 +104,7 @@ public function selectBuyer($buyerId)
     {
         unset($this->invoiceItems[$index]);
         $this->invoiceItems = array_values($this->invoiceItems);
+        $this->calculateTotals();
     }
 
     public function selectItem($index, $itemId)
@@ -120,7 +118,7 @@ public function selectBuyer($buyerId)
             $this->invoiceItems[$index]['stock'] = $item->left_stock;
             $this->invoiceItems[$index]['search'] = $item->name . ' (' . $item->code . ')';
             $this->invoiceItems[$index]['searchResults'] = [];
-            $this->invoiceItems[$index]['total'] = (int)$this->invoiceItems[$index]['quantity'] * (float)$item->sell_price;
+            $this->invoiceItems[$index]['total'] = (float)$this->invoiceItems[$index]['quantity'] * (float)$item->sell_price;
 
             $this->calculateTotals();
         }
@@ -132,7 +130,6 @@ public function selectBuyer($buyerId)
         $index = (int)$parts[0];
         $field = $parts[1] ?? '';
 
-        // Ensure the index exists
         if (!isset($this->invoiceItems[$index])) {
             return;
         }
@@ -166,11 +163,20 @@ public function selectBuyer($buyerId)
 
         // Calculate item total when quantity or price changes
         if ($field === 'quantity' || $field === 'price') {
-            $quantity = isset($itemData['quantity']) ? (int)$itemData['quantity'] : 0;
+            $quantity = isset($itemData['quantity']) ? (float)$itemData['quantity'] : 0;
             $price = isset($itemData['price']) ? (float)$itemData['price'] : 0;
             $itemData['total'] = $quantity * $price;
+            $this->calculateTotals();
         }
+    }
 
+    public function updatedDiscount()
+    {
+        $this->calculateTotals();
+    }
+
+    public function updatedDeliveryCost()
+    {
         $this->calculateTotals();
     }
 
@@ -195,7 +201,7 @@ public function selectBuyer($buyerId)
             'township_id' => 'required|exists:townships,id',
             'invoiceItems' => 'required|array|min:1',
             'invoiceItems.*.item_id' => 'required|exists:items,id',
-            'invoiceItems.*.quantity' => 'required|integer|min:1',
+            'invoiceItems.*.quantity' => 'required|numeric|min:1',
         ]);
 
         // Stock validation
@@ -208,16 +214,15 @@ public function selectBuyer($buyerId)
         }
 
         DB::transaction(function () {
-
             if ($this->buyer_phone) {
-        Buyer::firstOrCreate(
-            ['phone' => $this->buyer_phone],
-            [
-                'name' => $this->buyer_name,
-                'address' => $this->buyer_address,
-            ]
-        );
-    }
+                Buyer::firstOrCreate(
+                    ['phone' => $this->buyer_phone],
+                    [
+                        'name' => $this->buyer_name,
+                        'address' => $this->buyer_address,
+                    ]
+                );
+            }
 
             $invoice = Invoice::create([
                 'invoice_type' => 'sell',
@@ -230,14 +235,13 @@ public function selectBuyer($buyerId)
                 'net_total' => $this->net_total,
                 'remark' => $this->remark,
                 'delivery_id' => $this->delivery_id,
-                'delivery_cost' => $this->delivery_cost,
+                'delivery_cost' => $this->delivery_cost ?? 0,
                 'shop_id' => $this->shop_id,
                 'order_status' => $this->order_status,
                 'transition_id' => $this->transition_id,
                 'township_id' => $this->township_id,
             ]);
 
-            // Generate invoice number based on invoice ID
             $generatedInvoiceNumber = 'DD' . str_pad($invoice->id, 6, '0', STR_PAD_LEFT);
             $invoice->update(['invoice_number' => $generatedInvoiceNumber]);
 
@@ -249,7 +253,6 @@ public function selectBuyer($buyerId)
                     'each_price' => $formItem['price'],
                 ]);
 
-                // Decrease stock
                 $item = Item::find($formItem['item_id']);
                 $item->decrement('left_stock', $formItem['quantity']);
             }

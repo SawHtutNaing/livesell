@@ -39,6 +39,10 @@ class InvoiceEdit extends Component
     #[Validate('nullable|string|max:255')]
     public string $remark = '';
 
+
+
+
+
     public string $invoice_type;
     public float $total_price = 0;
     public float $discount = 0;
@@ -197,6 +201,21 @@ public function selectBuyer($buyerId)
         $this->invoiceItems = array_values($this->invoiceItems);
         $this->calculateTotals();
     }
+
+    public function updatedDiscount()
+{
+    $this->calculateTotals();
+}
+
+public function updatedLostAmount()
+{
+    $this->calculateTotals();
+}
+
+public function updatedDeliveryCost()
+{
+    $this->calculateTotals();
+}
 
     // Methods for 'return' invoices
     public function updatedReturnItems($value, $key)

@@ -16,6 +16,7 @@ use App\Models\Item;
 use App\Models\Setting; // Add this line
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 
 #[Authorize('manage-invoices')]
 #[Layout('layouts.app')]
@@ -76,7 +77,8 @@ class InvoiceList extends Component
                       ->orWhere('buyer_name', 'like', "%{$this->search}%");
             })
             ->when($this->startDate && $this->endDate, function ($query) {
-                $query->whereBetween('created_at', [$this->startDate, $this->endDate]);
+                $endDate = Carbon::parse($this->endDate)->endOfDay();
+                $query->whereBetween('created_at', [$this->startDate, $endDate]);
             })
             ->when($this->shop_id, function ($query) {
                 $query->where('shop_id', $this->shop_id);

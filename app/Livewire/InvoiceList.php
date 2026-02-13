@@ -43,6 +43,8 @@ class InvoiceList extends Component
             'buyer_name' => $invoice->buyer_name,
             'buyer_phone' => $invoice->buyer_phone ?? 'N/A',
             'seller' => $invoice->seller->name,
+            'buyer_address' => $invoice->buyer_address,
+
             'date' => $invoice->created_at->format('M d, Y H:i A'),
             'items' => $invoice->items->map(function ($item) {
 
@@ -62,6 +64,8 @@ class InvoiceList extends Component
             'delivery_name' => $invoice->delivery->name ?? null, // Add delivery name
             'delivery_cost' => $invoice->delivery_cost ?? 0, // Add delivery cost
             'shop_name' => $invoice->shop->name ?? null,
+            'shop_phone' => $invoice->shop->phone ?? null,
+            'shop_description' => $invoice->shop->description ?? null,
             'township_name' => $invoice->township->name ?? null,
         ];
 

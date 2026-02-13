@@ -13,12 +13,15 @@
                     </svg>
                     Create Sell Invoice
                 </a>
-                <a href="{{ route('invoices.return') }}" class="inline-flex items-center rounded-md bg-yellow-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-yellow-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600">
+
+                {{-- comment return invoice  --}}
+                {{-- <a href="{{ route('invoices.return') }}" class="inline-flex items-center rounded-md bg-yellow-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-yellow-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600">
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                     </svg>
                     Create Return Invoice
-                </a>
+                </a> --}}
+                {{-- comment return invoice  --}}
                 @endcan
             </div>
         </div>
@@ -247,135 +250,128 @@
 
         const width = 384;
         canvas.width = width;
-        canvas.height = 1400;
+        canvas.height = 1600;
 
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = '#000000';
         ctx.textAlign = 'center';
 
-        let y = 20;
+        let y = 25;
 
-        // Invoice Header
-        ctx.font = 'bold 24px Padauk, "Myanmar Text", Arial';
-        ctx.fillText('INVOICE / ငွေတောင်းခံလွှာ', width / 2, y);
-        y += 30;
+        // Shop Name Header
+        ctx.font = 'bold 18px Padauk, "Myanmar Text", Arial';
+        ctx.fillText(invoiceData.shop_name || 'Dar Dar Collections', width / 2, y);
+        y += 22;
 
-        // Invoice Details
+        // Shop Name in Myanmar (if available)
         ctx.font = '14px Padauk, "Myanmar Text", Arial';
-        ctx.fillText('Invoice No: ' + invoiceData.invoice_number, width / 2, y);
-        y += 20;
-        ctx.fillText('Type: ' + invoiceData.invoice_type, width / 2, y);
-        y += 25;
+        ctx.fillText(invoiceData.shop_description, width / 2, y);
+        y += 22;
 
-        // Divider
-        ctx.beginPath();
-        ctx.moveTo(20, y);
-        ctx.lineTo(width - 20, y);
-        ctx.stroke();
-        y += 20;
-
-        // Customer & Seller Info
-        ctx.textAlign = 'left';
-        ctx.font = 'bold 14px Padauk, "Myanmar Text", Arial';
-        ctx.fillText('Customer/ ဝယ်သူ: ' + invoiceData.buyer_name, 20, y);
-        y += 18;
+        // Phone number
         ctx.font = '12px Padauk, "Myanmar Text", Arial';
-        ctx.fillText('Phone / ဖုန်း: ' + invoiceData.buyer_phone, 20, y);
-        y += 18;
-        ctx.fillText('Seller / ရောင်းသူ: ' + invoiceData.seller, 20, y);
-        y += 18;
-        ctx.fillText('Date / ရက်စွဲ: ' + invoiceData.date, 20, y);
+        ctx.fillText(invoiceData.shop_phone, width / 2, y);
         y += 25;
 
-          ctx.fillText('Remark / မှတ်ချက်: ' + invoiceData.remark, 20, y);
-        y += 25;
+        // Date and Invoice Number
+        ctx.textAlign = 'left';
+        ctx.font = '11px Padauk, "Myanmar Text", Arial';
+        ctx.fillText('ဘောက်ချာ        ' + invoiceData.invoice_number, 20, y);
 
-        // Items Header
+        y += 18;
+        ctx.fillText('ရက်စွဲ         ' + invoiceData.date, 20, y);
+        y += 20;
+
+
+        // Buyer Name
+        ctx.fillText('ရောင်းသူ        ' + invoiceData.seller, 20, y);
+        y += 18;
+
+        ctx.fillText('ဝယ်သူ        ' + invoiceData.buyer_name, 20, y);
+        y += 18;
+
+        // Phone
+        ctx.fillText('ဖုန်းနံပါတ်    ' + (invoiceData.buyer_phone || ''), 20, y);
+        y += 18;
+
+        ctx.fillText('လိပ်စာ    ' + (invoiceData.buyer_address || ''), 20, y);
+        y += 18;
+
+
+
+        // Delivery info
+        if (invoiceData.delivery_name) {
+            // ctx.fillText('Delivery    ' + invoiceData.delivery_name + ' ' + (invoiceData.delivery_cost || 0), 20, y);
+            ctx.fillText('Delivery    ' + invoiceData.delivery_name , 20, y);
+            y += 18;
+        }
+
+        // Remark if available
+        if (invoiceData.remark) {
+            ctx.fillText('မှတ်ချက်      ' + invoiceData.remark, 20, y);
+            y += 18;
+        }
+
+        y += 10;
+
+        // Items section - simple dashed line
+        ctx.setLineDash([2, 2]);
         ctx.beginPath();
         ctx.moveTo(20, y);
         ctx.lineTo(width - 20, y);
-        ctx.stroke();
-        y += 20;
-
-        ctx.font = 'bold 14px Padauk, "Myanmar Text", Arial';
-        ctx.fillText('Item / ပစ္စည်း', 20, y);
-        ctx.textAlign = 'right';
-        ctx.fillText('Amount / စျေး', width - 20, y);
-        y += 20;
-
-        ctx.setLineDash([3, 3]);
-        ctx.beginPath();
-        ctx.moveTo(20, y);
-        ctx.lineTo(width - 20, y);
+        ctx.lineWidth = 0.5;
         ctx.stroke();
         ctx.setLineDash([]);
-        y += 20;
+        y += 18;
 
         // Items
-        ctx.font = '14px Padauk, "Myanmar Text", Arial';
-        invoiceData.items.forEach(item => {
+        ctx.font = '12px Padauk, "Myanmar Text", Arial';
+        invoiceData.items.forEach((item, index) => {
+            // Item name with code
+            const itemCode = String(index + 1).padStart(4, '0');
             ctx.textAlign = 'left';
-            ctx.fillText(`${item.name} x${item.qty}`, 20, y);
-            y += 18;
+            ctx.fillText(`${item.name} (${itemCode})`, 20, y);
+            y += 16;
+
+            // Quantity x Price = Total
+            ctx.fillText(`${item.qty}  x ${item.price?.toLocaleString()}`, 20, y);
             ctx.textAlign = 'right';
-            ctx.fillText(item.total?.toLocaleString() + ' ' + (invoiceData.currency ?? 'ကျပ်'), width - 20, y);
-            y += 22;
+            ctx.fillText(item.total?.toLocaleString(), width - 20, y);
+            y += 20;
         });
 
-        // Totals
-        y += 10;
-        ctx.setLineDash([3, 3]);
-        ctx.beginPath();
-        ctx.moveTo(20, y);
-        ctx.lineTo(width - 20, y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        y += 20;
-
-        ctx.font = '14px Padauk, "Myanmar Text", Arial';
-        ctx.textAlign = 'left';
-        ctx.fillText('Subtotal / စုစုပေါင်း:', 20, y);
-        ctx.textAlign = 'right';
-        ctx.fillText(invoiceData.subtotal + ' ' + (invoiceData.currency ?? 'ကျပ်'), width - 20, y);
-        y += 20;
-
-        if (invoiceData.discount > 0) {
-            ctx.textAlign = 'left';
-            ctx.fillText('Discount / လျှော့စျေး:', 20, y);
-            ctx.textAlign = 'right';
-            ctx.fillText('-' + invoiceData.discount + ' ' + (invoiceData.currency ?? 'ကျပ်'), width - 20, y);
-            y += 20;
-        }
-
-        if (invoiceData.tax > 0) {
-            ctx.textAlign = 'left';
-            ctx.fillText('Tax / အခွန်:', 20, y);
-            ctx.textAlign = 'right';
-            ctx.fillText(invoiceData.tax?.toLocaleString() + ' ' + (invoiceData.currency ?? 'ကျပ်'), width - 20, y);
-            y += 20;
-        }
-
         y += 5;
-        ctx.beginPath();
-        ctx.moveTo(20, y);
-        ctx.lineTo(width - 20, y);
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.lineWidth = 1;
-        y += 25;
 
-        ctx.font = 'bold 20px Padauk, "Myanmar Text", Arial';
+        // Totals section
+        ctx.font = '13px Padauk, "Myanmar Text", Arial';
+
+        // Subtotal
         ctx.textAlign = 'left';
-        ctx.fillText('Total / ပေးရန်:', 20, y);
+        ctx.fillText('စုစုပေါင်း:', 20, y);
         ctx.textAlign = 'right';
-        ctx.fillText(invoiceData.total?.toLocaleString() + ' ' + (invoiceData.currency ?? 'ကျပ်'), width - 20, y);
-        y += 35;
+        ctx.fillText(invoiceData.subtotal?.toLocaleString(), width - 20, y);
+        y += 20;
 
-        // Footer
-        ctx.font = '14px Padauk, "Myanmar Text", Arial';
+        // Discount
+        ctx.textAlign = 'left';
+        ctx.fillText('လျှော့ငွေ', 20, y);
+        ctx.textAlign = 'right';
+        ctx.fillText(invoiceData.discount || '0', width - 20, y);
+        y += 20;
+
+        // Total (Net Total)
+        ctx.font = 'bold 14px Padauk, "Myanmar Text", Arial';
+        ctx.textAlign = 'left';
+        ctx.fillText('သင့်ငွေ', 20, y);
+        ctx.textAlign = 'right';
+        ctx.fillText(invoiceData.total?.toLocaleString(), width - 20, y);
+        y += 30;
+
+        // Footer with hearts (decorative)
+        ctx.font = '11px Padauk, "Myanmar Text", Arial';
         ctx.textAlign = 'center';
-        ctx.fillText('Thank You! / ကျေးဇူးတင်ပါတယ်!', width / 2, y);
+        ctx.fillText('♥ ဝယ်ယူအားပေးမှုအတွက် ကျေးဇူးတင်ပါတယ် ♥', width / 2, y);
         y += 40;
 
         // Trim canvas

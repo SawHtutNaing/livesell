@@ -15,6 +15,7 @@ class Shop extends Model
         'address',
         'logo',
         'thankyou_text',
+        'description',
     ];
 
     public function invoices()

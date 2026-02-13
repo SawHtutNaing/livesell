@@ -11,7 +11,7 @@ class Shops extends Component
 {
     use WithPagination, WithFileUploads;
 
-    public $name, $phone, $address, $logo, $thankyou_text, $shop_id;
+    public $name, $phone, $address, $logo, $thankyou_text, $description, $shop_id;
     public $isOpen = 0;
     public $search = '';
     public $existingLogo;
@@ -47,6 +47,7 @@ class Shops extends Component
         $this->address = '';
         $this->logo = null;
         $this->thankyou_text = '';
+        $this->description = '';
         $this->shop_id = '';
         $this->existingLogo = null;
     }
@@ -59,6 +60,7 @@ class Shops extends Component
             'address' => 'nullable',
             'logo' => 'nullable|image|max:1024', // 1MB Max
             'thankyou_text' => 'nullable',
+            'description' => 'nullable',
         ]);
 
         $logoPath = $this->existingLogo;
@@ -72,6 +74,7 @@ class Shops extends Component
             'address' => $this->address,
             'logo' => $logoPath,
             'thankyou_text' => $this->thankyou_text,
+            'description' => $this->description,
         ]);
 
         session()->flash('message',
@@ -89,6 +92,7 @@ class Shops extends Component
         $this->phone = $shop->phone;
         $this->address = $shop->address;
         $this->thankyou_text = $shop->thankyou_text;
+        $this->description = $shop->description;
         $this->existingLogo = $shop->logo;
 
 

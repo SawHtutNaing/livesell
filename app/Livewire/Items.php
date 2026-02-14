@@ -72,7 +72,7 @@ class Items extends Component
         ]);
     }
 
-    // This is the key fix for mobile - use updatedQuantity and updatedEachPrice
+    // KEY FIX FOR MOBILE - specific update methods
     public function updatedQuantity($value)
     {
         $this->calculateTotalCost();
@@ -116,7 +116,8 @@ class Items extends Component
 
     public function save()
     {
-        $this->validate($this->getValidationRules());
+        // Validate
+        $validated = $this->validate($this->getValidationRules());
 
         $data = [
             'name' => $this->name,
@@ -130,12 +131,14 @@ class Items extends Component
             'sell_price' => $this->sell_price,
         ];
 
-        if ($this->image) {
+        // KEY FIX FOR FILE UPLOAD - check if image is object
+        if ($this->image && is_object($this->image)) {
             $data['image'] = $this->image->store('items', 'public');
         }
 
         if ($this->editing) {
-            if ($this->image && $this->editing->image) {
+            // Delete old image if new one is uploaded
+            if ($this->image && is_object($this->image) && $this->editing->image) {
                 Storage::disk('public')->delete($this->editing->image);
             }
 
@@ -153,6 +156,7 @@ class Items extends Component
         }
 
         $this->resetForm();
+        $this->dispatch('item-saved');
     }
 
     public function edit($itemId)

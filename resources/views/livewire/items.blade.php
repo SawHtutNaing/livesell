@@ -32,6 +32,28 @@
         <div class="mt-8 bg-white p-6 rounded-lg shadow-md">
             <h2 class="text-lg font-medium leading-6 text-gray-900">{{ $editing ? 'Edit Item' : 'Create Item' }}</h2>
             <form wire:submit.prevent="save" class="mt-6 space-y-6">
+                @if ($errors->any())
+    <div class="mt-4 rounded-md bg-red-50 p-4">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
+                </svg>
+            </div>
+            <div class="ml-3">
+                <h3 class="text-sm font-medium text-red-800">Please fix the following errors:</h3>
+                <div class="mt-2 text-sm text-red-700">
+                    <ul class="list-disc list-inside space-y-1">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+@endif
+
                 <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
                     <div class="sm:col-span-3">
                         <label for="name" class="block text-sm font-medium leading-6 text-gray-900">Item Name</label>
@@ -114,25 +136,29 @@
                         </div>
                     </div>
 
-                    <div class="sm:col-span-6">
-                        <label for="image" class="block text-sm font-medium leading-6 text-gray-900">Item Image</label>
-                        <div class="mt-2">
-                            <input type="file" wire:model="image" id="image" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 focus:outline-none">
-                            @error('image') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
+                <div class="sm:col-span-6">
+    <label for="image" class="block text-sm font-medium leading-6 text-gray-900">Item Image</label>
+    <div class="mt-2">
+        <input type="file" wire:model="image" id="image" accept="image/*" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 focus:outline-none">
+        @error('image') <span class="text-red-600 text-sm mt-2 block">{{ $message }}</span> @enderror
 
-                            @if ($image)
-                                <div class="mt-4">
-                                    <span class="block text-sm font-medium leading-6 text-gray-900">Image Preview:</span>
-                                    <img src="{{ $image->temporaryUrl() }}" class="mt-2 h-20 w-20 object-cover rounded-lg">
-                                </div>
-                            @elseif($editing && $editing->image)
-                                 <div class="mt-4">
-                                    <span class="block text-sm font-medium leading-6 text-gray-900">Current Image:</span>
-                                    <img src="{{ asset('storage/' . $editing->image) }}" alt="{{ $editing->name }}" class="mt-2 h-20 w-20 object-cover rounded-lg">
-                                </div>
-                            @endif
-                        </div>
-                    </div>
+        <div wire:loading wire:target="image" class="mt-2 text-sm text-gray-600">
+            Uploading image...
+        </div>
+
+        @if ($image && is_object($image))
+            <div class="mt-4">
+                <span class="block text-sm font-medium leading-6 text-gray-900">Image Preview:</span>
+                <img src="{{ $image->temporaryUrl() }}" class="mt-2 h-20 w-20 object-cover rounded-lg">
+            </div>
+        @elseif($editing && $editing->image && !$image)
+             <div class="mt-4">
+                <span class="block text-sm font-medium leading-6 text-gray-900">Current Image:</span>
+                <img src="{{ asset('storage/' . $editing->image) }}" alt="{{ $editing->name }}" class="mt-2 h-20 w-20 object-cover rounded-lg">
+            </div>
+        @endif
+    </div>
+</div>
 
                 </div>
 

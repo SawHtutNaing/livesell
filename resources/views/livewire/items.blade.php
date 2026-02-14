@@ -143,14 +143,14 @@
         @error('image') <span class="text-red-600 text-sm mt-2 block">{{ $message }}</span> @enderror
 
         <div wire:loading wire:target="image" class="mt-2 text-sm text-gray-600">
-            Uploading image...
+
         </div>
 
         @if ($image && is_object($image))
-            <div class="mt-4">
+            {{-- <div class="mt-4">
                 <span class="block text-sm font-medium leading-6 text-gray-900">Image Preview:</span>
                 <img src="{{ $image->temporaryUrl() }}" class="mt-2 h-20 w-20 object-cover rounded-lg">
-            </div>
+            </div> --}}
         @elseif($editing && $editing->image && !$image)
              <div class="mt-4">
                 <span class="block text-sm font-medium leading-6 text-gray-900">Current Image:</span>

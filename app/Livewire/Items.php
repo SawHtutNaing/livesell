@@ -9,6 +9,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\WithFileUploads;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ItemsExport;
 use Illuminate\Support\Facades\Storage;
@@ -19,23 +20,26 @@ class Items extends Component
     use WithPagination;
     use WithFileUploads;
 
-    public ?Item $editing = null;
-    public string $search = '';
-    public string $startDate = '';
-    public string $endDate = '';
-    public ?int $owner_id = null;
+    // Editing state
+    public $editing = null;
+
+    // Filters
+    public $search = '';
+    public $startDate = '';
+    public $endDate = '';
+    public $owner_id = null;
 
     // Form fields
-    public string $name = '';
-    public string $code = '';
-    public string $input_date = '';
-    public int $quantity = 1;
-    public ?int $unit_id = null;
-    public float $each_price = 0;
-    public float $total_cost_price = 0;
-    public float $sell_price = 0;
+    public $name = '';
+    public $code = '';
+    public $input_date = '';
+    public $quantity = 1;
+    public $unit_id = null;
+    public $owner_id_form = null;
+    public $each_price = 0;
+    public $total_cost_price = 0;
+    public $sell_price = 0;
     public $image = null;
-    public ?int $owner_id_form = null;
 
     public function mount()
     {
@@ -68,18 +72,26 @@ class Items extends Component
         ]);
     }
 
-    public function updated($propertyName)
+    // This is the key fix for mobile - use updatedQuantity and updatedEachPrice
+    public function updatedQuantity($value)
     {
-        if (in_array($propertyName, ['quantity', 'each_price'])) {
-            $this->total_cost_price = (int)$this->quantity * (float)$this->each_price;
-        }
+        $this->calculateTotalCost();
+    }
+
+    public function updatedEachPrice($value)
+    {
+        $this->calculateTotalCost();
+    }
+
+    private function calculateTotalCost()
+    {
+        $this->total_cost_price = (float)$this->quantity * (float)$this->each_price;
     }
 
     public function export()
     {
         return Excel::download(new ItemsExport($this->search, $this->startDate, $this->endDate), 'items.xlsx');
     }
-
 
     private function getValidationRules(): array
     {
@@ -92,19 +104,17 @@ class Items extends Component
             'owner_id_form' => 'required|exists:owners,id',
             'each_price' => 'required|numeric|min:0',
             'sell_price' => 'required|numeric|min:0',
-            'image' => 'nullable|image|max:1024', // 1MB Max
+            'image' => 'nullable|image|max:1024',
         ];
 
         if ($this->editing) {
             $rules['code'] = 'required|string|max:50|unique:items,code,' . $this->editing->id;
-            $rules['image'] = 'nullable|image|max:1024'; // Allow updating image
         }
 
         return $rules;
     }
 
-
-    public function save(): void
+    public function save()
     {
         $this->validate($this->getValidationRules());
 
@@ -128,16 +138,14 @@ class Items extends Component
             if ($this->image && $this->editing->image) {
                 Storage::disk('public')->delete($this->editing->image);
             }
+
+            $quantityDifference = $this->quantity - $this->editing->quantity;
+
             $this->editing->update($data);
-
-            // Adjust stock based on quantity change
-            $quantityDifference = $this->quantity - $this->editing->getOriginal('quantity');
             $this->editing->increment('left_stock', $quantityDifference);
-
 
             session()->flash('success', 'Item updated successfully.');
         } else {
-            // New items have their left_stock initialized to their quantity
             $data['left_stock'] = $this->quantity;
             Item::create($data);
 
@@ -147,8 +155,10 @@ class Items extends Component
         $this->resetForm();
     }
 
-    public function edit(Item $item): void
+    public function edit($itemId)
     {
+        $item = Item::findOrFail($itemId);
+
         $this->editing = $item;
         $this->name = $item->name;
         $this->code = $item->code;
@@ -162,22 +172,26 @@ class Items extends Component
         $this->image = null;
     }
 
-    public function delete(Item $item): void
+    public function delete($itemId)
     {
+        $item = Item::findOrFail($itemId);
+
         if ($item->image) {
             Storage::disk('public')->delete($item->image);
         }
+
         $item->delete();
+
         session()->flash('success', 'Item deleted successfully.');
         $this->resetForm();
     }
 
-    public function cancel(): void
+    public function cancel()
     {
         $this->resetForm();
     }
 
-    private function resetForm(): void
+    private function resetForm()
     {
         $this->reset([
             'editing',
@@ -192,6 +206,8 @@ class Items extends Component
             'sell_price',
             'image'
         ]);
-        $this->mount();
+
+        $this->input_date = now()->format('Y-m-d');
+        $this->quantity = 1;
     }
 }

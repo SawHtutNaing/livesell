@@ -248,8 +248,9 @@
         const canvas = document.getElementById('invoiceCanvas');
         const ctx = canvas.getContext('2d');
 
-        // 58mm thermal printer = 384 pixels at 72dpi
-        const width = 384;
+        // For 80mm thermal printer (79.5mm paper) = 576-600 pixels
+        // Using 576 pixels for 80mm paper at standard thermal printer resolution
+        const width = 576;
         canvas.width = width;
         canvas.height = 3500;
 
@@ -259,8 +260,8 @@
 
         let y = 50;
         const centerX = width / 2;
-        const leftMargin = 15;
-        const rightMargin = width - 15;
+        const leftMargin = 30;
+        const rightMargin = width - 30;
 
         // ============ HEADER SECTION (CENTERED) ============
         ctx.textAlign = 'center';
@@ -270,15 +271,19 @@
         ctx.fillText(invoiceData.shop_name || 'Dar Dar Collections', centerX, y);
         y += 50;
 
-        // Shop Description
-        ctx.font = 'bold 32px Padauk, "Myanmar Text", Arial';
-        ctx.fillText(invoiceData.shop_description, centerX, y);
-        y += 45;
+        // Shop Description (only if not null/empty)
+        if (invoiceData.shop_description && invoiceData.shop_description !== 'null' && invoiceData.shop_description.trim() !== '') {
+            ctx.font = 'bold 32px Padauk, "Myanmar Text", Arial';
+            ctx.fillText(invoiceData.shop_description, centerX, y);
+            y += 45;
+        }
 
-        // Phone number
-        ctx.font = 'bold 28px Padauk, "Myanmar Text", Arial';
-        ctx.fillText(invoiceData.shop_phone, centerX, y);
-        y += 55;
+        // Phone number (only if not null/empty)
+        if (invoiceData.shop_phone && invoiceData.shop_phone !== 'null' && invoiceData.shop_phone.trim() !== '') {
+            ctx.font = 'bold 28px Padauk, "Myanmar Text", Arial';
+            ctx.fillText(invoiceData.shop_phone, centerX, y);
+            y += 55;
+        }
 
         // Separator line
         ctx.strokeStyle = '#000000';
@@ -289,19 +294,17 @@
         ctx.stroke();
         y += 45;
 
-        // ============ INVOICE INFO (CENTERED TWO-COLUMN) ============
+        // ============ INVOICE INFO (CENTERED) ============
 
-        // Invoice Number - centered with label and value
+        // Invoice Number
         ctx.textAlign = 'center';
         ctx.font = '26px Padauk, "Myanmar Text", Arial';
-        const invoiceText = `ဘောက်ချာ: ${invoiceData.invoice_number}`;
-        ctx.fillText(invoiceText, centerX, y);
+        ctx.fillText(`ဘောက်ချာ: ${invoiceData.invoice_number}`, centerX, y);
         y += 40;
 
-        // Date - centered with label and value
+        // Date
         ctx.font = '26px Padauk, "Myanmar Text", Arial';
-        const dateText = `ရက်စွဲ: ${invoiceData.date}`;
-        ctx.fillText(dateText, centerX, y);
+        ctx.fillText(`ရက်စွဲ: ${invoiceData.date}`, centerX, y);
         y += 50;
 
         // Separator
@@ -316,43 +319,41 @@
 
         // ============ CUSTOMER INFO (CENTERED) ============
 
-        // Seller - centered
+        // Seller
         ctx.font = '26px Padauk, "Myanmar Text", Arial';
-        const sellerText = `ရောင်းသူ: ${invoiceData.seller}`;
-        ctx.fillText(sellerText, centerX, y);
+        ctx.fillText(`ရောင်းသူ: ${invoiceData.seller}`, centerX, y);
         y += 40;
 
-        // Buyer Name - centered with wrapping if needed
+        // Buyer Name
         ctx.font = '26px Padauk, "Myanmar Text", Arial';
-        const buyerText = `ဝယ်သူ: ${invoiceData.buyer_name}`;
-        wrapTextCentered(ctx, buyerText, centerX, y, width - 30, 38);
-        y += 40;
+        const buyerLines = wrapTextCentered(ctx, `ဝယ်သူ: ${invoiceData.buyer_name}`, centerX, y, width - 60, 38);
+        y += buyerLines * 38;
 
-        // Phone - centered
-        ctx.font = '26px Padauk, "Myanmar Text", Arial';
-        const phoneText = `ဖုန်း: ${invoiceData.buyer_phone || ''}`;
-        ctx.fillText(phoneText, centerX, y);
-        y += 40;
-
-        // Address - centered with wrapping
-        ctx.font = '26px Padauk, "Myanmar Text", Arial';
-        const addressText = `လိပ်စာ: ${invoiceData.buyer_address || ''}`;
-        const addressLines = wrapTextCentered(ctx, addressText, centerX, y, width - 30, 38);
-        y += addressLines * 38;
-
-        // Delivery - centered
-        if (invoiceData.delivery_name) {
+        // Phone
+        if (invoiceData.buyer_phone && invoiceData.buyer_phone.trim() !== '') {
             ctx.font = '26px Padauk, "Myanmar Text", Arial';
-            const deliveryText = `ပို့ဆောင်ရေး: ${invoiceData.delivery_name}`;
-            ctx.fillText(deliveryText, centerX, y);
+            ctx.fillText(`ဖုန်း: ${invoiceData.buyer_phone}`, centerX, y);
             y += 40;
         }
 
-        // Remark - centered with wrapping
-        if (invoiceData.remark) {
+        // Address
+        if (invoiceData.buyer_address && invoiceData.buyer_address.trim() !== '') {
             ctx.font = '26px Padauk, "Myanmar Text", Arial';
-            const remarkText = `မှတ်ချက်: ${invoiceData.remark}`;
-            const remarkLines = wrapTextCentered(ctx, remarkText, centerX, y, width - 30, 38);
+            const addressLines = wrapTextCentered(ctx, `လိပ်စာ: ${invoiceData.buyer_address}`, centerX, y, width - 60, 38);
+            y += addressLines * 38;
+        }
+
+        // Delivery
+        if (invoiceData.delivery_name && invoiceData.delivery_name.trim() !== '') {
+            ctx.font = '26px Padauk, "Myanmar Text", Arial';
+            ctx.fillText(`ပို့ဆောင်ရေး: ${invoiceData.delivery_name}`, centerX, y);
+            y += 40;
+        }
+
+        // Remark
+        if (invoiceData.remark && invoiceData.remark.trim() !== '') {
+            ctx.font = '26px Padauk, "Myanmar Text", Arial';
+            const remarkLines = wrapTextCentered(ctx, `မှတ်ချက်: ${invoiceData.remark}`, centerX, y, width - 60, 38);
             y += remarkLines * 38;
         }
 
@@ -392,20 +393,17 @@
             // Item name - centered
             ctx.font = 'bold 25px Padauk, "Myanmar Text", Arial';
             ctx.textAlign = 'center';
-            const itemName = `${item.name} (${itemCode})`;
-            const itemLines = wrapTextCentered(ctx, itemName, centerX, y, width - 30, 36);
+            const itemLines = wrapTextCentered(ctx, `${item.name} (${itemCode})`, centerX, y, width - 60, 36);
             y += itemLines * 36;
 
             // Quantity and price - centered
             ctx.font = '24px Padauk, "Myanmar Text", Arial';
-            const qtyPrice = `${item.qty} × ${item.price?.toLocaleString()} ကျပ်`;
-            ctx.fillText(qtyPrice, centerX, y);
+            ctx.fillText(`${item.qty} × ${item.price?.toLocaleString()} ကျပ်`, centerX, y);
             y += 36;
 
             // Total - centered and bold
             ctx.font = 'bold 25px Padauk, "Myanmar Text", Arial';
-            const totalText = `${item.total?.toLocaleString()} ကျပ်`;
-            ctx.fillText(totalText, centerX, y);
+            ctx.fillText(`${item.total?.toLocaleString()} ကျပ်`, centerX, y);
             y += 45;
         });
 
@@ -426,14 +424,12 @@
         ctx.font = 'bold 28px Padauk, "Myanmar Text", Arial';
         ctx.textAlign = 'center';
 
-        // Subtotal - centered
-        const subtotalText = `စုစုပေါင်း: ${invoiceData.subtotal?.toLocaleString()} ကျပ်`;
-        ctx.fillText(subtotalText, centerX, y);
+        // Subtotal
+        ctx.fillText(`စုစုပေါင်း: ${invoiceData.subtotal?.toLocaleString()} ကျပ်`, centerX, y);
         y += 42;
 
-        // Discount - centered
-        const discountText = `လျှော့ငွေ: ${invoiceData.discount || '0'} ကျပ်`;
-        ctx.fillText(discountText, centerX, y);
+        // Discount
+        ctx.fillText(`လျှော့ငွေ: ${invoiceData.discount || '0'} ကျပ်`, centerX, y);
         y += 50;
 
         // Final separator
@@ -445,10 +441,9 @@
         ctx.stroke();
         y += 48;
 
-        // Grand Total - centered and HUGE
+        // Grand Total - HUGE
         ctx.font = 'bold 36px Padauk, "Myanmar Text", Arial';
-        const totalText = `သင့်ငွေ: ${invoiceData.total?.toLocaleString()} ကျပ်`;
-        ctx.fillText(totalText, centerX, y);
+        ctx.fillText(`သင့်ငွေ: ${invoiceData.total?.toLocaleString()} ကျပ်`, centerX, y);
         y += 60;
 
         // Bottom separator
@@ -530,7 +525,8 @@
                     { namePrefix: 'MTP' },
                     { namePrefix: 'BlueTooth' },
                     { namePrefix: 'RPP' },
-                    { namePrefix: 'InnerPrinter' }
+                    { namePrefix: 'InnerPrinter' },
+                    { namePrefix: 'BRINT' }
                 ],
                 optionalServices: [
                     '000018f0-0000-1000-8000-00805f9b34fb',

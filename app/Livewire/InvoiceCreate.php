@@ -258,7 +258,10 @@ class InvoiceCreate extends Component
             }
         });
 
-        session()->flash('success', 'Sell invoice created successfully.');
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'Sell invoice created successfully!',
+        ]);
         return redirect()->route('invoices.list');
     }
 }

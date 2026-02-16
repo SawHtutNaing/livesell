@@ -106,8 +106,25 @@ class InvoiceList extends Component
         ]);
     }
 
+    public $invoiceIdToDelete;
+
     public function delete(Invoice $invoice): void
     {
+        $this->dispatch('swal:confirm', [
+            'title' => 'Are you sure?',
+            'text' => 'You will not be able to recover this invoice!',
+            'icon' => 'warning',
+            'confirmButtonText' => 'Yes, delete it!',
+            'onConfirm' => 'deleteInvoiceConfirmed', // This event will be dispatched if confirmed
+        ]);
+        $this->invoiceIdToDelete = $invoice->id;
+    }
+
+    #[On('deleteInvoiceConfirmed')]
+    public function deleteInvoiceConfirmed(): void
+    {
+        $invoice = Invoice::findOrFail($this->invoiceIdToDelete);
+
         // Restore item quantities to stock
         foreach ($invoice->items as $invoiceItem) {
             $item = Item::find($invoiceItem->item_id);
@@ -118,7 +135,10 @@ class InvoiceList extends Component
 
         $invoice->items()->delete(); // Delete associated invoice items
         $invoice->delete();
-        session()->flash('success', 'Invoice deleted successfully.');
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'Invoice deleted successfully!',
+        ]);
     }
 
     public function edit(Invoice $invoice)
@@ -159,8 +179,10 @@ class InvoiceList extends Component
             $generatedInvoiceNumber = 'DD' . str_pad($newInvoice->id, 6, '0', STR_PAD_LEFT);
             $newInvoice->update(['invoice_number' => $generatedInvoiceNumber]);
 
-            session()->flash('success', 'Invoice copied successfully.');
-
+            $this->dispatch('swal:message', [
+                'icon' => 'success',
+                'title' => 'Invoice copied successfully!',
+            ]);
         }
     });
 }

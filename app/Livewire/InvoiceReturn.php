@@ -154,7 +154,10 @@ class InvoiceReturn extends Component
             }
         });
 
-        session()->flash('success', 'Return invoice created successfully.');
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'Return invoice created successfully!',
+        ]);
         return redirect()->route('invoices.list');
     }
 }

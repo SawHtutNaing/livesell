@@ -341,7 +341,10 @@ public function updatedDeliveryCost()
             }
         });
 
-        session()->flash('success', 'Sell invoice updated successfully.');
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'Sell invoice updated successfully!',
+        ]);
         return redirect()->route('invoices.list');
     }
 
@@ -383,7 +386,10 @@ public function updatedDeliveryCost()
             }
         });
 
-        session()->flash('success', 'Return invoice updated successfully.');
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'Return invoice updated successfully!',
+        ]);
         return redirect()->route('invoices.list');
     }
 

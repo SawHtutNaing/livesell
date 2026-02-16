@@ -147,12 +147,18 @@ class Items extends Component
             $this->editing->update($data);
             $this->editing->increment('left_stock', $quantityDifference);
 
-            session()->flash('success', 'Item updated successfully.');
+            $this->dispatch('swal:message', [
+                'icon' => 'success',
+                'title' => 'Item updated successfully!',
+            ]);
         } else {
             $data['left_stock'] = $this->quantity;
             Item::create($data);
 
-            session()->flash('success', 'Item created successfully.');
+            $this->dispatch('swal:message', [
+                'icon' => 'success',
+                'title' => 'Item created successfully!',
+            ]);
         }
 
         $this->resetForm();
@@ -178,7 +184,20 @@ class Items extends Component
 
     public function delete($itemId)
     {
-        $item = Item::findOrFail($itemId);
+        $this->dispatch('swal:confirm', [
+            'title' => 'Are you sure?',
+            'text' => 'You will not be able to recover this item!',
+            'icon' => 'warning',
+            'confirmButtonText' => 'Yes, delete it!',
+            'onConfirm' => 'deleteConfirmed', // This event will be dispatched if confirmed
+        ]);
+        $this->itemIdToDelete = $itemId;
+    }
+
+    #[On('deleteConfirmed')]
+    public function deleteConfirmed()
+    {
+        $item = Item::findOrFail($this->itemIdToDelete);
 
         if ($item->image) {
             Storage::disk('public')->delete($item->image);
@@ -186,7 +205,10 @@ class Items extends Component
 
         $item->delete();
 
-        session()->flash('success', 'Item deleted successfully.');
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'Item deleted successfully!',
+        ]);
         $this->resetForm();
     }
 

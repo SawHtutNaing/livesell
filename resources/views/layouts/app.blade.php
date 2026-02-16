@@ -20,7 +20,8 @@
     <!-- Styles & Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    {{-- ✅ Allow pushed styles --}}
+    {{-- SweetAlert2 CDN --}}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     @stack('styles')
 </head>
 <body class="font-sans antialiased bg-gray-100">
@@ -103,6 +104,46 @@
 
     {{-- ✅ Livewire scripts --}}
     @livewireScripts
+
+    {{-- SweetAlert2 JS --}}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener('livewire:initialized', () => {
+            Livewire.on('swal:message', (event) => {
+                const Toast = Swal.mixin({
+                    toast: true,
+                    position: event[0].position || 'top-end',
+                    showConfirmButton: false,
+                    timer: event[0].timer || 3000,
+                    timerProgressBar: true,
+                    didOpen: (toast) => {
+                        toast.onmouseenter = Swal.stopTimer;
+                        toast.onmouseleave = Swal.resumeTimer;
+                    }
+                });
+                Toast.fire({
+                    icon: event[0].icon || 'success',
+                    title: event[0].title || 'Success!'
+                });
+            });
+
+            Livewire.on('swal:confirm', (event) => {
+                Swal.fire({
+                    title: event[0].title || 'Are you sure?',
+                    text: event[0].text || "You won't be able to revert this!",
+                    icon: event[0].icon || 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: event[0].confirmButtonColor || '#3085d6',
+                    cancelButtonColor: event[0].cancelButtonColor || '#d33',
+                    confirmButtonText: event[0].confirmButtonText || 'Yes, delete it!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        Livewire.dispatch(event[0].onConfirm);
+                    }
+                })
+            });
+        });
+    </script>
 
     {{-- ✅ Allow pushed scripts --}}
     @stack('scripts')

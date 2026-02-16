@@ -166,9 +166,13 @@
                     @if($editing)
                     <button type="button" wire:click="cancel" class="text-sm font-semibold leading-6 text-gray-900">Cancel</button>
                     @endif
-                    <button type="submit" class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                    <button type="submit"
+                        wire:loading.attr="disabled"
+                        wire:target="image"
+                        class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                         {{ $editing ? 'Update Item' : 'Save Item' }}
                     </button>
+                    <div wire:loading wire:target="image" class="text-sm text-gray-500"></div>
                 </div>
             </form>
         </div>

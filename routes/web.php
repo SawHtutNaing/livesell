@@ -12,13 +12,14 @@ Route::view('profile', 'profile')
     ->middleware(['auth'])
     ->name('profile');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('database/download', [\App\Http\Controllers\DatabaseController::class, 'download'])
-        ->name('database.download');
-    Route::get('units', \App\Livewire\Units::class)
-        ->middleware('can:manage-units')
-        ->name('units');
-
+    Route::middleware(['auth', 'verified'])->group(function () {
+        Route::get('database/download', [\App\Http\Controllers\DatabaseController::class, 'download'])
+            ->name('database.download');
+        Route::post('database/reset', [\App\Http\Controllers\DatabaseController::class, 'resetData'])
+            ->name('database.reset');
+        Route::get('units', \App\Livewire\Units::class)
+            ->middleware('can:manage-units')
+            ->name('units');
     Route::get('items', \App\Livewire\Items::class)
         ->middleware('can:manage-items')
         ->name('items');

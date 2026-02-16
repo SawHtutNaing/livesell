@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dar Dar Collection - Live Fashion</title>
+    <title>Live-sell - Live Fashion</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
@@ -166,7 +166,7 @@
             <div class="flex items-center justify-between">
                 <!-- Logo with Live Badge -->
                 <div class="animate-fade-in flex items-center gap-3">
-                    <h1 class="text-2xl font-display font-bold tracking-tight">Dar Dar Collection</h1>
+                    <h1 class="text-2xl font-display font-bold tracking-tight">Live-sell</h1>
                     <span class="flex items-center gap-2 bg-red-50 px-3 py-1 rounded-full">
                         <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse-glow"></span>
                         <span class="text-xs font-semibold text-red-600 uppercase">Live</span>
@@ -198,7 +198,7 @@
                     <div class="space-y-6">
                         <div class="flex items-center gap-3 animate-fade-in-up delay-100">
                             <span class="w-3 h-3 bg-red-500 rounded-full animate-pulse-glow"></span>
-                            <p class="text-sm font-bold uppercase tracking-wider text-red-600">Fashion Reimagined</p>
+                            <p class="text-sm font-bold uppercase tracking-wider text-red-600">Live Selling Reimagined</p>
                         </div>
                         <h1 class="text-5xl md:text-6xl font-display font-bold leading-tight animate-fade-in-up delay-200">
                             Live Shopping, Real Style.
@@ -221,7 +221,7 @@
                 <!-- Right Image -->
                 <div class="relative animate-scale-in delay-400">
                     <div class="rounded-2xl overflow-hidden aspect-[3/4] bg-gradient-to-br from-gray-200 to-gray-300 shadow-2xl">
-                        <img src="/placeholder.svg?height=600&width=450"
+                        <img src="https://picsum.photos/seed/fashionmodel/450/600"
                              alt="Live Fashion Shopping"
                              class="w-full h-full object-cover">
                     </div>
@@ -234,9 +234,9 @@
     <section id="about" class="py-20 px-6 bg-gray-50">
         <div class="max-w-6xl mx-auto">
             <div class="text-center mb-16 space-y-4">
-                <h2 class="text-4xl md:text-5xl font-display font-bold animate-fade-in-up">About Dar Dar Collection</h2>
+                <h2 class="text-4xl md:text-5xl font-display font-bold animate-fade-in-up">About Live-sell</h2>
                 <p class="text-gray-600 text-lg animate-fade-in-up delay-100 max-w-2xl mx-auto">
-                    Dar Dar Collection brings fashion to life through innovative live shopping experiences that connect you directly with our curators and stylists.
+                    Live-sell brings fashion to life through innovative live shopping experiences that connect you directly with our curators and stylists.
                 </p>
             </div>
 
@@ -278,14 +278,14 @@
     <section id="features" class="py-20 px-6 bg-white">
         <div class="max-w-6xl mx-auto">
             <div class="text-center mb-16">
-                <h2 class="text-4xl md:text-5xl font-display font-bold animate-fade-in-up">Why Choose Dar Dar</h2>
+                <h2 class="text-4xl md:text-5xl font-display font-bold animate-fade-in-up">Why Choose Live-sell</h2>
             </div>
 
             <div class="space-y-12">
                 <!-- Feature 1 -->
                 <div class="grid md:grid-cols-2 gap-8 items-center animate-fade-in-up delay-100">
                     <div class="rounded-xl overflow-hidden bg-gray-200 aspect-video">
-                        <img src="/placeholder.svg?height=400&width=600"
+                        <img src="https://picsum.photos/seed/fashionevent/600/400"
                              alt="Live Event"
                              class="w-full h-full object-cover">
                     </div>
@@ -306,7 +306,7 @@
                         </p>
                     </div>
                     <div class="rounded-xl overflow-hidden bg-gray-200 aspect-video md:order-1">
-                        <img src="/placeholder.svg?height=400&width=600"
+                        <img src="https://picsum.photos/seed/fashioncollection/600/400"
                              alt="Exclusive Collection"
                              class="w-full h-full object-cover">
                     </div>
@@ -315,7 +315,7 @@
                 <!-- Feature 3 -->
                 <div class="grid md:grid-cols-2 gap-8 items-center animate-fade-in-up delay-300">
                     <div class="rounded-xl overflow-hidden bg-gray-200 aspect-video">
-                        <img src="/placeholder.svg?height=400&width=600"
+                        <img src="https://picsum.photos/seed/fashionstyling/600/400"
                              alt="Personal Styling"
                              class="w-full h-full object-cover">
                     </div>
@@ -350,7 +350,7 @@
         <div class="max-w-6xl mx-auto">
             <div class="grid md:grid-cols-4 gap-8 mb-8">
                 <div>
-                    <h4 class="font-display font-bold text-lg mb-4">Dar Dar Collection</h4>
+                    <h4 class="font-display font-bold text-lg mb-4">Live-sell</h4>
                     <p class="text-gray-400 text-sm">Redefining fashion shopping with live, interactive experiences.</p>
                 </div>
                 <div>
@@ -379,7 +379,7 @@
                 </div>
             </div>
             <div class="border-t border-gray-800 pt-8 text-center text-sm text-gray-400">
-                <p>&copy; 2026 Dar Dar Collection. All rights reserved.</p>
+                <p>&copy; 2026 Live-sell. All rights reserved.</p>
             </div>
         </div>
     </footer>

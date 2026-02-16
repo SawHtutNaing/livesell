@@ -42,4 +42,16 @@ class DatabaseController extends Controller
 
         return Response::download($path)->deleteFileAfterSend(true);
     }
+
+    public function resetData()
+    {
+        // For security, ensure this is only accessible to authorized users
+        // and ideally not in production environments.
+        Artisan::call('migrate:fresh', [
+            '--seed' => true,
+            '--force' => true // Required to run in production, but be extremely careful!
+        ]);
+
+        return redirect()->route('dashboard')->with('status', 'Database has been reset and reseeded!');
+    }
 }

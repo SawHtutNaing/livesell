@@ -7,6 +7,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Authorize;
+use Livewire\Attributes\On; // Added this line
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ExpenseDetailsExport;
 
@@ -20,6 +21,7 @@ class ExpenseDetailList extends Component
     public string $search = '';
     public string $startDate = '';
     public string $endDate = '';
+    public $expenseDetailIdToDelete; // Added public property for deletion
 
     public function mount(ExpenseGroup $expenseGroup)
     {
@@ -45,8 +47,24 @@ class ExpenseDetailList extends Component
 
     public function delete(int $expenseDetailId)
     {
-        $this->expenseGroup->expenseDetails()->findOrFail($expenseDetailId)->delete();
-        session()->flash('message', 'Expense Detail deleted successfully.');
+        $this->dispatch('swal:confirm', [
+            'title' => 'Are you sure?',
+            'text' => 'You will not be able to recover this expense detail!',
+            'icon' => 'warning',
+            'confirmButtonText' => 'Yes, delete it!',
+            'onConfirm' => 'deleteConfirmed', // This event will be dispatched if confirmed
+        ]);
+        $this->expenseDetailIdToDelete = $expenseDetailId;
+    }
+
+    #[On('deleteConfirmed')]
+    public function deleteConfirmed(): void
+    {
+        $this->expenseGroup->expenseDetails()->findOrFail($this->expenseDetailIdToDelete)->delete();
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'Expense Detail deleted successfully!',
+        ]);
     }
 
     public function export()

@@ -7,6 +7,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Authorize;
+use Livewire\Attributes\On; // Added this line
 
 #[Authorize('manage-users')]
 #[Layout('layouts.app')]
@@ -15,6 +16,7 @@ class UserList extends Component
     use WithPagination;
 
     public string $search = '';
+    public $userIdToDelete; // Added public property for deletion
 
     public function render()
     {
@@ -30,7 +32,24 @@ class UserList extends Component
 
     public function delete(User $user): void
     {
+        $this->dispatch('swal:confirm', [
+            'title' => 'Are you sure?',
+            'text' => 'You will not be able to recover this user!',
+            'icon' => 'warning',
+            'confirmButtonText' => 'Yes, delete it!',
+            'onConfirm' => 'deleteConfirmed', // This event will be dispatched if confirmed
+        ]);
+        $this->userIdToDelete = $user->id;
+    }
+
+    #[On('deleteConfirmed')]
+    public function deleteConfirmed(): void
+    {
+        $user = User::findOrFail($this->userIdToDelete);
         $user->delete();
-        session()->flash('success', 'User deleted successfully.');
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'User deleted successfully!',
+        ]);
     }
 }

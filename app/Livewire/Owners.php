@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Owner;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\Attributes\On; // Added this line
 
 class Owners extends Component
 {
@@ -14,6 +15,7 @@ class Owners extends Component
     public $owner_id;
     public $isOpen = 0;
     public $search = '';
+    public $ownerIdToDelete; // Added public property for deletion
 
     public function render()
     {
@@ -55,8 +57,10 @@ class Owners extends Component
             'name' => $this->name,
         ]);
 
-        session()->flash('message',
-            $this->owner_id ? 'Owner Updated Successfully.' : 'Owner Created Successfully.');
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => $this->owner_id ? 'Owner Updated Successfully.' : 'Owner Created Successfully.',
+        ]);
 
         $this->closeModal();
         $this->resetInputFields();
@@ -73,7 +77,23 @@ class Owners extends Component
 
     public function delete($id)
     {
-        Owner::find($id)->delete();
-        session()->flash('message', 'Owner Deleted Successfully.');
+        $this->dispatch('swal:confirm', [
+            'title' => 'Are you sure?',
+            'text' => 'You will not be able to recover this owner!',
+            'icon' => 'warning',
+            'confirmButtonText' => 'Yes, delete it!',
+            'onConfirm' => 'deleteConfirmed', // This event will be dispatched if confirmed
+        ]);
+        $this->ownerIdToDelete = $id;
+    }
+
+    #[On('deleteConfirmed')]
+    public function deleteConfirmed(): void
+    {
+        Owner::find($this->ownerIdToDelete)->delete();
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'Owner Deleted Successfully.',
+        ]);
     }
 }

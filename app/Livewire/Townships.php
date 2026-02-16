@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Township;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\Attributes\On; // Added this line
 
 class Townships extends Component
 {
@@ -14,6 +15,7 @@ class Townships extends Component
     public $township_id;
     public $isOpen = 0;
     public $search = '';
+    public $townshipIdToDelete; // Added public property for deletion
 
     public function render()
     {
@@ -55,8 +57,10 @@ class Townships extends Component
             'name' => $this->name,
         ]);
 
-        session()->flash('message',
-            $this->township_id ? 'Township Updated Successfully.' : 'Township Created Successfully.');
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => $this->township_id ? 'Township Updated Successfully.' : 'Township Created Successfully.',
+        ]);
 
         $this->closeModal();
         $this->resetInputFields();
@@ -73,7 +77,23 @@ class Townships extends Component
 
     public function delete($id)
     {
-        Township::find($id)->delete();
-        session()->flash('message', 'Township Deleted Successfully.');
+        $this->dispatch('swal:confirm', [
+            'title' => 'Are you sure?',
+            'text' => 'You will not be able to recover this township!',
+            'icon' => 'warning',
+            'confirmButtonText' => 'Yes, delete it!',
+            'onConfirm' => 'deleteConfirmed', // This event will be dispatched if confirmed
+        ]);
+        $this->townshipIdToDelete = $id;
+    }
+
+    #[On('deleteConfirmed')]
+    public function deleteConfirmed(): void
+    {
+        Township::find($this->townshipIdToDelete)->delete();
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'Township Deleted Successfully.',
+        ]);
     }
 }

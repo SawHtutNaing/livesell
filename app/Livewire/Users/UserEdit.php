@@ -69,7 +69,10 @@ class UserEdit extends Component
 
         $this->user->update($data);
 
-        session()->flash('success', 'User updated successfully.');
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'User updated successfully!',
+        ]);
 
         return $this->redirect('/users', navigate: true);
     }

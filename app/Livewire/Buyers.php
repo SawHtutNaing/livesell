@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Buyer;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\Attributes\On; // Added this line
 
 class Buyers extends Component
 {
@@ -13,6 +14,7 @@ class Buyers extends Component
     public $name, $address, $phone, $buyer_id;
     public $isOpen = 0;
     public $search = '';
+    public $buyerIdToDelete; // Added public property for deletion
 
     public function render()
     {
@@ -60,8 +62,10 @@ class Buyers extends Component
             'phone' => $this->phone,
         ]);
 
-        session()->flash('message',
-            $this->buyer_id ? 'CustomerUpdated Successfully.' : 'CustomerCreated Successfully.');
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => $this->buyer_id ? 'Customer Updated Successfully.' : 'Customer Created Successfully.',
+        ]);
 
         $this->closeModal();
         $this->resetInputFields();
@@ -80,7 +84,23 @@ class Buyers extends Component
 
     public function delete($id)
     {
-        Buyer::find($id)->delete();
-        session()->flash('message', 'CustomerDeleted Successfully.');
+        $this->dispatch('swal:confirm', [
+            'title' => 'Are you sure?',
+            'text' => 'You will not be able to recover this customer!',
+            'icon' => 'warning',
+            'confirmButtonText' => 'Yes, delete it!',
+            'onConfirm' => 'deleteConfirmed', // This event will be dispatched if confirmed
+        ]);
+        $this->buyerIdToDelete = $id;
+    }
+
+    #[On('deleteConfirmed')]
+    public function deleteConfirmed(): void
+    {
+        Buyer::find($this->buyerIdToDelete)->delete();
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'Customer Deleted Successfully.',
+        ]);
     }
 }

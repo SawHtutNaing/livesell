@@ -45,7 +45,10 @@ class UserCreate extends Component
             'role_id' => $this->role_id,
         ]);
 
-        session()->flash('success', 'User created successfully.');
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'User created successfully!',
+        ]);
 
         return $this->redirect('/users', navigate: true);
     }

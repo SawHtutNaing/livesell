@@ -56,7 +56,7 @@
                                         <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                             @can('manage-users')
                                             <a href="{{ route('users.edit', $user) }}" class="text-indigo-600 hover:text-indigo-900">Edit</a>
-                                            <button wire:click="delete({{ $user->id }})" wire:confirm="Are you sure you want to delete this user?" class="ml-4 text-red-600 hover:text-red-900">Delete</button>
+                                            <button wire:click="delete({{ $user->id }})" class="ml-4 text-red-600 hover:text-red-900">Delete</button>
                                             @endcan
                                         </td>
                                     </tr>

@@ -81,6 +81,9 @@ class Settings extends Component
 
         $this->setting->update($data);
 
-        session()->flash('success', 'Settings updated successfully.');
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'Settings updated successfully!',
+        ]);
     }
 }

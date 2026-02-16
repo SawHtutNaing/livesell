@@ -6,6 +6,7 @@ use App\Models\Shop;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\WithFileUploads;
+use Livewire\Attributes\On; // Added this line
 
 class Shops extends Component
 {
@@ -15,6 +16,7 @@ class Shops extends Component
     public $isOpen = 0;
     public $search = '';
     public $existingLogo;
+    public $shopIdToDelete; // Added public property for deletion
 
     public function render()
     {
@@ -77,8 +79,10 @@ class Shops extends Component
             'description' => $this->description,
         ]);
 
-        session()->flash('message',
-            $this->shop_id ? 'Shop Updated Successfully.' : 'Shop Created Successfully.');
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => $this->shop_id ? 'Shop Updated Successfully.' : 'Shop Created Successfully.',
+        ]);
 
         $this->closeModal();
         $this->resetInputFields();
@@ -101,7 +105,23 @@ class Shops extends Component
 
     public function delete($id)
     {
-        Shop::find($id)->delete();
-        session()->flash('message', 'Shop Deleted Successfully.');
+        $this->dispatch('swal:confirm', [
+            'title' => 'Are you sure?',
+            'text' => 'You will not be able to recover this shop!',
+            'icon' => 'warning',
+            'confirmButtonText' => 'Yes, delete it!',
+            'onConfirm' => 'deleteConfirmed', // This event will be dispatched if confirmed
+        ]);
+        $this->shopIdToDelete = $id;
+    }
+
+    #[On('deleteConfirmed')]
+    public function deleteConfirmed(): void
+    {
+        Shop::find($this->shopIdToDelete)->delete();
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'Shop Deleted Successfully.',
+        ]);
     }
 }

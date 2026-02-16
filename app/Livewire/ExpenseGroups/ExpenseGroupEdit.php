@@ -38,7 +38,10 @@ class ExpenseGroupEdit extends Component
             'description' => $this->description,
         ]);
 
-        session()->flash('message', 'Expense Group updated successfully.');
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'Expense Group updated successfully!',
+        ]);
 
         return redirect()->route('expense-groups.list');
     }

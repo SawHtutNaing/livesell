@@ -8,6 +8,7 @@ use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Authorize;
 use Livewire\Attributes\Validate;
+use Livewire\Attributes\On; // Added this line
 
 #[Authorize('manage-units')]
 #[Layout('layouts.app')]
@@ -16,6 +17,7 @@ class Units extends Component
     use WithPagination;
 
     public ?Unit $editing = null;
+    public $unitIdToDelete; // Added public property for deletion
 
     #[Validate('required|string|max:255')]
     public string $name = '';
@@ -41,14 +43,20 @@ class Units extends Component
                 'count' => $this->count,
             ]);
 
-            session()->flash('success', 'Unit updated successfully.');
+            $this->dispatch('swal:message', [
+                'icon' => 'success',
+                'title' => 'Unit updated successfully!',
+            ]);
         } else {
             Unit::create([
                 'name' => $this->name,
                 'count' => $this->count,
             ]);
 
-            session()->flash('success', 'Unit created successfully.');
+            $this->dispatch('swal:message', [
+                'icon' => 'success',
+                'title' => 'Unit created successfully!',
+            ]);
         }
 
         $this->resetForm();
@@ -63,8 +71,25 @@ class Units extends Component
 
     public function delete(Unit $unit): void
     {
+        $this->dispatch('swal:confirm', [
+            'title' => 'Are you sure?',
+            'text' => 'You will not be able to recover this unit!',
+            'icon' => 'warning',
+            'confirmButtonText' => 'Yes, delete it!',
+            'onConfirm' => 'deleteConfirmed', // This event will be dispatched if confirmed
+        ]);
+        $this->unitIdToDelete = $unit->id;
+    }
+
+    #[On('deleteConfirmed')]
+    public function deleteConfirmed(): void
+    {
+        $unit = Unit::findOrFail($this->unitIdToDelete);
         $unit->delete();
-        session()->flash('success', 'Unit deleted successfully.');
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'Unit deleted successfully!',
+        ]);
         $this->resetForm();
     }
 

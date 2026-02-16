@@ -29,7 +29,10 @@ class ExpenseGroupCreate extends Component
             'description' => $this->description,
         ]);
 
-        session()->flash('message', 'Expense Group created successfully.');
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'Expense Group created successfully!',
+        ]);
 
         return redirect()->route('expense-groups.list');
     }

@@ -1,1 +1,6 @@
 import './bootstrap';
+import Chart from 'chart.js/auto'; // Import Chart.js
+window.Chart = Chart; // Make Chart.js globally accessible
+import Swal from 'sweetalert2'; // Import SweetAlert2
+window.Swal = Swal; // Make SweetAlert2 globally accessible
+

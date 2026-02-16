@@ -42,19 +42,9 @@ class ProfitLossReport extends Component
         $this->totalRevenue = Invoice::whereBetween('received_date', [$start, $end])
                                     ->sum('net_total');
 
-        // Calculate Total COGS (Cost of Goods Sold)
-        // This requires iterating through invoice items and their original item costs.
-        $invoiceItems = \App\Models\InvoiceItem::whereHas('invoice', function ($query) use ($start, $end) {
-            $query->whereBetween('received_date', [$start, $end]);
-        })->with('item')->get();
-
-        $this->totalCogs = 0;
-        foreach ($invoiceItems as $invoiceItem) {
-            if ($invoiceItem->item) {
-                // Assuming 'each_price' in Item model is the cost price
-                $this->totalCogs += ($invoiceItem->quantity * $invoiceItem->item->each_price) - $invoiceItem->discount - $invoiceItem->lost_amount;
-            }
-        }
+        // Calculate Total COGS (now representing Total Discounts)
+        $this->totalCogs = Invoice::whereBetween('received_date', [$start, $end])
+                                    ->sum('discount');
 
         // Calculate Total Expenses
         $this->totalExpenses = ExpenseDetail::whereBetween('date', [$start, $end])

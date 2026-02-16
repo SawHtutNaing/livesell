@@ -20,8 +20,6 @@
     <!-- Styles & Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    {{-- SweetAlert2 CDN --}}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     @stack('styles')
 </head>
 <body class="font-sans antialiased bg-gray-100">
@@ -105,8 +103,6 @@
     {{-- ✅ Livewire scripts --}}
     @livewireScripts
 
-    {{-- SweetAlert2 JS --}}
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         document.addEventListener('livewire:initialized', () => {
             Livewire.on('swal:message', (event) => {

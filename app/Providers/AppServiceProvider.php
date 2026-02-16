@@ -52,7 +52,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::define('manage-deliveries', function (User $user) {
-            return $user->role->name === 'admin';
+            return $user->role->name === 'admin' || $user->role->name === 'supervisor';
         });
 
         Gate::define('manage-settings', function (User $user) {
@@ -80,11 +80,11 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::define('manage-townships', function (User $user) {
-            return $user->role->name === 'admin';
+            return $user->role->name === 'admin' || $user->role->name === 'supervisor';
         });
 
         Gate::define('manage-buyers', function (User $user) {
-            return $user->role->name === 'admin';
+            return $user->role->name === 'admin' || $user->role->name === 'supervisor';
         });
         Gate::define('reports.townships', function (User $user) {
             return $user->role->name === 'admin';

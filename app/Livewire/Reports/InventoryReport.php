@@ -77,7 +77,7 @@ class InventoryReport extends Component
 
         // Calculate totals before pagination
         $totalQuantity = (clone $baseQuery)->sum(DB::raw('items.left_stock * units.count'));
-        $totalAmount = (clone $baseQuery)->sum(DB::raw('items.left_stock * units.count * items.sell_price'));
+        $totalAmount = (clone $baseQuery)->sum(DB::raw('items.left_stock * items.each_price'));
 
 
         $items = $baseQuery->select('items.*') // Select items.* to avoid ambiguity and correctly hydrate Item models

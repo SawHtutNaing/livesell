@@ -262,6 +262,7 @@
         const leftMargin = 30;
         const rightMargin = width - 30;
         const labelWidth = 150;
+        const currencySymbol = invoiceData.currency || 'Ks'; // Define currency symbol
 
         // ============ HEADER SECTION (CENTERED) ============
         ctx.textAlign = 'center';
@@ -299,32 +300,32 @@
 
         // Invoice Number
         ctx.font = '24px Padauk, "Myanmar Text", Arial';
-        ctx.fillText('ဘောက်ချာ', leftMargin, y);
+        ctx.fillText('Invoice', leftMargin, y);
         ctx.fillText(invoiceData.invoice_number, leftMargin + labelWidth, y);
         y += 35;
 
         // Date
         ctx.font = '24px Padauk, "Myanmar Text", Arial';
-        ctx.fillText('ရက်စွဲ', leftMargin, y);
+        ctx.fillText('Date', leftMargin, y);
         ctx.fillText(invoiceData.date, leftMargin + labelWidth, y);
         y += 35;
 
         // Seller
         ctx.font = '24px Padauk, "Myanmar Text", Arial';
-        ctx.fillText('ရောင်းသူ', leftMargin, y);
+        ctx.fillText('Seller', leftMargin, y);
         ctx.fillText(invoiceData.seller, leftMargin + labelWidth, y);
         y += 35;
 
         // Buyer Name
         ctx.font = '24px Padauk, "Myanmar Text", Arial';
-        ctx.fillText('ဝယ်သူ', leftMargin, y);
+        ctx.fillText('Buyer', leftMargin, y);
         const buyerLines = wrapTextLeft(ctx, invoiceData.buyer_name, leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 35);
         y += buyerLines * 35;
 
         // Phone
         if (invoiceData.buyer_phone && invoiceData.buyer_phone.trim() !== '') {
             ctx.font = '24px Padauk, "Myanmar Text", Arial';
-            ctx.fillText('ဖုန်းနံပါတ်', leftMargin, y);
+            ctx.fillText('Phone', leftMargin, y);
             ctx.fillText(invoiceData.buyer_phone, leftMargin + labelWidth, y);
             y += 35;
         }
@@ -332,7 +333,7 @@
         // Address
         if (invoiceData.buyer_address && invoiceData.buyer_address.trim() !== '') {
             ctx.font = '24px Padauk, "Myanmar Text", Arial';
-            ctx.fillText('လိပ်စာ', leftMargin, y);
+            ctx.fillText('Address', leftMargin, y);
             const addressLines = wrapTextLeft(ctx, invoiceData.buyer_address, leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 35);
             y += addressLines * 35;
         }
@@ -340,15 +341,23 @@
         // Delivery
         if (invoiceData.delivery_name && invoiceData.delivery_name.trim() !== '') {
             ctx.font = '24px Padauk, "Myanmar Text", Arial';
-            ctx.fillText('ပို့ဆောင်ရေး', leftMargin, y);
+            ctx.fillText('Delivery', leftMargin, y);
             ctx.fillText(invoiceData.delivery_name, leftMargin + labelWidth, y);
+            y += 35;
+        }
+
+        // Delivery Cost
+        if (invoiceData.delivery_cost && invoiceData.delivery_cost > 0) {
+            ctx.font = '24px Padauk, "Myanmar Text", Arial';
+            ctx.fillText('Delivery Cost', leftMargin, y);
+            ctx.fillText(invoiceData.delivery_cost?.toLocaleString() + ' ' + currencySymbol, leftMargin + labelWidth, y);
             y += 35;
         }
 
         // Remark
         if (invoiceData.remark && invoiceData.remark.trim() !== '') {
             ctx.font = '24px Padauk, "Myanmar Text", Arial';
-            ctx.fillText('မှတ်ချက်', leftMargin, y);
+            ctx.fillText('Remark', leftMargin, y);
             const remarkLines = wrapTextLeft(ctx, invoiceData.remark, leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 35);
             y += remarkLines * 35;
         }
@@ -378,13 +387,13 @@
 
             // Quantity x Price aligned right with total
             ctx.font = '24px Padauk, "Myanmar Text", Arial';
-            const qtyPriceText = `${item.qty} တွင် × ${item.price?.toLocaleString()}`;
+            const qtyPriceText = `${item.qty}  × ${item.price?.toLocaleString()} ${currencySymbol}`;
             ctx.fillText(qtyPriceText, leftMargin, y);
 
             // Total on the right
             ctx.textAlign = 'right';
             ctx.font = 'bold 24px Padauk, "Myanmar Text", Arial';
-            ctx.fillText(item.total?.toLocaleString(), rightMargin, y);
+            ctx.fillText(item.total?.toLocaleString() + ' ' + currencySymbol, rightMargin, y);
 
             ctx.textAlign = 'left';
             y += 40;
@@ -407,16 +416,16 @@
 
         // Subtotal - Label left, value right
         ctx.textAlign = 'left';
-        ctx.fillText('စုစုပေါင်း:', leftMargin, y);
+        ctx.fillText('Subtotal:', leftMargin, y);
         ctx.textAlign = 'right';
-        ctx.fillText(invoiceData.subtotal?.toLocaleString(), rightMargin, y);
+        ctx.fillText(invoiceData.subtotal?.toLocaleString() + ' ' + currencySymbol, rightMargin, y);
         y += 38;
 
         // Discount - Label left, value right
         ctx.textAlign = 'left';
-        ctx.fillText('လျှော့ငွေ:', leftMargin, y);
+        ctx.fillText('Discount:', leftMargin, y);
         ctx.textAlign = 'right';
-        ctx.fillText(invoiceData.discount || '0', rightMargin, y);
+        ctx.fillText((invoiceData.discount || '0').toLocaleString() + ' ' + currencySymbol, rightMargin, y);
         y += 45;
 
         // Final separator
@@ -431,9 +440,9 @@
         // Grand Total - Label left, value right (LARGER)
         ctx.font = 'bold 32px Padauk, "Myanmar Text", Arial';
         ctx.textAlign = 'left';
-        ctx.fillText('သင့်ငွေ:', leftMargin, y);
+        ctx.fillText('Total:', leftMargin, y);
         ctx.textAlign = 'right';
-        ctx.fillText(invoiceData.total?.toLocaleString(), rightMargin, y);
+        ctx.fillText(invoiceData.total?.toLocaleString() + ' ' + currencySymbol, rightMargin, y);
         y += 50;
 
         // Bottom separator
@@ -448,10 +457,16 @@
         // ============ FOOTER (CENTERED) ============
         ctx.font = 'bold 24px Padauk, "Myanmar Text", Arial';
         ctx.textAlign = 'center';
-        ctx.fillText('♥ ဝယ်ယူအားပေးမှုအတွက် ♥', centerX, y);
-        y += 35;
-        ctx.fillText('ကျေးဇူးတင်ပါတယ်', centerX, y);
-        y += 70;
+        if (invoiceData.shop_thankyou_text && invoiceData.shop_thankyou_text.trim() !== '' && invoiceData.shop_thankyou_text !== 'null') {
+            const thankYouLines = wrapTextLeft(ctx, invoiceData.shop_thankyou_text, leftMargin, y, width - 60, 35, true, centerX); // Use wrapTextLeft but with center alignment
+            y += thankYouLines * 35;
+        } else {
+            ctx.fillText('♥ ဝယ်ယူအားပေးမှုအတွက် ♥', centerX, y);
+            y += 35;
+            ctx.fillText('ကျေးဇူးတင်ပါတယ်', centerX, y);
+            y += 35; // Adjusted to match single line spacing for consistent look
+        }
+        y += 35; // Additional spacing after thank you message
 
         // Trim canvas
         const trimmedCanvas = document.createElement('canvas');
@@ -465,17 +480,25 @@
         return trimmedCanvas;
     }
 
-    // Helper function to wrap text with left alignment
-    function wrapTextLeft(ctx, text, x, y, maxWidth, lineHeight) {
+    // Helper function to wrap text with left alignment (can also center)
+    function wrapTextLeft(ctx, text, x, y, maxWidth, lineHeight, isCentered = false, centerX = 0) {
         const words = text.split(' ');
         let line = '';
         let lineCount = 0;
+        const initialX = x; // Store initial X for line breaks
+
+        const originalTextAlign = ctx.textAlign; // Store original alignment
+        if (isCentered) {
+            ctx.textAlign = 'center';
+            x = centerX; // Use centerX for drawing
+        }
 
         for (let i = 0; i < words.length; i++) {
             const testLine = line + words[i] + ' ';
             const metrics = ctx.measureText(testLine);
 
             if (metrics.width > maxWidth && i > 0) {
+                // Draw previous line
                 ctx.fillText(line.trim(), x, y + (lineCount * lineHeight));
                 line = words[i] + ' ';
                 lineCount++;
@@ -483,8 +506,11 @@
                 line = testLine;
             }
         }
+        // Draw the last line
         ctx.fillText(line.trim(), x, y + (lineCount * lineHeight));
         lineCount++;
+
+        ctx.textAlign = originalTextAlign; // Restore original alignment
 
         return lineCount;
     }

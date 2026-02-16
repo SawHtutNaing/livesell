@@ -11,6 +11,7 @@ class Dashboard extends Component
 {
     public $thisMonthTarget;
     public $thisMonthTotalSellQuantity;
+    public $targetLeft; // New public property
 
     public function mount()
     {
@@ -43,5 +44,8 @@ class Dashboard extends Component
                     return $item->quantity * $unitCount;
                 });
             });
+
+        // Calculate Target Left
+        $this->targetLeft = $this->thisMonthTarget - $this->thisMonthTotalSellQuantity;
     }
 }

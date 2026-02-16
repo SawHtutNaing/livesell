@@ -31,4 +31,14 @@ public function owner(){
     return $this->belongsTo(Owner::class);
 }
 
+public function invoiceItems(){
+    return $this->hasMany(InvoiceItem::class);
+}
+
+// Accessor to get total sold quantity in base units
+public function getTotalSoldQuantityInBaseUnitsAttribute()
+{
+    return $this->invoiceItems->sum('quantity') * ($this->unit ? $this->unit->count : 1);
+}
+
 }

@@ -10,7 +10,7 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     {{-- You're logged in! --}}
-                    <div class="md:flex md:space-x-4">
+                    <div class="md:flex md:space-x-4 md:space-y-0 space-y-4">
                         <div class="mt-4 p-4 bg-indigo-50 rounded-lg shadow-inner flex-1">
                             <h3 class="text-lg font-semibold text-indigo-800">This Month Target</h3>
                             <div x-data="{ count: 0 }"
@@ -49,6 +49,15 @@
                                 "
                                  class="text-4xl font-bold text-green-600 mt-2">
                                 <span x-text="count.toLocaleString()"></span> Units
+                            </div>
+                        </div>
+
+                        {{-- Display This Month Target Left --}}
+                        <div class="mt-4 p-4 bg-yellow-50 rounded-lg shadow-inner flex-1">
+                            <h3 class="text-lg font-semibold text-yellow-800">This Month Target Left</h3>
+                            <div class="text-4xl font-bold text-yellow-600 mt-2">
+                                <span x-text="new Number({{ $targetLeft ?? 0 }}).toLocaleString()"></span>
+                                {{-- For simple display, no animation needed --}}
                             </div>
                         </div>
                     </div>

@@ -43,7 +43,7 @@
                                 <tr>
                                     <th class="px-4 py-2">{{ __('Item Code') }}</th>
                                     <th class="px-4 py-2">{{ __('Item Name') }}</th>
-                                    <th class="px-4 py-2">{{ __('Total Quantity Sold') }}</th>
+                                    <th class="px-4 py-2">{{ __('Total Quantity Sold(Based On Unit)') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -51,7 +51,7 @@
                                     <tr>
                                         <td class="border px-4 py-2">{{ $item->item->code }}</td>
                                         <td class="border px-4 py-2">{{ $item->item->name }}</td>
-                                        <td class="border px-4 py-2">{{ $item->total_quantity_sold }}</td>
+                                        <td class="border px-4 py-2 text-center">{{ $item->total_quantity_sold }}</td>
                                     </tr>
                                 @empty
                                     <tr>

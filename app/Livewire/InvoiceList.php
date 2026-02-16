@@ -66,6 +66,7 @@ class InvoiceList extends Component
             'shop_name' => $invoice->shop->name ?? null,
             'shop_phone' => $invoice->shop->phone ?? null,
             'shop_description' => $invoice->shop->description ?? null,
+            'shop_thankyou_text' => $invoice->shop->thankyou_text ?? null, // Added this line
             'township_name' => $invoice->township->name ?? null,
         ];
 

@@ -9,6 +9,20 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
+                    {{-- <div class="bg-indigo-50 p-4 rounded-lg shadow-sm mb-6">
+                        <h3 class="font-semibold text-lg mb-2 text-indigo-800">{{ __('Global Inventory Summary') }}</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-sm text-indigo-600">{{ __('Total Left Quantity (All Items, Based On Count):') }}</p>
+                                <p class="text-xl font-bold text-indigo-900">{{ number_format($globalTotalQuantity) }}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-indigo-600">{{ __('Total Amount (All Items, Based On Sell Price):') }}</p>
+                                <p class="text-xl font-bold text-indigo-900">{{ number_format($globalTotalAmount, 2) }}</p>
+                            </div>
+                        </div>
+                    </div> --}}
+
                     <div class="mb-4">
                         <h3 class="font-semibold text-lg mb-2">{{ __('Filters') }}</h3>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -33,11 +47,34 @@
                                 <x-input-label for="search" :value="__('Search Name/Code')" />
                                 <x-text-input wire:model.live.debounce.300ms="search" id="search" class="block mt-1 w-full" type="text" placeholder="Search by name or code..." />
                             </div>
+                            <div>
+                                <x-input-label for="filterOwnerId" :value="__('Owner')" />
+                                <select wire:model.live="filterOwnerId" id="filterOwnerId" class="block mt-1 w-full rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm">
+                                    <option value="">{{ __('All Owners') }}</option>
+                                    @foreach($owners as $owner)
+                                        <option value="{{ $owner->id }}">{{ $owner->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
                             <div class="flex flex-col sm:flex-row items-end space-y-2 sm:space-y-0 sm:space-x-2">
                                 <x-secondary-button wire:click="resetFilters">
                                     {{ __('Reset Filters') }}
                                 </x-secondary-button>
                                 <button wire:click="export" class="rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600">Export to Excel</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 p-4 rounded-lg shadow-sm mb-4">
+                        <h3 class="font-semibold text-lg mb-2">{{ __('Filtered Inventory Summary') }}</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-sm text-gray-600">{{ __('Total Left Quantity (Filtered, Based On Count):') }}</p>
+                                <p class="text-xl font-bold text-gray-900">{{ number_format($totalQuantity) }}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">{{ __('Total Amount (Filtered, Based On Sell Price):') }}</p>
+                                <p class="text-xl font-bold text-gray-900">{{ number_format($totalAmount, 2) }}</p>
                             </div>
                         </div>
                     </div>
@@ -50,10 +87,12 @@
                                     <th class="px-4 py-2">{{ __('Name') }}</th>
                                     <th class="px-4 py-2">{{ __('Code') }}</th>
                                     <th class="px-4 py-2">{{ __('Input Date') }}</th>
-                                    <th class="px-4 py-2">{{ __('Total Quantity') }}</th>
+                                    <th class="px-4 py-2">{{ __('Total Stock (Based On Count)') }}</th>
+                                    <th class="px-4 py-2">{{ __('Sale Quantity') }}</th>
+                                    <th class="px-4 py-2">{{ __('Left Stock') }}</th>
 
                                     <th class="px-4 py-2">{{ __('Quantity') }}</th>
-                                    <th class="px-4 py-2">{{ __('Left Stock') }}</th>
+                                    <th class="px-4 py-2">{{ __('Left Stock(Based On Count)') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -63,10 +102,14 @@
                                         <td class="border px-4 py-2">{{ $item->name }}</td>
                                         <td class="border px-4 py-2">{{ $item->code }}</td>
                                         <td class="border px-4 py-2">{{ $item->input_date->format('Y-m-d') }}</td>
-                                        <td class="border px-4 py-2">{{ $item->quantity * $item->unit->count }}  </td>
+                                        <td class="border px-4 py-2 text-center">{{ $item->quantity * $item->unit->count }}  </td>
 
-                                        <td class="border px-4 py-2">{{ $item->quantity }} / {{ $item->unit->name }}  </td>
-                                        <td class="border px-4 py-2">{{ $item->left_stock }} / {{ $item->unit->name }} </td>
+                                        <td class="border px-4 py-2 text-center">{{ $item->total_sold_quantity_in_base_units }}</td>
+
+                                        <td class="border px-4 py-2 text-center">{{ $item->left_stock }} / {{ $item->unit->name }} </td>
+
+                                        <td class="border px-4 py-2 text-center">{{ $item->quantity }} / {{ $item->unit->name }}  </td>
+                                        <td class="border px-4 py-2 text-center">{{ $item->left_stock  *$item->unit->count  }} </td>
                                     </tr>
                                 @endforeach
                             </tbody>

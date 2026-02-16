@@ -9,8 +9,8 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
-                    <div class="flex justify-end mb-4">
-                        <a href="{{ route('expense-groups.create') }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                    <div class="flex justify-start sm:justify-end mb-4">
+                        <a href="{{ route('expense-groups.create') }}" class="block w-full sm:w-auto text-center rounded-md bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 transition-colors duration-200">
                             {{ __('Create Expense Group') }}
                         </a>
                     </div>
@@ -18,10 +18,10 @@
                         <table class="table-auto w-full">
                             <thead>
                                 <tr>
-                                    <th class="px-4 py-2">{{ __('ID') }}</th>
-                                    <th class="px-4 py-2">{{ __('Name') }}</th>
-                                    <th class="px-4 py-2">{{ __('Description') }}</th>
-                                    <th class="px-4 py-2">{{ __('Actions') }}</th>
+                                    <th class="px-4 py-2 text-left">{{ __('ID') }}</th>
+                                    <th class="px-4 py-2 text-left">{{ __('Name') }}</th>
+                                    <th class="px-4 py-2 text-left">{{ __('Description') }}</th>
+                                    <th class="px-4 py-2 text-left">{{ __('Actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -31,9 +31,11 @@
                                         <td class="border px-4 py-2">{{ $group->name }}</td>
                                         <td class="border px-4 py-2">{{ $group->description }}</td>
                                         <td class="border px-4 py-2">
-                                            <a href="{{ route('expense-groups.edit', $group) }}" class="bg-yellow-500 hover:bg-yellow-700 text-white font-bold py-1 px-2 rounded">{{ __('Edit') }}</a>
-                                            <button wire:click="delete({{ $group->id }})" class="bg-red-500 hover:bg-red-700 text-white font-bold py-1 px-2 rounded">{{ __('Delete') }}</button>
-                                            <a href="{{ route('expense-groups.details.list', $group) }}" class="bg-green-500 hover:bg-green-700 text-white font-bold py-1 px-2 rounded">{{ __('Details') }}</a>
+                                            <div class="flex flex-col sm:flex-row sm:space-x-2 space-y-1 sm:space-y-0">
+                                                <a href="{{ route('expense-groups.edit', $group) }}" class="bg-yellow-500 hover:bg-yellow-700 text-white font-bold py-1 px-2 rounded text-center">{{ __('Edit') }}</a>
+                                                <button wire:click="delete({{ $group->id }})" class="bg-red-500 hover:bg-red-700 text-white font-bold py-1 px-2 rounded text-center">{{ __('Delete') }}</button>
+                                                <a href="{{ route('expense-groups.details.list', $group) }}" class="bg-green-500 hover:bg-green-700 text-white font-bold py-1 px-2 rounded text-center">{{ __('Details') }}</a>
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach

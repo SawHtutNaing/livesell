@@ -19,8 +19,6 @@ class DatabaseSeeder extends Seeder
         RoleSeeder::class,
         UserSeeder::class,
         UnitSeeder::class,
-        ItemSeeder::class,
-        InvoiceSeeder::class,
         SettingSeeder::class,
     ]);
 }

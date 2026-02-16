@@ -28,7 +28,7 @@ class Settings extends Component
     #[Validate('nullable|string|max:10')]
     public $currency;
 
-    #[Validate('nullable|image|max:1024')] // 1MB Max
+    #[Validate('nullable|image')] // 1MB Max
     public $logo;
     public $current_logo_path;
 

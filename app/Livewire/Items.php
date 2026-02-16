@@ -104,7 +104,7 @@ class Items extends Component
             'owner_id_form' => 'required|exists:owners,id',
             'each_price' => 'required|numeric|min:0',
             'sell_price' => 'required|numeric|min:0',
-            'image' => 'nullable|image|max:1024',
+            'image' => 'nullable|image',
         ];
 
         if ($this->editing) {

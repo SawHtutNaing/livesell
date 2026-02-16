@@ -58,7 +58,7 @@ class Shops extends Component
             'name' => 'required',
             'phone' => 'nullable',
             'address' => 'nullable',
-            'logo' => 'nullable|image|max:1024', // 1MB Max
+            'logo' => 'nullable|image', // 1MB Max
             'thankyou_text' => 'nullable',
             'description' => 'nullable',
         ]);

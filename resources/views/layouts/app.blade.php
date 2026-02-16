@@ -74,11 +74,7 @@
                 </button>
 
                 <!-- Logo (visible on mobile when sidebar is closed) -->
-                <div class="md:hidden" x-show="!$store.sidebar.open">
-                    <a href="{{ route('dashboard') }}" wire:navigate>
-                        <x-application-logo class="h-8 w-auto fill-current text-gray-800" />
-                    </a>
-                </div>
+
 
                 <!-- Spacer -->
                 <div class="flex-grow"></div>

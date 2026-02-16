@@ -10,54 +10,55 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     {{-- You're logged in! --}}
+                    <div class="md:flex md:space-x-4">
+                        <div class="mt-4 p-4 bg-indigo-50 rounded-lg shadow-inner flex-1">
+                            <h3 class="text-lg font-semibold text-indigo-800">This Month Target</h3>
+                            <div x-data="{ count: 0 }"
+                                 x-init="
+                                    const target = {{ $thisMonthTarget ?? 0 }}; // Use $thisMonthTarget from Livewire component
+                                    const duration = 2000; // milliseconds
+                                    const start = performance.now();
+                                    requestAnimationFrame(function animate(time) {
+                                        const progress = (time - start) / duration;
+                                        count = Math.min(target, Math.floor(progress * target));
+                                        if (progress < 1) {
+                                            requestAnimationFrame(animate);
+                                        }
+                                    });
+                                "
+                                 class="text-4xl font-bold text-indigo-600 mt-2">
+                                <span x-text="count.toLocaleString()"></span>
+                            </div>
+                        </div>
 
-                    <div class="mt-4 p-4 bg-indigo-50 rounded-lg shadow-inner">
-                        <h3 class="text-lg font-semibold text-indigo-800">This Month Target</h3>
-                        <div x-data="{ count: 0 }"
-                             x-init="
-                                const target = {{ $thisMonthTarget ?? 0 }}; // Use $thisMonthTarget from Livewire component
-                                const duration = 2000; // milliseconds
-                                const start = performance.now();
-                                requestAnimationFrame(function animate(time) {
-                                    const progress = (time - start) / duration;
-                                    count = Math.min(target, Math.floor(progress * target));
-                                    if (progress < 1) {
-                                        requestAnimationFrame(animate);
-                                    }
-                                });
-                            "
-                             class="text-4xl font-bold text-indigo-600 mt-2">
-                            <span x-text="count.toLocaleString()"></span>
+                        {{-- Display Current Month's Total Sell Quantity --}}
+                        <div class="mt-4 p-4 bg-green-50 rounded-lg shadow-inner flex-1">
+                            <h3 class="text-lg font-semibold text-green-800">This Month Total Sell Quantity</h3>
+                            <div x-data="{ count: 0 }"
+                                 x-init="
+                                    const currentSellQuantity = {{ $thisMonthTotalSellQuantity ?? 0 }}; // From Livewire component
+                                    const duration = 2000; // milliseconds
+                                    const start = performance.now();
+                                    requestAnimationFrame(function animate(time) {
+                                        const progress = (time - start) / duration;
+                                        count = Math.min(currentSellQuantity, Math.floor(progress * currentSellQuantity));
+                                        if (progress < 1) {
+                                            requestAnimationFrame(animate);
+                                        }
+                                    });
+                                "
+                                 class="text-4xl font-bold text-green-600 mt-2">
+                                <span x-text="count.toLocaleString()"></span> Units
+                            </div>
                         </div>
                     </div>
 
-                    {{-- Display Current Month's Total Sell Quantity --}}
-                    <div class="mt-4 p-4 bg-green-50 rounded-lg shadow-inner">
-                        <h3 class="text-lg font-semibold text-green-800">This Month Total Sell Quantity</h3>
-                        <div x-data="{ count: 0 }"
-                             x-init="
-                                const currentSellQuantity = {{ $thisMonthTotalSellQuantity ?? 0 }}; // From Livewire component
-                                const duration = 2000; // milliseconds
-                                const start = performance.now();
-                                requestAnimationFrame(function animate(time) {
-                                    const progress = (time - start) / duration;
-                                    count = Math.min(currentSellQuantity, Math.floor(progress * currentSellQuantity));
-                                    if (progress < 1) {
-                                        requestAnimationFrame(animate);
-                                    }
-                                });
-                            "
-                             class="text-4xl font-bold text-green-600 mt-2">
-                            <span x-text="count.toLocaleString()"></span> Units
-                        </div>
-                    </div>
-
-                    <div class="mt-4">
+                    <div class="mt-4 flex flex-wrap gap-4">
                         <a href="{{ route('database.download') }}"
                             class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 active:bg-gray-900 focus:outline-none focus:border-gray-900 focus:ring ring-gray-300 disabled:opacity-25 transition ease-in-out duration-150">
                             {{ __('Download Database') }}
                         </a>
-                           <form action="{{ route('database.reset') }}" method="POST" class="inline-block ml-4">
+                           <form action="{{ route('database.reset') }}" method="POST" class="inline-block">
                             @csrf
                             <button type="submit"
                                 class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:border-red-700 focus:ring ring-red-300 disabled:opacity-25 transition ease-in-out duration-150"

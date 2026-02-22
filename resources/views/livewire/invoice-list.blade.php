@@ -381,7 +381,7 @@
 
             // Item name with code
             ctx.font = 'bold 24px Padauk, "Myanmar Text", Arial';
-            const itemName = `${item.name} (${itemCode})`;
+            const itemName = `${item.name}`;
             const itemLines = wrapTextLeft(ctx, itemName, leftMargin, y, width - 60, 35);
             y += itemLines * 35;
 

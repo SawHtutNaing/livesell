@@ -98,6 +98,7 @@ Route::view('profile', 'profile')
         ->middleware('can:manage-buyers')
         ->name('buyers.index');
 });
+Route::get('/expenses/report', \App\Livewire\ExpenseReport::class)->middleware('auth')->name('expense_report');
 
 require __DIR__.'/auth.php';
 Route::get('/pos', App\Livewire\CloudPos::class);

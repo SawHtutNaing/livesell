@@ -128,6 +128,17 @@ new class extends Component
             </svg>
             <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Expenses</span>
         </x-nav-link>
+
+        <x-nav-link :href="route('expense_report')" :active="request()->routeIs('expense_report')" wire:navigate class="flex items-center px-3 py-2">
+           <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <rect x="3" y="12" width="4" height="9"></rect>
+    <rect x="10" y="7" width="4" height="14"></rect>
+    <rect x="17" y="3" width="4" height="18"></rect>
+    <line x1="2" y1="21" x2="22" y2="21"></line>
+</svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Expenses Report</span>
+        </x-nav-link>
+
     <br/>
         @endcan
 

@@ -56,7 +56,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::define('manage-settings', function (User $user) {
-            return $user->role->name === 'admin';
+            return ($user->role->name === 'admin' ||  $user->role->name === 'staff');
         });
 
         Gate::define('view-logs', function (User $user) {

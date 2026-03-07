@@ -70,6 +70,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('view-reports', function (User $user) {
             return $user->role->name === 'admin';
         });
+         Gate::define('view-top-sell', function (User $user) {
+            return $user->role->name === 'admin' || $user->role->name === 'staff';
+        });
 
         Gate::define('manage-owners', function (User $user) {
             return $user->role->name === 'admin';

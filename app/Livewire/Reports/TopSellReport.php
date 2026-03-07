@@ -11,7 +11,7 @@ use Carbon\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\TopSellReportExport;
 
-#[Authorize('view-top-sell')]
+// #[Authorize('view-top-sell')]
 #[Layout('layouts.app')]
 class TopSellReport extends Component
 {

@@ -142,6 +142,19 @@ new class extends Component
     <br/>
         @endcan
 
+
+        @can('view-top-sell')
+        <x-nav-link :href="route('reports.top-sell')" :active="request()->routeIs('reports.top-sell')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Top Sell Report</span>
+        </x-nav-link>
+    <br/>
+        @endcan
+
+
+
         @can('view-reports')
         <x-nav-link :href="route('reports.inventory')" :active="request()->routeIs('reports.inventory')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -152,13 +165,7 @@ new class extends Component
         </x-nav-link>
     <br/>
 
-        <x-nav-link :href="route('reports.top-sell')" :active="request()->routeIs('reports.top-sell')" wire:navigate class="flex items-center px-3 py-2">
-            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-            </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Top Sell Report</span>
-        </x-nav-link>
-    <br/>
+
 
         <x-nav-link :href="route('reports.profit-loss')" :active="request()->routeIs('reports.profit-loss')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

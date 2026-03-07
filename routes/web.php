@@ -49,10 +49,10 @@ Route::view('profile', 'profile')
     // Reports
     Route::middleware('can:view-reports')->group(function () {
         Route::get('reports/inventory', \App\Livewire\Reports\InventoryReport::class)->name('reports.inventory');
-        Route::get('reports/top-sell', \App\Livewire\Reports\TopSellReport::class)->name('reports.top-sell');
         Route::get('reports/profit-loss', \App\Livewire\Reports\ProfitLossReport::class)->name('reports.profit-loss');
         Route::get('reports/townships', \App\Livewire\Reports\TownshipReport::class)->name('reports.townships');
     });
+        Route::get('reports/top-sell', \App\Livewire\Reports\TopSellReport::class)->name('reports.top-sell');
 
     // User Management Routes
     Route::middleware('can:manage-users')->group(function () {

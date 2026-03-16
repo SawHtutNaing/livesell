@@ -30,6 +30,7 @@ class InvoiceList extends Component
     public ?int $shop_id = null;
     public ?string $order_status = null;
     public ?int $township_id = null;
+    public string $itemCode = '';
 
     #[On('printInvoice')]
     public function prepareInvoicePrint($invoiceId)
@@ -94,6 +95,11 @@ class InvoiceList extends Component
             ->when($this->township_id, function ($query) {
                 $query->where('township_id', $this->township_id);
             })
+            ->when($this->itemCode, function ($query) {
+    $query->whereHas('items.item', function ($q) {
+        $q->where('code', 'like', "%{$this->itemCode}%");
+    });
+})
             ->latest()
             ->paginate(10);
 

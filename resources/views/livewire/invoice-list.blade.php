@@ -43,6 +43,7 @@
 
         <div class="mt-8 flow-root">
             <div class="my-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
+                <input type="text" wire:model.live.debounce.300ms="itemCode" placeholder="Search by item code..." class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                 <input type="text" wire:model.live.debounce.300ms="search" placeholder="Search by invoice number or buyer..." class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                 <input type="date" wire:model.live="startDate" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" title="Start Date">
                 <input type="date" wire:model.live="endDate" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" title="End Date">
@@ -270,20 +271,20 @@
         // Shop Name Header: 40px * 1.2 = 48px
         ctx.font = 'bold 48px Padauk, "Myanmar Text", Arial';
         ctx.fillText(invoiceData.shop_name || 'Dar Dar Collections', centerX, y);
-        y += 50;
+        y += 65;
 
         // Shop Description: 32px * 1.2 = 38px
         if (invoiceData.shop_description && invoiceData.shop_description !== 'null' && invoiceData.shop_description.trim() !== '') {
             ctx.font = 'bold 38px Padauk, "Myanmar Text", Arial';
             ctx.fillText(invoiceData.shop_description, centerX, y);
-            y += 45;
+            y += 58;
         }
 
         // Phone number: 28px * 1.2 = 34px
         if (invoiceData.shop_phone && invoiceData.shop_phone !== 'null' && invoiceData.shop_phone.trim() !== '') {
             ctx.font = 'bold 34px Padauk, "Myanmar Text", Arial';
             ctx.fillText(invoiceData.shop_phone, centerX, y);
-            y += 55;
+            y += 70;
         }
 
         // Separator line
@@ -293,7 +294,7 @@
         ctx.moveTo(leftMargin, y);
         ctx.lineTo(rightMargin, y);
         ctx.stroke();
-        y += 35;
+        y += 45;
 
         // ============ INVOICE INFO SECTION (LEFT ALIGNED) ============
         ctx.textAlign = 'left';
@@ -302,59 +303,59 @@
         ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
         ctx.fillText('Invoice', leftMargin, y);
         ctx.fillText(invoiceData.invoice_number, leftMargin + labelWidth, y);
-        y += 35;
+        y += 48;
 
         ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
         ctx.fillText('Date', leftMargin, y);
         ctx.fillText(invoiceData.date, leftMargin + labelWidth, y);
-        y += 35;
+        y += 48;
 
         ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
         ctx.fillText('Seller', leftMargin, y);
         ctx.fillText(invoiceData.seller, leftMargin + labelWidth, y);
-        y += 35;
+        y += 48;
 
         ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
         ctx.fillText('Buyer', leftMargin, y);
-        const buyerLines = wrapTextLeft(ctx, invoiceData.buyer_name, leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 35);
-        y += buyerLines * 35;
+        const buyerLines = wrapTextLeft(ctx, invoiceData.buyer_name, leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 48);
+        y += buyerLines * 48;
 
         if (invoiceData.buyer_phone && invoiceData.buyer_phone.trim() !== '') {
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
             ctx.fillText('Phone', leftMargin, y);
             ctx.fillText(invoiceData.buyer_phone, leftMargin + labelWidth, y);
-            y += 35;
+            y += 48;
         }
 
         if (invoiceData.buyer_address && invoiceData.buyer_address.trim() !== '') {
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
             ctx.fillText('Address', leftMargin, y);
-            const addressLines = wrapTextLeft(ctx, invoiceData.buyer_address, leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 35);
-            y += addressLines * 35;
+            const addressLines = wrapTextLeft(ctx, invoiceData.buyer_address, leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 48);
+            y += addressLines * 48;
         }
 
         if (invoiceData.delivery_name && invoiceData.delivery_name.trim() !== '') {
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
             ctx.fillText('Delivery', leftMargin, y);
             ctx.fillText(invoiceData.delivery_name, leftMargin + labelWidth, y);
-            y += 35;
+            y += 48;
         }
 
         if (invoiceData.delivery_cost && invoiceData.delivery_cost > 0) {
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
             ctx.fillText('Delivery Cost', leftMargin, y);
             ctx.fillText(invoiceData.delivery_cost?.toLocaleString() + ' ' + currencySymbol, leftMargin + labelWidth, y);
-            y += 35;
+            y += 48;
         }
 
         if (invoiceData.remark && invoiceData.remark.trim() !== '') {
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
             ctx.fillText('Remark', leftMargin, y);
-            const remarkLines = wrapTextLeft(ctx, invoiceData.remark, leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 35);
-            y += remarkLines * 35;
+            const remarkLines = wrapTextLeft(ctx, invoiceData.remark, leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 48);
+            y += remarkLines * 48;
         }
 
-        y += 20;
+        y += 25;
 
         // Separator
         ctx.strokeStyle = '#000000';
@@ -363,7 +364,7 @@
         ctx.moveTo(leftMargin, y);
         ctx.lineTo(rightMargin, y);
         ctx.stroke();
-        y += 35;
+        y += 45;
 
         // ============ ITEMS SECTION (LEFT ALIGNED) ============
         ctx.textAlign = 'left';
@@ -371,8 +372,8 @@
             // Item name: 24px * 1.2 = 29px
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
             const itemName = `${item.name}`;
-            const itemLines = wrapTextLeft(ctx, itemName, leftMargin, y, width - 60, 35);
-            y += itemLines * 35;
+            const itemLines = wrapTextLeft(ctx, itemName, leftMargin, y, width - 60, 48);
+            y += itemLines * 48;
 
             // Qty x Price: 24px * 1.2 = 29px
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
@@ -385,10 +386,10 @@
             ctx.fillText(item.total?.toLocaleString() + ' ' + currencySymbol, rightMargin, y);
 
             ctx.textAlign = 'left';
-            y += 40;
+            y += 55;
         });
 
-        y += 15;
+        y += 20;
 
         // ============ TOTALS SECTION ============
 
@@ -399,7 +400,7 @@
         ctx.moveTo(leftMargin, y);
         ctx.lineTo(rightMargin, y);
         ctx.stroke();
-        y += 35;
+        y += 45;
 
         // Subtotal/Discount: 26px * 1.2 = 31px
         ctx.font = 'bold 31px Padauk, "Myanmar Text", Arial';
@@ -408,13 +409,13 @@
         ctx.fillText('Subtotal:', leftMargin, y);
         ctx.textAlign = 'right';
         ctx.fillText(invoiceData.subtotal?.toLocaleString() + ' ' + currencySymbol, rightMargin, y);
-        y += 38;
+        y += 52;
 
         ctx.textAlign = 'left';
         ctx.fillText('Discount:', leftMargin, y);
         ctx.textAlign = 'right';
         ctx.fillText((invoiceData.discount || '0').toLocaleString() + ' ' + currencySymbol, rightMargin, y);
-        y += 45;
+        y += 58;
 
         // Final separator
         ctx.strokeStyle = '#000000';
@@ -423,7 +424,7 @@
         ctx.moveTo(leftMargin, y);
         ctx.lineTo(rightMargin, y);
         ctx.stroke();
-        y += 40;
+        y += 50;
 
         // Grand Total: 32px * 1.2 = 38px
         ctx.font = 'bold 38px Padauk, "Myanmar Text", Arial';
@@ -431,7 +432,7 @@
         ctx.fillText('Total:', leftMargin, y);
         ctx.textAlign = 'right';
         ctx.fillText(invoiceData.total?.toLocaleString() + ' ' + currencySymbol, rightMargin, y);
-        y += 50;
+        y += 65;
 
         // Bottom separator
         ctx.strokeStyle = '#000000';
@@ -440,22 +441,22 @@
         ctx.moveTo(leftMargin, y);
         ctx.lineTo(rightMargin, y);
         ctx.stroke();
-        y += 45;
+        y += 55;
 
         // ============ FOOTER (CENTERED) ============
         // 24px * 1.2 = 29px
         ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
         ctx.textAlign = 'center';
         if (invoiceData.shop_thankyou_text && invoiceData.shop_thankyou_text.trim() !== '' && invoiceData.shop_thankyou_text !== 'null') {
-            const thankYouLines = wrapTextLeft(ctx, invoiceData.shop_thankyou_text, leftMargin, y, width - 60, 35, true, centerX);
-            y += thankYouLines * 35;
+            const thankYouLines = wrapTextLeft(ctx, invoiceData.shop_thankyou_text, leftMargin, y, width - 60, 48, true, centerX);
+            y += thankYouLines * 48;
         } else {
             ctx.fillText('♥ ဝယ်ယူအားပေးမှုအတွက် ♥', centerX, y);
-            y += 35;
+            y += 48;
             ctx.fillText('ကျေးဇူးတင်ပါတယ်', centerX, y);
-            y += 35;
+            y += 48;
         }
-        y += 35;
+        y += 45;
 
         // Trim canvas
         const trimmedCanvas = document.createElement('canvas');

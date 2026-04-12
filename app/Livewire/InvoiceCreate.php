@@ -21,6 +21,7 @@ class InvoiceCreate extends Component
 {
     // Invoice header
     public string $invoice_number = '';
+    public string $received_date = '';
     public string $buyer_name = '';
     public string $buyer_phone = '';
     public string $buyer_address = '';
@@ -48,6 +49,7 @@ class InvoiceCreate extends Component
         $this->addItem();
         $this->delivery_cost = 0;
         $this->discount = 0;
+        $this->received_date = now()->format('Y-m-d');
     }
 
     public function updatedBuyerPhone()
@@ -192,6 +194,7 @@ class InvoiceCreate extends Component
             'buyer_name' => 'required|string|max:255',
             'buyer_phone' => 'required|string|max:20',
             'buyer_address' => 'nullable|string',
+            'received_date' => 'required|date',
             'discount' => 'required|numeric|min:0',
             'delivery_id' => 'nullable|exists:deliveries,id',
             'delivery_cost' => 'nullable|numeric|min:0',
@@ -229,6 +232,7 @@ class InvoiceCreate extends Component
                 'buyer_name' => $this->buyer_name,
                 'buyer_phone' => $this->buyer_phone,
                 'buyer_address' => $this->buyer_address,
+                'received_date' => $this->received_date,
                 'seller_id' => Auth::id(),
                 'total_price' => $this->total_price,
                 'discount' => $this->discount,

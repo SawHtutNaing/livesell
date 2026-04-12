@@ -100,7 +100,7 @@ public function selectBuyer($buyerId)
         $this->buyer_name = $invoice->buyer_name;
         $this->buyer_phone = $invoice->buyer_phone ?? '';
         $this->buyer_address = $invoice->buyer_address ?? '';
-        $this->received_date = $invoice->received_date ? $invoice->received_date->format('Y-m-d') : Carbon::now()->format('Y-m-d');
+        $this->received_date = $invoice->received_date ? $invoice->received_date->format('Y-m-d'): '';
         $this->remark = $invoice->remark ?? '';
         $this->discount = $invoice->discount;
         $this->shop_id = $invoice->shop_id;

@@ -40,17 +40,12 @@ class Dashboard extends Component
         // Calculate this month's total sell quantity
         $startOfMonth = Carbon::now()->startOfMonth();
         $endOfMonth = Carbon::now()->endOfMonth();
-
-        $this->thisMonthTotalSellQuantity = Invoice::where('invoice_type', 'sell')
-            ->whereBetween('received_date', [$startOfMonth, $endOfMonth])
-            ->with('items.item.unit')
-            ->get()
-            ->sum(function ($invoice) {
-                return $invoice->items->sum(function ($item) {
-                    $unitCount = $item->item->unit->count ?? 1;
-                    return $item->quantity * $unitCount;
-                });
-            });
+$this->thisMonthTotalSellQuantity = DB::table('invoice_items')
+    ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
+    ->join('units', 'invoice_items.unit_id', '=', 'units.id')
+    ->where('invoices.invoice_type', 'sell')
+    ->whereBetween('invoices.received_date', [$startOfMonth, $endOfMonth])
+    ->sum(DB::raw('invoice_items.quantity * units.count'));
 
         // Calculate Target Left
         $this->targetLeft = $this->thisMonthTarget - $this->thisMonthTotalSellQuantity;

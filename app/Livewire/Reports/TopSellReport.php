@@ -38,18 +38,22 @@ class TopSellReport extends Component
     public function render()
     {
         $topSellingItems = InvoiceItem::query()
-            ->join('units', 'invoice_items.unit_id', '=', 'units.id')
-            ->selectRaw('invoice_items.item_id, sum(invoice_items.quantity * units.count) as total_quantity_sold')
-            ->when($this->startDate, function ($query) {
-                $query->whereHas('invoice', function ($subQuery) {
-                    $subQuery->whereDate('created_at', '>=', $this->startDate);
-                });
-            })
-            ->when($this->endDate, function ($query) {
-                $query->whereHas('invoice', function ($subQuery) {
-                    $subQuery->whereDate('created_at', '<=', $this->endDate);
-                });
-            })
+    ->join('units', 'invoice_items.unit_id', '=', 'units.id')
+    ->selectRaw('invoice_items.item_id, sum(invoice_items.quantity * units.count) as total_quantity_sold')
+    ->when($this->startDate, function ($query) {
+        $query->whereHas('invoice', function ($subQuery) {
+            $subQuery->whereDate('received_date', '>=', $this->startDate) // ← fix column
+                    //  ->where('invoice_type', 'sell')
+                     ; // ← add this
+        });
+    })
+    ->when($this->endDate, function ($query) {
+        $query->whereHas('invoice', function ($subQuery) {
+            $subQuery->whereDate('received_date', '<=', $this->endDate) // ← fix column
+                    //  ->where('invoice_type', 'sell')
+                     ; // ← add this
+        });
+    })
             ->when($this->search, function ($query) {
                 $query->whereHas('item', function ($subQuery) {
                     $subQuery->where('name', 'like', "%{$this->search}%")
@@ -61,9 +65,11 @@ class TopSellReport extends Component
             ->with('item') // Eager load the item relationship
             ->limit($this->limit)
             ->get();
+             $grandTotal = $topSellingItems->sum('total_quantity_sold');
 
         return view('livewire.reports.top-sell-report', [
             'topSellingItems' => $topSellingItems,
+              'grandTotal' => $grandTotal,
         ]);
     }
 

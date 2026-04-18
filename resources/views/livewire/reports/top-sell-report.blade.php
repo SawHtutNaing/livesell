@@ -59,6 +59,14 @@
                                     </tr>
                                 @endforelse
                             </tbody>
+                              @if($topSellingItems->isNotEmpty())
+    <tfoot>
+        <tr class="bg-gray-100 font-bold">
+            <td class="border px-4 py-2 text-right" colspan="2">{{ __('Grand Total') }}</td>
+            <td class="border px-4 py-2 text-center">{{ number_format($grandTotal) }}</td>
+        </tr>
+    </tfoot>
+    @endif
                         </table>
                     </div>
                 </div>

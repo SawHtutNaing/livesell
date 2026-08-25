@@ -8,6 +8,10 @@ Route::get('dashboard', \App\Livewire\Dashboard::class)
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
+    use App\Livewire\Categories;
+
+Route::get('/categories', Categories::class)->middleware(['auth'])->name('categories.index');
+
 Route::view('profile', 'profile')
     ->middleware(['auth'])
     ->name('profile');
@@ -103,3 +107,6 @@ Route::get('/expenses/report', \App\Livewire\ExpenseReport::class)->middleware('
 require __DIR__.'/auth.php';
 Route::get('/pos', App\Livewire\CloudPos::class);
 
+use App\Livewire\ItemUnitPrices;
+
+Route::get('/item-unit-prices', ItemUnitPrices::class)->middleware(['auth'])->name('item-unit-prices.index');

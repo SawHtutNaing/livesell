@@ -5,6 +5,8 @@ namespace App\Livewire;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Item;
+use App\Models\ItemUnit;
+use App\Models\Unit;
 use App\Models\Delivery;
 use App\Models\Shop;
 use App\Models\Township;
@@ -13,8 +15,6 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Authorize;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Validate;
-use Illuminate\Validation\Rule;
-use Carbon\Carbon;
 use App\Models\Buyer;
 
 #[Authorize('manage-invoices')]
@@ -23,7 +23,6 @@ class InvoiceEdit extends Component
 {
     public Invoice $invoice;
 
-    // Common fields
     #[Validate('required|string|max:255')]
     public string $buyer_name = '';
 
@@ -38,10 +37,6 @@ class InvoiceEdit extends Component
 
     #[Validate('nullable|string|max:255')]
     public string $remark = '';
-
-
-
-
 
     public string $invoice_type;
     public float $total_price = 0;
@@ -64,43 +59,41 @@ class InvoiceEdit extends Component
     public ?Invoice $originalInvoice = null;
     public array $returnItems = [];
     public float $lost_amount = 0;
-public array $buyerSearchResults = [];
 
-public function updatedBuyerPhone()
-{
-    if (strlen($this->buyer_phone) > 2) {
-        $this->buyerSearchResults = Buyer::where('phone', 'like', '%' . $this->buyer_phone . '%')
-            ->limit(5)
-            ->get()
-            ->toArray();
-    } else {
-        $this->buyerSearchResults = [];
+    public array $buyerSearchResults = [];
+
+    public function updatedBuyerPhone()
+    {
+        if (strlen($this->buyer_phone) > 2) {
+            $this->buyerSearchResults = Buyer::where('phone', 'like', '%' . $this->buyer_phone . '%')
+                ->limit(5)
+                ->get()
+                ->toArray();
+        } else {
+            $this->buyerSearchResults = [];
+        }
     }
-}
-public function selectBuyer($buyerId)
-{
-    $buyer = Buyer::find($buyerId);
-    if ($buyer) {
-        $this->buyer_name = $buyer->name;
-        $this->buyer_phone = $buyer->phone;
-        $this->buyer_address = $buyer->address;
-        $this->buyerSearchResults = [];
+
+    public function selectBuyer($buyerId)
+    {
+        $buyer = Buyer::find($buyerId);
+        if ($buyer) {
+            $this->buyer_name = $buyer->name;
+            $this->buyer_phone = $buyer->phone;
+            $this->buyer_address = $buyer->address;
+            $this->buyerSearchResults = [];
+        }
     }
-}
-
-
-    protected $listeners = ['itemAdded' => 'addItem', 'itemUpdated' => 'updateItemQuantity', 'itemRemoved' => 'removeItem'];
-
 
     public function mount(Invoice $invoice)
     {
-        $this->invoice = $invoice->load('items.item.unit', 'originalInvoice.items.item.unit');
+        $this->invoice = $invoice->load('items.item.category', 'originalInvoice.items.item');
         $this->invoice_type = $invoice->invoice_type;
 
         $this->buyer_name = $invoice->buyer_name;
         $this->buyer_phone = $invoice->buyer_phone ?? '';
         $this->buyer_address = $invoice->buyer_address ?? '';
-        $this->received_date = $invoice->received_date ? $invoice->received_date->format('Y-m-d'): '';
+        $this->received_date = $invoice->received_date ? $invoice->received_date->format('Y-m-d') : '';
         $this->remark = $invoice->remark ?? '';
         $this->discount = $invoice->discount;
         $this->shop_id = $invoice->shop_id;
@@ -108,33 +101,58 @@ public function selectBuyer($buyerId)
         $this->transition_id = $invoice->transition_id;
         $this->township_id = $invoice->township_id;
 
-
         if ($this->invoice_type === 'sell') {
             $this->delivery_id = $invoice->delivery_id;
             $this->delivery_cost = $invoice->delivery_cost;
-            foreach ($invoice->items as $item) {
+
+            foreach ($invoice->items as $invoiceItem) {
+                $item = $invoiceItem->item;
+
+                $availableUnits = ItemUnit::with('unit')
+                    ->where('item_id', $item->id)
+                    ->get()
+                    ->map(function ($pivot) {
+                        return [
+                            'unit_id' => $pivot->unit_id,
+                            'unit_name' => $pivot->unit->name ?? '',
+                            'price' => (float) $pivot->price,
+                        ];
+                    })->toArray();
+
+                $unitName = Unit::find($invoiceItem->unit_id)?->name ?? '';
+
+                // left_stock currently held (excluding this line's already-committed quantity,
+                // since that stock is "reserved" by this existing invoice line)
+                $availableStock = $item->left_stock + $invoiceItem->quantity;
+
                 $this->invoiceItems[] = [
-                    'item_id' => $item->item_id,
-                    'name' => $item->item->name,
-                    'code' => $item->item->code,
-                    'quantity' => $item->quantity,
-                    'each_price' => $item->each_price,
-                    'subtotal' => $item->quantity * $item->each_price,
+                    'item_id' => $item->id,
+                    'unit_id' => $invoiceItem->unit_id,
+                    'unit_name' => $unitName,
+                    'quantity' => $invoiceItem->quantity,
+                    'price' => (float) $invoiceItem->each_price,
+                    'total' => $invoiceItem->quantity * $invoiceItem->each_price,
+                    'stock' => $availableStock,
+                    'search' => $item->name . ' (' . $item->code . ')',
+                    'searchResults' => [],
+                    'availableUnits' => $availableUnits,
                 ];
             }
         } elseif ($this->invoice_type === 'return') {
             $this->lost_amount = $invoice->lost_amount ?? 0.00;
             $this->originalInvoice = $invoice->originalInvoice;
 
-            if($this->originalInvoice) {
+            if ($this->originalInvoice) {
                 foreach ($this->originalInvoice->items as $originalItem) {
                     $returnedItem = $this->invoice->items->firstWhere('item_id', $originalItem->item_id);
+                    $unitName = Unit::find($originalItem->unit_id)?->name ?? '';
+
                     $this->returnItems[] = [
                         'invoice_item_id' => $originalItem->id,
                         'item_id' => $originalItem->item_id,
                         'item_name' => $originalItem->item->name,
                         'unit_id' => $originalItem->unit_id,
-                        'unit_name' => $originalItem->item->unit->name,
+                        'unit_name' => $unitName,
                         'original_quantity' => $originalItem->quantity,
                         'return_quantity' => $returnedItem ? $returnedItem->quantity : 0,
                         'price' => $originalItem->each_price,
@@ -147,55 +165,137 @@ public function selectBuyer($buyerId)
         $this->calculateTotals();
     }
 
-    // Methods for 'sell' invoices
-    public function addItem($item_id)
+    // ---- Sell invoice item handling ----
+
+    public function addItem()
     {
-        if ($this->invoice_type !== 'sell') return;
+        if ($this->invoice_type !== 'sell') {
+            return;
+        }
 
-        $item = Item::find($item_id);
+        $this->invoiceItems[] = [
+            'item_id' => null,
+            'unit_id' => null,
+            'unit_name' => '',
+            'quantity' => 1,
+            'price' => 0,
+            'total' => 0,
+            'stock' => 0,
+            'search' => '',
+            'searchResults' => [],
+            'availableUnits' => [],
+        ];
+    }
+
+    public function selectItem($index, $itemId)
+    {
+        if ($this->invoice_type !== 'sell' || !isset($this->invoiceItems[$index])) {
+            return;
+        }
+
+        $item = Item::with('unitPrices.unit')->find($itemId);
+
         if ($item) {
-            foreach ($this->invoiceItems as $key => $invoiceItem) {
-                if ($invoiceItem['item_id'] == $item_id) {
-                    $this->invoiceItems[$key]['quantity']++;
-                    $this->invoiceItems[$key]['subtotal'] = $this->invoiceItems[$key]['quantity'] * $this->invoiceItems[$key]['each_price'];
-                    $this->calculateTotals();
-                    return;
-                }
-            }
+            $availableUnits = $item->unitPrices->map(function ($pivot) {
+                return [
+                    'unit_id' => $pivot->unit_id,
+                    'unit_name' => $pivot->unit->name ?? '',
+                    'price' => (float) $pivot->price,
+                ];
+            })->toArray();
 
-            $this->invoiceItems[] = [
-                'item_id' => $item->id,
-                'name' => $item->name,
-                'code' => $item->code,
-                'quantity' => 1,
-                'each_price' => $item->sell_price,
-                'subtotal' => $item->sell_price,
-            ];
+            $this->invoiceItems[$index]['item_id'] = $item->id;
+            $this->invoiceItems[$index]['unit_id'] = null;
+            $this->invoiceItems[$index]['unit_name'] = '';
+            $this->invoiceItems[$index]['price'] = 0;
+            $this->invoiceItems[$index]['stock'] = $item->left_stock;
+            $this->invoiceItems[$index]['search'] = $item->name . ' (' . $item->code . ')';
+            $this->invoiceItems[$index]['searchResults'] = [];
+            $this->invoiceItems[$index]['availableUnits'] = $availableUnits;
+            $this->invoiceItems[$index]['total'] = 0;
+
             $this->calculateTotals();
         }
     }
 
+    public function selectItemUnit($index, $unitId)
+    {
+        if ($this->invoice_type !== 'sell' || !isset($this->invoiceItems[$index])) {
+            return;
+        }
+
+        $itemData = &$this->invoiceItems[$index];
+        $unit = collect($itemData['availableUnits'])->firstWhere('unit_id', (int) $unitId);
+
+        if ($unit) {
+            $itemData['unit_id'] = $unit['unit_id'];
+            $itemData['unit_name'] = $unit['unit_name'];
+            $itemData['price'] = $unit['price'];
+
+            $quantity = isset($itemData['quantity']) ? (float) $itemData['quantity'] : 0;
+            $itemData['total'] = $quantity * (float) $unit['price'];
+        } else {
+            $itemData['unit_id'] = null;
+            $itemData['unit_name'] = '';
+            $itemData['price'] = 0;
+            $itemData['total'] = 0;
+        }
+
+        $this->calculateTotals();
+    }
+
     public function updatedInvoiceItems($value, $key)
     {
-        if ($this->invoice_type !== 'sell') return;
+        if ($this->invoice_type !== 'sell') {
+            return;
+        }
 
         $parts = explode('.', $key);
-        $index = $parts[0];
-        $field = $parts[1];
+        $index = (int) $parts[0];
+        $field = $parts[1] ?? '';
 
-        if (isset($this->invoiceItems[$index])) {
-            $itemData = &$this->invoiceItems[$index];
+        if (!isset($this->invoiceItems[$index])) {
+            return;
+        }
 
-            if ($field === 'quantity' || $field === 'each_price') {
-                $itemData['subtotal'] = (int)$itemData['quantity'] * (float)$itemData['each_price'];
-                $this->calculateTotals();
+        $itemData = &$this->invoiceItems[$index];
+
+        if ($field === 'search') {
+            $searchTerm = trim($itemData['search'] ?? '');
+
+            if (strlen($searchTerm) > 1) {
+                $items = Item::where(function ($query) use ($searchTerm) {
+                    $query->whereRaw('LOWER(name) LIKE ?', ['%' . strtolower($searchTerm) . '%'])
+                        ->orWhereRaw('LOWER(code) LIKE ?', ['%' . strtolower($searchTerm) . '%']);
+                })
+                    ->limit(5)
+                    ->get();
+
+                $itemData['searchResults'] = $items->map(function ($item) {
+                    return [
+                        'id' => $item->id,
+                        'name' => $item->name,
+                        'code' => $item->code,
+                    ];
+                })->toArray();
+            } else {
+                $itemData['searchResults'] = [];
             }
+        }
+
+        if ($field === 'quantity') {
+            $quantity = isset($itemData['quantity']) ? (float) $itemData['quantity'] : 0;
+            $price = isset($itemData['price']) ? (float) $itemData['price'] : 0;
+            $itemData['total'] = $quantity * $price;
+            $this->calculateTotals();
         }
     }
 
     public function removeItem($index)
     {
-        if ($this->invoice_type !== 'sell') return;
+        if ($this->invoice_type !== 'sell') {
+            return;
+        }
 
         unset($this->invoiceItems[$index]);
         $this->invoiceItems = array_values($this->invoiceItems);
@@ -203,50 +303,52 @@ public function selectBuyer($buyerId)
     }
 
     public function updatedDiscount()
-{
-    $this->calculateTotals();
-}
+    {
+        $this->calculateTotals();
+    }
 
-public function updatedLostAmount()
-{
-    $this->calculateTotals();
-}
+    public function updatedLostAmount()
+    {
+        $this->calculateTotals();
+    }
 
-public function updatedDeliveryCost()
-{
-    $this->calculateTotals();
-}
+    public function updatedDeliveryCost()
+    {
+        $this->calculateTotals();
+    }
 
-    // Methods for 'return' invoices
+    // ---- Return invoice item handling ----
+
     public function updatedReturnItems($value, $key)
     {
-        if ($this->invoice_type !== 'return') return;
+        if ($this->invoice_type !== 'return') {
+            return;
+        }
 
         $parts = explode('.', $key);
         $index = $parts[0];
 
         $itemData = &$this->returnItems[$index];
 
-        if ((int)$itemData['return_quantity'] > (int)$itemData['original_quantity']) {
-            $itemData['return_quantity'] = (int)$itemData['original_quantity'];
+        if ((int) $itemData['return_quantity'] > (int) $itemData['original_quantity']) {
+            $itemData['return_quantity'] = (int) $itemData['original_quantity'];
         }
-        if ((int)$itemData['return_quantity'] < 0) {
+        if ((int) $itemData['return_quantity'] < 0) {
             $itemData['return_quantity'] = 0;
         }
 
-        $itemData['total'] = (int)$itemData['return_quantity'] * (float)$itemData['price'];
+        $itemData['total'] = (int) $itemData['return_quantity'] * (float) $itemData['price'];
         $this->calculateTotals();
     }
-
 
     public function calculateTotals()
     {
         if ($this->invoice_type === 'sell') {
-            $this->total_price = array_sum(array_column($this->invoiceItems, 'subtotal'));
-            $this->net_total = $this->total_price - $this->discount + (float)$this->delivery_cost;
+            $this->total_price = array_sum(array_column($this->invoiceItems, 'total'));
+            $this->net_total = $this->total_price - $this->discount + (float) $this->delivery_cost;
         } else {
             $this->total_price = array_sum(array_column($this->returnItems, 'total'));
-            $this->net_total = $this->total_price - (float)$this->discount - (float)$this->lost_amount;
+            $this->net_total = $this->total_price - (float) $this->discount - (float) $this->lost_amount;
         }
 
         if ($this->net_total < 0) {
@@ -265,7 +367,7 @@ public function updatedDeliveryCost()
 
     private function saveSellInvoice()
     {
-        $validatedData = $this->validate([
+        $this->validate([
             'buyer_name' => 'required|string|max:255',
             'buyer_phone' => 'nullable|string|max:255',
             'buyer_address' => 'nullable|string|max:255',
@@ -278,22 +380,44 @@ public function updatedDeliveryCost()
             'transition_id' => 'nullable|string|max:255',
             'township_id' => 'required|exists:townships,id',
             'invoiceItems' => 'required|array|min:1',
+            'invoiceItems.*.item_id' => 'required|exists:items,id',
+            'invoiceItems.*.unit_id' => 'required|exists:units,id',
             'invoiceItems.*.quantity' => 'required|integer|min:1',
-            'invoiceItems.*.each_price' => 'required|numeric|min:0',
+            'invoiceItems.*.price' => 'required|numeric|min:0',
         ]);
 
-        // Stock validation and update logic for sell invoice
-        DB::transaction(function () {
+        // Validate stock + unit-price pair before touching the DB
+        foreach ($this->invoiceItems as $index => $formItem) {
+            $item = Item::find($formItem['item_id']);
+            $originalItem = $this->invoice->items()->where('item_id', $formItem['item_id'])->first();
+            $originalQuantity = $originalItem ? $originalItem->quantity : 0;
+            $quantityChange = $formItem['quantity'] - $originalQuantity;
 
+            if ($quantityChange > 0 && $item->left_stock < $quantityChange) {
+                $this->addError('invoiceItems.' . $index . '.quantity', 'Not enough stock. Available: ' . $item->left_stock);
+                return;
+            }
+
+            $pivotExists = ItemUnit::where('item_id', $formItem['item_id'])
+                ->where('unit_id', $formItem['unit_id'])
+                ->exists();
+
+            if (!$pivotExists) {
+                $this->addError('invoiceItems.' . $index . '.unit_id', 'Selected unit price is no longer valid for this item.');
+                return;
+            }
+        }
+
+        DB::transaction(function () {
             if ($this->buyer_phone) {
-        Buyer::firstOrCreate(
-            ['phone' => $this->buyer_phone],
-            [
-                'name' => $this->buyer_name,
-                'address' => $this->buyer_address,
-            ]
-        );
-    }
+                Buyer::firstOrCreate(
+                    ['phone' => $this->buyer_phone],
+                    [
+                        'name' => $this->buyer_name,
+                        'address' => $this->buyer_address,
+                    ]
+                );
+            }
 
             $originalItems = $this->invoice->items()->get()->keyBy('item_id');
 
@@ -321,16 +445,15 @@ public function updatedDeliveryCost()
                 $originalItem = $originalItems->get($itemData['item_id']);
                 $quantityChange = $itemData['quantity'] - ($originalItem ? $originalItem->quantity : 0);
 
-                if ($quantityChange > 0 && $item->left_stock < $quantityChange) {
-                    $this->addError('invoiceItems.'.array_search($itemData, $this->invoiceItems).'.quantity', 'Not enough stock.');
-                    return;
-                }
-
                 $item->decrement('left_stock', $quantityChange);
 
                 $this->invoice->items()->updateOrCreate(
                     ['item_id' => $itemData['item_id']],
-                    ['quantity' => $itemData['quantity'], 'each_price' => $itemData['each_price'], 'unit_id' => $item->unit_id]
+                    [
+                        'quantity' => $itemData['quantity'],
+                        'each_price' => $itemData['price'],
+                        'unit_id' => $itemData['unit_id'],
+                    ]
                 );
             }
 
@@ -368,7 +491,7 @@ public function updatedDeliveryCost()
             ]);
 
             foreach ($this->returnItems as $itemData) {
-                if($itemData['return_quantity'] > 0) {
+                if ($itemData['return_quantity'] > 0) {
                     $item = Item::find($itemData['item_id']);
                     $originalReturnItem = $originalReturnItems->get($itemData['item_id']);
                     $quantityChange = $itemData['return_quantity'] - ($originalReturnItem ? $originalReturnItem->quantity : 0);
@@ -377,10 +500,13 @@ public function updatedDeliveryCost()
 
                     $this->invoice->items()->updateOrCreate(
                         ['item_id' => $itemData['item_id']],
-                        ['quantity' => $itemData['return_quantity'], 'each_price' => $itemData['price'], 'unit_id' => $itemData['unit_id']]
+                        [
+                            'quantity' => $itemData['return_quantity'],
+                            'each_price' => $itemData['price'],
+                            'unit_id' => $itemData['unit_id'],
+                        ]
                     );
                 } else {
-                    // If quantity is 0, remove the item from return invoice
                     $this->invoice->items()->where('item_id', $itemData['item_id'])->delete();
                 }
             }

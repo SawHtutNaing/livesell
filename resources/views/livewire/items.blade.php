@@ -33,26 +33,26 @@
             <h2 class="text-lg font-medium leading-6 text-gray-900">{{ $editing ? 'Edit Item' : 'Create Item' }}</h2>
             <form wire:submit.prevent="save" class="mt-6 space-y-6">
                 @if ($errors->any())
-    <div class="mt-4 rounded-md bg-red-50 p-4">
-        <div class="flex">
-            <div class="flex-shrink-0">
-                <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
-                </svg>
-            </div>
-            <div class="ml-3">
-                <h3 class="text-sm font-medium text-red-800">Please fix the following errors:</h3>
-                <div class="mt-2 text-sm text-red-700">
-                    <ul class="list-disc list-inside space-y-1">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-@endif
+                    <div class="mt-4 rounded-md bg-red-50 p-4">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                            <div class="ml-3">
+                                <h3 class="text-sm font-medium text-red-800">Please fix the following errors:</h3>
+                                <div class="mt-2 text-sm text-red-700">
+                                    <ul class="list-disc list-inside space-y-1">
+                                        @foreach ($errors->all() as $error)
+                                            <li>{{ $error }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
 
                 <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
                     <div class="sm:col-span-3">
@@ -88,20 +88,20 @@
                     </div>
 
                     <div class="sm:col-span-3">
-                        <label for="unit_id" class="block text-sm font-medium leading-6 text-gray-900">Unit</label>
+                        <label for="category_id" class="block text-sm font-medium leading-6 text-gray-900">Category</label>
                         <div class="mt-2">
-                            <select wire:model.live="unit_id" id="unit_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                                <option value="">Select a unit</option>
-                                @foreach($units as $unit)
-                                    <option value="{{ $unit->id }}">{{ $unit->name }}</option>
+                            <select wire:model.live="category_id" id="category_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                                <option value="">Select a category</option>
+                                @foreach($categories as $category)
+                                    <option value="{{ $category->id }}">{{ $category->name }}</option>
                                 @endforeach
                             </select>
-                            @error('unit_id') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
+                            @error('category_id') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                         </div>
                     </div>
 
                     <div class="sm:col-span-3">
-                        <label for="owner_id" class="block text-sm font-medium leading-6 text-gray-900">Owner</label>
+                        <label for="owner_id_form" class="block text-sm font-medium leading-6 text-gray-900">Owner</label>
                         <div class="mt-2">
                             <select wire:model.live="owner_id_form" id="owner_id_form" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                                 <option value="">Select an owner</option>
@@ -109,7 +109,7 @@
                                     <option value="{{ $owner->id }}">{{ $owner->name }}</option>
                                 @endforeach
                             </select>
-                            @error('owner_id') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
+                            @error('owner_id_form') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                         </div>
                     </div>
 
@@ -121,45 +121,29 @@
                         </div>
                     </div>
 
-                     <div class="sm:col-span-3">
+                    <div class="sm:col-span-3">
                         <label for="total_cost_price" class="block text-sm font-medium leading-6 text-gray-900">Total Cost Price</label>
                         <div class="mt-2">
                             <input type="number" step="0.01" wire:model.live="total_cost_price" id="total_cost_price" readonly class="block w-full rounded-md border-0 py-1.5 bg-gray-100 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                         </div>
                     </div>
 
-                    <div class="sm:col-span-3">
-                        <label for="sell_price" class="block text-sm font-medium leading-6 text-gray-900">Sell Price</label>
+                    <div class="sm:col-span-6">
+                        <label for="image" class="block text-sm font-medium leading-6 text-gray-900">Item Image</label>
                         <div class="mt-2">
-                            <input type="number" step="0.01" wire:model.live="sell_price" id="sell_price" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                            @error('sell_price') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
+                            <input type="file" wire:model="image" id="image" accept="image/*" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 focus:outline-none">
+                            @error('image') <span class="text-red-600 text-sm mt-2 block">{{ $message }}</span> @enderror
+
+                            <div wire:loading wire:target="image" class="mt-2 text-sm text-gray-600"></div>
+
+                            @if($editing && $editing->image && !$image)
+                                <div class="mt-4">
+                                    <span class="block text-sm font-medium leading-6 text-gray-900">Current Image:</span>
+                                    <img src="{{ asset('storage/' . $editing->image) }}" alt="{{ $editing->name }}" class="mt-2 h-20 w-20 object-cover rounded-lg">
+                                </div>
+                            @endif
                         </div>
                     </div>
-
-                <div class="sm:col-span-6">
-    <label for="image" class="block text-sm font-medium leading-6 text-gray-900">Item Image</label>
-    <div class="mt-2">
-        <input type="file" wire:model="image" id="image" accept="image/*" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 focus:outline-none">
-        @error('image') <span class="text-red-600 text-sm mt-2 block">{{ $message }}</span> @enderror
-
-        <div wire:loading wire:target="image" class="mt-2 text-sm text-gray-600">
-
-        </div>
-
-        @if ($image && is_object($image))
-            {{-- <div class="mt-4">
-                <span class="block text-sm font-medium leading-6 text-gray-900">Image Preview:</span>
-                <img src="{{ $image->temporaryUrl() }}" class="mt-2 h-20 w-20 object-cover rounded-lg">
-            </div> --}}
-        @elseif($editing && $editing->image && !$image)
-             <div class="mt-4">
-                <span class="block text-sm font-medium leading-6 text-gray-900">Current Image:</span>
-                <img src="{{ asset('storage/' . $editing->image) }}" alt="{{ $editing->name }}" class="mt-2 h-20 w-20 object-cover rounded-lg">
-            </div>
-        @endif
-    </div>
-</div>
-
                 </div>
 
                 <div class="flex items-center justify-end gap-x-6">
@@ -177,7 +161,6 @@
             </form>
         </div>
         @endcan
-
 
         <div class="mt-8 flow-root">
              <div class="my-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -197,17 +180,13 @@
                                 <tr>
                                     <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Image</th>
                                     <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Name</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Category</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Owner</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Code</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Date</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Quantity</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Unit</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Total Quantity</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Left Stock</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Total Stock(Based Unit Count)</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Original Price</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Sell Price</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Action</th>
                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
                                         @can('manage-items')
                                         <span class="sr-only">Edit</span>
@@ -230,27 +209,24 @@
                                             @endif
                                         </td>
                                         <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">{{ $item->name }}</td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->category?->name }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->owner?->name }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->code }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->input_date->format('d/m/Y') }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->quantity }}</td>
-                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->unit->name }}</td>
-                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->unit->count * $item->quantity  }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->left_stock }}</td>
-                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{  $item->unit->count * $item->left_stock }}</td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($item->each_price, 2) }}</td>
-                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($item->sell_price, 2) }}</td>
 
                                         <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                             @can('manage-items')
                                             <button wire:click="edit({{ $item->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
-                                            <button wire:click="delete({{ $item->id }})" wire:confirm="Are you sure you want to delete this item?" class="ml-4 text-red-600 hover:text-red-900">Delete</button>
+                                            <button wire:click="delete({{ $item->id }})" class="ml-4 text-red-600 hover:text-red-900">Delete</button>
                                             @endcan
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="10" class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-center">
+                                        <td colspan="9" class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-center">
                                             No items found.
                                         </td>
                                     </tr>

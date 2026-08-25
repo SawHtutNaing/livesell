@@ -8,6 +8,7 @@ use App\Models\Invoice;
 use App\Models\Delivery;
 use App\Models\Shop;
 use App\Models\Township;
+use App\Models\ItemUnit;
 use Livewire\Component;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -99,6 +100,7 @@ class InvoiceCreate extends Component
             'stock' => 0,
             'search' => '',
             'searchResults' => [],
+            'availableUnits' => [],
         ];
     }
 
@@ -111,25 +113,62 @@ class InvoiceCreate extends Component
 
     public function selectItem($index, $itemId)
     {
-        $item = Item::with('unit')->find($itemId);
+        $item = Item::with('unitPrices.unit')->find($itemId);
+
         if ($item) {
+            $availableUnits = $item->unitPrices->map(function ($pivot) {
+                return [
+                    'unit_id' => $pivot->unit_id,
+                    'unit_name' => $pivot->unit->name ?? '',
+                    'price' => (float) $pivot->price,
+                ];
+            })->toArray();
+
             $this->invoiceItems[$index]['item_id'] = $item->id;
-            $this->invoiceItems[$index]['unit_id'] = $item->unit_id;
-            $this->invoiceItems[$index]['unit_name'] = $item->unit->name ?? '';
-            $this->invoiceItems[$index]['price'] = $item->sell_price;
+            $this->invoiceItems[$index]['unit_id'] = null;
+            $this->invoiceItems[$index]['unit_name'] = '';
+            $this->invoiceItems[$index]['price'] = 0;
             $this->invoiceItems[$index]['stock'] = $item->left_stock;
             $this->invoiceItems[$index]['search'] = $item->name . ' (' . $item->code . ')';
             $this->invoiceItems[$index]['searchResults'] = [];
-            $this->invoiceItems[$index]['total'] = (float)$this->invoiceItems[$index]['quantity'] * (float)$item->sell_price;
+            $this->invoiceItems[$index]['availableUnits'] = $availableUnits;
+            $this->invoiceItems[$index]['total'] = 0;
 
             $this->calculateTotals();
         }
     }
 
+    public function selectItemUnit($index, $unitId)
+    {
+        if (!isset($this->invoiceItems[$index])) {
+            return;
+        }
+
+        $itemData = &$this->invoiceItems[$index];
+
+        $unit = collect($itemData['availableUnits'])->firstWhere('unit_id', (int) $unitId);
+
+        if ($unit) {
+            $itemData['unit_id'] = $unit['unit_id'];
+            $itemData['unit_name'] = $unit['unit_name'];
+            $itemData['price'] = $unit['price'];
+
+            $quantity = isset($itemData['quantity']) ? (float) $itemData['quantity'] : 0;
+            $itemData['total'] = $quantity * (float) $unit['price'];
+        } else {
+            $itemData['unit_id'] = null;
+            $itemData['unit_name'] = '';
+            $itemData['price'] = 0;
+            $itemData['total'] = 0;
+        }
+
+        $this->calculateTotals();
+    }
+
     public function updatedInvoiceItems($value, $key)
     {
         $parts = explode('.', $key);
-        $index = (int)$parts[0];
+        $index = (int) $parts[0];
         $field = $parts[1] ?? '';
 
         if (!isset($this->invoiceItems[$index])) {
@@ -143,15 +182,15 @@ class InvoiceCreate extends Component
             $searchTerm = trim($itemData['search'] ?? '');
 
             if (strlen($searchTerm) > 1) {
-                $items = Item::where(function($query) use ($searchTerm) {
+                $items = Item::where(function ($query) use ($searchTerm) {
                     $query->where('name', 'like', '%' . $searchTerm . '%')
-                          ->orWhere('code', 'like', '%' . $searchTerm . '%');
+                        ->orWhere('code', 'like', '%' . $searchTerm . '%');
                 })
-                ->where('left_stock', '>', 0)
-                ->limit(5)
-                ->get();
+                    ->where('left_stock', '>', 0)
+                    ->limit(5)
+                    ->get();
 
-                $itemData['searchResults'] = $items->map(function($item) {
+                $itemData['searchResults'] = $items->map(function ($item) {
                     return [
                         'id' => $item->id,
                         'name' => $item->name,
@@ -163,10 +202,10 @@ class InvoiceCreate extends Component
             }
         }
 
-        // Calculate item total when quantity or price changes
-        if ($field === 'quantity' || $field === 'price') {
-            $quantity = isset($itemData['quantity']) ? (float)$itemData['quantity'] : 0;
-            $price = isset($itemData['price']) ? (float)$itemData['price'] : 0;
+        // Recalculate total when quantity changes (price only changes via selectItemUnit)
+        if ($field === 'quantity') {
+            $quantity = isset($itemData['quantity']) ? (float) $itemData['quantity'] : 0;
+            $price = isset($itemData['price']) ? (float) $itemData['price'] : 0;
             $itemData['total'] = $quantity * $price;
             $this->calculateTotals();
         }
@@ -185,7 +224,7 @@ class InvoiceCreate extends Component
     public function calculateTotals()
     {
         $this->total_price = array_sum(array_column($this->invoiceItems, 'total'));
-        $this->net_total = $this->total_price - (float)$this->discount + (float)($this->delivery_cost ?? 0);
+        $this->net_total = $this->total_price - (float) $this->discount + (float) ($this->delivery_cost ?? 0);
     }
 
     public function save()
@@ -204,14 +243,26 @@ class InvoiceCreate extends Component
             'township_id' => 'required|exists:townships,id',
             'invoiceItems' => 'required|array|min:1',
             'invoiceItems.*.item_id' => 'required|exists:items,id',
+            'invoiceItems.*.unit_id' => 'required|exists:units,id',
             'invoiceItems.*.quantity' => 'required|numeric|min:1',
+            'invoiceItems.*.price' => 'required|numeric|min:0',
         ]);
 
-        // Stock validation
+        // Stock + unit-price validation
         foreach ($this->invoiceItems as $index => $formItem) {
             $item = Item::find($formItem['item_id']);
+
             if (!$item || $item->left_stock < $formItem['quantity']) {
-                $this->addError('invoiceItems.'.$index.'.quantity', 'Not enough stock. Available: ' . ($item ? $item->left_stock : 0));
+                $this->addError('invoiceItems.' . $index . '.quantity', 'Not enough stock. Available: ' . ($item ? $item->left_stock : 0));
+                return;
+            }
+
+            $pivotExists = ItemUnit::where('item_id', $formItem['item_id'])
+                ->where('unit_id', $formItem['unit_id'])
+                ->exists();
+
+            if (!$pivotExists) {
+                $this->addError('invoiceItems.' . $index . '.unit_id', 'Selected unit price is no longer valid for this item.');
                 return;
             }
         }

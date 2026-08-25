@@ -124,39 +124,67 @@
                             <!-- Items Section -->
                             <div class="border-b border-gray-900/10 pb-6">
                                 <h3 class="text-base font-semibold leading-7 text-gray-900 mb-4">Invoice Items</h3>
-                                <livewire:items-search />
 
                                 <!-- Mobile Card View -->
                                 <div class="mt-4 lg:hidden space-y-4">
                                     @forelse ($invoiceItems as $index => $item)
                                         <div wire:key="mobile-item-{{ $index }}" class="border border-gray-200 rounded-lg p-4 space-y-3 bg-gray-50">
-                                            <div class="flex justify-between items-start">
-                                                <div>
-                                                    <div class="font-semibold text-gray-900">{{ $item['name'] }}</div>
-                                                    <div class="text-xs text-gray-500 mt-1">Code: {{ $item['code'] }}</div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Search Item</label>
+                                                <div class="relative">
+                                                    <input type="text" wire:model.live.debounce.500ms="invoiceItems.{{ $index }}.search" class="block w-full rounded-md border-0 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" placeholder="Search by name or code">
+                                                    @if(!empty($item['searchResults']))
+                                                        <div class="absolute z-50 mt-1 left-0 right-0 bg-white shadow-lg rounded-md border border-gray-200 max-h-48 overflow-y-auto">
+                                                            <ul class="py-1">
+                                                                @foreach($item['searchResults'] as $result)
+                                                                    <li wire:click.prevent="selectItem({{ $index }}, {{ $result['id'] }})" class="px-4 py-2 text-sm text-gray-700 hover:bg-indigo-600 hover:text-white cursor-pointer">
+                                                                        {{ $result['name'] }} ({{ $result['code'] }})
+                                                                    </li>
+                                                                @endforeach
+                                                            </ul>
+                                                        </div>
+                                                    @endif
                                                 </div>
-                                                <button type="button" wire:click="removeItem({{ $index }})" class="text-red-600 hover:text-red-800 p-1">
-                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                                                    </svg>
-                                                </button>
+                                                @error('invoiceItems.'.$index.'.item_id') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
                                             </div>
 
-                                            <div class="grid grid-cols-2 gap-3 pt-2 border-t">
-                                                <div>
-                                                    <label for="mobile-qty-{{ $index }}" class="block text-xs font-medium text-gray-700 mb-1">Quantity</label>
-                                                    <input type="number" inputmode="numeric" id="mobile-qty-{{ $index }}" wire:model.blur="invoiceItems.{{ $index }}.quantity" class="block w-full rounded-md border-0 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                                            @if($item['item_id'])
+                                                <div class="flex justify-between items-start pt-2 border-t">
+                                                    <div>
+                                                        <div class="font-semibold text-gray-900">{{ $item['search'] }}</div>
+                                                        <div class="text-xs text-gray-500 mt-1">Available stock: {{ $item['stock'] }}</div>
+                                                    </div>
+                                                    <button type="button" wire:click="removeItem({{ $index }})" class="text-red-600 hover:text-red-800 p-1">
+                                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                                        </svg>
+                                                    </button>
                                                 </div>
-                                                <div>
-                                                    <label for="mobile-price-{{ $index }}" class="block text-xs font-medium text-gray-700 mb-1">Price</label>
-                                                    <input type="number" inputmode="decimal" step="0.01" id="mobile-price-{{ $index }}" wire:model.blur="invoiceItems.{{ $index }}.each_price" class="block w-full rounded-md border-0 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                                                </div>
-                                            </div>
 
-                                            <div class="flex justify-between items-center pt-2 border-t">
-                                                <span class="text-sm text-gray-600">Subtotal:</span>
-                                                <span class="font-semibold text-gray-900">{{ number_format($item['subtotal'], 2) }}</span>
-                                            </div>
+                                                <div>
+                                                    <label for="mobile-unit-{{ $index }}" class="block text-xs font-medium text-gray-700 mb-1">Unit / Price</label>
+                                                    <select id="mobile-unit-{{ $index }}" wire:change="selectItemUnit({{ $index }}, $event.target.value)" class="block w-full rounded-md border-0 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                                                        <option value="">Select unit price</option>
+                                                        @foreach($item['availableUnits'] as $unitOption)
+                                                            <option value="{{ $unitOption['unit_id'] }}" @selected($item['unit_id'] == $unitOption['unit_id'])>
+                                                                {{ $unitOption['unit_name'] }} — {{ number_format($unitOption['price'], 2) }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                    @error('invoiceItems.'.$index.'.unit_id') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
+                                                </div>
+
+                                                <div class="grid grid-cols-2 gap-3 pt-2 border-t">
+                                                    <div>
+                                                        <label for="mobile-qty-{{ $index }}" class="block text-xs font-medium text-gray-700 mb-1">Quantity</label>
+                                                        <input type="number" inputmode="numeric" id="mobile-qty-{{ $index }}" wire:model.blur="invoiceItems.{{ $index }}.quantity" class="block w-full rounded-md border-0 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" @if(!$item['unit_id']) disabled @endif>
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-xs font-medium text-gray-700 mb-1">Total</label>
+                                                        <div class="text-sm font-bold text-gray-900 py-2">{{ number_format($item['total'], 2) }}</div>
+                                                    </div>
+                                                </div>
+                                            @endif
                                         </div>
                                     @empty
                                         <div class="text-center p-8 text-gray-500 border border-gray-200 rounded-lg">
@@ -166,50 +194,87 @@
                                 </div>
 
                                 <!-- Desktop Table View -->
-                                <div class="mt-4 hidden lg:block overflow-x-auto">
-                                    <div class="inline-block min-w-full align-middle">
-                                        <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
-                                            <table class="min-w-full divide-y divide-gray-300">
-                                                <thead class="bg-gray-50">
-                                                    <tr>
-                                                        <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Item</th>
-                                                        <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Qty</th>
-                                                        <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Price</th>
-                                                        <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Subtotal</th>
-                                                        <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
-                                                            <span class="sr-only">Actions</span>
-                                                        </th>
+                                <div class="mt-4 hidden lg:block">
+                                    <div class="ring-1 ring-black ring-opacity-5 rounded-lg">
+                                        <table class="min-w-full divide-y divide-gray-300">
+                                            <thead class="bg-gray-50">
+                                                <tr>
+                                                    <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Item</th>
+                                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Stock</th>
+                                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Unit / Price</th>
+                                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Qty</th>
+                                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Total</th>
+                                                    <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+                                                        <span class="sr-only">Actions</span>
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-gray-200 bg-white">
+                                                @forelse ($invoiceItems as $index => $item)
+                                                    <tr wire:key="desktop-item-{{ $index }}">
+                                                        <td class="py-4 pl-4 pr-3 text-sm sm:pl-6" style="position: relative;">
+                                                            <input type="text" wire:model.live.debounce.500ms="invoiceItems.{{ $index }}.search" class="block w-full min-w-[200px] rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" placeholder="Search by name or code">
+
+                                                            @if(!empty($item['searchResults']))
+                                                                <ul class="absolute bg-white shadow-lg rounded-md border border-gray-200 max-h-60 overflow-y-auto" style="z-index: 9999; top: 100%; left: 0; right: 0; margin-top: 4px;">
+                                                                    @foreach($item['searchResults'] as $result)
+                                                                        <li wire:click.prevent="selectItem({{ $index }}, {{ $result['id'] }})" class="px-4 py-2 text-sm text-gray-700 hover:bg-indigo-600 hover:text-white cursor-pointer">
+                                                                            {{ $result['name'] }} ({{ $result['code'] }})
+                                                                        </li>
+                                                                    @endforeach
+                                                                </ul>
+                                                            @endif
+
+                                                            @if($item['item_id'])
+                                                                <div class="mt-1 text-xs text-gray-500">{{ $item['search'] }}</div>
+                                                            @endif
+
+                                                            @error('invoiceItems.'.$index.'.item_id') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
+                                                        </td>
+                                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                                            @if($item['item_id'])
+                                                                <span class="font-medium">{{ $item['stock'] }}</span>
+                                                            @else
+                                                                <span class="text-gray-400">-</span>
+                                                            @endif
+                                                        </td>
+                                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                                            @if($item['item_id'])
+                                                                <select wire:change="selectItemUnit({{ $index }}, $event.target.value)" class="block w-44 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                                                                    <option value="">Select unit price</option>
+                                                                    @foreach($item['availableUnits'] as $unitOption)
+                                                                        <option value="{{ $unitOption['unit_id'] }}" @selected($item['unit_id'] == $unitOption['unit_id'])>
+                                                                            {{ $unitOption['unit_name'] }} — {{ number_format($unitOption['price'], 2) }}
+                                                                        </option>
+                                                                    @endforeach
+                                                                </select>
+                                                                @error('invoiceItems.'.$index.'.unit_id') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
+                                                            @else
+                                                                <span class="text-gray-400">-</span>
+                                                            @endif
+                                                        </td>
+                                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                                            <input type="number" inputmode="numeric" wire:model.blur="invoiceItems.{{ $index }}.quantity" class="w-20 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600" @if(!$item['unit_id']) disabled @endif>
+                                                        </td>
+                                                        <td class="whitespace-nowrap px-3 py-4 text-sm font-medium text-gray-900">{{ number_format($item['total'], 2) }}</td>
+                                                        <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                                                            <button type="button" wire:click="removeItem({{ $index }})" class="text-red-600 hover:text-red-900">Remove</button>
+                                                        </td>
                                                     </tr>
-                                                </thead>
-                                                <tbody class="divide-y divide-gray-200 bg-white">
-                                                    @forelse ($invoiceItems as $index => $item)
-                                                        <tr wire:key="desktop-item-{{ $index }}">
-                                                            <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                                                                {{ $item['name'] }}<br>
-                                                                <span class="text-xs text-gray-500">{{ $item['code'] }}</span>
-                                                            </td>
-                                                            <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                                                <input type="number" inputmode="numeric" wire:model.blur="invoiceItems.{{ $index }}.quantity" class="w-20 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600">
-                                                            </td>
-                                                            <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                                                <input type="number" inputmode="decimal" step="0.01" wire:model.blur="invoiceItems.{{ $index }}.each_price" class="w-24 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600">
-                                                            </td>
-                                                            <td class="whitespace-nowrap px-3 py-4 text-sm font-medium text-gray-900">
-                                                                {{ number_format($item['subtotal'], 2) }}
-                                                            </td>
-                                                            <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                                                                <button type="button" wire:click="removeItem({{ $index }})" class="text-red-600 hover:text-red-900">Remove</button>
-                                                            </td>
-                                                        </tr>
-                                                    @empty
-                                                        <tr>
-                                                            <td colspan="5" class="px-3 py-8 text-center text-sm text-gray-500">No items added yet.</td>
-                                                        </tr>
-                                                    @endforelse
-                                                </tbody>
-                                            </table>
-                                        </div>
+                                                @empty
+                                                    <tr>
+                                                        <td colspan="6" class="px-3 py-8 text-center text-sm text-gray-500">No items added yet.</td>
+                                                    </tr>
+                                                @endforelse
+                                            </tbody>
+                                        </table>
                                     </div>
+                                </div>
+
+                                <div class="mt-4">
+                                    <button type="button" wire:click="addItem" class="rounded-md bg-green-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600">
+                                        + Add Item
+                                    </button>
                                 </div>
                             </div>
 

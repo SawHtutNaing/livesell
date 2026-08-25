@@ -3,13 +3,12 @@
 namespace App\Livewire\Reports;
 
 use App\Models\Item;
-use App\Models\Unit; // Corrected this line
-use App\Models\Owner; // Added this line
+use App\Models\Category;
+use App\Models\Owner;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Authorize;
-use Carbon\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\InventoryReportExport;
 use Illuminate\Support\Facades\DB;
@@ -24,84 +23,82 @@ class InventoryReport extends Component
     public $filterQuantity = 0;
     public $filterQuantityOperator = '>';
     public string $search = '';
-    public $filterOwnerId = null; // New filter property
+    public $filterOwnerId = null;
+    public $filterCategoryId = null;
 
     protected $queryString = [
         'filterDate' => ['except' => null],
         'filterQuantity' => ['except' => 0],
         'filterQuantityOperator' => ['except' => '>'],
         'search' => ['except' => ''],
-        'filterOwnerId' => ['except' => null], // New query string parameter
+        'filterOwnerId' => ['except' => null],
+        'filterCategoryId' => ['except' => null],
     ];
 
     public function mount()
     {
-        // Empty as property defaults and queryString handle initialization
+        //
     }
 
     public function render()
     {
         // Global totals (before any filters are applied)
-        $globalBaseQuery = Item::query()
-            ->with('unit', 'invoiceItems') // Eager load relationships for accessor
-            ->join('units', 'items.unit_id', '=', 'units.id')
-            ->select('items.*');
+        $globalTotalQuantity = Item::sum('left_stock');
+        $globalTotalAmount = Item::sum(DB::raw('left_stock * each_price'));
 
-        $globalTotalQuantity = (clone $globalBaseQuery)->sum(DB::raw('items.left_stock * units.count'));
-        $globalTotalAmount = (clone $globalBaseQuery)->sum(DB::raw('items.left_stock * units.count * items.sell_price'));
-
-        // Filtered query for the table and filtered summary
+        // Filtered query
         $baseQuery = Item::query()
-            ->with('unit', 'invoiceItems') // Eager load relationships for accessor
-            ->join('units', 'items.unit_id', '=', 'units.id')
+            ->with('category', 'owner', 'invoiceItems')
             ->where(function ($query) {
-                // Change filter for left_stock to use calculated total stock
-                $query->whereRaw('items.left_stock * units.count ' . $this->filterQuantityOperator . ' ?', [$this->filterQuantity]);
+                $query->where('left_stock', $this->filterQuantityOperator, $this->filterQuantity);
 
-                // Apply date filter only if filterDate is set
                 if (!empty($this->filterDate)) {
                     $query->whereDate('input_date', '>=', $this->filterDate);
                 }
 
                 if (!empty($this->search)) {
                     $query->where(function ($q) {
-                        $q->where('items.name', 'like', "%{$this->search}%")
-                          ->orWhere('items.code', 'like', "%{$this->search}%");
+                        $q->where('name', 'like', "%{$this->search}%")
+                          ->orWhere('code', 'like', "%{$this->search}%");
                     });
                 }
-                // Apply owner filter
+
                 if ($this->filterOwnerId) {
-                    $query->where('items.owner_id', $this->filterOwnerId);
+                    $query->where('owner_id', $this->filterOwnerId);
+                }
+
+                if ($this->filterCategoryId) {
+                    $query->where('category_id', $this->filterCategoryId);
                 }
             });
 
-        // Calculate totals before pagination
-        $totalQuantity = (clone $baseQuery)->sum(DB::raw('items.left_stock * units.count'));
-        $totalAmount = (clone $baseQuery)->sum(DB::raw('items.left_stock * items.each_price'));
+        $totalQuantity = (clone $baseQuery)->sum('left_stock');
+        $totalAmount = (clone $baseQuery)->sum(DB::raw('left_stock * each_price'));
 
+        $items = $baseQuery->latest()->paginate(10);
 
-        $items = $baseQuery->select('items.*') // Select items.* to avoid ambiguity and correctly hydrate Item models
-            ->paginate(10);
-
-        $owners = Owner::all(); // Fetch all owners for the filter dropdown
+        $owners = Owner::all();
+        $categories = Category::all();
 
         return view('livewire.reports.inventory-report', [
             'items' => $items,
             'totalQuantity' => $totalQuantity,
             'totalAmount' => $totalAmount,
-            'globalTotalQuantity' => $globalTotalQuantity, // Pass global totals
-            'globalTotalAmount' => $globalTotalAmount,     // Pass global totals
-            'owners' => $owners, // Pass owners to the view
+            'globalTotalQuantity' => $globalTotalQuantity,
+            'globalTotalAmount' => $globalTotalAmount,
+            'owners' => $owners,
+            'categories' => $categories,
         ]);
     }
 
     public function resetFilters()
     {
-        $this->filterDate = null; // Reset to null
+        $this->filterDate = null;
         $this->filterQuantity = 0;
         $this->filterQuantityOperator = '>';
-        $this->search = ''; // Reset search as well
-        $this->filterOwnerId = null; // Reset owner filter
+        $this->search = '';
+        $this->filterOwnerId = null;
+        $this->filterCategoryId = null;
         $this->resetPage();
     }
 

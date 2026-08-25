@@ -93,5 +93,16 @@ class AppServiceProvider extends ServiceProvider
             return $user->role->name === 'admin';
         });
 
+
+                Gate::define('manage-categories', function (User $user) {
+            return $user->role->name === 'admin';
+        });
+
+
+          Gate::define('manage-item_unit_prices', function (User $user) {
+            return $user->role->name === 'admin';
+        });
+
+
     }
 }

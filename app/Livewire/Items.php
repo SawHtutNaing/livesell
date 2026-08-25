@@ -3,7 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Item;
-use App\Models\Unit;
+use App\Models\Category;
 use App\Models\Owner;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -22,6 +22,7 @@ class Items extends Component
 
     // Editing state
     public $editing = null;
+    public $itemIdToDelete;
 
     // Filters
     public $search = '';
@@ -34,11 +35,10 @@ class Items extends Component
     public $code = '';
     public $input_date = '';
     public $quantity = 1;
-    public $unit_id = null;
+    public $category_id = null;
     public $owner_id_form = null;
     public $each_price = 0;
     public $total_cost_price = 0;
-    public $sell_price = 0;
     public $image = null;
 
     public function mount()
@@ -48,7 +48,7 @@ class Items extends Component
 
     public function render()
     {
-        $items = Item::with('unit', 'owner')
+        $items = Item::with('category', 'owner')
             ->where(function ($query) {
                 $query->where('name', 'like', "%{$this->search}%")
                     ->orWhere('code', 'like', "%{$this->search}%");
@@ -62,17 +62,16 @@ class Items extends Component
             ->latest()
             ->paginate(10);
 
-        $units = Unit::all();
+        $categories = Category::all();
         $owners = Owner::all();
 
         return view('livewire.items', [
             'items' => $items,
-            'units' => $units,
+            'categories' => $categories,
             'owners' => $owners,
         ]);
     }
 
-    // KEY FIX FOR MOBILE - specific update methods
     public function updatedQuantity($value)
     {
         $this->calculateTotalCost();
@@ -100,10 +99,9 @@ class Items extends Component
             'code' => 'required|string|max:50|unique:items,code',
             'input_date' => 'nullable|date',
             'quantity' => 'required|integer|min:1',
-            'unit_id' => 'required|exists:units,id',
+            'category_id' => 'required|exists:categories,id',
             'owner_id_form' => 'required|exists:owners,id',
             'each_price' => 'required|numeric|min:0',
-            'sell_price' => 'required|numeric|min:0',
             'image' => 'nullable|image',
         ];
 
@@ -116,28 +114,24 @@ class Items extends Component
 
     public function save()
     {
-        // Validate
-        $validated = $this->validate($this->getValidationRules());
+        $this->validate($this->getValidationRules());
 
         $data = [
             'name' => $this->name,
             'code' => $this->code,
             'input_date' => $this->input_date,
             'quantity' => $this->quantity,
-            'unit_id' => $this->unit_id,
+            'category_id' => $this->category_id,
             'owner_id' => $this->owner_id_form,
             'each_price' => $this->each_price,
             'total_cost_price' => $this->total_cost_price,
-            'sell_price' => $this->sell_price,
         ];
 
-        // KEY FIX FOR FILE UPLOAD - check if image is object
         if ($this->image && is_object($this->image)) {
             $data['image'] = $this->image->store('items', 'public');
         }
 
         if ($this->editing) {
-            // Delete old image if new one is uploaded
             if ($this->image && is_object($this->image) && $this->editing->image) {
                 Storage::disk('public')->delete($this->editing->image);
             }
@@ -174,11 +168,10 @@ class Items extends Component
         $this->code = $item->code;
         $this->input_date = $item->input_date ? $item->input_date->format('Y-m-d') : now()->format('Y-m-d');
         $this->quantity = $item->quantity;
-        $this->unit_id = $item->unit_id;
+        $this->category_id = $item->category_id;
         $this->owner_id_form = $item->owner_id;
         $this->each_price = $item->each_price;
         $this->total_cost_price = $item->total_cost_price;
-        $this->sell_price = $item->sell_price;
         $this->image = null;
     }
 
@@ -189,7 +182,7 @@ class Items extends Component
             'text' => 'You will not be able to recover this item!',
             'icon' => 'warning',
             'confirmButtonText' => 'Yes, delete it!',
-            'onConfirm' => 'deleteConfirmed', // This event will be dispatched if confirmed
+            'onConfirm' => 'deleteConfirmed',
         ]);
         $this->itemIdToDelete = $itemId;
     }
@@ -225,11 +218,10 @@ class Items extends Component
             'code',
             'input_date',
             'quantity',
-            'unit_id',
+            'category_id',
             'owner_id_form',
             'each_price',
             'total_cost_price',
-            'sell_price',
             'image'
         ]);
 

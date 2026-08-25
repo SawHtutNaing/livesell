@@ -106,6 +106,32 @@ new class extends Component
     <br/>
         @endcan
 
+          @can('manage-categories')
+        <x-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.index')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M20.59 13.41 11 22.98a2 2 0 0 1-2.83 0L2 16.83a2 2 0 0 1 0-2.83L11.59 4.4a2 2 0 0 1 1.41-.58H20a2 2 0 0 1 2 2v6.59a2 2 0 0 1-.58 1.41z"></path>
+    <line x1="7" y1="7.01" x2="7.01" y2="7"></line>
+</svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Categories</span>
+        </x-nav-link>
+    <br/>
+        @endcan
+
+
+        @can('manage-item_unit_prices')
+        <x-nav-link :href="route('item-unit-prices.index')" :active="request()->routeIs('item-unit-prices.index')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M20.59 13.41 11 22.98a2 2 0 0 1-2.83 0L2 16.83a2 2 0 0 1 0-2.83L11.59 4.4a2 2 0 0 1 1.41-.58H20a2 2 0 0 1 2 2v6.59a2 2 0 0 1-.58 1.41z"></path>
+    <line x1="7" y1="7.01" x2="7.01" y2="7"></line>
+</svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Item Unit Prices</span>
+        </x-nav-link>
+    <br/>
+        @endcan
+
+
+
+
         @can('manage-invoices')
         <x-nav-link :href="route('invoices.list')" :active="request()->routeIs('invoices.list')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -167,14 +193,14 @@ new class extends Component
 
 
 
-        <x-nav-link :href="route('reports.profit-loss')" :active="request()->routeIs('reports.profit-loss')" wire:navigate class="flex items-center px-3 py-2">
+        {{-- <x-nav-link :href="route('reports.profit-loss')" :active="request()->routeIs('reports.profit-loss')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="12" y1="1" x2="12" y2="23"></line>
                 <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
             </svg>
             <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Profit</span>
-        </x-nav-link>
-    <br/>
+        </x-nav-link> --}}
+    {{-- <br/> --}}
 
         <x-nav-link :href="route('reports.townships')" :active="request()->routeIs('reports.townships')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

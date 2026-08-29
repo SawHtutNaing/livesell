@@ -212,6 +212,34 @@
     let printerCharacteristic = null;
     let invoiceData = null;
 
+    // --- FIX: safely coerce Laravel decimal strings ("500.00") to real numbers ---
+    // Without this, toLocaleString() on a string just returns it unchanged (no thousands
+    // separators, and truthiness/comparison checks like `> 0` can behave unexpectedly).
+    function toNum(val) {
+        if (val === null || val === undefined || val === '') return 0;
+        const n = typeof val === 'string' ? parseFloat(val) : val;
+        return isNaN(n) ? 0 : n;
+    }
+
+    // --- FIX: guarantee the Padauk webfont is fully loaded before we draw on canvas ---
+    // Canvas does NOT wait for webfonts the way HTML does. If Padauk hasn't finished
+    // downloading/parsing yet, Chrome silently falls back to a system font with different
+    // widths/heights, which is exactly why text position/wrapping looked "unstable" and
+    // varied by phone/network speed. document.fonts.ready fixes this deterministically.
+    let fontsReadyPromise = null;
+    function ensureFontsLoaded() {
+        if (!fontsReadyPromise) {
+            fontsReadyPromise = Promise.all([
+                document.fonts.load('bold 48px Padauk'),
+                document.fonts.load('bold 38px Padauk'),
+                document.fonts.load('bold 34px Padauk'),
+                document.fonts.load('bold 31px Padauk'),
+                document.fonts.load('bold 29px Padauk'),
+            ]).then(() => document.fonts.ready);
+        }
+        return fontsReadyPromise;
+    }
+
     // Listen for Livewire event
     window.addEventListener('invoice-data-ready', event => {
         invoiceData = event.detail[0];
@@ -341,10 +369,12 @@
             y += 48;
         }
 
-        if (invoiceData.delivery_cost && invoiceData.delivery_cost > 0) {
+        // --- FIX: coerce to number before comparing/formatting ---
+        const deliveryCostNum = toNum(invoiceData.delivery_cost);
+        if (deliveryCostNum > 0) {
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
             ctx.fillText('Delivery Cost', leftMargin, y);
-            ctx.fillText(invoiceData.delivery_cost?.toLocaleString() + ' ' + currencySymbol, leftMargin + labelWidth, y);
+            ctx.fillText(deliveryCostNum.toLocaleString() + ' ' + currencySymbol, leftMargin + labelWidth, y);
             y += 48;
         }
 
@@ -377,13 +407,13 @@
 
             // Qty x Price: 24px * 1.2 = 29px
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-            const qtyPriceText = `${item.qty}  × ${item.price?.toLocaleString()} ${currencySymbol}`;
+            const qtyPriceText = `${item.qty}  × ${toNum(item.price).toLocaleString()} ${currencySymbol}`;
             ctx.fillText(qtyPriceText, leftMargin, y);
 
             // Total on the right
             ctx.textAlign = 'right';
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-            ctx.fillText(item.total?.toLocaleString() + ' ' + currencySymbol, rightMargin, y);
+            ctx.fillText(toNum(item.total).toLocaleString() + ' ' + currencySymbol, rightMargin, y);
 
             ctx.textAlign = 'left';
             y += 55;
@@ -408,13 +438,13 @@
         ctx.textAlign = 'left';
         ctx.fillText('Subtotal:', leftMargin, y);
         ctx.textAlign = 'right';
-        ctx.fillText(invoiceData.subtotal?.toLocaleString() + ' ' + currencySymbol, rightMargin, y);
+        ctx.fillText(toNum(invoiceData.subtotal).toLocaleString() + ' ' + currencySymbol, rightMargin, y);
         y += 52;
 
         ctx.textAlign = 'left';
         ctx.fillText('Discount:', leftMargin, y);
         ctx.textAlign = 'right';
-        ctx.fillText((invoiceData.discount || '0').toLocaleString() + ' ' + currencySymbol, rightMargin, y);
+        ctx.fillText(toNum(invoiceData.discount).toLocaleString() + ' ' + currencySymbol, rightMargin, y);
         y += 58;
 
         // Final separator
@@ -431,7 +461,7 @@
         ctx.textAlign = 'left';
         ctx.fillText('Total:', leftMargin, y);
         ctx.textAlign = 'right';
-        ctx.fillText(invoiceData.total?.toLocaleString() + ' ' + currencySymbol, rightMargin, y);
+        ctx.fillText(toNum(invoiceData.total).toLocaleString() + ' ' + currencySymbol, rightMargin, y);
         y += 65;
 
         // Bottom separator
@@ -504,7 +534,9 @@
         return lineCount;
     }
 
-    function previewInvoice() {
+    // --- FIX: async + waits for fonts before drawing ---
+    async function previewInvoice() {
+        await ensureFontsLoaded();
         const canvas = generateInvoiceCanvas();
         const dataUrl = canvas.toDataURL('image/png');
 
@@ -562,15 +594,28 @@
 
             showModal('Loading...', 'Loading invoice data...');
 
-            // Trigger Livewire to prepare data
+            // --- FIX: actually wait for the real invoice-data-ready event instead of
+            // guessing with a fixed setTimeout(500). Slower phones/networks were
+            // sometimes still waiting on Livewire when the old timer fired, causing
+            // stale/blank data to be printed. ---
+            invoiceData = null;
+            const dataReady = new Promise((resolve) => {
+                const handler = (event) => {
+                    window.removeEventListener('invoice-data-ready', handler);
+                    resolve(event.detail[0]);
+                };
+                window.addEventListener('invoice-data-ready', handler);
+            });
+
             Livewire.dispatch('printInvoice', { invoiceId: invoiceId });
 
-            // Wait for invoice data to be ready
-            setTimeout(() => {
-                if (invoiceData) {
-                    printInvoiceCanvas();
-                }
-            }, 500);
+            const timeout = new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('Timed out waiting for invoice data')), 10000)
+            );
+
+            invoiceData = await Promise.race([dataReady, timeout]);
+
+            await printInvoiceCanvas();
 
         } catch (error) {
             showModal('Error', 'Failed to connect: ' + error.message, true);
@@ -580,6 +625,9 @@
     async function printInvoiceCanvas() {
         try {
             showModal('Printing...', 'Generating receipt image...');
+
+            // --- FIX: guarantee font is loaded before rasterizing ---
+            await ensureFontsLoaded();
 
             const canvas = generateInvoiceCanvas();
             const ctx = canvas.getContext('2d');

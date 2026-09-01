@@ -362,21 +362,22 @@
             y += addressLines * 48;
         }
 
-        if (invoiceData.delivery_name && invoiceData.delivery_name.trim() !== '') {
-            ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-            ctx.fillText('Delivery', leftMargin, y);
-            ctx.fillText(invoiceData.delivery_name, leftMargin + labelWidth, y);
-            y += 48;
-        }
+ if (invoiceData.delivery_name && invoiceData.delivery_name.trim() !== '') {
+    ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
+    ctx.fillText('Delivery', leftMargin, y);
+    ctx.fillText(invoiceData.delivery_name, leftMargin + labelWidth, y);
+    y += 48;
+}
 
-        // --- FIX: coerce to number before comparing/formatting ---
-        const deliveryCostNum = toNum(invoiceData.delivery_cost);
-        if (deliveryCostNum > 0) {
-            ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-            ctx.fillText('Delivery Cost', leftMargin, y);
-            ctx.fillText(deliveryCostNum.toLocaleString() + ' ' + currencySymbol, leftMargin + labelWidth, y);
-            y += 48;
-        }
+const deliveryCostNum = toNum(invoiceData.delivery_cost);
+if (deliveryCostNum > 0) {
+    // "Cost" (short label, fits the 150px column) on its own line,
+    // amount left-aligned in the same column as the delivery name above.
+    ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
+    ctx.fillText('Cost', leftMargin, y);
+    ctx.fillText(deliveryCostNum.toLocaleString() + ' ' + currencySymbol, leftMargin + labelWidth, y);
+    y += 48;
+}
 
         if (invoiceData.remark && invoiceData.remark.trim() !== '') {
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
@@ -623,77 +624,120 @@
     }
 
     async function printInvoiceCanvas() {
-        try {
-            showModal('Printing...', 'Generating receipt image...');
+    try {
+        showModal('Printing...', 'Generating receipt image...');
 
-            // --- FIX: guarantee font is loaded before rasterizing ---
-            await ensureFontsLoaded();
+        await ensureFontsLoaded();
 
-            const canvas = generateInvoiceCanvas();
-            const ctx = canvas.getContext('2d');
-            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const canvas = generateInvoiceCanvas();
+        const ctx = canvas.getContext('2d');
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
 
-            const width = canvas.width;
-            const height = canvas.height;
-            const bytesPerLine = Math.ceil(width / 8);
+        const width = canvas.width;
+        const height = canvas.height;
+        const bytesPerLine = Math.ceil(width / 8);
 
-            showModal('Printing...', 'Sending data to printer...');
+        // --- FIX: build the ENTIRE receipt as ONE raster image command,
+        // instead of one GS v 0 command per pixel row. ---
+        // Threshold raised from 128 -> 160 so anti-aliased glyph edges resolve
+        // to solid black more consistently instead of dropping out as gray
+        // (this is what was making the text look "blurry"/thin).
+        const THRESHOLD = 160;
 
-            // Initialize printer
-            await printerCharacteristic.writeValue(new Uint8Array([0x1B, 0x40]));
-            await new Promise(r => setTimeout(r, 100));
+        const header = new Uint8Array([
+            0x1D, 0x76, 0x30, 0x00,          // GS v 0, mode 0 (normal)
+            bytesPerLine & 0xff,
+            (bytesPerLine >> 8) & 0xff,
+            height & 0xff,
+            (height >> 8) & 0xff
+        ]);
 
-            // Set line spacing to 0 for precise control
-            await printerCharacteristic.writeValue(new Uint8Array([0x1B, 0x33, 0x00]));
+        const bodyLen = bytesPerLine * height;
+        const fullPayload = new Uint8Array(header.length + bodyLen);
+        fullPayload.set(header, 0);
 
-            for (let y = 0; y < height; y++) {
-                let line = [];
-                for (let x = 0; x < width; x += 8) {
-                    let byte = 0;
-                    for (let bit = 0; bit < 8; bit++) {
-                        const px = x + bit;
-                        if (px < width) {
-                            const i = (y * width + px) * 4;
-                            const avg = (imageData.data[i] + imageData.data[i + 1] + imageData.data[i + 2]) / 3;
-                            if (avg < 128) byte |= (1 << (7 - bit));
-                        }
+        let offset = header.length;
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x += 8) {
+                let byte = 0;
+                for (let bit = 0; bit < 8; bit++) {
+                    const px = x + bit;
+                    if (px < width) {
+                        const i = (y * width + px) * 4;
+                        const avg = (imageData.data[i] + imageData.data[i + 1] + imageData.data[i + 2]) / 3;
+                        const alpha = imageData.data[i + 3];
+                        if (alpha > 0 && avg < THRESHOLD) byte |= (1 << (7 - bit));
                     }
-                    line.push(byte);
                 }
-
-                const cmd = new Uint8Array([
-                    0x1D, 0x76, 0x30, 0x00,
-                    bytesPerLine & 0xff,
-                    (bytesPerLine >> 8) & 0xff,
-                    0x01, 0x00,
-                    ...line
-                ]);
-
-                await printerCharacteristic.writeValue(cmd);
-
-                if (y % 50 === 0) {
-                    showModal('Printing...', `Progress: ${Math.round(y / height * 100)}%`);
-                    await new Promise(r => setTimeout(r, 5));
-                }
+                fullPayload[offset++] = byte;
             }
-
-            // Reset line spacing
-            await printerCharacteristic.writeValue(new Uint8Array([0x1B, 0x32]));
-            await new Promise(r => setTimeout(r, 200));
-
-            // Feed paper
-            await printerCharacteristic.writeValue(new Uint8Array([0x1B, 0x64, 0x05]));
-            await new Promise(r => setTimeout(r, 300));
-
-            // Cut paper
-            await printerCharacteristic.writeValue(new Uint8Array([0x1D, 0x56, 0x41, 0x00]));
-
-            showModal('Success!', 'Invoice printed successfully!', false);
-            setTimeout(hideModal, 2000);
-
-        } catch (error) {
-            showModal('Error', 'Printing failed: ' + error.message, true);
         }
+
+        showModal('Printing...', 'Sending data to printer...');
+
+        // Initialize printer
+        await bleWriteWithRetry(new Uint8Array([0x1B, 0x40])); // reset
+        await sleep(150);
+        await bleWriteWithRetry(new Uint8Array([0x1B, 0x33, 0x00])); // line spacing 0
+        await sleep(50);
+
+        // --- FIX: chunk the SINGLE image payload for BLE transport,
+        // not per-pixel-row. This is a transport-level chunk size only —
+        // the printer reassembles it into the one command above. ---
+        const CHUNK_SIZE = 496; // safe under most BLE MTU negotiations
+        const totalChunks = Math.ceil(fullPayload.length / CHUNK_SIZE);
+
+        for (let i = 0; i < totalChunks; i++) {
+            const start = i * CHUNK_SIZE;
+            const end = Math.min(start + CHUNK_SIZE, fullPayload.length);
+            const chunk = fullPayload.slice(start, end);
+
+            await bleWriteWithRetry(chunk);
+
+            // Small pacing delay every few chunks so the printer's buffer
+            // and the BLE stack don't get overwhelmed (this is what was
+            // causing dropped/corrupted rows).
+            if (i % 4 === 0) {
+                await sleep(15);
+                showModal('Printing...', `Progress: ${Math.round((i / totalChunks) * 100)}%`);
+            }
+        }
+
+        await sleep(200);
+
+        // Reset line spacing
+        await bleWriteWithRetry(new Uint8Array([0x1B, 0x32]));
+        await sleep(200);
+
+        // Feed paper
+        await bleWriteWithRetry(new Uint8Array([0x1B, 0x64, 0x05]));
+        await sleep(300);
+
+        // Cut paper
+        await bleWriteWithRetry(new Uint8Array([0x1D, 0x56, 0x41, 0x00]));
+
+        showModal('Success!', 'Invoice printed successfully!', false);
+        setTimeout(hideModal, 2000);
+
+    } catch (error) {
+        showModal('Error', 'Printing failed: ' + error.message, true);
     }
+}
+
+// --- FIX: retry helper — a single dropped BLE packet used to silently
+// corrupt the whole receipt. Now we retry up to 3 times with backoff. ---
+async function bleWriteWithRetry(data, attempt = 1) {
+    try {
+        await printerCharacteristic.writeValue(data);
+    } catch (err) {
+        if (attempt >= 3) throw err;
+        await sleep(80 * attempt);
+        return bleWriteWithRetry(data, attempt + 1);
+    }
+}
+
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
 </script>
 @endpush

@@ -56,5 +56,8 @@ public function units()
         ->withTimestamps();
 }
 
-
+public function logs()
+{
+    return $this->hasMany(ItemLog::class)->latest();
+}
 }

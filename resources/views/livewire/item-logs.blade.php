@@ -1,0 +1,134 @@
+<div>
+    <div class="p-4 sm:p-6 lg:p-8">
+        <div class="sm:flex sm:items-center sm:justify-between">
+            <div>
+                <a href="{{ route('items') }}" wire:navigate class="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-900">
+                    &larr; Back to Items
+                </a>
+                <h1 class="mt-2 text-base font-semibold leading-6 text-gray-900">Stock Log — {{ $item->name }}</h1>
+                <p class="mt-1 text-sm text-gray-700">
+                    Current price: {{ number_format($item->each_price, 2) }} &middot; Left stock: {{ $item->left_stock }}
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-6 bg-white p-4 sm:p-6 rounded-lg shadow-md">
+            <h2 class="text-lg font-medium leading-6 text-gray-900">{{ $editing ? 'Edit Log Entry' : 'Add Log Entry' }}</h2>
+
+            @if ($errors->any())
+                <div class="mt-4 rounded-md bg-red-50 p-4">
+                    <ul class="list-disc list-inside text-sm text-red-700 space-y-1">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form wire:submit.prevent="save" class="mt-4 grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-900">Type</label>
+                    <select wire:model.live="type" class="mt-1 block w-full rounded-md border-0 py-1.5 ring-1 ring-inset ring-gray-300 sm:text-sm">
+                        <option value="in">Stock In</option>
+                        <option value="out">Stock Out</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-900">Quantity</label>
+                    <input type="number" min="1" wire:model.live="quantity" class="mt-1 block w-full rounded-md border-0 py-1.5 ring-1 ring-inset ring-gray-300 sm:text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-900">Each Price</label>
+                    <input type="number" step="0.01" wire:model.live="each_price" class="mt-1 block w-full rounded-md border-0 py-1.5 ring-1 ring-inset ring-gray-300 sm:text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-900">Total</label>
+                    <input type="number" step="0.01" readonly wire:model="total_cost_price" class="mt-1 block w-full rounded-md border-0 py-1.5 bg-gray-100 ring-1 ring-inset ring-gray-300 sm:text-sm">
+                </div>
+                <div class="sm:col-span-4">
+                    <label class="block text-sm font-medium text-gray-900">Note (optional)</label>
+                    <input type="text" wire:model="note" class="mt-1 block w-full rounded-md border-0 py-1.5 ring-1 ring-inset ring-gray-300 sm:text-sm">
+                </div>
+                <div class="sm:col-span-4 flex justify-end gap-x-4">
+                    @if ($editing)
+                        <button type="button" wire:click="cancel" class="text-sm font-semibold text-gray-900">Cancel</button>
+                    @endif
+                    <button type="submit" class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
+                        {{ $editing ? 'Update' : 'Add' }} Log
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="mt-8">
+            <!-- Desktop table -->
+            <div class="hidden sm:block overflow-x-auto shadow-sm ring-1 ring-black ring-opacity-5 rounded-lg">
+                <table class="min-w-full divide-y divide-gray-300">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900">Type</th>
+                            <th class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Quantity</th>
+                            <th class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Each Price</th>
+                            <th class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Total</th>
+                            <th class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">By</th>
+                            <th class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Date</th>
+                            <th class="relative py-3.5 pl-3 pr-4"><span class="sr-only">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 bg-white">
+                        @forelse ($logs as $log)
+                            <tr wire:key="{{ $log->id }}">
+                                <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm">
+                                    <span class="inline-flex rounded-full px-2 text-xs font-semibold {{ $log->type === 'in' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
+                                        {{ strtoupper($log->type) }}
+                                    </span>
+                                </td>
+                                <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $log->quantity }}</td>
+                                <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($log->each_price, 2) }}</td>
+                                <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($log->total_cost_price, 2) }}</td>
+                                <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $log->user?->name ?? 'System' }}</td>
+                                <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $log->created_at->format('d/m/Y H:i') }}</td>
+                                <td class="whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium">
+                                    <button wire:click="edit({{ $log->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
+                                    <button wire:click="delete({{ $log->id }})" class="ml-4 text-red-600 hover:text-red-900">Delete</button>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="7" class="px-3 py-4 text-sm text-gray-500 text-center">No log entries yet.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mobile cards -->
+            <div class="sm:hidden space-y-3">
+                @forelse ($logs as $log)
+                    <div wire:key="mobile-{{ $log->id }}" class="bg-white rounded-lg shadow-sm ring-1 ring-black ring-opacity-5 p-4">
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex rounded-full px-2 text-xs font-semibold {{ $log->type === 'in' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
+                                {{ strtoupper($log->type) }}
+                            </span>
+                            <span class="text-xs text-gray-500">{{ $log->created_at->format('d/m/Y H:i') }}</span>
+                        </div>
+                        <dl class="mt-2 grid grid-cols-2 gap-2 text-sm">
+                            <div><dt class="text-gray-500">Quantity</dt><dd class="font-medium">{{ $log->quantity }}</dd></div>
+                            <div><dt class="text-gray-500">Each Price</dt><dd class="font-medium">{{ number_format($log->each_price, 2) }}</dd></div>
+                            <div><dt class="text-gray-500">Total</dt><dd class="font-medium">{{ number_format($log->total_cost_price, 2) }}</dd></div>
+                            <div><dt class="text-gray-500">By</dt><dd class="font-medium">{{ $log->user?->name ?? 'System' }}</dd></div>
+                        </dl>
+                        <div class="mt-3 flex justify-end gap-x-4 text-sm font-medium">
+                            <button wire:click="edit({{ $log->id }})" class="text-indigo-600">Edit</button>
+                            <button wire:click="delete({{ $log->id }})" class="text-red-600">Delete</button>
+                        </div>
+                    </div>
+                @empty
+                    <p class="text-sm text-gray-500 text-center py-4">No log entries yet.</p>
+                @endforelse
+            </div>
+
+                       <div class="mt-4 bg-white px-4 py-3 rounded-lg shadow-sm ring-1 ring-black ring-opacity-5">
+                {{ $logs->links() }}
+            </div>
+        </div>
+    </div>
+</div>

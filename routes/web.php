@@ -110,3 +110,8 @@ Route::get('/pos', App\Livewire\CloudPos::class);
 use App\Livewire\ItemUnitPrices;
 
 Route::get('/item-unit-prices', ItemUnitPrices::class)->middleware(['auth'])->name('item-unit-prices.index');
+use App\Livewire\ItemLogs;
+
+Route::get('/items/{item}/logs', ItemLogs::class)
+    ->middleware(['auth', 'can:manage-items'])
+    ->name('items.logs');

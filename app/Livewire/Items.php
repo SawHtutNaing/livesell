@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Item;
+use App\Models\ItemLog;
 use App\Models\Category;
 use App\Models\Owner;
 use Livewire\Component;
@@ -147,7 +148,17 @@ class Items extends Component
             ]);
         } else {
             $data['left_stock'] = $this->quantity;
-            Item::create($data);
+            $item = Item::create($data);
+
+            ItemLog::create([
+                'item_id' => $item->id,
+                'user_id' => auth()->id(),
+                'type' => 'in',
+                'quantity' => $this->quantity,
+                'each_price' => $this->each_price,
+                'total_cost_price' => $this->total_cost_price,
+                'note' => 'Initial stock (item created)',
+            ]);
 
             $this->dispatch('swal:message', [
                 'icon' => 'success',

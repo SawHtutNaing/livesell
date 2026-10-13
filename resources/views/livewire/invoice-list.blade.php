@@ -209,12 +209,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap" rel="stylesheet">
 
 <script>
+    let printerDevice = null;
     let printerCharacteristic = null;
     let invoiceData = null;
 
+    // --- FIX: flag so the global 'invoice-data-ready' listener does NOT open a
+    // preview tab while we are printing. Previously, pressing Print fired both
+    // the print flow AND previewInvoice(), popping an unwanted window. ---
+    let isPrinting = false;
+
+    // Service/characteristic pairs used by Zywell / Zaywell / generic ESC-POS BLE printers.
+    const SERVICE_MAP = [
+        ['000018f0-0000-1000-8000-00805f9b34fb', '00002af1-0000-1000-8000-00805f9b34fb'],
+        ['0000fff0-0000-1000-8000-00805f9b34fb', '0000fff2-0000-1000-8000-00805f9b34fb'],
+        ['49535343-fe7d-4ae5-8fa9-9fafd205e455', '49535343-8841-43f4-a8d4-ecbe34729bb3'],
+    ];
+
     // --- FIX: safely coerce Laravel decimal strings ("500.00") to real numbers ---
-    // Without this, toLocaleString() on a string just returns it unchanged (no thousands
-    // separators, and truthiness/comparison checks like `> 0` can behave unexpectedly).
     function toNum(val) {
         if (val === null || val === undefined || val === '') return 0;
         const n = typeof val === 'string' ? parseFloat(val) : val;
@@ -223,9 +234,8 @@
 
     // --- FIX: guarantee the Padauk webfont is fully loaded before we draw on canvas ---
     // Canvas does NOT wait for webfonts the way HTML does. If Padauk hasn't finished
-    // downloading/parsing yet, Chrome silently falls back to a system font with different
-    // widths/heights, which is exactly why text position/wrapping looked "unstable" and
-    // varied by phone/network speed. document.fonts.ready fixes this deterministically.
+    // downloading/parsing yet, the browser silently falls back to a system font with
+    // different widths/heights — that's why layout looked "unstable" and varied by phone.
     let fontsReadyPromise = null;
     function ensureFontsLoaded() {
         if (!fontsReadyPromise) {
@@ -240,8 +250,9 @@
         return fontsReadyPromise;
     }
 
-    // Listen for Livewire event
+    // Listen for Livewire event (Preview button path only)
     window.addEventListener('invoice-data-ready', event => {
+        if (isPrinting) return; // print flow handles its own data
         invoiceData = event.detail[0];
         previewInvoice();
     });
@@ -362,22 +373,22 @@
             y += addressLines * 48;
         }
 
- if (invoiceData.delivery_name && invoiceData.delivery_name.trim() !== '') {
-    ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-    ctx.fillText('Delivery', leftMargin, y);
-    ctx.fillText(invoiceData.delivery_name, leftMargin + labelWidth, y);
-    y += 48;
-}
+        if (invoiceData.delivery_name && invoiceData.delivery_name.trim() !== '') {
+            ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
+            ctx.fillText('Delivery', leftMargin, y);
+            ctx.fillText(invoiceData.delivery_name, leftMargin + labelWidth, y);
+            y += 48;
+        }
 
-const deliveryCostNum = toNum(invoiceData.delivery_cost);
-if (deliveryCostNum > 0) {
-    // "Cost" (short label, fits the 150px column) on its own line,
-    // amount left-aligned in the same column as the delivery name above.
-    ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-    ctx.fillText('Cost', leftMargin, y);
-    ctx.fillText(deliveryCostNum.toLocaleString() + ' ' + currencySymbol, leftMargin + labelWidth, y);
-    y += 48;
-}
+        const deliveryCostNum = toNum(invoiceData.delivery_cost);
+        if (deliveryCostNum > 0) {
+            // "Cost" (short label, fits the 150px column) on its own line,
+            // amount left-aligned in the same column as the delivery name above.
+            ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
+            ctx.fillText('Cost', leftMargin, y);
+            ctx.fillText(deliveryCostNum.toLocaleString() + ' ' + currencySymbol, leftMargin + labelWidth, y);
+            y += 48;
+        }
 
         if (invoiceData.remark && invoiceData.remark.trim() !== '') {
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
@@ -500,12 +511,12 @@ if (deliveryCostNum > 0) {
 
         return trimmedCanvas;
     }
+
     // Helper function to wrap text with left alignment (can also center)
     function wrapTextLeft(ctx, text, x, y, maxWidth, lineHeight, isCentered = false, centerX = 0) {
         const words = text.split(' ');
         let line = '';
         let lineCount = 0;
-        const initialX = x; // Store initial X for line breaks
 
         const originalTextAlign = ctx.textAlign; // Store original alignment
         if (isCentered) {
@@ -545,61 +556,101 @@ if (deliveryCostNum > 0) {
         win.document.write('<html><head><title>Invoice Preview</title></head><body style="margin:0;padding:20px;background:#f0f0f0;"><img src="' + dataUrl + '" style="max-width:100%;box-shadow:0 4px 6px rgba(0,0,0,0.1);"/></body></html>');
     }
 
+    // ============================================================
+    // BLUETOOTH CONNECTION
+    // ============================================================
+
+    // --- FIX: Android's gatt.connect() often resolves BEFORE the link is stable.
+    // Fast phones finish service discovery inside that window; slower ones lose the
+    // link first and throw "GATT Server is disconnected. Cannot retrieve services."
+    // We now retry, wait for the stack to settle, and verify the link is still up. ---
+    async function gattConnectWithRetry(device, attempts = 4) {
+        for (let i = 1; i <= attempts; i++) {
+            try {
+                const server = await device.gatt.connect();
+                await sleep(600); // let the Android BLE stack settle
+                if (!device.gatt.connected) throw new Error('Link dropped right after connect');
+                return server;
+            } catch (err) {
+                if (i === attempts) throw err;
+                try { device.gatt.disconnect(); } catch (e) {}
+                showModal('Connecting...', `Retrying connection (${i}/${attempts})...`);
+                await sleep(400 * i); // backoff
+            }
+        }
+    }
+
+    // --- FIX: re-check the link before EVERY service call, reconnect if it died,
+    // and fall back to enumerating all services if none of the known UUIDs match. ---
+    async function discoverCharacteristic(device, server) {
+        for (const [serviceUuid, charUuid] of SERVICE_MAP) {
+            try {
+                if (!device.gatt.connected) server = await gattConnectWithRetry(device);
+                const service = await server.getPrimaryService(serviceUuid);
+                return await service.getCharacteristic(charUuid);
+            } catch (e) {
+                if (!device.gatt.connected) {
+                    server = await gattConnectWithRetry(device);
+                }
+            }
+        }
+
+        // Last resort: find any writable characteristic on the device.
+        if (!device.gatt.connected) server = await gattConnectWithRetry(device);
+        const services = await server.getPrimaryServices();
+        for (const service of services) {
+            const chars = await service.getCharacteristics();
+            for (const c of chars) {
+                if (c.properties.write || c.properties.writeWithoutResponse) return c;
+            }
+        }
+        throw new Error('No writable printer characteristic found');
+    }
+
     async function connectAndPrint(invoiceId) {
         try {
-            showModal('Connecting...', 'Please select your Zaywell printer');
-
             if (!navigator.bluetooth) {
-                showModal('Error', 'Bluetooth not supported in this browser', true);
+                showModal('Error', 'This browser cannot print via Bluetooth. Please open this page in Google Chrome on Android.', true);
                 return;
             }
 
-            const device = await navigator.bluetooth.requestDevice({
-                filters: [
-                    { namePrefix: 'Zaywell' },
-                    { namePrefix: 'Zywell' },
-                    { namePrefix: 'POS' },
-                    { namePrefix: 'Printer' },
-                    { namePrefix: 'MTP' },
-                    { namePrefix: 'BlueTooth' },
-                    { namePrefix: 'RPP' },
-                    { namePrefix: 'InnerPrinter' },
-                    { namePrefix: 'BRINT' }
-                ],
-                optionalServices: [
-                    '000018f0-0000-1000-8000-00805f9b34fb',
-                    '0000fff0-0000-1000-8000-00805f9b34fb',
-                    '49535343-fe7d-4ae5-8fa9-9fafd205e455'
-                ]
-            });
+            // --- FIX: reuse an existing live connection instead of re-prompting
+            // and re-handshaking on every single print. ---
+            if (!printerDevice || !printerDevice.gatt.connected || !printerCharacteristic) {
+                showModal('Connecting...', 'Please select your Zaywell printer');
 
-            showModal('Connecting...', 'Connecting to ' + device.name);
+                printerDevice = await navigator.bluetooth.requestDevice({
+                    filters: [
+                        { namePrefix: 'Zaywell' },
+                        { namePrefix: 'Zywell' },
+                        { namePrefix: 'POS' },
+                        { namePrefix: 'Printer' },
+                        { namePrefix: 'MTP' },
+                        { namePrefix: 'BlueTooth' },
+                        { namePrefix: 'RPP' },
+                        { namePrefix: 'InnerPrinter' },
+                        { namePrefix: 'BRINT' }
+                    ],
+                    optionalServices: SERVICE_MAP.map(s => s[0])
+                });
 
-            const server = await device.gatt.connect();
-            let service, characteristic;
+                printerDevice.addEventListener('gattserverdisconnected', () => {
+                    printerCharacteristic = null;
+                });
 
-            try {
-                service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
-                characteristic = await service.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');
-            } catch (e) {
-                try {
-                    service = await server.getPrimaryService('0000fff0-0000-1000-8000-00805f9b34fb');
-                    characteristic = await service.getCharacteristic('0000fff2-0000-1000-8000-00805f9b34fb');
-                } catch (e2) {
-                    service = await server.getPrimaryService('49535343-fe7d-4ae5-8fa9-9fafd205e455');
-                    characteristic = await service.getCharacteristic('49535343-8841-43f4-a8d4-ecbe34729bb3');
-                }
+                showModal('Connecting...', 'Connecting to ' + printerDevice.name);
+
+                const server = await gattConnectWithRetry(printerDevice);
+                printerCharacteristic = await discoverCharacteristic(printerDevice, server);
             }
-
-            printerCharacteristic = characteristic;
 
             showModal('Loading...', 'Loading invoice data...');
 
-            // --- FIX: actually wait for the real invoice-data-ready event instead of
-            // guessing with a fixed setTimeout(500). Slower phones/networks were
-            // sometimes still waiting on Livewire when the old timer fired, causing
-            // stale/blank data to be printed. ---
+            // --- FIX: wait for the real invoice-data-ready event instead of a fixed
+            // setTimeout. Slow phones were printing stale/blank data. ---
+            isPrinting = true;
             invoiceData = null;
+
             const dataReady = new Promise((resolve) => {
                 const handler = (event) => {
                     window.removeEventListener('invoice-data-ready', handler);
@@ -619,125 +670,136 @@ if (deliveryCostNum > 0) {
             await printInvoiceCanvas();
 
         } catch (error) {
+            printerCharacteristic = null;
             showModal('Error', 'Failed to connect: ' + error.message, true);
+        } finally {
+            isPrinting = false;
         }
     }
 
     async function printInvoiceCanvas() {
-    try {
-        showModal('Printing...', 'Generating receipt image...');
+        try {
+            showModal('Printing...', 'Generating receipt image...');
 
-        await ensureFontsLoaded();
+            await ensureFontsLoaded();
 
-        const canvas = generateInvoiceCanvas();
-        const ctx = canvas.getContext('2d');
-        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const canvas = generateInvoiceCanvas();
+            const ctx = canvas.getContext('2d');
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
 
-        const width = canvas.width;
-        const height = canvas.height;
-        const bytesPerLine = Math.ceil(width / 8);
+            const width = canvas.width;
+            const height = canvas.height;
+            const bytesPerLine = Math.ceil(width / 8);
 
-        // --- FIX: build the ENTIRE receipt as ONE raster image command,
-        // instead of one GS v 0 command per pixel row. ---
-        // Threshold raised from 128 -> 160 so anti-aliased glyph edges resolve
-        // to solid black more consistently instead of dropping out as gray
-        // (this is what was making the text look "blurry"/thin).
-        const THRESHOLD = 160;
+            // --- FIX: build the ENTIRE receipt as ONE raster image command,
+            // instead of one GS v 0 command per pixel row. ---
+            // Threshold raised from 128 -> 160 so anti-aliased glyph edges resolve
+            // to solid black instead of dropping out as gray (fixes "blurry"/thin text).
+            const THRESHOLD = 160;
 
-        const header = new Uint8Array([
-            0x1D, 0x76, 0x30, 0x00,          // GS v 0, mode 0 (normal)
-            bytesPerLine & 0xff,
-            (bytesPerLine >> 8) & 0xff,
-            height & 0xff,
-            (height >> 8) & 0xff
-        ]);
+            const header = new Uint8Array([
+                0x1D, 0x76, 0x30, 0x00,          // GS v 0, mode 0 (normal)
+                bytesPerLine & 0xff,
+                (bytesPerLine >> 8) & 0xff,
+                height & 0xff,
+                (height >> 8) & 0xff
+            ]);
 
-        const bodyLen = bytesPerLine * height;
-        const fullPayload = new Uint8Array(header.length + bodyLen);
-        fullPayload.set(header, 0);
+            const bodyLen = bytesPerLine * height;
+            const fullPayload = new Uint8Array(header.length + bodyLen);
+            fullPayload.set(header, 0);
 
-        let offset = header.length;
-        for (let y = 0; y < height; y++) {
-            for (let x = 0; x < width; x += 8) {
-                let byte = 0;
-                for (let bit = 0; bit < 8; bit++) {
-                    const px = x + bit;
-                    if (px < width) {
-                        const i = (y * width + px) * 4;
-                        const avg = (imageData.data[i] + imageData.data[i + 1] + imageData.data[i + 2]) / 3;
-                        const alpha = imageData.data[i + 3];
-                        if (alpha > 0 && avg < THRESHOLD) byte |= (1 << (7 - bit));
+            let offset = header.length;
+            for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width; x += 8) {
+                    let byte = 0;
+                    for (let bit = 0; bit < 8; bit++) {
+                        const px = x + bit;
+                        if (px < width) {
+                            const i = (y * width + px) * 4;
+                            const avg = (imageData.data[i] + imageData.data[i + 1] + imageData.data[i + 2]) / 3;
+                            const alpha = imageData.data[i + 3];
+                            if (alpha > 0 && avg < THRESHOLD) byte |= (1 << (7 - bit));
+                        }
                     }
+                    fullPayload[offset++] = byte;
                 }
-                fullPayload[offset++] = byte;
             }
-        }
 
-        showModal('Printing...', 'Sending data to printer...');
+            showModal('Printing...', 'Sending data to printer...');
 
-        // Initialize printer
-        await bleWriteWithRetry(new Uint8Array([0x1B, 0x40])); // reset
-        await sleep(150);
-        await bleWriteWithRetry(new Uint8Array([0x1B, 0x33, 0x00])); // line spacing 0
-        await sleep(50);
+            // Initialize printer
+            await bleWriteWithRetry(new Uint8Array([0x1B, 0x40])); // reset
+            await sleep(150);
+            await bleWriteWithRetry(new Uint8Array([0x1B, 0x33, 0x00])); // line spacing 0
+            await sleep(50);
 
-        // --- FIX: chunk the SINGLE image payload for BLE transport,
-        // not per-pixel-row. This is a transport-level chunk size only —
-        // the printer reassembles it into the one command above. ---
-        const CHUNK_SIZE = 496; // safe under most BLE MTU negotiations
-        const totalChunks = Math.ceil(fullPayload.length / CHUNK_SIZE);
+            // --- FIX: 496 bytes assumed a negotiated high MTU. Some phones never
+            // negotiate past the 23-byte default and either throw or corrupt rows.
+            // 180 is safe across every stack; the printer still reassembles the
+            // single raster command above. ---
+            const CHUNK_SIZE = 180;
+            const totalChunks = Math.ceil(fullPayload.length / CHUNK_SIZE);
 
-        for (let i = 0; i < totalChunks; i++) {
-            const start = i * CHUNK_SIZE;
-            const end = Math.min(start + CHUNK_SIZE, fullPayload.length);
-            const chunk = fullPayload.slice(start, end);
+            for (let i = 0; i < totalChunks; i++) {
+                const start = i * CHUNK_SIZE;
+                const end = Math.min(start + CHUNK_SIZE, fullPayload.length);
+                const chunk = fullPayload.slice(start, end);
 
-            await bleWriteWithRetry(chunk);
+                await bleWriteWithRetry(chunk);
 
-            // Small pacing delay every few chunks so the printer's buffer
-            // and the BLE stack don't get overwhelmed (this is what was
-            // causing dropped/corrupted rows).
-            if (i % 4 === 0) {
-                await sleep(15);
-                showModal('Printing...', `Progress: ${Math.round((i / totalChunks) * 100)}%`);
+                // Pacing so the printer buffer and BLE stack don't get overwhelmed.
+                if (i % 8 === 0) {
+                    await sleep(15);
+                    showModal('Printing...', `Progress: ${Math.round((i / totalChunks) * 100)}%`);
+                }
             }
+
+            await sleep(200);
+
+            // Reset line spacing
+            await bleWriteWithRetry(new Uint8Array([0x1B, 0x32]));
+            await sleep(200);
+
+            // Feed paper
+            await bleWriteWithRetry(new Uint8Array([0x1B, 0x64, 0x05]));
+            await sleep(300);
+
+            // Cut paper
+            await bleWriteWithRetry(new Uint8Array([0x1D, 0x56, 0x41, 0x00]));
+
+            showModal('Success!', 'Invoice printed successfully!', false);
+            setTimeout(hideModal, 2000);
+
+        } catch (error) {
+            showModal('Error', 'Printing failed: ' + error.message, true);
         }
-
-        await sleep(200);
-
-        // Reset line spacing
-        await bleWriteWithRetry(new Uint8Array([0x1B, 0x32]));
-        await sleep(200);
-
-        // Feed paper
-        await bleWriteWithRetry(new Uint8Array([0x1B, 0x64, 0x05]));
-        await sleep(300);
-
-        // Cut paper
-        await bleWriteWithRetry(new Uint8Array([0x1D, 0x56, 0x41, 0x00]));
-
-        showModal('Success!', 'Invoice printed successfully!', false);
-        setTimeout(hideModal, 2000);
-
-    } catch (error) {
-        showModal('Error', 'Printing failed: ' + error.message, true);
     }
-}
 
-// --- FIX: retry helper — a single dropped BLE packet used to silently
-// corrupt the whole receipt. Now we retry up to 3 times with backoff. ---
-async function bleWriteWithRetry(data, attempt = 1) {
-    try {
-        await printerCharacteristic.writeValue(data);
-    } catch (err) {
-        if (attempt >= 3) throw err;
-        await sleep(80 * attempt);
-        return bleWriteWithRetry(data, attempt + 1);
+    // --- FIX: retry helper now RECONNECTS if the link died mid-receipt, and uses
+    // writeValueWithoutResponse when the characteristic supports it (much faster
+    // and far less likely to stall on weak radios). ---
+    async function bleWriteWithRetry(data, attempt = 1) {
+        try {
+            if (!printerDevice || !printerDevice.gatt.connected || !printerCharacteristic) {
+                const server = await gattConnectWithRetry(printerDevice);
+                printerCharacteristic = await discoverCharacteristic(printerDevice, server);
+            }
+
+            if (printerCharacteristic.properties.writeWithoutResponse) {
+                await printerCharacteristic.writeValueWithoutResponse(data);
+            } else {
+                await printerCharacteristic.writeValue(data);
+            }
+        } catch (err) {
+            if (attempt >= 4) throw err;
+            await sleep(100 * attempt);
+            return bleWriteWithRetry(data, attempt + 1);
+        }
     }
-}
 
-function sleep(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-}
+    function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
 </script>
 @endpush

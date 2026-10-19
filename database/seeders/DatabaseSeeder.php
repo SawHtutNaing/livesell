@@ -485,6 +485,15 @@ class DatabaseSeeder extends Seeder
                 ]);
             }
         }
+
+        // The demo data above is inserted without a tenant; give it to the demo shop.
+        $tenantId = DB::table('tenants')->where('name', 'Demo Shop')->value('id');
+        foreach ([
+            'units', 'categories', 'owners', 'shops', 'townships', 'deliveries', 'buyers', 'settings',
+            'items', 'item_unit', 'item_logs', 'invoices', 'invoice_items', 'expense_groups', 'expense_details', 'logs',
+        ] as $table) {
+            DB::table($table)->whereNull('tenant_id')->update(['tenant_id' => $tenantId]);
+        }
     }
 }
 

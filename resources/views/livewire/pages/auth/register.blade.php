@@ -1,6 +1,11 @@
 <?php
 
+use App\Models\Role;
+use App\Models\Setting;
+use App\Models\Tenant;
 use App\Models\User;
+use App\Support\Tenancy;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -10,6 +15,7 @@ use Livewire\Volt\Component;
 
 new #[Layout('layouts.guest')] class extends Component
 {
+    public string $shop_name = '';
     public string $name = '';
     public string $email = '';
     public string $password = '';
@@ -21,14 +27,34 @@ new #[Layout('layouts.guest')] class extends Component
     public function register(): void
     {
         $validated = $this->validate([
+            'shop_name' => ['required', 'string', 'max:255'],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $validated['password'] = Hash::make($validated['password']);
+        // Every sign-up is a new shop account with a free trial; the person signing up is its admin.
+        $user = DB::transaction(function () use ($validated) {
+            $tenant = Tenant::create([
+                'name' => $validated['shop_name'],
+                'status' => 'active',
+                'expires_at' => now()->addDays(Tenant::TRIAL_DAYS)->endOfDay(),
+            ]);
 
-        event(new Registered($user = User::create($validated)));
+            Tenancy::runAs($tenant->id, fn () => Setting::create([
+                'shop_name_title_one' => $tenant->name,
+            ]));
+
+            return User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'role_id' => Role::where('name', 'admin')->value('id'),
+                'tenant_id' => $tenant->id,
+            ]);
+        });
+
+        event(new Registered($user));
 
         Auth::login($user);
 
@@ -38,10 +64,17 @@ new #[Layout('layouts.guest')] class extends Component
 
 <div>
     <form wire:submit="register">
-        <!-- Name -->
+        <!-- Shop Name -->
         <div>
+            <x-input-label for="shop_name" :value="__('Shop Name')" />
+            <x-text-input wire:model="shop_name" id="shop_name" class="block mt-1 w-full" type="text" name="shop_name" required autofocus />
+            <x-input-error :messages="$errors->get('shop_name')" class="mt-2" />
+        </div>
+
+        <!-- Name -->
+        <div class="mt-4">
             <x-input-label for="name" :value="__('Name')" />
-            <x-text-input wire:model="name" id="name" class="block mt-1 w-full" type="text" name="name" required autofocus autocomplete="name" />
+            <x-text-input wire:model="name" id="name" class="block mt-1 w-full" type="text" name="name" required autocomplete="name" />
             <x-input-error :messages="$errors->get('name')" class="mt-2" />
         </div>
 

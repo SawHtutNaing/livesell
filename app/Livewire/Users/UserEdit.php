@@ -4,6 +4,7 @@ namespace App\Livewire\Users;
 
 use App\Models\Role;
 use App\Models\User;
+use App\Support\Tenancy;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Authorize;
@@ -23,6 +24,8 @@ class UserEdit extends Component
 
     public function mount(User $user)
     {
+        abort_unless(Tenancy::owns($user), 404);
+
         $this->user = $user;
         $this->name = $user->name;
         $this->email = $user->email;

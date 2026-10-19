@@ -6,3 +6,33 @@ use Illuminate\Support\Facades\Artisan;
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Create the platform owner account that manages shop accounts (tenants).
+// Usage: php artisan app:make-super-admin you@example.com --name="Your Name"
+Artisan::command('app:make-super-admin {email} {--name=Super Admin}', function (string $email) {
+    $password = $this->secret('Password (min 8 characters)');
+
+    if (strlen((string) $password) < 8) {
+        $this->error('Password must be at least 8 characters.');
+        return 1;
+    }
+
+    $user = \App\Models\User::where('email', $email)->first() ?? new \App\Models\User();
+
+    if ($user->exists && $user->tenant_id
+        && ! $this->confirm("{$email} belongs to a shop. Making it super admin removes it from that shop. Continue?")) {
+        return 1;
+    }
+
+    $user->forceFill([
+        'name' => $user->name ?? $this->option('name'),
+        'email' => $email,
+        'password' => \Illuminate\Support\Facades\Hash::make($password),
+        'role_id' => $user->role_id ?? \App\Models\Role::where('name', 'admin')->value('id'),
+        'tenant_id' => null,
+        'is_super_admin' => true,
+        'email_verified_at' => $user->email_verified_at ?? now(),
+    ])->save();
+
+    $this->info("{$email} is now the super admin.");
+})->purpose('Create or promote the super admin who manages shop accounts');

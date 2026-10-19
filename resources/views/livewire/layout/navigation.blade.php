@@ -73,6 +73,16 @@ new class extends Component
 
     <!-- Navigation -->
     <nav class="mt-4 px-3 space-y-1 overflow-y-auto pb-4" style="max-height: calc(100vh - 5rem);">
+        @can('manage-tenants')
+        <x-nav-link :href="route('tenants.index')" :active="request()->routeIs('tenants.*')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 21h18"></path>
+                <path d="M5 21V7l7-4 7 4v14"></path>
+                <path d="M9 21v-6h6v6"></path>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Shop Accounts</span>
+        </x-nav-link>
+        @else
         <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
@@ -80,6 +90,7 @@ new class extends Component
             </svg>
             <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Dashboard</span>
         </x-nav-link>
+        @endcan
     <br/>
 
         @can('manage-units')

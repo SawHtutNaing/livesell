@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\Tenancy;
 use Livewire\Component;
 use App\Models\Setting;
 use App\Models\Invoice;
@@ -43,6 +44,7 @@ class Dashboard extends Component
 $this->thisMonthTotalSellQuantity = DB::table('invoice_items')
     ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
     ->join('units', 'invoice_items.unit_id', '=', 'units.id')
+    ->where('invoices.tenant_id', Tenancy::id())
     ->where('invoices.invoice_type', 'sell')
     ->whereBetween('invoices.received_date', [$startOfMonth, $endOfMonth])
     ->sum(DB::raw('invoice_items.quantity * units.count'));

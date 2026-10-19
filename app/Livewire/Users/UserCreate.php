@@ -4,6 +4,7 @@ namespace App\Livewire\Users;
 
 use App\Models\Role;
 use App\Models\User;
+use App\Support\Tenancy;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Authorize;
@@ -43,6 +44,7 @@ class UserCreate extends Component
             'email' => $this->email,
             'password' => Hash::make($this->password),
             'role_id' => $this->role_id,
+            'tenant_id' => Tenancy::id(),
         ]);
 
         $this->dispatch('swal:message', [

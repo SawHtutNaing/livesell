@@ -68,20 +68,16 @@
                     </div>
 
                     <div class="mt-4 flex flex-wrap gap-4">
-                        @if(auth()->user()->role->name === 'admin')
-                            <a href="{{ route('database.download') }}"
-                                class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 active:bg-gray-900 focus:outline-none focus:border-gray-900 focus:ring ring-gray-300 disabled:opacity-25 transition ease-in-out duration-150">
-                                {{ __('Download Database') }}
-                            </a>
+                        @can('manage-users')
                             <form action="{{ route('database.reset') }}" method="POST" class="inline-block">
                                 @csrf
                                 <button type="submit"
                                     class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:border-red-700 focus:ring ring-red-300 disabled:opacity-25 transition ease-in-out duration-150"
-                                    onclick="return confirm('Are you sure you want to reset the database? This action cannot be undone.');">
-                                    {{ __('Reset Data') }}
+                                    onclick="return confirm('Delete all of this shop\'s items, invoices and records? This cannot be undone.');">
+                                    {{ __('Reset Shop Data') }}
                                 </button>
                             </form>
-                        @endif
+                        @endcan
                     </div>
                 </div>
             </div>

@@ -6,14 +6,20 @@ use App\Models\Delivery;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Authorize;
-use Livewire\Attributes\Validate;
+use App\Support\TenantRule;
 
 #[Authorize('manage-deliveries')]
 #[Layout('layouts.app')]
 class DeliveryCreate extends Component
 {
-    #[Validate('required|string|max:255|unique:deliveries,name')]
     public string $name = '';
+
+    public function rules()
+    {
+        return [
+            'name' => ['required', 'string', 'max:255', TenantRule::unique('deliveries', 'name')],
+        ];
+    }
 
     public function render()
     {

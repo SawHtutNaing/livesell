@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\TenantRule;
 use App\Models\Item;
 use App\Models\Unit;
 use App\Models\Invoice;
@@ -235,15 +236,15 @@ class InvoiceCreate extends Component
             'buyer_address' => 'nullable|string',
             'received_date' => 'required|date',
             'discount' => 'required|numeric|min:0',
-            'delivery_id' => 'nullable|exists:deliveries,id',
+            'delivery_id' => ['nullable', TenantRule::exists('deliveries')],
             'delivery_cost' => 'nullable|numeric|min:0',
-            'shop_id' => 'required|exists:shops,id',
+            'shop_id' => ['required', TenantRule::exists('shops')],
             'order_status' => 'required|in:pending,completed',
             'transition_id' => 'nullable|string|max:255',
-            'township_id' => 'required|exists:townships,id',
+            'township_id' => ['required', TenantRule::exists('townships')],
             'invoiceItems' => 'required|array|min:1',
-            'invoiceItems.*.item_id' => 'required|exists:items,id',
-            'invoiceItems.*.unit_id' => 'required|exists:units,id',
+            'invoiceItems.*.item_id' => ['required', TenantRule::exists('items')],
+            'invoiceItems.*.unit_id' => ['required', TenantRule::exists('units')],
             'invoiceItems.*.quantity' => 'required|numeric|min:1',
             'invoiceItems.*.price' => 'required|numeric|min:0',
         ]);

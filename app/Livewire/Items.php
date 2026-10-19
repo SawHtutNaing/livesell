@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\TenantRule;
 use App\Models\Item;
 use App\Models\ItemLog;
 use App\Models\Category;
@@ -97,17 +98,17 @@ class Items extends Component
     {
         $rules = [
             'name' => 'required|string|max:255',
-            'code' => 'required|string|max:50|unique:items,code',
+            'code' => ['required', 'string', 'max:50', TenantRule::unique('items', 'code')],
             'input_date' => 'nullable|date',
             'quantity' => 'required|integer|min:1',
-            'category_id' => 'required|exists:categories,id',
-            'owner_id_form' => 'required|exists:owners,id',
+            'category_id' => ['required', TenantRule::exists('categories')],
+            'owner_id_form' => ['required', TenantRule::exists('owners')],
             'each_price' => 'required|numeric|min:0',
             'image' => 'nullable|image',
         ];
 
         if ($this->editing) {
-            $rules['code'] = 'required|string|max:50|unique:items,code,' . $this->editing->id;
+            $rules['code'] = ['required', 'string', 'max:50', TenantRule::unique('items', 'code')->ignore($this->editing->id)];
         }
 
         return $rules;

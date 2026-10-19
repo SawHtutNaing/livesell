@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Deliveries;
 
+use App\Support\TenantRule;
 use App\Models\Delivery;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
@@ -31,7 +32,7 @@ class DeliveryEdit extends Component
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('deliveries')->ignore($this->delivery->id),
+                TenantRule::unique('deliveries', 'name')->ignore($this->delivery->id),
             ],
         ];
     }

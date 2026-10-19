@@ -1,0 +1,154 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Models\Role;
+use App\Models\Setting;
+use App\Models\Tenant;
+use App\Models\User;
+use App\Support\Tenancy;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Livewire\Attributes\Authorize;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+/**
+ * Super admin screen: create shop accounts (tenants), renew or suspend them.
+ */
+#[Authorize('manage-tenants')]
+#[Layout('layouts.app')]
+class Tenants extends Component
+{
+    use WithPagination;
+
+    public string $search = '';
+
+    public bool $isOpen = false;
+    public ?int $tenantId = null;
+
+    public string $name = '';
+    public string $status = 'active';
+    public ?string $expires_at = null;
+
+    // First admin user, only when creating a tenant
+    public string $admin_name = '';
+    public string $admin_email = '';
+    public string $admin_password = '';
+
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function render()
+    {
+        $tenants = Tenant::withCount('users')
+            ->with(['users' => fn ($q) => $q->whereHas('role', fn ($r) => $r->where('name', 'admin'))->oldest()])
+            ->where('name', 'like', "%{$this->search}%")
+            ->latest()
+            ->paginate(15);
+
+        return view('livewire.tenants.index', ['tenants' => $tenants]);
+    }
+
+    public function create(): void
+    {
+        $this->resetForm();
+        $this->expires_at = now()->addDays(Tenant::TRIAL_DAYS)->toDateString();
+        $this->isOpen = true;
+    }
+
+    public function edit(int $id): void
+    {
+        $tenant = Tenant::findOrFail($id);
+        $this->resetForm();
+        $this->tenantId = $tenant->id;
+        $this->name = $tenant->name;
+        $this->status = $tenant->status;
+        $this->expires_at = $tenant->expires_at?->toDateString();
+        $this->isOpen = true;
+    }
+
+    public function closeModal(): void
+    {
+        $this->isOpen = false;
+        $this->resetForm();
+    }
+
+    public function save(): void
+    {
+        $rules = [
+            'name' => 'required|string|max:255',
+            'status' => 'required|in:active,suspended',
+            'expires_at' => 'nullable|date',
+        ];
+
+        if (! $this->tenantId) {
+            $rules += [
+                'admin_name' => 'required|string|max:255',
+                'admin_email' => 'required|string|email|max:255|unique:users,email',
+                'admin_password' => 'required|string|min:8',
+            ];
+        }
+
+        $this->validate($rules);
+
+        $data = [
+            'name' => $this->name,
+            'status' => $this->status,
+            'expires_at' => $this->expires_at ? Carbon::parse($this->expires_at)->endOfDay() : null,
+        ];
+
+        if ($this->tenantId) {
+            Tenant::findOrFail($this->tenantId)->update($data);
+            $message = 'Shop account updated.';
+        } else {
+            DB::transaction(function () use ($data) {
+                $tenant = Tenant::create($data);
+
+                User::create([
+                    'name' => $this->admin_name,
+                    'email' => $this->admin_email,
+                    'password' => Hash::make($this->admin_password),
+                    'role_id' => Role::where('name', 'admin')->value('id'),
+                    'tenant_id' => $tenant->id,
+                ]);
+
+                Tenancy::runAs($tenant->id, fn () => Setting::create([
+                    'shop_name_title_one' => $tenant->name,
+                ]));
+            });
+            $message = 'Shop account created.';
+        }
+
+        $this->closeModal();
+        $this->dispatch('swal:message', ['icon' => 'success', 'title' => $message]);
+    }
+
+    /**
+     * Add 30 days, counting from today if the account has already expired.
+     */
+    public function extend(int $id): void
+    {
+        $tenant = Tenant::findOrFail($id);
+        $from = $tenant->expires_at && $tenant->expires_at->isFuture() ? $tenant->expires_at : now();
+        $tenant->update(['expires_at' => $from->copy()->addDays(30)->endOfDay()]);
+
+        $this->dispatch('swal:message', ['icon' => 'success', 'title' => 'Extended to ' . $tenant->expires_at->toDateString()]);
+    }
+
+    public function toggleStatus(int $id): void
+    {
+        $tenant = Tenant::findOrFail($id);
+        $tenant->update(['status' => $tenant->status === 'active' ? 'suspended' : 'active']);
+    }
+
+    private function resetForm(): void
+    {
+        $this->reset(['tenantId', 'name', 'status', 'expires_at', 'admin_name', 'admin_email', 'admin_password']);
+        $this->resetErrorBag();
+    }
+}

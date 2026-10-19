@@ -3,6 +3,7 @@
 namespace App\Livewire\Users;
 
 use App\Models\User;
+use App\Support\Tenancy;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
@@ -20,8 +21,12 @@ class UserList extends Component
 
     public function render()
     {
-        $users = User::with('role')->where('name', 'like', "%{$this->search}%")
-            ->orWhere('email', 'like', "%{$this->search}%")
+        $users = User::with('role')
+            ->where('tenant_id', Tenancy::id())
+            ->where(function ($query) {
+                $query->where('name', 'like', "%{$this->search}%")
+                    ->orWhere('email', 'like', "%{$this->search}%");
+            })
             ->latest()
             ->paginate(10);
 
@@ -32,6 +37,8 @@ class UserList extends Component
 
     public function delete(User $user): void
     {
+        abort_unless(Tenancy::owns($user), 404);
+
         $this->dispatch('swal:confirm', [
             'title' => 'Are you sure?',
             'text' => 'You will not be able to recover this user!',
@@ -45,7 +52,7 @@ class UserList extends Component
     #[On('deleteConfirmed')]
     public function deleteConfirmed(): void
     {
-        $user = User::findOrFail($this->userIdToDelete);
+        $user = User::where('tenant_id', Tenancy::id())->findOrFail($this->userIdToDelete);
         $user->delete();
         $this->dispatch('swal:message', [
             'icon' => 'success',

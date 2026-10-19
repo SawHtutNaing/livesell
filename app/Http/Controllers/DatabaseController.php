@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Artisan;
+use App\Support\Tenancy;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
@@ -11,6 +12,9 @@ use Illuminate\Support\Facades\Storage;
 
 class DatabaseController extends Controller
 {
+    /**
+     * Full database dump of every shop. Only the super admin may use it (see routes).
+     */
     public function download()
     {
         $fileName = 'db-backup-' . time() . '.sql';
@@ -43,15 +47,39 @@ class DatabaseController extends Controller
         return Response::download($path)->deleteFileAfterSend(true);
     }
 
+    /**
+     * Delete the current shop's business data. Other shops, users and shop settings are kept.
+     */
     public function resetData()
     {
-        // For security, ensure this is only accessible to authorized users
-        // and ideally not in production environments.
-        Artisan::call('migrate:fresh', [
-            '--seed' => true,
-            '--force' => true // Required to run in production, but be extremely careful!
-        ]);
+        $tenantId = Tenancy::id();
+        abort_if($tenantId === null, 403);
 
-        return redirect()->route('dashboard')->with('status', 'Database has been reset and reseeded!');
+        // Children before parents, so foreign keys never block a delete.
+        $tables = [
+            'logs',
+            'invoice_items',
+            'invoices',
+            'item_logs',
+            'item_unit',
+            'items',
+            'expense_details',
+            'expense_groups',
+            'buyers',
+            'deliveries',
+            'townships',
+            'shops',
+            'owners',
+            'categories',
+            'units',
+        ];
+
+        DB::transaction(function () use ($tables, $tenantId) {
+            foreach ($tables as $table) {
+                DB::table($table)->where('tenant_id', $tenantId)->delete();
+            }
+        });
+
+        return redirect()->route('dashboard')->with('status', 'Shop data has been reset.');
     }
 }

@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class ItemUnit extends Model
 {
+    use BelongsToTenant;
+
     protected $table = 'item_unit';
 
     protected $fillable = ['item_id', 'unit_id', 'price'];

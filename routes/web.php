@@ -18,9 +18,16 @@ Route::view('profile', 'profile')
 
     Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('database/download', [\App\Http\Controllers\DatabaseController::class, 'download'])
+            ->middleware('can:manage-tenants')
             ->name('database.download');
         Route::post('database/reset', [\App\Http\Controllers\DatabaseController::class, 'resetData'])
+            ->middleware('can:manage-users')
             ->name('database.reset');
+
+        // Super admin: shop accounts (tenants)
+        Route::get('tenants', \App\Livewire\Tenants::class)
+            ->middleware('can:manage-tenants')
+            ->name('tenants.index');
         Route::get('units', \App\Livewire\Units::class)
             ->middleware('can:manage-units')
             ->name('units');
@@ -105,7 +112,7 @@ Route::view('profile', 'profile')
 Route::get('/expenses/report', \App\Livewire\ExpenseReport::class)->middleware('auth')->name('expense_report');
 
 require __DIR__.'/auth.php';
-Route::get('/pos', App\Livewire\CloudPos::class);
+Route::get('/pos', App\Livewire\CloudPos::class)->middleware('auth');
 
 use App\Livewire\ItemUnitPrices;
 

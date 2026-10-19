@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\TenantRule;
 use App\Models\Item;
 use App\Models\Unit;
 use App\Models\Category;
@@ -90,7 +91,7 @@ class ItemUnitPrices extends Component
     public function savePivot()
     {
         $rules = [
-            'unit_id' => 'required|exists:units,id',
+            'unit_id' => ['required', TenantRule::exists('units')],
             'price' => 'required|numeric|min:0',
         ];
 

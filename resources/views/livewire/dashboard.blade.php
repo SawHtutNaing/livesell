@@ -64,7 +64,39 @@
 
                     <div class="mt-8 p-6 bg-white rounded-lg shadow-md">
                         <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('Monthly Revenue & Profit/Loss') }}</h3>
-                        <canvas id="monthlyChart"></canvas>
+                        {{-- Drawn by Alpine so it also renders after wire:navigate, not only on a full page load --}}
+                        <div wire:ignore
+                             x-data="{
+                                chart: null,
+                                init() {
+                                    const draw = () => {
+                                        if (! window.Chart) { return setTimeout(draw, 50); }
+                                        this.chart?.destroy();
+                                        this.chart = new window.Chart(this.$refs.canvas, {
+                                            type: 'line',
+                                            data: {
+                                                labels: @js($chartLabels),
+                                                datasets: [
+                                                    { label: 'Revenue', data: @js($chartRevenueData).map(Number), borderColor: 'rgb(75, 192, 192)', backgroundColor: 'rgba(75, 192, 192, 0.2)', fill: true, tension: 0.1 },
+                                                    { label: 'Profit/Loss', data: @js($chartProfitLossData).map(Number), borderColor: 'rgb(255, 99, 132)', backgroundColor: 'rgba(255, 99, 132, 0.2)', fill: true, tension: 0.1 },
+                                                ],
+                                            },
+                                            options: {
+                                                responsive: true,
+                                                plugins: { title: { display: true, text: 'Monthly Revenue and Profit/Loss Trend' } },
+                                                scales: {
+                                                    x: { title: { display: true, text: 'Month' } },
+                                                    y: { title: { display: true, text: 'Amount' }, beginAtZero: true },
+                                                },
+                                            },
+                                        });
+                                    };
+                                    draw();
+                                },
+                                destroy() { this.chart?.destroy(); },
+                             }">
+                            <canvas x-ref="canvas"></canvas>
+                        </div>
                     </div>
 
                     <div class="mt-4 flex flex-wrap gap-4">
@@ -84,59 +116,3 @@
         </div>
     </div>
 </div>
-
-@push('scripts')
-<script>
-    document.addEventListener('livewire:initialized', () => {
-        const ctx = document.getElementById('monthlyChart').getContext('2d');
-        const chart = new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: @json($chartLabels),
-                datasets: [
-                    {
-                        label: 'Revenue',
-                        data: @json($chartRevenueData).map(Number),
-                        borderColor: 'rgb(75, 192, 192)',
-                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
-                        fill: true,
-                        tension: 0.1
-                    },
-                    {
-                        label: 'Profit/Loss',
-                        data: @json($chartProfitLossData).map(Number),
-                        borderColor: 'rgb(255, 99, 132)',
-                        backgroundColor: 'rgba(255, 99, 132, 0.2)',
-                        fill: true,
-                        tension: 0.1
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    title: {
-                        display: true,
-                        text: 'Monthly Revenue and Profit/Loss Trend'
-                    }
-                },
-                scales: {
-                    x: {
-                        title: {
-                            display: true,
-                            text: 'Month'
-                        }
-                    },
-                    y: {
-                        title: {
-                            display: true,
-                            text: 'Amount'
-                        },
-                        beginAtZero: true
-                    }
-                }
-            }
-        });
-    });
-</script>
-@endpush

@@ -162,63 +162,49 @@
         <h3 class="text-lg font-semibold text-gray-900 mb-4">
             📊 {{ __('Monthly Expense Trend') }}
         </h3>
-        <canvas id="expenseChart"></canvas>
+        {{-- Drawn by Alpine so it also renders after wire:navigate, not only on a full page load --}}
+        <div wire:ignore
+             x-data="{
+                chart: null,
+                init() {
+                    const draw = () => {
+                        if (! window.Chart) { return setTimeout(draw, 50); }
+                        this.chart?.destroy();
+                        this.chart = new window.Chart(this.$refs.canvas, {
+                            type: 'bar',
+                            data: {
+                                labels: @js($chartLabels),
+                                datasets: [{
+                                    label: 'Total Expense',
+                                    data: @js($chartData).map(Number),
+                                    borderColor: 'rgb(239, 68, 68)',
+                                    backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                                    borderWidth: 2,
+                                    borderRadius: 4,
+                                }],
+                            },
+                            options: {
+                                responsive: true,
+                                plugins: {
+                                    title: { display: true, text: 'Monthly Expense Trend' },
+                                    tooltip: { callbacks: { label: (c) => 'MMK ' + c.parsed.y.toLocaleString() } },
+                                },
+                                scales: {
+                                    x: { title: { display: true, text: 'Month' } },
+                                    y: {
+                                        title: { display: true, text: 'Amount (MMK)' },
+                                        beginAtZero: true,
+                                        ticks: { callback: (v) => 'MMK ' + v.toLocaleString() },
+                                    },
+                                },
+                            },
+                        });
+                    };
+                    draw();
+                },
+                destroy() { this.chart?.destroy(); },
+             }">
+            <canvas x-ref="canvas"></canvas>
+        </div>
     </div>
 </div>
-
-@push('scripts')
-<script>
-    document.addEventListener('livewire:initialized', () => {
-        // ── Build the expense chart (same pattern as your dashboard chart) ──
-        const ctx = document.getElementById('expenseChart').getContext('2d');
-        const expenseChart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: @json($chartLabels),
-                datasets: [{
-                    label: 'Total Expense',
-                    data: @json($chartData).map(Number),
-                    borderColor: 'rgb(239, 68, 68)',
-                    backgroundColor: 'rgba(239, 68, 68, 0.2)',
-                    borderWidth: 2,
-                    borderRadius: 4,
-                    fill: true,
-                    tension: 0.1
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    title: {
-                        display: true,
-                        text: 'Monthly Expense Trend'
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: ctx => 'MMK ' + ctx.parsed.y.toLocaleString()
-                        }
-                    }
-                },
-                scales: {
-                    x: { title: { display: true, text: 'Month' } },
-                    y: {
-                        title: { display: true, text: 'Amount (MMK)' },
-                        beginAtZero: true,
-                        ticks: {
-                            callback: value => 'MMK ' + value.toLocaleString()
-                        }
-                    }
-                }
-            }
-        });
-
-        // ── Re-draw chart when Livewire updates the page ──
-        // (same lifecycle hook pattern you use in dashboard)
-        Livewire.on('chartDataUpdated', () => {
-            expenseChart.data.labels  = @json($chartLabels);
-            expenseChart.data.datasets[0].data = @json($chartData).map(Number);
-            expenseChart.update();
-        });
-    });
-</script>
-@endpush

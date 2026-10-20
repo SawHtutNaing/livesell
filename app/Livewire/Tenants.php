@@ -39,7 +39,7 @@ class Tenants extends Component
     public string $admin_email = '';
     public string $admin_password = '';
 
-    // Fill the new shop with sample items, customers and six months of sales
+    // Fill the new shop with sample items, customers and a year of sales
     public bool $with_demo = true;
 
     public function updatingSearch(): void

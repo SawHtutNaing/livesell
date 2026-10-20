@@ -23,11 +23,12 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Fills a shop account with realistic clothing-shop data (items, customers,
- * six months of invoices and expenses) so it can be used for demos.
+ * a year of invoices and expenses) so it can be used for demos.
  */
 class DemoShopData
 {
-    private const MONTHS = 6;
+    // Covers the dashboard chart, which shows the last 12 months including this one
+    private const MONTHS = 11;
 
     private const CATEGORIES = ['လုံချည်', 'ထမီ', 'ရှပ်အင်္ကျီ', 'အမျိုးသမီးအင်္ကျီ', 'ဂါဝန်', 'ကလေးဝတ်', 'ဆက်စပ်ပစ္စည်း'];
 

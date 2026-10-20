@@ -64,7 +64,7 @@
                                     <label for="with-demo" class="flex items-start gap-2 pt-1">
                                         <input id="with-demo" wire:model="with_demo" type="checkbox" class="mt-1 rounded border-gray-300">
                                         <span class="text-sm text-gray-700">Fill with demo data
-                                            <span class="block text-xs text-gray-500">Sample clothing items, customers, 6 months of invoices and expenses. Use it for demos; leave it off for a real customer.</span>
+                                            <span class="block text-xs text-gray-500">Sample clothing items, customers, a year of invoices and expenses. Use it for demos; leave it off for a real customer.</span>
                                         </span>
                                     </label>
                                 </div>

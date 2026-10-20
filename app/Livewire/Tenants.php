@@ -6,6 +6,7 @@ use App\Models\Role;
 use App\Models\Setting;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Support\DemoShopData;
 use App\Support\Tenancy;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -37,6 +38,9 @@ class Tenants extends Component
     public string $admin_name = '';
     public string $admin_email = '';
     public string $admin_password = '';
+
+    // Fill the new shop with sample items, customers and six months of sales
+    public bool $with_demo = true;
 
     public function updatingSearch(): void
     {
@@ -109,7 +113,7 @@ class Tenants extends Component
             DB::transaction(function () use ($data) {
                 $tenant = Tenant::create($data);
 
-                User::create([
+                $admin = User::create([
                     'name' => $this->admin_name,
                     'email' => $this->admin_email,
                     'password' => Hash::make($this->admin_password),
@@ -120,6 +124,10 @@ class Tenants extends Component
                 Tenancy::runAs($tenant->id, fn () => Setting::create([
                     'shop_name_title_one' => $tenant->name,
                 ]));
+
+                if ($this->with_demo) {
+                    DemoShopData::seed($tenant, $admin);
+                }
             });
             $message = 'Shop account created.';
         }
@@ -148,7 +156,7 @@ class Tenants extends Component
 
     private function resetForm(): void
     {
-        $this->reset(['tenantId', 'name', 'status', 'expires_at', 'admin_name', 'admin_email', 'admin_password']);
+        $this->reset(['tenantId', 'name', 'status', 'expires_at', 'admin_name', 'admin_email', 'admin_password', 'with_demo']);
         $this->resetErrorBag();
     }
 }

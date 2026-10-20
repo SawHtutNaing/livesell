@@ -93,3 +93,42 @@ test('shop users cannot open shop accounts', function () {
         ->get(route('tenants.index'))
         ->assertForbidden();
 });
+
+test('demo data fills only the chosen shop', function () {
+    Role::firstOrCreate(['name' => 'admin']);
+
+    \App\Support\DemoShopData::seed($this->shopA, $this->userA);
+
+    $this->actingAs($this->userA);
+    expect(\App\Models\Item::count())->toBe(24)
+        ->and(\App\Models\Invoice::count())->toBeGreaterThan(150)
+        ->and(\App\Models\Item::where('left_stock', '<', 0)->count())->toBe(0)
+        ->and(\App\Models\ExpenseDetail::count())->toBeGreaterThan(20);
+
+    $invoice = \App\Models\Invoice::with('items')->first();
+    expect((float) $invoice->total_price)->toBe((float) $invoice->items->sum(fn ($i) => $i->quantity * $i->each_price))
+        ->and($invoice->invoice_number)->toStartWith('DD');
+
+    $this->actingAs($this->userB);
+    expect(\App\Models\Item::count())->toBe(0)
+        ->and(\App\Models\Invoice::count())->toBe(0);
+});
+
+test('super admin can create a shop with demo data', function () {
+    Role::firstOrCreate(['name' => 'admin']);
+    $superAdmin = User::factory()->create(['tenant_id' => null]);
+    $superAdmin->forceFill(['is_super_admin' => true])->save();
+
+    \Livewire\Livewire::actingAs($superAdmin)
+        ->test(\App\Livewire\Tenants::class)
+        ->call('create')
+        ->set('name', 'Demo Fashion')
+        ->set('admin_name', 'Demo Admin')
+        ->set('admin_email', 'demo@example.com')
+        ->set('admin_password', 'password123')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $shop = Tenant::where('name', 'Demo Fashion')->firstOrFail();
+    expect(Tenancy::runAs($shop->id, fn () => \App\Models\Item::count()))->toBe(24);
+});

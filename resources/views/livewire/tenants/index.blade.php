@@ -61,6 +61,12 @@
                                         <input id="admin-password" wire:model="admin_password" type="password" class="mt-1 w-full px-3 py-2 border rounded-md">
                                         @error('admin_password') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                                     </div>
+                                    <label for="with-demo" class="flex items-start gap-2 pt-1">
+                                        <input id="with-demo" wire:model="with_demo" type="checkbox" class="mt-1 rounded border-gray-300">
+                                        <span class="text-sm text-gray-700">Fill with demo data
+                                            <span class="block text-xs text-gray-500">Sample clothing items, customers, 6 months of invoices and expenses. Use it for demos; leave it off for a real customer.</span>
+                                        </span>
+                                    </label>
                                 </div>
                             </div>
                         @endunless

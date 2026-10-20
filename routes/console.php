@@ -36,3 +36,28 @@ Artisan::command('app:make-super-admin {email} {--name=Super Admin}', function (
 
     $this->info("{$email} is now the super admin.");
 })->purpose('Create or promote the super admin who manages shop accounts');
+
+// Fill an existing shop account with demo data (for showing the software to customers).
+// Usage: php artisan app:demo-data 3
+Artisan::command('app:demo-data {tenant : Tenant (shop account) ID}', function (int $tenant) {
+    $shop = \App\Models\Tenant::find($tenant);
+    if (! $shop) {
+        $this->error("No shop account with ID {$tenant}.");
+        return 1;
+    }
+
+    $admin = $shop->users()->whereHas('role', fn ($q) => $q->where('name', 'admin'))->oldest()->first();
+    if (! $admin) {
+        $this->error("{$shop->name} has no admin user.");
+        return 1;
+    }
+
+    $hasItems = \App\Support\Tenancy::runAs($shop->id, fn () => \App\Models\Item::exists());
+    if ($hasItems) {
+        $this->error("{$shop->name} already has items. Demo data is only added to an empty shop.");
+        return 1;
+    }
+
+    \App\Support\DemoShopData::seed($shop, $admin);
+    $this->info("Demo data added to {$shop->name}.");
+})->purpose('Fill a shop account with sample items, customers, invoices and expenses');

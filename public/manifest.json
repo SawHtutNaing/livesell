@@ -1,0 +1,17 @@
+{
+    "name": "SmartWear POS",
+    "short_name": "SmartWear",
+    "description": "အထည်ဆိုင်တွေအတွက် POS — အရောင်း၊ ဘောက်ချာ၊ လက်ကျန်",
+    "id": "/",
+    "start_url": "/dashboard",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#2A1433",
+    "theme_color": "#2A1433",
+    "icons": [
+        { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\PaymentType;
 use App\Models\Role;
 use App\Models\Setting;
 use App\Models\Tenant;
@@ -41,9 +42,12 @@ new #[Layout('layouts.guest')] class extends Component
                 'expires_at' => now()->addDays(Tenant::TRIAL_DAYS)->endOfDay(),
             ]);
 
-            Tenancy::runAs($tenant->id, fn () => Setting::create([
-                'shop_name_title_one' => $tenant->name,
-            ]));
+            Tenancy::runAs($tenant->id, function () use ($tenant) {
+                Setting::create([
+                    'shop_name_title_one' => $tenant->name,
+                ]);
+                PaymentType::createDefaults();
+            });
 
             return User::create([
                 'name' => $validated['name'],

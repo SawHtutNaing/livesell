@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Models\PaymentType;
+use App\Support\TenantRule;
+use Livewire\Attributes\On;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+/**
+ * Payment types a shop offers (COD, ငွေကြိုလွှဲ, ...), chosen on each invoice.
+ */
+class PaymentTypes extends Component
+{
+    use WithPagination;
+
+    public $name;
+    public $payment_type_id;
+    public $isOpen = 0;
+    public $search = '';
+    public $paymentTypeIdToDelete;
+
+    public function render()
+    {
+        $paymentTypes = PaymentType::withCount('invoices')
+            ->where('name', 'like', '%' . $this->search . '%')
+            ->orderBy('name')
+            ->paginate(10);
+
+        return view('livewire.payment-types.index', [
+            'paymentTypes' => $paymentTypes,
+        ]);
+    }
+
+    public function create()
+    {
+        $this->resetInputFields();
+        $this->openModal();
+    }
+
+    public function openModal()
+    {
+        $this->isOpen = true;
+    }
+
+    public function closeModal()
+    {
+        $this->isOpen = false;
+        $this->resetErrorBag();
+    }
+
+    private function resetInputFields()
+    {
+        $this->name = '';
+        $this->payment_type_id = '';
+    }
+
+    public function store()
+    {
+        $unique = TenantRule::unique('payment_types', 'name');
+        if ($this->payment_type_id) {
+            $unique->ignore($this->payment_type_id);
+        }
+
+        $this->validate([
+            'name' => ['required', 'string', 'max:255', $unique],
+        ]);
+
+        PaymentType::updateOrCreate(['id' => $this->payment_type_id ?: null], [
+            'name' => $this->name,
+        ]);
+
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => $this->payment_type_id ? 'Payment Type Updated Successfully.' : 'Payment Type Created Successfully.',
+        ]);
+
+        $this->closeModal();
+        $this->resetInputFields();
+    }
+
+    public function edit($id)
+    {
+        $paymentType = PaymentType::findOrFail($id);
+        $this->payment_type_id = $id;
+        $this->name = $paymentType->name;
+
+        $this->openModal();
+    }
+
+    public function delete($id)
+    {
+        $this->dispatch('swal:confirm', [
+            'title' => 'Are you sure?',
+            'text' => 'Invoices that use this payment type will show no payment type.',
+            'icon' => 'warning',
+            'confirmButtonText' => 'Yes, delete it!',
+            'onConfirm' => 'paymentTypeDeleteConfirmed',
+        ]);
+        $this->paymentTypeIdToDelete = $id;
+    }
+
+    #[On('paymentTypeDeleteConfirmed')]
+    public function deleteConfirmed(): void
+    {
+        PaymentType::findOrFail($this->paymentTypeIdToDelete)->delete();
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'Payment Type Deleted Successfully.',
+        ]);
+    }
+}

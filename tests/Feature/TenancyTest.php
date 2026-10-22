@@ -132,3 +132,51 @@ test('super admin can create a shop with demo data', function () {
     $shop = Tenant::where('name', 'Demo Fashion')->firstOrFail();
     expect(Tenancy::runAs($shop->id, fn () => \App\Models\Item::count()))->toBe(24);
 });
+
+test('new shops get the default payment types, kept per shop', function () {
+    Role::firstOrCreate(['name' => 'admin']);
+    $superAdmin = User::factory()->create(['tenant_id' => null]);
+    $superAdmin->forceFill(['is_super_admin' => true])->save();
+
+    \Livewire\Livewire::actingAs($superAdmin)
+        ->test(\App\Livewire\Tenants::class)
+        ->call('create')
+        ->set('name', 'Plain Shop')
+        ->set('with_demo', false)
+        ->set('admin_name', 'Plain Admin')
+        ->set('admin_email', 'plain@example.com')
+        ->set('admin_password', 'password123')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $shop = Tenant::where('name', 'Plain Shop')->firstOrFail();
+    expect(Tenancy::runAs($shop->id, fn () => \App\Models\PaymentType::pluck('name')->all()))
+        ->toBe(\App\Models\PaymentType::DEFAULTS);
+
+    $this->actingAs($this->userA);
+    expect(\App\Models\PaymentType::count())->toBe(0);
+});
+
+test('payment types can be managed and must be unique per shop', function () {
+    Role::firstOrCreate(['name' => 'supervisor']);
+
+    \Livewire\Livewire::actingAs($this->userA)
+        ->test(\App\Livewire\PaymentTypes::class)
+        ->set('name', 'KBZPay')->call('store')->assertHasNoErrors()
+        ->set('name', 'KBZPay')->call('store')->assertHasErrors('name');
+
+    $this->actingAs($this->userB);
+    \Livewire\Livewire::test(\App\Livewire\PaymentTypes::class)
+        ->set('name', 'KBZPay')->call('store')->assertHasNoErrors();
+
+    expect(Tenancy::runAs($this->shopA->id, fn () => \App\Models\PaymentType::count()))->toBe(1);
+});
+
+test('demo invoices get a payment type', function () {
+    Role::firstOrCreate(['name' => 'admin']);
+    \App\Support\DemoShopData::seed($this->shopA, $this->userA);
+
+    $this->actingAs($this->userA);
+    expect(\App\Models\Invoice::whereNull('payment_type_id')->count())->toBe(0)
+        ->and(\App\Models\Invoice::whereHas('paymentType', fn ($q) => $q->where('name', 'COD'))->whereNotNull('transition_id')->count())->toBe(0);
+});

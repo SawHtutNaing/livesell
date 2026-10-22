@@ -29,6 +29,7 @@ class Invoice extends Model
         'shop_id',
         'order_status',
         'transition_id',
+        'payment_type_id',
         'township_id',
     ];
 
@@ -41,6 +42,11 @@ class Invoice extends Model
     public function delivery()
     {
         return $this->belongsTo(Delivery::class);
+    }
+
+    public function paymentType()
+    {
+        return $this->belongsTo(PaymentType::class);
     }
 
     public function shop()

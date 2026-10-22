@@ -107,6 +107,10 @@ class AppServiceProvider extends ServiceProvider
             return $user->role->name === 'admin' || $user->role->name === 'supervisor';
         });
 
+        Gate::define('manage-payment-types', function (User $user) {
+            return $user->role->name === 'admin' || $user->role->name === 'supervisor';
+        });
+
         Gate::define('manage-buyers', function (User $user) {
             return $user->role->name === 'admin' || $user->role->name === 'supervisor';
         });

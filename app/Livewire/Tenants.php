@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\PaymentType;
 use App\Models\Role;
 use App\Models\Setting;
 use App\Models\Tenant;
@@ -121,9 +122,12 @@ class Tenants extends Component
                     'tenant_id' => $tenant->id,
                 ]);
 
-                Tenancy::runAs($tenant->id, fn () => Setting::create([
-                    'shop_name_title_one' => $tenant->name,
-                ]));
+                Tenancy::runAs($tenant->id, function () use ($tenant) {
+                    Setting::create([
+                        'shop_name_title_one' => $tenant->name,
+                    ]);
+                    PaymentType::createDefaults();
+                });
 
                 if ($this->with_demo) {
                     DemoShopData::seed($tenant, $admin);

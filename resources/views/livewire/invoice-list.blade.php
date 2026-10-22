@@ -89,6 +89,7 @@
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Shop</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Township</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Order Status</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Payment</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Transition ID</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Delivery Service</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Delivery Cost</th>
@@ -113,6 +114,7 @@
                                         <td data-label="Shop" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->shop->name ?? 'N/A' }}</td>
                                         <td data-label="Township" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->township->name ?? 'N/A' }}</td>
                                         <td data-label="Order Status" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ ucfirst($invoice->order_status) }}</td>
+                                        <td data-label="Payment" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->paymentType->name ?? 'N/A' }}</td>
                                         <td data-label="Transition ID" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->transition_id ?? 'N/A' }}</td>
                                         <td data-label="Delivery Service" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->delivery->name ?? 'N/A' }}</td>
                                         <td data-label="Delivery Cost" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ number_format($invoice->delivery_cost, 2) }}</td>
@@ -284,7 +286,50 @@
 
     document.getElementById('closeModal').addEventListener('click', hideModal);
 
-    function generateInvoiceCanvas() {
+    // Logo from Settings, loaded before drawing (see loadInvoiceLogo)
+    let invoiceLogo = null;
+
+    function loadInvoiceLogo(url) {
+        return new Promise((resolve) => {
+            if (!url) return resolve(null);
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null); // a missing logo must never block printing
+            img.src = url;
+        });
+    }
+
+    // Thermal printers only print black or white. Floyd–Steinberg dithering turns the
+    // logo's colours and greys into dots, so it prints as a picture, not a black block.
+    function ditherRegion(ctx, x, y, w, h) {
+        const img = ctx.getImageData(x, y, w, h);
+        const d = img.data;
+        const lum = new Float32Array(w * h);
+        for (let i = 0; i < w * h; i++) {
+            lum[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+        }
+        for (let py = 0; py < h; py++) {
+            for (let px = 0; px < w; px++) {
+                const i = py * w + px;
+                const value = lum[i] < 128 ? 0 : 255;
+                const err = lum[i] - value;
+                lum[i] = value;
+                if (px + 1 < w) lum[i + 1] += err * 7 / 16;
+                if (py + 1 < h) {
+                    if (px > 0) lum[i + w - 1] += err * 3 / 16;
+                    lum[i + w] += err * 5 / 16;
+                    if (px + 1 < w) lum[i + w + 1] += err * 1 / 16;
+                }
+            }
+        }
+        for (let i = 0; i < w * h; i++) {
+            d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = lum[i];
+            d[i * 4 + 3] = 255;
+        }
+        ctx.putImageData(img, x, y);
+    }
+
+    function generateInvoiceCanvas(forPrint = false) {
         const canvas = document.getElementById('invoiceCanvas');
         const ctx = canvas.getContext('2d');
 
@@ -304,27 +349,37 @@
         const labelWidth = 150;
         const currencySymbol = invoiceData.currency || 'Ks';
 
+        // ============ LOGO (from Settings) ============
+        if (invoiceLogo && invoiceLogo.naturalWidth) {
+            const scale = Math.min(300 / invoiceLogo.naturalWidth, 170 / invoiceLogo.naturalHeight, 2);
+            const logoW = Math.round(invoiceLogo.naturalWidth * scale);
+            const logoH = Math.round(invoiceLogo.naturalHeight * scale);
+            const logoX = Math.round(centerX - logoW / 2);
+            const logoY = 20;
+            ctx.drawImage(invoiceLogo, logoX, logoY, logoW, logoH);
+            if (forPrint) ditherRegion(ctx, logoX, logoY, logoW, logoH);
+            y = logoY + logoH + 60;
+        }
+
         // ============ HEADER SECTION (CENTERED) ============
-        ctx.textAlign = 'center';
+        // Long text shrinks to fit the paper width, and wraps if it still doesn't fit.
+        const headerWidth = rightMargin - leftMargin;
+        const hasText = (v) => v && v !== 'null' && String(v).trim() !== '';
 
-        // Shop Name Header: 40px * 1.2 = 48px
-        ctx.font = 'bold 48px Padauk, "Myanmar Text", Arial';
-        ctx.fillText(invoiceData.shop_name || 'Dar Dar Collections', centerX, y);
-        y += 65;
+        y += drawFittedCentered(ctx, invoiceData.shop_name || invoiceData.shop_title || '', centerX, y, headerWidth, 48, 30, 1.35);
 
-        // Shop Description: 32px * 1.2 = 38px
-        if (invoiceData.shop_description && invoiceData.shop_description !== 'null' && invoiceData.shop_description.trim() !== '') {
-            ctx.font = 'bold 38px Padauk, "Myanmar Text", Arial';
-            ctx.fillText(invoiceData.shop_description, centerX, y);
-            y += 58;
+        if (hasText(invoiceData.shop_description)) {
+            y += drawFittedCentered(ctx, invoiceData.shop_description, centerX, y, headerWidth, 38, 26, 1.5);
         }
 
-        // Phone number: 28px * 1.2 = 34px
-        if (invoiceData.shop_phone && invoiceData.shop_phone !== 'null' && invoiceData.shop_phone.trim() !== '') {
-            ctx.font = 'bold 34px Padauk, "Myanmar Text", Arial';
-            ctx.fillText(invoiceData.shop_phone, centerX, y);
-            y += 70;
+        if (hasText(invoiceData.shop_address)) {
+            y += drawFittedCentered(ctx, invoiceData.shop_address, centerX, y, headerWidth, 29, 24, 1.5);
         }
+
+        if (hasText(invoiceData.shop_phone)) {
+            y += drawFittedCentered(ctx, invoiceData.shop_phone, centerX, y, headerWidth, 34, 26, 1.35);
+        }
+        y += 24;
 
         // Separator line
         ctx.strokeStyle = '#000000';
@@ -387,6 +442,13 @@
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
             ctx.fillText('Cost', leftMargin, y);
             ctx.fillText(deliveryCostNum.toLocaleString() + ' ' + currencySymbol, leftMargin + labelWidth, y);
+            y += 48;
+        }
+
+        if (invoiceData.payment_type) {
+            ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
+            ctx.fillText('Payment', leftMargin, y);
+            ctx.fillText(invoiceData.payment_type, leftMargin + labelWidth, y);
             y += 48;
         }
 
@@ -512,6 +574,51 @@
         return trimmedCanvas;
     }
 
+    // Draws centred text, shrinking the font one pixel at a time (maxSize -> minSize)
+    // until it fits maxWidth. If it still doesn't fit, it wraps onto more lines.
+    // y is the first line's baseline. Returns the height used.
+    function drawFittedCentered(ctx, text, centerX, y, maxWidth, maxSize, minSize, lineFactor) {
+        const fontFor = (size) => `bold ${size}px Padauk, "Myanmar Text", Arial`;
+        text = String(text).trim();
+        let size = maxSize;
+        ctx.font = fontFor(size);
+        while (size > minSize && ctx.measureText(text).width > maxWidth) {
+            size -= 1;
+            ctx.font = fontFor(size);
+        }
+
+        const lineHeight = Math.round(size * lineFactor);
+        const lines = splitToWidth(ctx, text, maxWidth);
+        ctx.textAlign = 'center';
+        lines.forEach((line, i) => ctx.fillText(line, centerX, y + i * lineHeight));
+
+        return lines.length * lineHeight;
+    }
+
+    // Breaks text into lines no wider than maxWidth: at spaces first, and inside long
+    // words (Myanmar text often has no spaces) between letter clusters.
+    function splitToWidth(ctx, text, maxWidth) {
+        const clusters = (word) => (window.Intl && Intl.Segmenter)
+            ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(word), (g) => g.segment)
+            : Array.from(word);
+        const lines = [];
+        let line = '';
+
+        for (const word of text.split(' ')) {
+            const candidate = line ? line + ' ' + word : word;
+            if (ctx.measureText(candidate).width <= maxWidth) { line = candidate; continue; }
+            if (line) { lines.push(line); line = ''; }
+            if (ctx.measureText(word).width <= maxWidth) { line = word; continue; }
+            for (const c of clusters(word)) {
+                if (line && ctx.measureText(line + c).width > maxWidth) { lines.push(line); line = c; }
+                else { line += c; }
+            }
+        }
+        if (line) lines.push(line);
+
+        return lines;
+    }
+
     // Helper function to wrap text with left alignment (can also center)
     function wrapTextLeft(ctx, text, x, y, maxWidth, lineHeight, isCentered = false, centerX = 0) {
         const words = text.split(' ');
@@ -549,6 +656,7 @@
     // --- FIX: async + waits for fonts before drawing ---
     async function previewInvoice() {
         await ensureFontsLoaded();
+        invoiceLogo = await loadInvoiceLogo(invoiceData.logo_url);
         const canvas = generateInvoiceCanvas();
         const dataUrl = canvas.toDataURL('image/png');
 
@@ -682,8 +790,9 @@
             showModal('Printing...', 'Generating receipt image...');
 
             await ensureFontsLoaded();
+            invoiceLogo = await loadInvoiceLogo(invoiceData.logo_url);
 
-            const canvas = generateInvoiceCanvas();
+            const canvas = generateInvoiceCanvas(true);
             const ctx = canvas.getContext('2d');
             const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
 

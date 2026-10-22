@@ -104,6 +104,11 @@ Route::view('profile', 'profile')
         ->middleware('can:manage-townships')
         ->name('townships.index');
 
+    // Payment Types (COD, prepaid transfer, ...)
+    Route::get('payment-types', \App\Livewire\PaymentTypes::class)
+        ->middleware('can:manage-payment-types')
+        ->name('payment-types.index');
+
     // Buyer Management
     Route::get('buyers', \App\Livewire\Buyers::class)
         ->middleware('can:manage-buyers')

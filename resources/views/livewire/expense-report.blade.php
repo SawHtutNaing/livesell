@@ -185,6 +185,7 @@
                             },
                             options: {
                                 responsive: true,
+                                animation: false, // an animation still running after wire:navigate draws on a removed canvas
                                 plugins: {
                                     title: { display: true, text: 'Monthly Expense Trend' },
                                     tooltip: { callbacks: { label: (c) => 'MMK ' + c.parsed.y.toLocaleString() } },

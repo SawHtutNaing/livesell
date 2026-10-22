@@ -83,6 +83,7 @@
                                             },
                                             options: {
                                                 responsive: true,
+                                                animation: false, // an animation still running after wire:navigate draws on a removed canvas
                                                 plugins: { title: { display: true, text: 'Monthly Revenue and Profit/Loss Trend' } },
                                                 scales: {
                                                     x: { title: { display: true, text: 'Month' } },

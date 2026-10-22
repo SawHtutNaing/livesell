@@ -265,6 +265,16 @@ new class extends Component
         </x-nav-link>
     <br/>
         @endcan
+        @can('manage-payment-types')
+        <x-nav-link :href="route('payment-types.index')" :active="request()->routeIs('payment-types.index')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Payment Types</span>
+        </x-nav-link>
+    <br/>
+        @endcan
 
         @can('manage-buyers')
         <x-nav-link :href="route('buyers.index')" :active="request()->routeIs('buyers.index')" wire:navigate class="flex items-center px-3 py-2">

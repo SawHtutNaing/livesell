@@ -12,6 +12,7 @@ use App\Models\Item;
 use App\Models\ItemLog;
 use App\Models\ItemUnit;
 use App\Models\Owner;
+use App\Models\PaymentType;
 use App\Models\Setting;
 use App\Models\Shop;
 use App\Models\Tenant;
@@ -96,6 +97,8 @@ class DemoShopData
             'this_month_target' => 450,
         ]);
 
+        PaymentType::createDefaults();
+
         $piece = Unit::create(['name' => 'ထည်', 'count' => 1]);
         $dozen = Unit::create(['name' => 'ဒါဇင်', 'count' => 12]);
 
@@ -168,6 +171,7 @@ class DemoShopData
 
     private function invoices(User $admin, $items, $buyers, $shops, $townships, $deliveries, Unit $piece, Unit $dozen, Carbon $start): void
     {
+        $paymentTypes = PaymentType::pluck('id', 'name');
         $stock = $items->mapWithKeys(fn ($i) => [$i['model']->id => $i['model']->left_stock])->all();
         $days = (int) $start->diffInDays(now());
 
@@ -224,6 +228,9 @@ class DemoShopData
 
                 $buyer = $buyers[mt_rand(0, $buyers->count() - 1)];
                 $isDelivery = mt_rand(1, 10) <= 6;
+                // Delivery orders are paid by transfer (with a transaction ID) or COD; pickups pay cash
+                $isPrepaid = mt_rand(1, 10) <= ($isDelivery ? 6 : 3);
+                $paymentType = $isPrepaid ? 'ငွေကြိုလွှဲ' : ($isDelivery ? 'COD' : 'ငွေသား');
                 $total = array_sum(array_map(fn ($l) => $l['quantity'] * $l['each_price'], $lines));
                 $discount = mt_rand(1, 5) === 1 ? mt_rand(1, 4) * 500 : 0;
                 $deliveryCost = $isDelivery ? [2000, 2500, 3000, 3500][mt_rand(0, 3)] : 0;
@@ -243,7 +250,8 @@ class DemoShopData
                     'delivery_cost' => $deliveryCost,
                     'shop_id' => $shops[mt_rand(1, 10) <= 7 ? 0 : 1],
                     'order_status' => $isRecent && mt_rand(1, 2) === 1 ? 'pending' : 'completed',
-                    'transition_id' => mt_rand(1, 10) <= 5 ? (string) mt_rand(100000000, 999999999) . mt_rand(100, 999) : null,
+                    'transition_id' => $isPrepaid ? (string) mt_rand(100000000, 999999999) . mt_rand(100, 999) : null,
+                    'payment_type_id' => $paymentTypes[$paymentType] ?? null,
                     'township_id' => $townships[mt_rand(0, $townships->count() - 1)],
                 ]);
 

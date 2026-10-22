@@ -24,7 +24,7 @@ class InvoicesExport implements FromCollection, WithHeadings
     */
     public function collection()
     {
-        return Invoice::with('seller')
+        return Invoice::with('seller', 'paymentType')
             ->where(function ($query) {
                 $query->where('invoice_number', 'like', "%{$this->search}%")
                       ->orWhere('buyer_name', 'like', "%{$this->search}%");
@@ -44,7 +44,7 @@ class InvoicesExport implements FromCollection, WithHeadings
                     'Discount' => $invoice->discount,
                     'Tax Amount' => $invoice->tax_amount,
                     'Net Total' => $invoice->net_total,
-                    'Payment Method' => $invoice->payment_method,
+                    'Payment Method' => $invoice->paymentType->name ?? '',
                     'Paid Amount' => $invoice->paid_amount,
                     'Change Amount' => $invoice->change_amount,
                     'Seller' => $invoice->seller->name,

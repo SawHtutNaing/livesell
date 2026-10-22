@@ -9,6 +9,7 @@ use App\Models\Invoice;
 use App\Models\Delivery;
 use App\Models\Shop;
 use App\Models\Township;
+use App\Models\PaymentType;
 use App\Models\ItemUnit;
 use Livewire\Component;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +34,7 @@ class InvoiceCreate extends Component
     public string $order_status = 'pending';
     public ?string $transition_id = null;
     public ?int $township_id = null;
+    public ?int $payment_type_id = null;
     public array $buyerSearchResults = [];
 
     // Delivery fields
@@ -52,6 +54,7 @@ class InvoiceCreate extends Component
         $this->delivery_cost = 0;
         $this->discount = 0;
         $this->received_date = now()->format('Y-m-d');
+        $this->payment_type_id = PaymentType::orderBy('id')->value('id');
     }
 
     public function updatedBuyerPhone()
@@ -83,6 +86,7 @@ class InvoiceCreate extends Component
         $shops = Shop::all();
         $townships = Township::all();
         return view('livewire.invoice-create', [
+            'paymentTypes' => PaymentType::orderBy('id')->get(),
             'deliveries' => $deliveries,
             'shops' => $shops,
             'townships' => $townships,
@@ -242,6 +246,7 @@ class InvoiceCreate extends Component
             'order_status' => 'required|in:pending,completed',
             'transition_id' => 'nullable|string|max:255',
             'township_id' => ['required', TenantRule::exists('townships')],
+            'payment_type_id' => ['nullable', TenantRule::exists('payment_types')],
             'invoiceItems' => 'required|array|min:1',
             'invoiceItems.*.item_id' => ['required', TenantRule::exists('items')],
             'invoiceItems.*.unit_id' => ['required', TenantRule::exists('units')],
@@ -296,6 +301,7 @@ class InvoiceCreate extends Component
                 'order_status' => $this->order_status,
                 'transition_id' => $this->transition_id,
                 'township_id' => $this->township_id,
+                'payment_type_id' => $this->payment_type_id,
             ]);
 
             $generatedInvoiceNumber = 'DD' . str_pad($invoice->id, 6, '0', STR_PAD_LEFT);

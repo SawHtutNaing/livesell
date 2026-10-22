@@ -33,6 +33,8 @@ class UserSeeder extends Seeder
             'expires_at' => null,
         ]);
 
+        \App\Support\Tenancy::runAs($tenant->id, fn () => \App\Models\PaymentType::createDefaults());
+
         User::create([
             'name' => 'Admin User',
             'email' => 'admin@example.com',

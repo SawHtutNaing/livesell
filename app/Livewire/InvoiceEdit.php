@@ -11,6 +11,7 @@ use App\Models\Unit;
 use App\Models\Delivery;
 use App\Models\Shop;
 use App\Models\Township;
+use App\Models\PaymentType;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Authorize;
@@ -48,6 +49,7 @@ class InvoiceEdit extends Component
     public string $order_status = 'pending';
     public ?string $transition_id = null;
     public ?int $township_id = null;
+    public ?int $payment_type_id = null;
 
     // Fields for 'sell' type
     #[Validate('nullable|integer')]
@@ -101,6 +103,7 @@ class InvoiceEdit extends Component
         $this->order_status = $invoice->order_status;
         $this->transition_id = $invoice->transition_id;
         $this->township_id = $invoice->township_id;
+        $this->payment_type_id = $invoice->payment_type_id;
 
         if ($this->invoice_type === 'sell') {
             $this->delivery_id = $invoice->delivery_id;
@@ -380,6 +383,7 @@ class InvoiceEdit extends Component
             'order_status' => 'required|in:pending,completed',
             'transition_id' => 'nullable|string|max:255',
             'township_id' => ['required', TenantRule::exists('townships')],
+            'payment_type_id' => ['nullable', TenantRule::exists('payment_types')],
             'invoiceItems' => 'required|array|min:1',
             'invoiceItems.*.item_id' => ['required', TenantRule::exists('items')],
             'invoiceItems.*.unit_id' => ['required', TenantRule::exists('units')],
@@ -437,6 +441,7 @@ class InvoiceEdit extends Component
                 'order_status' => $this->order_status,
                 'transition_id' => $this->transition_id,
                 'township_id' => $this->township_id,
+                'payment_type_id' => $this->payment_type_id,
             ]);
 
             $newItemIds = [];
@@ -526,6 +531,7 @@ class InvoiceEdit extends Component
         $shops = Shop::all();
         $townships = Township::all();
         return view('livewire.invoice-edit', [
+            'paymentTypes' => PaymentType::orderBy('id')->get(),
             'deliveries' => $deliveries,
             'shops' => $shops,
             'townships' => $townships,

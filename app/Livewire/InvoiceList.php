@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use Illuminate\Support\Facades\Storage;
 use App\Models\Invoice;
 use App\Models\Shop;
 use App\Models\Township;
@@ -35,7 +36,7 @@ class InvoiceList extends Component
     #[On('printInvoice')]
     public function prepareInvoicePrint($invoiceId)
     {
-        $invoice = Invoice::with(['seller', 'items.item', 'delivery', 'shop', 'township'])->findOrFail($invoiceId); // Eager load delivery
+        $invoice = Invoice::with(['seller', 'items.item', 'delivery', 'shop', 'township', 'paymentType'])->findOrFail($invoiceId); // Eager load delivery
         $settings = Setting::firstOrCreate([]); // Retrieve settings
 
         $invoiceData = [
@@ -66,9 +67,14 @@ class InvoiceList extends Component
             'delivery_cost' => $invoice->delivery_cost ?? 0, // Add delivery cost
             'shop_name' => $invoice->shop->name ?? null,
             'shop_phone' => $invoice->shop->phone ?? null,
+            'shop_address' => $invoice->shop->address ?? null,
+            'shop_title' => $settings->shop_name_title_one,
             'shop_description' => $invoice->shop->description ?? null,
             'shop_thankyou_text' => $invoice->shop->thankyou_text ?? null, // Added this line
             'township_name' => $invoice->township->name ?? null,
+            'payment_type' => $invoice->paymentType->name ?? null,
+            // Same-origin URL, so the receipt canvas can draw it and still be exported/printed
+            'logo_url' => $settings->logo ? Storage::url($settings->logo) : null,
         ];
 
 
@@ -77,7 +83,7 @@ class InvoiceList extends Component
 
     public function render()
     {
-        $invoices = Invoice::with('seller', 'delivery', 'shop', 'township') // Eager load delivery
+        $invoices = Invoice::with('seller', 'delivery', 'shop', 'township', 'paymentType') // Eager load delivery
             ->where(function ($query) {
                 $query->where('invoice_number', 'like', "%{$this->search}%")
                       ->orWhere('buyer_name', 'like', "%{$this->search}%");
@@ -178,6 +184,7 @@ class InvoiceList extends Component
                 'shop_id' => $originalInvoice->shop_id,
                 'order_status' => 'pending',
                 'transition_id' => $originalInvoice->transition_id,
+                'payment_type_id' => $originalInvoice->payment_type_id,
                 'township_id' => $originalInvoice->township_id,
                 'original_invoice_id' => $originalInvoice->original_invoice_id,
             ]);

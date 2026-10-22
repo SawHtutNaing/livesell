@@ -90,6 +90,11 @@ class InvoiceEdit extends Component
 
     public function mount(Invoice $invoice)
     {
+        // Refunds are not edited; delete the refund and make a new one instead
+        if ($invoice->invoice_type === 'return') {
+            return $this->redirect(route('invoices.list'), navigate: true);
+        }
+
         $this->invoice = $invoice->load('items.item.category', 'originalInvoice.items.item');
         $this->invoice_type = $invoice->invoice_type;
 

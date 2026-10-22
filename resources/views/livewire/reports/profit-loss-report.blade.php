@@ -47,6 +47,10 @@
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">{{ number_format($totalRevenue, 2) }}</td>
                                     </tr>
                                     <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ __('Refunds') }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 text-right">− {{ number_format($totalRefunds, 2) }}</td>
+                                    </tr>
+                                    <tr>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ __('Total Cost of Goods Sold (COGS)') }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">{{ number_format($totalCogs, 2) }}</td>
                                     </tr>

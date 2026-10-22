@@ -167,6 +167,7 @@ class DemoShopData
 
         $this->invoices($admin, $items, $buyers, $shops, $townships, $deliveries, $piece, $dozen, $start);
         $this->expenses($start);
+        $this->refunds($admin);
     }
 
     private function invoices(User $admin, $items, $buyers, $shops, $townships, $deliveries, Unit $piece, Unit $dozen, Carbon $start): void
@@ -271,6 +272,67 @@ class DemoShopData
 
         foreach ($items as $item) {
             $item['model']->update(['left_stock' => $stock[$item['model']->id]]);
+        }
+    }
+
+    /**
+     * About 3% of completed sales get a refund: mostly one item back into stock.
+     */
+    private function refunds(User $admin): void
+    {
+        $reasons = ['အရွယ်အစား မတော်ပါ', 'အရောင် မကြိုက်ပါ', 'ချုပ်ရိုး ပြဿနာရှိ', 'ပစ္စည်း မှားပို့မိ', 'ဝယ်သူ စိတ်ပြောင်း'];
+        $ids = Invoice::where('invoice_type', 'sell')->where('order_status', 'completed')->pluck('id')->all();
+
+        foreach ($ids as $id) {
+            if (mt_rand(1, 100) > 3) {
+                continue;
+            }
+
+            $sale = Invoice::with('items')->find($id);
+            $line = $sale->items[mt_rand(0, $sale->items->count() - 1)];
+            $qty = 1;
+            $value = (float) $line->each_price * $qty;
+            $restock = mt_rand(1, 5) !== 1; // a few are damaged and not resold
+            $date = $sale->received_date->copy()->addDays(mt_rand(1, 6));
+            if ($date->isFuture()) {
+                continue;
+            }
+
+            $refund = Invoice::create([
+                'invoice_type' => 'return',
+                'original_invoice_id' => $sale->id,
+                'buyer_name' => $sale->buyer_name,
+                'buyer_phone' => $sale->buyer_phone,
+                'buyer_address' => $sale->buyer_address,
+                'seller_id' => $sale->seller_id,
+                'receiver_id' => $admin->id,
+                'received_date' => $date->toDateString(),
+                'remark' => $reasons[mt_rand(0, count($reasons) - 1)],
+                'total_price' => $value,
+                'discount' => 0,
+                'lost_amount' => 0,
+                'net_total' => min($value, (float) $sale->net_total),
+                'shop_id' => $sale->shop_id,
+                'township_id' => $sale->township_id,
+                'payment_type_id' => $sale->payment_type_id,
+                'order_status' => 'completed',
+                'restocked' => $restock,
+            ]);
+            $refund->forceFill([
+                'invoice_number' => 'RF' . str_pad($refund->id, 6, '0', STR_PAD_LEFT),
+                'created_at' => $date->copy()->setTime(mt_rand(10, 19), mt_rand(0, 59)),
+            ])->saveQuietly();
+
+            $refund->items()->create([
+                'item_id' => $line->item_id,
+                'unit_id' => $line->unit_id,
+                'quantity' => $qty,
+                'each_price' => $line->each_price,
+            ]);
+
+            if ($restock) {
+                Item::whereKey($line->item_id)->increment('left_stock', $qty);
+            }
         }
     }
 

@@ -17,6 +17,7 @@ class ProfitLossReport extends Component
     public $endDate;
 
     public $totalRevenue = 0;
+    public $totalRefunds = 0;
     public $totalCogs = 0;
     public $totalExpenses = 0;
     public $profitLoss = 0;
@@ -38,19 +39,26 @@ class ProfitLossReport extends Component
         $start = Carbon::parse($this->startDate)->startOfDay();
         $end = Carbon::parse($this->endDate)->endOfDay();
 
-        // Calculate Total Revenue
+        // Sales (refund invoices are counted separately below, not as revenue)
         $this->totalRevenue = Invoice::whereBetween('received_date', [$start, $end])
+                                    ->where('invoice_type', 'sell')
+                                    ->sum('net_total');
+
+        // Money given back to customers in the period
+        $this->totalRefunds = Invoice::whereBetween('received_date', [$start, $end])
+                                    ->where('invoice_type', 'return')
                                     ->sum('net_total');
 
         // Calculate Total COGS (now representing Total Discounts)
         $this->totalCogs = Invoice::whereBetween('received_date', [$start, $end])
+                                    ->where('invoice_type', 'sell')
                                     ->sum('discount');
 
         // Calculate Total Expenses
         $this->totalExpenses = ExpenseDetail::whereBetween('date', [$start, $end])
                                             ->sum('amount');
 
-        $this->profitLoss = $this->totalRevenue - $this->totalCogs - $this->totalExpenses;
+        $this->profitLoss = $this->totalRevenue - $this->totalRefunds - $this->totalCogs - $this->totalExpenses;
     }
 
     public function resetFilters()

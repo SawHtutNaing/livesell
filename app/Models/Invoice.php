@@ -30,6 +30,7 @@ class Invoice extends Model
         'order_status',
         'transition_id',
         'payment_type_id',
+        'restocked',
         'township_id',
     ];
 
@@ -37,11 +38,22 @@ class Invoice extends Model
         'received_date' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'restocked' => 'boolean',
     ];
 
     public function delivery()
     {
         return $this->belongsTo(Delivery::class);
+    }
+
+    public function refunds()
+    {
+        return $this->hasMany(Invoice::class, 'original_invoice_id')->where('invoice_type', 'return');
+    }
+
+    public function isRefund(): bool
+    {
+        return $this->invoice_type === 'return';
     }
 
     public function paymentType()

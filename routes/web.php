@@ -39,7 +39,7 @@ Route::view('profile', 'profile')
     Route::middleware('can:manage-invoices')->group(function () {
         Route::get('invoices', \App\Livewire\InvoiceList::class)->name('invoices.list');
         Route::get('invoices/create', \App\Livewire\InvoiceCreate::class)->name('invoices.create');
-        Route::get('invoices/return', \App\Livewire\InvoiceReturn::class)->name('invoices.return');
+        Route::get('invoices/{invoice}/refund', \App\Livewire\InvoiceRefund::class)->name('invoices.refund');
         Route::get('invoices/{invoice}/edit', \App\Livewire\InvoiceEdit::class)->name('invoices.edit');
     });
 
@@ -62,6 +62,7 @@ Route::view('profile', 'profile')
         Route::get('reports/inventory', \App\Livewire\Reports\InventoryReport::class)->name('reports.inventory');
         Route::get('reports/profit-loss', \App\Livewire\Reports\ProfitLossReport::class)->name('reports.profit-loss');
         Route::get('reports/townships', \App\Livewire\Reports\TownshipReport::class)->name('reports.townships');
+        Route::get('reports/refunds', \App\Livewire\Reports\RefundReport::class)->name('reports.refunds');
     });
         Route::get('reports/top-sell', \App\Livewire\Reports\TopSellReport::class)->name('reports.top-sell');
 

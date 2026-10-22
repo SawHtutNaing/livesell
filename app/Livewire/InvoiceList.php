@@ -36,7 +36,7 @@ class InvoiceList extends Component
     #[On('printInvoice')]
     public function prepareInvoicePrint($invoiceId)
     {
-        $invoice = Invoice::with(['seller', 'items.item', 'delivery', 'shop', 'township', 'paymentType'])->findOrFail($invoiceId); // Eager load delivery
+        $invoice = Invoice::with(['seller', 'items.item', 'delivery', 'shop', 'township', 'paymentType', 'originalInvoice'])->findOrFail($invoiceId); // Eager load delivery
         $settings = Setting::firstOrCreate([]); // Retrieve settings
 
         $invoiceData = [
@@ -73,6 +73,8 @@ class InvoiceList extends Component
             'shop_thankyou_text' => $invoice->shop->thankyou_text ?? null, // Added this line
             'township_name' => $invoice->township->name ?? null,
             'payment_type' => $invoice->paymentType->name ?? null,
+            'is_refund' => $invoice->invoice_type === 'return',
+            'original_invoice_number' => $invoice->originalInvoice->invoice_number ?? null,
             // Same-origin URL, so the receipt canvas can draw it and still be exported/printed
             'logo_url' => $settings->logo ? Storage::url($settings->logo) : null,
         ];
@@ -83,7 +85,9 @@ class InvoiceList extends Component
 
     public function render()
     {
-        $invoices = Invoice::with('seller', 'delivery', 'shop', 'township', 'paymentType') // Eager load delivery
+        $invoices = Invoice::with('seller', 'delivery', 'shop', 'township', 'paymentType', 'originalInvoice')
+            ->withCount('refunds')
+            ->withSum('refunds', 'net_total') // Eager load delivery
             ->where(function ($query) {
                 $query->where('invoice_number', 'like', "%{$this->search}%")
                       ->orWhere('buyer_name', 'like', "%{$this->search}%");
@@ -138,16 +142,29 @@ class InvoiceList extends Component
     {
         $invoice = Invoice::findOrFail($this->invoiceIdToDelete);
 
-        // Restore item quantities to stock
-        foreach ($invoice->items as $invoiceItem) {
-            $item = Item::find($invoiceItem->item_id);
-            if ($item) {
-                $item->increment('left_stock', $invoiceItem->quantity);
-            }
+        if ($invoice->invoice_type === 'sell' && $invoice->refunds()->exists()) {
+            $this->dispatch('swal:message', [
+                'icon' => 'error',
+                'title' => 'This invoice has refunds. Delete its refunds first.',
+            ]);
+            return;
         }
 
-        $invoice->items()->delete(); // Delete associated invoice items
-        $invoice->delete();
+        DB::transaction(function () use ($invoice) {
+            foreach ($invoice->items as $invoiceItem) {
+                if ($invoice->invoice_type === 'sell') {
+                    // Undo the sale: the items go back into stock
+                    Item::whereKey($invoiceItem->item_id)->increment('left_stock', $invoiceItem->quantity);
+                } elseif ($invoice->restocked) {
+                    // Undo a refund that had put the items back into stock
+                    Item::whereKey($invoiceItem->item_id)->decrement('left_stock', $invoiceItem->quantity);
+                }
+            }
+
+            $invoice->items()->delete();
+            $invoice->delete();
+        });
+
         $this->dispatch('swal:message', [
             'icon' => 'success',
             'title' => 'Invoice deleted successfully!',

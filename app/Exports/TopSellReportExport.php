@@ -28,7 +28,9 @@ class TopSellReportExport implements FromCollection, WithHeadings
         {
             return InvoiceItem::query()
                 ->join('units', 'invoice_items.unit_id', '=', 'units.id')
-                ->selectRaw('invoice_items.item_id, sum(invoice_items.quantity * units.count) as total_quantity_sold')
+                ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
+                // Refunded pieces count as minus, so the total is what customers kept
+                ->selectRaw("invoice_items.item_id, sum(CASE WHEN invoices.invoice_type = 'return' THEN -1 ELSE 1 END * invoice_items.quantity * units.count) as total_quantity_sold")
                 ->when($this->startDate, function ($query) {
                     $query->whereHas('invoice', function ($subQuery) {
                         $subQuery->whereDate('created_at', '>=', $this->startDate);

@@ -41,13 +41,14 @@ class Dashboard extends Component
         // Calculate this month's total sell quantity
         $startOfMonth = Carbon::now()->startOfMonth();
         $endOfMonth = Carbon::now()->endOfMonth();
+// Pieces sold this month, minus pieces refunded this month
 $this->thisMonthTotalSellQuantity = DB::table('invoice_items')
     ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
     ->join('units', 'invoice_items.unit_id', '=', 'units.id')
     ->where('invoices.tenant_id', Tenancy::id())
-    ->where('invoices.invoice_type', 'sell')
+    ->whereIn('invoices.invoice_type', ['sell', 'return'])
     ->whereBetween('invoices.received_date', [$startOfMonth, $endOfMonth])
-    ->sum(DB::raw('invoice_items.quantity * units.count'));
+    ->sum(DB::raw("CASE WHEN invoices.invoice_type = 'return' THEN -1 ELSE 1 END * invoice_items.quantity * units.count"));
 
         // Calculate Target Left
         $this->targetLeft = $this->thisMonthTarget - $this->thisMonthTotalSellQuantity;
@@ -66,9 +67,12 @@ $this->thisMonthTotalSellQuantity = DB::table('invoice_items')
             $endOfMonth = Carbon::now()->subMonths($i)->endOfMonth();
             $monthLabel = Carbon::now()->subMonths($i)->format('M Y');
 
-            // Calculate total revenue for the month
+            // Revenue for the month = sales minus money refunded in the month
             $totalRevenue = (float) Invoice::whereBetween('received_date', [$startOfMonth, $endOfMonth])
                                     ->where('invoice_type', 'sell')
+                                    ->sum('net_total')
+                          - (float) Invoice::whereBetween('received_date', [$startOfMonth, $endOfMonth])
+                                    ->where('invoice_type', 'return')
                                     ->sum('net_total');
 
             // Calculate total discounts (representing COGS)

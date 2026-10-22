@@ -14,14 +14,6 @@
                     Create Sell Invoice
                 </a>
 
-                {{-- comment return invoice  --}}
-                {{-- <a href="{{ route('invoices.return') }}" class="inline-flex items-center rounded-md bg-yellow-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-yellow-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600">
-                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                    </svg>
-                    Create Return Invoice
-                </a> --}}
-                {{-- comment return invoice  --}}
                 @endcan
             </div>
         </div>
@@ -106,9 +98,15 @@
                                     <tr wire:key="{{ $invoice->id }}" class="block sm:table-row border-b sm:border-none last:border-none">
                                         <td data-label="Invoice #" class="block sm:table-cell whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->invoice_number }}</td>
                                         <td data-label="Type" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">
-                                            <span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium {{ $invoice->invoice_type === 'sell' ? 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-600/20' : 'bg-yellow-50 text-yellow-800 ring-1 ring-inset ring-yellow-600/20' }}">
-                                                {{ ucfirst($invoice->invoice_type) }}
-                                            </span>
+                                            @if ($invoice->isRefund())
+                                                <span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20">Refund</span>
+                                                <span class="block text-xs text-gray-500 mt-1">for {{ $invoice->originalInvoice->invoice_number ?? '—' }}</span>
+                                            @else
+                                                <span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-600/20">Sell</span>
+                                                @if ($invoice->refunds_count > 0)
+                                                    <span class="block text-xs text-red-600 mt-1">Refunded {{ number_format($invoice->refunds_sum_net_total) }}</span>
+                                                @endif
+                                            @endif
                                         </td>
                                         <td data-label="Customer" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->buyer_name }}</td>
                                         <td data-label="Shop" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->shop->name ?? 'N/A' }}</td>
@@ -147,12 +145,20 @@
                                                     </svg>
                                                     Preview
                                                 </button>
+                                                @unless ($invoice->isRefund())
+                                                <a href="{{ route('invoices.refund', $invoice->id) }}" wire:navigate class="inline-flex items-center rounded-md bg-red-50 px-2 py-1 text-red-700 text-xs font-semibold ring-1 ring-inset ring-red-600/30 hover:bg-red-100 shadow-sm">
+                                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a5 5 0 015 5v2M3 10l5-5M3 10l5 5"></path>
+                                                    </svg>
+                                                    Refund
+                                                </a>
                                                 <a href="{{ route('invoices.edit', $invoice->id) }}" class="inline-flex items-center rounded-md bg-yellow-600 px-2 py-1 text-white text-xs font-semibold hover:bg-yellow-700 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600">
                                                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                                     </svg>
                                                     Edit
                                                 </a>
+                                                @endunless
                                                 <button wire:click="delete({{ $invoice->id }})" wire:confirm="Are you sure you want to delete this invoice?" class="inline-flex items-center rounded-md bg-red-600 px-2 py-1 text-white text-xs font-semibold hover:bg-red-700 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
                                                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
@@ -211,17 +217,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap" rel="stylesheet">
 
 <script>
-    let printerDevice = null;
-    let printerCharacteristic = null;
-    let invoiceData = null;
+    // Kept across wire:navigate visits, so a connected printer stays connected
+    var printerDevice = window.printerDevice || null;
+    var printerCharacteristic = window.printerCharacteristic || null;
+    var invoiceData = null;
 
     // --- FIX: flag so the global 'invoice-data-ready' listener does NOT open a
     // preview tab while we are printing. Previously, pressing Print fired both
     // the print flow AND previewInvoice(), popping an unwanted window. ---
-    let isPrinting = false;
+    var isPrinting = false;
 
     // Service/characteristic pairs used by Zywell / Zaywell / generic ESC-POS BLE printers.
-    const SERVICE_MAP = [
+    var SERVICE_MAP = [
         ['000018f0-0000-1000-8000-00805f9b34fb', '00002af1-0000-1000-8000-00805f9b34fb'],
         ['0000fff0-0000-1000-8000-00805f9b34fb', '0000fff2-0000-1000-8000-00805f9b34fb'],
         ['49535343-fe7d-4ae5-8fa9-9fafd205e455', '49535343-8841-43f4-a8d4-ecbe34729bb3'],
@@ -238,7 +245,7 @@
     // Canvas does NOT wait for webfonts the way HTML does. If Padauk hasn't finished
     // downloading/parsing yet, the browser silently falls back to a system font with
     // different widths/heights — that's why layout looked "unstable" and varied by phone.
-    let fontsReadyPromise = null;
+    var fontsReadyPromise = null;
     function ensureFontsLoaded() {
         if (!fontsReadyPromise) {
             // Padauk is split into Latin and Myanmar files. load() without sample text
@@ -257,11 +264,15 @@
     }
 
     // Listen for Livewire event (Preview button path only)
-    window.addEventListener('invoice-data-ready', event => {
-        if (isPrinting) return; // print flow handles its own data
-        invoiceData = event.detail[0];
-        previewInvoice();
-    });
+    // wire:navigate runs this script again on every visit; register the listener once.
+    if (!window.__invoiceDataListener) {
+        window.__invoiceDataListener = true;
+        window.addEventListener('invoice-data-ready', event => {
+            if (isPrinting) return; // print flow handles its own data
+            invoiceData = event.detail[0];
+            previewInvoice();
+        });
+    }
 
     function showModal(title, message, isError = false) {
         const modal = document.getElementById('statusModal');
@@ -291,7 +302,7 @@
     document.getElementById('closeModal').addEventListener('click', hideModal);
 
     // Logo from Settings, loaded before drawing (see loadInvoiceLogo)
-    let invoiceLogo = null;
+    var invoiceLogo = null;
 
     function loadInvoiceLogo(url) {
         return new Promise((resolve) => {
@@ -442,7 +453,22 @@
         // ============ INVOICE INFO SECTION (LEFT ALIGNED) ============
         ctx.textAlign = 'left';
 
-        // All info fields: 24px * 1.2 = 29px
+        // Refund receipts say so clearly at the top
+        if (invoiceData.is_refund) {
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 34px Padauk, "Myanmar Text", Arial';
+            ctx.fillText('ငွေပြန်အမ်း / REFUND', centerX, y);
+            y += 44;
+            if (invoiceData.original_invoice_number) {
+                ctx.font = 'bold 27px Padauk, "Myanmar Text", Arial';
+                ctx.fillText('for invoice ' + invoiceData.original_invoice_number, centerX, y);
+                y += 48;
+            }
+            ctx.textAlign = 'left';
+        }
+
+        // Only Invoice, Date, Customer, Phone and Address are shown here.
+        // Payment and Remark are printed under the Total; delivery cost is in the totals.
         ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
         ctx.fillText('Invoice', leftMargin, y);
         ctx.fillText(invoiceData.invoice_number, leftMargin + labelWidth, y);
@@ -453,14 +479,15 @@
         ctx.fillText(invoiceData.date, leftMargin + labelWidth, y);
         y += 48;
 
-        ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-        ctx.fillText('Seller', leftMargin, y);
-        ctx.fillText(invoiceData.seller, leftMargin + labelWidth, y);
-        y += 48;
+        // Hidden for now — uncomment to print the seller again.
+        // ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
+        // ctx.fillText('Seller', leftMargin, y);
+        // ctx.fillText(invoiceData.seller, leftMargin + labelWidth, y);
+        // y += 48;
 
         ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-        ctx.fillText('Buyer', leftMargin, y);
-        const buyerLines = wrapTextLeft(ctx, invoiceData.buyer_name, leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 48);
+        ctx.fillText('Customer', leftMargin, y);
+        const buyerLines = wrapTextLeft(ctx, invoiceData.buyer_name || '', leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 48);
         y += buyerLines * 48;
 
         if (invoiceData.buyer_phone && invoiceData.buyer_phone.trim() !== '') {
@@ -477,36 +504,13 @@
             y += addressLines * 48;
         }
 
-        if (invoiceData.delivery_name && invoiceData.delivery_name.trim() !== '') {
-            ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-            ctx.fillText('Delivery', leftMargin, y);
-            ctx.fillText(invoiceData.delivery_name, leftMargin + labelWidth, y);
-            y += 48;
-        }
-
-        const deliveryCostNum = toNum(invoiceData.delivery_cost);
-        if (deliveryCostNum > 0) {
-            // "Cost" (short label, fits the 150px column) on its own line,
-            // amount left-aligned in the same column as the delivery name above.
-            ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-            ctx.fillText('Cost', leftMargin, y);
-            ctx.fillText(deliveryCostNum.toLocaleString() + ' ' + currencySymbol, leftMargin + labelWidth, y);
-            y += 48;
-        }
-
-        if (invoiceData.payment_type) {
-            ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-            ctx.fillText('Payment', leftMargin, y);
-            ctx.fillText(invoiceData.payment_type, leftMargin + labelWidth, y);
-            y += 48;
-        }
-
-        if (invoiceData.remark && invoiceData.remark.trim() !== '') {
-            ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-            ctx.fillText('Remark', leftMargin, y);
-            const remarkLines = wrapTextLeft(ctx, invoiceData.remark, leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 48);
-            y += remarkLines * 48;
-        }
+        // Hidden for now — uncomment to print the delivery service again.
+        // if (invoiceData.delivery_name && invoiceData.delivery_name.trim() !== '') {
+        //     ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
+        //     ctx.fillText('Delivery', leftMargin, y);
+        //     ctx.fillText(invoiceData.delivery_name, leftMargin + labelWidth, y);
+        //     y += 48;
+        // }
 
         y += 25;
 
@@ -564,11 +568,24 @@
         ctx.fillText(toNum(invoiceData.subtotal).toLocaleString() + ' ' + currencySymbol, rightMargin, y);
         y += 52;
 
-        ctx.textAlign = 'left';
-        ctx.fillText('Discount:', leftMargin, y);
-        ctx.textAlign = 'right';
-        ctx.fillText(toNum(invoiceData.discount).toLocaleString() + ' ' + currencySymbol, rightMargin, y);
-        y += 58;
+        if (!invoiceData.is_refund) {
+            ctx.textAlign = 'left';
+            ctx.fillText('Discount:', leftMargin, y);
+            ctx.textAlign = 'right';
+            ctx.fillText(toNum(invoiceData.discount).toLocaleString() + ' ' + currencySymbol, rightMargin, y);
+            y += 52;
+        }
+
+        // Delivery cost sits with the amounts so the Total adds up on paper
+        const deliveryCostNum = toNum(invoiceData.delivery_cost);
+        if (deliveryCostNum > 0) {
+            ctx.textAlign = 'left';
+            ctx.fillText('Delivery:', leftMargin, y);
+            ctx.textAlign = 'right';
+            ctx.fillText(deliveryCostNum.toLocaleString() + ' ' + currencySymbol, rightMargin, y);
+            y += 52;
+        }
+        y += 6;
 
         // Final separator
         ctx.strokeStyle = '#000000';
@@ -582,10 +599,27 @@
         // Grand Total: 32px * 1.2 = 38px
         ctx.font = 'bold 38px Padauk, "Myanmar Text", Arial';
         ctx.textAlign = 'left';
-        ctx.fillText('Total:', leftMargin, y);
+        ctx.fillText(invoiceData.is_refund ? 'Refund:' : 'Total:', leftMargin, y);
         ctx.textAlign = 'right';
         ctx.fillText(toNum(invoiceData.total).toLocaleString() + ' ' + currencySymbol, rightMargin, y);
-        y += 65;
+        y += 62;
+
+        // Payment and Remark, under the Total
+        ctx.textAlign = 'left';
+        if (invoiceData.payment_type) {
+            ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
+            ctx.fillText('Payment', leftMargin, y);
+            ctx.fillText(invoiceData.payment_type, leftMargin + labelWidth, y);
+            y += 48;
+        }
+
+        if (invoiceData.remark && invoiceData.remark.trim() !== '') {
+            ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
+            ctx.fillText('Remark', leftMargin, y);
+            const remarkLines = wrapTextLeft(ctx, invoiceData.remark, leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 48);
+            y += remarkLines * 48;
+        }
+        y += 6;
 
         // Bottom separator
         ctx.strokeStyle = '#000000';

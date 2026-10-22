@@ -241,13 +241,17 @@
     let fontsReadyPromise = null;
     function ensureFontsLoaded() {
         if (!fontsReadyPromise) {
-            fontsReadyPromise = Promise.all([
-                document.fonts.load('bold 48px Padauk'),
-                document.fonts.load('bold 38px Padauk'),
-                document.fonts.load('bold 34px Padauk'),
-                document.fonts.load('bold 31px Padauk'),
-                document.fonts.load('bold 29px Padauk'),
+            // Padauk is split into Latin and Myanmar files. load() without sample text
+            // only fetches the Latin file, so the first receipt drew Myanmar text in a
+            // thinner fallback. The sample text makes it load both, regular and bold.
+            const sample = 'ကခဂဃင ဆိုင်အမှတ် ၁၂၃ Invoice 0123';
+            // allSettled + timeout: a font file that fails or is slow must never block
+            // Preview or Print; we then draw with whatever font is available.
+            const loads = Promise.allSettled([
+                document.fonts.load('bold 30px Padauk', sample),
+                document.fonts.load('30px Padauk', sample),
             ]).then(() => document.fonts.ready);
+            fontsReadyPromise = Promise.race([loads, new Promise((resolve) => setTimeout(resolve, 3000))]);
         }
         return fontsReadyPromise;
     }
@@ -299,6 +303,44 @@
         });
     }
 
+    // Bounding box of the logo's visible pixels (not transparent, not near-white),
+    // so a logo saved with wide empty margins is still drawn at a useful size.
+    function logoContentRect(img) {
+        const full = { x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight };
+        try {
+            const k = Math.min(1, 800 / Math.max(img.naturalWidth, img.naturalHeight));
+            const w = Math.max(1, Math.round(img.naturalWidth * k));
+            const h = Math.max(1, Math.round(img.naturalHeight * k));
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            const cctx = c.getContext('2d');
+            cctx.drawImage(img, 0, 0, w, h);
+            const d = cctx.getImageData(0, 0, w, h).data;
+
+            let minX = w, minY = h, maxX = -1, maxY = -1;
+            for (let py = 0; py < h; py++) {
+                for (let px = 0; px < w; px++) {
+                    const i = (py * w + px) * 4;
+                    const blank = d[i + 3] < 16 || (d[i] > 245 && d[i + 1] > 245 && d[i + 2] > 245);
+                    if (!blank) {
+                        if (px < minX) minX = px;
+                        if (px > maxX) maxX = px;
+                        if (py < minY) minY = py;
+                        if (py > maxY) maxY = py;
+                    }
+                }
+            }
+            if (maxX < 0) return full;
+
+            const pad = 4;
+            minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
+            maxX = Math.min(w - 1, maxX + pad); maxY = Math.min(h - 1, maxY + pad);
+            return { x: minX / k, y: minY / k, w: (maxX - minX + 1) / k, h: (maxY - minY + 1) / k };
+        } catch (e) {
+            return full;
+        }
+    }
+
     // Thermal printers only print black or white. Floyd–Steinberg dithering turns the
     // logo's colours and greys into dots, so it prints as a picture, not a black block.
     function ditherRegion(ctx, x, y, w, h) {
@@ -342,44 +384,51 @@
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = '#000000';
 
-        let y = 50;
+        let y = 0;
         const centerX = width / 2;
         const leftMargin = 30;
         const rightMargin = width - 30;
         const labelWidth = 150;
         const currencySymbol = invoiceData.currency || 'Ks';
 
-        // ============ LOGO (from Settings) ============
+        // ============ LOGO + HEADER (CENTERED) ============
+        // Laid out top-down (textBaseline 'top'): each block starts a fixed gap below
+        // the previous one, whatever its font size, so lines never crowd each other.
+        ctx.textBaseline = 'top';
+        y = 28;
+
         if (invoiceLogo && invoiceLogo.naturalWidth) {
-            const scale = Math.min(300 / invoiceLogo.naturalWidth, 170 / invoiceLogo.naturalHeight, 2);
-            const logoW = Math.round(invoiceLogo.naturalWidth * scale);
-            const logoH = Math.round(invoiceLogo.naturalHeight * scale);
+            const src = logoContentRect(invoiceLogo); // skip empty margins inside the image
+            const scale = Math.min(320 / src.w, 190 / src.h, 4);
+            const logoW = Math.round(src.w * scale);
+            const logoH = Math.round(src.h * scale);
             const logoX = Math.round(centerX - logoW / 2);
-            const logoY = 20;
-            ctx.drawImage(invoiceLogo, logoX, logoY, logoW, logoH);
+            const logoY = y;
+            ctx.drawImage(invoiceLogo, src.x, src.y, src.w, src.h, logoX, logoY, logoW, logoH);
             if (forPrint) ditherRegion(ctx, logoX, logoY, logoW, logoH);
-            y = logoY + logoH + 60;
+            y = logoY + logoH + 26;
         }
 
-        // ============ HEADER SECTION (CENTERED) ============
         // Long text shrinks to fit the paper width, and wraps if it still doesn't fit.
         const headerWidth = rightMargin - leftMargin;
         const hasText = (v) => v && v !== 'null' && String(v).trim() !== '';
 
-        y += drawFittedCentered(ctx, invoiceData.shop_name || invoiceData.shop_title || '', centerX, y, headerWidth, 48, 30, 1.35);
+        y += drawFittedCentered(ctx, invoiceData.shop_name || invoiceData.shop_title || '', centerX, y, headerWidth, 46, 32, 1.3);
 
         if (hasText(invoiceData.shop_description)) {
-            y += drawFittedCentered(ctx, invoiceData.shop_description, centerX, y, headerWidth, 38, 26, 1.5);
+            y += 8 + drawFittedCentered(ctx, invoiceData.shop_description, centerX, y + 8, headerWidth, 30, 24, 1.45);
         }
 
         if (hasText(invoiceData.shop_address)) {
-            y += drawFittedCentered(ctx, invoiceData.shop_address, centerX, y, headerWidth, 29, 24, 1.5);
+            y += 14 + drawFittedCentered(ctx, invoiceData.shop_address, centerX, y + 14, headerWidth, 27, 24, 1.5);
         }
 
         if (hasText(invoiceData.shop_phone)) {
-            y += drawFittedCentered(ctx, invoiceData.shop_phone, centerX, y, headerWidth, 34, 26, 1.35);
+            y += 10 + drawFittedCentered(ctx, invoiceData.shop_phone, centerX, y + 10, headerWidth, 30, 24, 1.35);
         }
-        y += 24;
+
+        ctx.textBaseline = 'alphabetic';
+        y += 30;
 
         // Separator line
         ctx.strokeStyle = '#000000';

@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\Permissions;
 use App\Models\Township;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -27,6 +28,7 @@ class Townships extends Component
 
     public function create()
     {
+        Permissions::authorize('townships.create');
         $this->resetInputFields();
         $this->openModal();
     }
@@ -49,6 +51,7 @@ class Townships extends Component
 
     public function store()
     {
+        Permissions::authorize($this->township_id ? 'townships.edit' : 'townships.create');
         $this->validate([
             'name' => 'required',
         ]);
@@ -68,6 +71,7 @@ class Townships extends Component
 
     public function edit($id)
     {
+        Permissions::authorize('townships.edit');
         $township = Township::findOrFail($id);
         $this->township_id = $id;
         $this->name = $township->name;
@@ -77,6 +81,7 @@ class Townships extends Component
 
     public function delete($id)
     {
+        Permissions::authorize('townships.delete');
         $this->dispatch('swal:confirm', [
             'title' => 'Are you sure?',
             'text' => 'You will not be able to recover this township!',
@@ -90,6 +95,7 @@ class Townships extends Component
     #[On('deleteConfirmed')]
     public function deleteConfirmed(): void
     {
+        Permissions::authorize('townships.delete');
         Township::find($this->townshipIdToDelete)->delete();
         $this->dispatch('swal:message', [
             'icon' => 'success',

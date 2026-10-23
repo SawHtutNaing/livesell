@@ -98,6 +98,7 @@
                     </div>
 
                     {{-- Add / Edit form --}}
+                    @can($pivotEditingId ? 'item_unit_prices.edit' : 'item_unit_prices.create')
                     <form wire:submit.prevent="savePivot" class="mt-6 grid grid-cols-1 sm:grid-cols-6 gap-4 items-end">
                         <div class="sm:col-span-3">
                             <label for="unit_id" class="block text-sm font-medium leading-6 text-gray-900">Unit</label>
@@ -134,6 +135,7 @@
                             </div>
                         @endif
                     </form>
+                    @endcan
 
                     {{-- Existing pivot rows --}}
                     <div class="mt-6 flow-root">
@@ -151,8 +153,12 @@
                                         <td class="py-2 text-sm text-gray-900">{{ $pivot->unit->name }}</td>
                                         <td class="py-2 text-sm text-gray-500">{{ number_format($pivot->price, 2) }}</td>
                                         <td class="py-2 text-right text-sm font-medium">
+                                            @can('item_unit_prices.edit')
                                             <button wire:click="editPivot({{ $pivot->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
+                                            @endcan
+                                            @can('item_unit_prices.delete')
                                             <button wire:click="deletePivot({{ $pivot->id }})" class="ml-4 text-red-600 hover:text-red-900">Delete</button>
+                                            @endcan
                                         </td>
                                     </tr>
                                 @empty

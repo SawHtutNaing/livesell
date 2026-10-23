@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\Permissions;
 use App\Models\Item;
 use App\Models\ItemLog;
 use Livewire\Component;
@@ -59,6 +60,7 @@ class ItemLogs extends Component
 
     public function save()
     {
+        Permissions::authorize($this->editing ? 'items.edit' : 'items.create');
         $this->validate();
 
         // What left_stock would be if the log being edited never existed
@@ -125,6 +127,7 @@ class ItemLogs extends Component
 
     public function edit($logId)
     {
+        Permissions::authorize('items.edit');
         $log = ItemLog::where('item_id', $this->item->id)->findOrFail($logId);
         $this->editing = $log;
         $this->type = $log->type;
@@ -136,6 +139,7 @@ class ItemLogs extends Component
 
     public function delete($logId)
     {
+        Permissions::authorize('items.delete');
         $this->dispatch('swal:confirm', [
             'title' => 'Are you sure?',
             'text' => 'This will reverse its effect on stock.',
@@ -149,6 +153,7 @@ class ItemLogs extends Component
     #[On('deleteConfirmed')]
     public function deleteConfirmed()
     {
+        Permissions::authorize('items.delete');
         $log = ItemLog::where('item_id', $this->item->id)->findOrFail($this->logIdToDelete);
         $this->reverseStockEffect($log);
         $log->delete();

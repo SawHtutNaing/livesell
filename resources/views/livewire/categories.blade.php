@@ -22,7 +22,7 @@
             </div>
         @endif
 
-        @can('manage-categories')
+        @can($editing ? 'categories.edit' : 'categories.create')
         <div class="mt-8 bg-white p-6 rounded-lg shadow-md">
             <h2 class="text-lg font-medium leading-6 text-gray-900">{{ $editing ? 'Edit Category' : 'Create Category' }}</h2>
             <form wire:submit.prevent="save" class="mt-6 space-y-6">
@@ -58,7 +58,7 @@
                                     <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Name</th>
 
                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
-                                        @can('manage-categories')
+                                        @can('categories.list')
                                         <span class="sr-only">Edit</span>
                                         @endcan
                                     </th>
@@ -70,9 +70,13 @@
                                         <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">{{ $category->name }}</td>
 
                                         <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                                            @can('manage-categories')
+                                            @can('categories.list')
+                                            @can('categories.edit')
                                             <button wire:click="edit({{ $category->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
+                                            @endcan
+                                            @can('categories.delete')
                                             <button wire:click="delete({{ $category->id }})" class="ml-4 text-red-600 hover:text-red-900">Delete</button>
+                                            @endcan
                                             @endcan
                                         </td>
                                     </tr>

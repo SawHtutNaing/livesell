@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\Permissions;
 use App\Models\Shop;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -28,6 +29,7 @@ class Shops extends Component
 
     public function create()
     {
+        Permissions::authorize('shops.create');
         $this->resetInputFields();
         $this->openModal();
     }
@@ -56,6 +58,7 @@ class Shops extends Component
 
     public function store()
     {
+        Permissions::authorize($this->shop_id ? 'shops.edit' : 'shops.create');
         $this->validate([
             'name' => 'required',
             'phone' => 'nullable',
@@ -90,6 +93,7 @@ class Shops extends Component
 
     public function edit($id)
     {
+        Permissions::authorize('shops.edit');
         $shop = Shop::findOrFail($id);
         $this->shop_id = $id;
         $this->name = $shop->name;
@@ -105,6 +109,7 @@ class Shops extends Component
 
     public function delete($id)
     {
+        Permissions::authorize('shops.delete');
         $this->dispatch('swal:confirm', [
             'title' => 'Are you sure?',
             'text' => 'You will not be able to recover this shop!',
@@ -118,6 +123,7 @@ class Shops extends Component
     #[On('deleteConfirmed')]
     public function deleteConfirmed(): void
     {
+        Permissions::authorize('shops.delete');
         Shop::find($this->shopIdToDelete)->delete();
         $this->dispatch('swal:message', [
             'icon' => 'success',

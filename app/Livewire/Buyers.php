@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\Permissions;
 use App\Models\Buyer;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -26,6 +27,7 @@ class Buyers extends Component
 
     public function create()
     {
+        Permissions::authorize('buyers.create');
         $this->resetInputFields();
         $this->openModal();
     }
@@ -50,6 +52,7 @@ class Buyers extends Component
 
     public function store()
     {
+        Permissions::authorize($this->buyer_id ? 'buyers.edit' : 'buyers.create');
         $this->validate([
             'name' => 'required',
             'address' => 'nullable',
@@ -73,6 +76,7 @@ class Buyers extends Component
 
     public function edit($id)
     {
+        Permissions::authorize('buyers.edit');
         $buyer = Buyer::findOrFail($id);
         $this->buyer_id = $id;
         $this->name = $buyer->name;
@@ -84,6 +88,7 @@ class Buyers extends Component
 
     public function delete($id)
     {
+        Permissions::authorize('buyers.delete');
         $this->dispatch('swal:confirm', [
             'title' => 'Are you sure?',
             'text' => 'You will not be able to recover this customer!',
@@ -97,6 +102,7 @@ class Buyers extends Component
     #[On('deleteConfirmed')]
     public function deleteConfirmed(): void
     {
+        Permissions::authorize('buyers.delete');
         Buyer::find($this->buyerIdToDelete)->delete();
         $this->dispatch('swal:message', [
             'icon' => 'success',

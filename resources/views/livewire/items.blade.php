@@ -29,7 +29,7 @@
         @endif
 
         {{-- ============ CREATE FORM (always visible at top) ============ --}}
-        @can('manage-items')
+        @can('items.create')
         @if (!$editing)
         <div class="mt-8 bg-white p-6 rounded-lg shadow-md">
             <h2 class="text-lg font-medium leading-6 text-gray-900">Create Item</h2>
@@ -155,7 +155,7 @@
         @endcan
 
         {{-- ============ EDIT MODAL (popup, only when editing) ============ --}}
-        @can('manage-items')
+        @can('items.edit')
         @if ($editing)
         <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="edit-item-modal" role="dialog" aria-modal="true">
             <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" wire:click="cancel"></div>
@@ -324,7 +324,7 @@
                     <table class="min-w-full divide-y divide-gray-300">
                         <thead class="bg-gray-50">
                             <tr>
-                                @can('manage-items')
+                                @can('items.list')
                                 <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Stock Log</th>
                                 @endcan
                                 <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900">Image</th>
@@ -337,14 +337,14 @@
                                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Left Stock</th>
                                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Original Price</th>
                                 <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
-                                    @can('manage-items')<span class="sr-only">Edit</span>@endcan
+                                    @can('items.list')<span class="sr-only">Edit</span>@endcan
                                 </th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 bg-white">
                             @forelse ($items as $item)
                                 <tr wire:key="{{ $item->id }}">
-                                    @can('manage-items')
+                                    @can('items.list')
                                     <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm sm:pl-6">
                                         <a href="{{ route('items.logs', $item) }}" wire:navigate
                                            class="inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-100">
@@ -372,9 +372,13 @@
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->left_stock }}</td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($item->each_price, 2) }}</td>
                                     <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                                        @can('manage-items')
+                                        @can('items.list')
+                                        @can('items.edit')
                                         <button wire:click="edit({{ $item->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
+                                        @endcan
+                                        @can('items.delete')
                                         <button wire:click="delete({{ $item->id }})" class="ml-4 text-red-600 hover:text-red-900">Delete</button>
+                                        @endcan
                                         @endcan
                                     </td>
                                 </tr>
@@ -412,11 +416,15 @@
                         <div><dt class="text-gray-500 text-xs">Left</dt><dd class="font-medium">{{ $item->left_stock }}</dd></div>
                         <div><dt class="text-gray-500 text-xs">Price</dt><dd class="font-medium">{{ number_format($item->each_price, 2) }}</dd></div>
                     </dl>
-                    @can('manage-items')
+                    @can('items.list')
                     <div class="mt-3 flex justify-end gap-x-4 text-sm font-medium">
                         <a href="{{ route('items.logs', $item) }}" wire:navigate class="text-gray-700">Log</a>
+                        @can('items.edit')
                         <button wire:click="edit({{ $item->id }})" class="text-indigo-600">Edit</button>
+                        @endcan
+                        @can('items.delete')
                         <button wire:click="delete({{ $item->id }})" class="text-red-600">Delete</button>
+                        @endcan
                     </div>
                     @endcan
                 </div>

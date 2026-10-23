@@ -2,13 +2,12 @@
 
 namespace App\Livewire\ExpenseDetails;
 
+use App\Support\Permissions;
 use App\Models\ExpenseDetail;
 use App\Models\ExpenseGroup;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Authorize;
 
-#[Authorize('manage-expenses')]
 #[Layout('layouts.app')]
 
 
@@ -29,12 +28,14 @@ class ExpenseDetailCreate extends Component
 
     public function mount(ExpenseGroup $expenseGroup)
     {
+        Permissions::authorize('expenses.create');
         $this->expenseGroup = $expenseGroup;
         $this->date = now()->format('Y-m-d'); // Default to today's date
     }
 
     public function store()
     {
+        Permissions::authorize('expenses.create');
         $this->validate();
 
         $this->expenseGroup->expenseDetails()->create([

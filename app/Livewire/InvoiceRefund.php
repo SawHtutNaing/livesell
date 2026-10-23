@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\Permissions;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Item;
@@ -38,6 +39,7 @@ class InvoiceRefund extends Component
 
     public function mount(Invoice $invoice): void
     {
+        Permissions::authorize('invoices.create');
         abort_unless($invoice->invoice_type === 'sell', 404);
 
         $this->invoice = $invoice->load('items.item', 'items.unit');
@@ -120,6 +122,7 @@ class InvoiceRefund extends Component
 
     public function save()
     {
+        Permissions::authorize('invoices.create');
         $this->validate([
             'refund_date' => 'required|date',
             'payment_type_id' => ['nullable', TenantRule::exists('payment_types')],

@@ -2,12 +2,11 @@
 
 namespace App\Livewire\ExpenseGroups;
 
+use App\Support\Permissions;
 use App\Models\ExpenseGroup;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Authorize;
 
-#[Authorize('manage-expenses')]
 #[Layout('layouts.app')]
 
 
@@ -24,6 +23,7 @@ class ExpenseGroupEdit extends Component
 
     public function mount(ExpenseGroup $expenseGroup)
     {
+        Permissions::authorize('expenses.edit');
         $this->expenseGroup = $expenseGroup;
         $this->name = $expenseGroup->name;
         $this->description = $expenseGroup->description;
@@ -31,6 +31,7 @@ class ExpenseGroupEdit extends Component
 
     public function update()
     {
+        Permissions::authorize('expenses.edit');
         $this->validate();
 
         $this->expenseGroup->update([

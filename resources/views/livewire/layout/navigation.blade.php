@@ -82,7 +82,7 @@ new class extends Component
             </svg>
             <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Shop Accounts</span>
         </x-nav-link>
-        @else
+        @elsecan('dashboard.list')
         <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
@@ -93,7 +93,7 @@ new class extends Component
         @endcan
     <br/>
 
-        @can('manage-units')
+        @can('units.list')
         <x-nav-link :href="route('units')" :active="request()->routeIs('units')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
@@ -105,7 +105,7 @@ new class extends Component
     <br/>
         @endcan
 
-        @can('manage-items')
+        @can('items.list')
         <x-nav-link :href="route('items')" :active="request()->routeIs('items')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
@@ -117,7 +117,7 @@ new class extends Component
     <br/>
         @endcan
 
-          @can('manage-categories')
+          @can('categories.list')
         <x-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.index')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
     <path d="M20.59 13.41 11 22.98a2 2 0 0 1-2.83 0L2 16.83a2 2 0 0 1 0-2.83L11.59 4.4a2 2 0 0 1 1.41-.58H20a2 2 0 0 1 2 2v6.59a2 2 0 0 1-.58 1.41z"></path>
@@ -129,7 +129,7 @@ new class extends Component
         @endcan
 
 
-        @can('manage-item_unit_prices')
+        @can('item_unit_prices.list')
         <x-nav-link :href="route('item-unit-prices.index')" :active="request()->routeIs('item-unit-prices.index')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
     <path d="M20.59 13.41 11 22.98a2 2 0 0 1-2.83 0L2 16.83a2 2 0 0 1 0-2.83L11.59 4.4a2 2 0 0 1 1.41-.58H20a2 2 0 0 1 2 2v6.59a2 2 0 0 1-.58 1.41z"></path>
@@ -143,7 +143,7 @@ new class extends Component
 
 
 
-        @can('manage-invoices')
+        @can('invoices.list')
         <x-nav-link :href="route('invoices.list')" :active="request()->routeIs('invoices.list')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -157,7 +157,7 @@ new class extends Component
     <br/>
         @endcan
 
-        @can('manage-expenses')
+        @can('expenses.list')
         <x-nav-link :href="route('expense-groups.list')" :active="request()->routeIs('expense-groups.list')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="12" y1="1" x2="12" y2="23"></line>
@@ -165,6 +165,9 @@ new class extends Component
             </svg>
             <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Expenses</span>
         </x-nav-link>
+        @endcan
+
+        @can('expense_report.list')
 
         <x-nav-link :href="route('expense_report')" :active="request()->routeIs('expense_report')" wire:navigate class="flex items-center px-3 py-2">
            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -180,7 +183,7 @@ new class extends Component
         @endcan
 
 
-        @can('view-top-sell')
+        @can('top_sell_report.list')
         <x-nav-link :href="route('reports.top-sell')" :active="request()->routeIs('reports.top-sell')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
@@ -192,7 +195,7 @@ new class extends Component
 
 
 
-        @can('view-reports')
+        @can('inventory_report.list')
         <x-nav-link :href="route('reports.inventory')" :active="request()->routeIs('reports.inventory')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M9 11l3 3L22 4"></path>
@@ -201,6 +204,7 @@ new class extends Component
             <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Inventory Report</span>
         </x-nav-link>
     <br/>
+        @endcan
 
 
 
@@ -213,6 +217,7 @@ new class extends Component
         </x-nav-link> --}}
     {{-- <br/> --}}
 
+        @can('township_report.list')
         <x-nav-link :href="route('reports.townships')" :active="request()->routeIs('reports.townships')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
@@ -220,6 +225,9 @@ new class extends Component
             <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Township Report</span>
         </x-nav-link>
     <br/>
+        @endcan
+
+        @can('refund_report.list')
 
         <x-nav-link :href="route('reports.refunds')" :active="request()->routeIs('reports.refunds')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -242,9 +250,17 @@ new class extends Component
             <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Users</span>
         </x-nav-link>
     <br/>
+        <x-nav-link :href="route('permissions.index')" :active="request()->routeIs('permissions.index')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Permissions</span>
+        </x-nav-link>
+    <br/>
         @endcan
 
-        @can('manage-owners')
+        @can('owners.list')
         <x-nav-link :href="route('owners.index')" :active="request()->routeIs('owners.index')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path>
@@ -254,7 +270,7 @@ new class extends Component
     <br/>
         @endcan
 
-        @can('manage-shops')
+        @can('shops.list')
         <x-nav-link :href="route('shops.index')" :active="request()->routeIs('shops.index')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
@@ -264,7 +280,7 @@ new class extends Component
     <br/>
         @endcan
 
-        @can('manage-townships')
+        @can('townships.list')
         <x-nav-link :href="route('townships.index')" :active="request()->routeIs('townships.index')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
@@ -274,7 +290,7 @@ new class extends Component
         </x-nav-link>
     <br/>
         @endcan
-        @can('manage-payment-types')
+        @can('payment_types.list')
         <x-nav-link :href="route('payment-types.index')" :active="request()->routeIs('payment-types.index')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="2" y="5" width="20" height="14" rx="2"></rect>
@@ -285,7 +301,7 @@ new class extends Component
     <br/>
         @endcan
 
-        @can('manage-buyers')
+        @can('buyers.list')
         <x-nav-link :href="route('buyers.index')" :active="request()->routeIs('buyers.index')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -299,7 +315,7 @@ new class extends Component
         @endcan
 
 
-        @can('manage-settings')
+        @can('settings.list')
         <x-nav-link :href="route('settings')" :active="request()->routeIs('settings')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="3"></circle>
@@ -310,7 +326,7 @@ new class extends Component
     <br/>
         @endcan
 
-        @can('manage-deliveries')
+        @can('deliveries.list')
         <x-nav-link :href="route('deliveries.index')" :active="request()->routeIs('deliveries.index')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="1" y="3" width="15" height="13"></rect>
@@ -323,7 +339,7 @@ new class extends Component
     <br/>
         @endcan
 
-        @can('view-logs')
+        @can('invoice_logs.list')
         <x-nav-link :href="route('invoice-logs')" :active="request()->routeIs('invoice-logs')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>

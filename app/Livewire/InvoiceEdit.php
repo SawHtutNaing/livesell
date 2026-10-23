@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\Permissions;
 use App\Support\TenantRule;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
@@ -14,12 +15,10 @@ use App\Models\Township;
 use App\Models\PaymentType;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Authorize;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Validate;
 use App\Models\Buyer;
 
-#[Authorize('manage-invoices')]
 #[Layout('layouts.app')]
 class InvoiceEdit extends Component
 {
@@ -90,6 +89,7 @@ class InvoiceEdit extends Component
 
     public function mount(Invoice $invoice)
     {
+        Permissions::authorize('invoices.edit');
         // Refunds are not edited; delete the refund and make a new one instead
         if ($invoice->invoice_type === 'return') {
             return $this->redirect(route('invoices.list'), navigate: true);
@@ -367,6 +367,7 @@ class InvoiceEdit extends Component
 
     public function save()
     {
+        Permissions::authorize('invoices.edit');
         if ($this->invoice_type === 'sell') {
             $this->saveSellInvoice();
         } else {

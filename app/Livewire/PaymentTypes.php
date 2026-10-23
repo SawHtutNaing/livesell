@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\Permissions;
 use App\Models\PaymentType;
 use App\Support\TenantRule;
 use Livewire\Attributes\On;
@@ -35,6 +36,7 @@ class PaymentTypes extends Component
 
     public function create()
     {
+        Permissions::authorize('payment_types.create');
         $this->resetInputFields();
         $this->openModal();
     }
@@ -58,6 +60,7 @@ class PaymentTypes extends Component
 
     public function store()
     {
+        Permissions::authorize($this->payment_type_id ? 'payment_types.edit' : 'payment_types.create');
         $unique = TenantRule::unique('payment_types', 'name');
         if ($this->payment_type_id) {
             $unique->ignore($this->payment_type_id);
@@ -82,6 +85,7 @@ class PaymentTypes extends Component
 
     public function edit($id)
     {
+        Permissions::authorize('payment_types.edit');
         $paymentType = PaymentType::findOrFail($id);
         $this->payment_type_id = $id;
         $this->name = $paymentType->name;
@@ -91,6 +95,7 @@ class PaymentTypes extends Component
 
     public function delete($id)
     {
+        Permissions::authorize('payment_types.delete');
         $this->dispatch('swal:confirm', [
             'title' => 'Are you sure?',
             'text' => 'Invoices that use this payment type will show no payment type.',
@@ -104,6 +109,7 @@ class PaymentTypes extends Component
     #[On('paymentTypeDeleteConfirmed')]
     public function deleteConfirmed(): void
     {
+        Permissions::authorize('payment_types.delete');
         PaymentType::findOrFail($this->paymentTypeIdToDelete)->delete();
         $this->dispatch('swal:message', [
             'icon' => 'success',

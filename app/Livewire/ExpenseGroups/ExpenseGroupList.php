@@ -2,14 +2,13 @@
 
 namespace App\Livewire\ExpenseGroups;
 
+use App\Support\Permissions;
 use App\Models\ExpenseGroup;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Authorize;
 use Livewire\Attributes\On; // Added this line
 
-#[Authorize('manage-expenses')]
 #[Layout('layouts.app')]
 class ExpenseGroupList extends Component
 {
@@ -26,6 +25,7 @@ class ExpenseGroupList extends Component
 
     public function delete(ExpenseGroup $expenseGroup)
     {
+        Permissions::authorize('expenses.delete');
         $this->dispatch('swal:confirm', [
             'title' => 'Are you sure?',
             'text' => 'You will not be able to recover this expense group and its details!',
@@ -39,6 +39,7 @@ class ExpenseGroupList extends Component
     #[On('deleteConfirmed')]
     public function deleteConfirmed(): void
     {
+        Permissions::authorize('expenses.delete');
         $expenseGroup = ExpenseGroup::findOrFail($this->expenseGroupIdToDelete);
         $expenseGroup->delete();
         $this->dispatch('swal:message', [

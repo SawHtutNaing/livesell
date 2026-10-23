@@ -2,7 +2,9 @@
     <div class="p-4 bg-white border-b border-gray-200">
         <div class="flex justify-between items-center">
             <h2 class="text-2xl font-bold">Owners</h2>
+            @can('owners.create')
             <button wire:click="create()" class="px-4 py-2 bg-blue-500 text-white rounded-md">Create Owner</button>
+            @endcan
         </div>
         <div class="mt-4">
             <input wire:model.live="search" type="text" placeholder="Search owners..." class="w-full px-4 py-2 border rounded-md">
@@ -41,8 +43,12 @@
                             <div class="text-sm text-gray-900">{{ $owner->name }}</div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            @can('owners.edit')
                             <button wire:click="edit({{ $owner->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
+                            @endcan
+                            @can('owners.delete')
                             <button wire:click="delete({{ $owner->id }})" class="text-red-600 hover:text-red-900 ml-4">Delete</button>
+                            @endcan
                         </td>
                     </tr>
                 @endforeach

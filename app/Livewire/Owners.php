@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\Permissions;
 use App\Models\Owner;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -27,6 +28,7 @@ class Owners extends Component
 
     public function create()
     {
+        Permissions::authorize('owners.create');
         $this->resetInputFields();
         $this->openModal();
     }
@@ -49,6 +51,7 @@ class Owners extends Component
 
     public function store()
     {
+        Permissions::authorize($this->owner_id ? 'owners.edit' : 'owners.create');
         $this->validate([
             'name' => 'required',
         ]);
@@ -68,6 +71,7 @@ class Owners extends Component
 
     public function edit($id)
     {
+        Permissions::authorize('owners.edit');
         $owner = Owner::findOrFail($id);
         $this->owner_id = $id;
         $this->name = $owner->name;
@@ -77,6 +81,7 @@ class Owners extends Component
 
     public function delete($id)
     {
+        Permissions::authorize('owners.delete');
         $this->dispatch('swal:confirm', [
             'title' => 'Are you sure?',
             'text' => 'You will not be able to recover this owner!',
@@ -90,6 +95,7 @@ class Owners extends Component
     #[On('deleteConfirmed')]
     public function deleteConfirmed(): void
     {
+        Permissions::authorize('owners.delete');
         Owner::find($this->ownerIdToDelete)->delete();
         $this->dispatch('swal:message', [
             'icon' => 'success',

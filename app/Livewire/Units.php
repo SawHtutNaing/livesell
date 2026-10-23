@@ -2,15 +2,14 @@
 
 namespace App\Livewire;
 
+use App\Support\Permissions;
 use App\Models\Unit;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Authorize;
 use Livewire\Attributes\Validate;
 use Livewire\Attributes\On; // Added this line
 
-#[Authorize('manage-units')]
 #[Layout('layouts.app')]
 class Units extends Component
 {
@@ -35,6 +34,7 @@ class Units extends Component
 
     public function save(): void
     {
+        Permissions::authorize($this->editing ? 'units.edit' : 'units.create');
         $this->validate();
 
         if ($this->editing) {
@@ -64,6 +64,7 @@ class Units extends Component
 
     public function edit(Unit $unit): void
     {
+        Permissions::authorize('units.edit');
         $this->editing = $unit;
         $this->name = $unit->name;
         $this->count = $unit->count;
@@ -71,6 +72,7 @@ class Units extends Component
 
     public function delete(Unit $unit): void
     {
+        Permissions::authorize('units.delete');
         $this->dispatch('swal:confirm', [
             'title' => 'Are you sure?',
             'text' => 'You will not be able to recover this unit!',
@@ -84,6 +86,7 @@ class Units extends Component
     #[On('deleteConfirmed')]
     public function deleteConfirmed(): void
     {
+        Permissions::authorize('units.delete');
         $unit = Unit::findOrFail($this->unitIdToDelete);
         $unit->delete();
         $this->dispatch('swal:message', [

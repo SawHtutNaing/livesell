@@ -2,16 +2,20 @@
 
 namespace App\Livewire\Deliveries;
 
+use App\Support\Permissions;
 use App\Models\Delivery;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Authorize;
 use App\Support\TenantRule;
 
-#[Authorize('manage-deliveries')]
 #[Layout('layouts.app')]
 class DeliveryCreate extends Component
 {
+    public function mount(): void
+    {
+        Permissions::authorize('deliveries.create');
+    }
+
     public string $name = '';
 
     public function rules()
@@ -28,6 +32,7 @@ class DeliveryCreate extends Component
 
     public function save()
     {
+        Permissions::authorize('deliveries.create');
         $this->validate();
 
         Delivery::create([

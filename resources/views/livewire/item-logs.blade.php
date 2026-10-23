@@ -25,6 +25,7 @@
                 </div>
             @endif
 
+            @can($editing ? 'items.edit' : 'items.create')
             <form wire:submit.prevent="save" class="mt-4 grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-900">Type</label>
@@ -58,6 +59,7 @@
                     </button>
                 </div>
             </form>
+            @endcan
         </div>
 
         <div class="mt-8">
@@ -89,8 +91,12 @@
                                 <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $log->user?->name ?? 'System' }}</td>
                                 <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $log->created_at->format('d/m/Y H:i') }}</td>
                                 <td class="whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium">
+                                    @can('items.edit')
                                     <button wire:click="edit({{ $log->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
+                                    @endcan
+                                    @can('items.delete')
                                     <button wire:click="delete({{ $log->id }})" class="ml-4 text-red-600 hover:text-red-900">Delete</button>
+                                    @endcan
                                 </td>
                             </tr>
                         @empty
@@ -117,8 +123,12 @@
                             <div><dt class="text-gray-500">By</dt><dd class="font-medium">{{ $log->user?->name ?? 'System' }}</dd></div>
                         </dl>
                         <div class="mt-3 flex justify-end gap-x-4 text-sm font-medium">
+                            @can('items.edit')
                             <button wire:click="edit({{ $log->id }})" class="text-indigo-600">Edit</button>
+                            @endcan
+                            @can('items.delete')
                             <button wire:click="delete({{ $log->id }})" class="text-red-600">Delete</button>
+                            @endcan
                         </div>
                     </div>
                 @empty

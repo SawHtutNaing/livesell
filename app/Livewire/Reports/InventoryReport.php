@@ -8,12 +8,10 @@ use App\Models\Owner;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Authorize;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\InventoryReportExport;
 use Illuminate\Support\Facades\DB;
 
-#[Authorize('view-reports')]
 #[Layout('layouts.app')]
 class InventoryReport extends Component
 {

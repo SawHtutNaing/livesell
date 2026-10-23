@@ -22,7 +22,7 @@
             </div>
         @endif
 
-        @can('manage-units')
+        @can($editing ? 'units.edit' : 'units.create')
         <div class="mt-8 bg-white p-6 rounded-lg shadow-md">
             <h2 class="text-lg font-medium leading-6 text-gray-900">{{ $editing ? 'Edit Unit' : 'Create Unit' }}</h2>
             <form wire:submit.prevent="save" class="mt-6 space-y-6">
@@ -68,7 +68,7 @@
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Count</th>
 
                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
-                                        @can('manage-units')
+                                        @can('units.list')
                                         <span class="sr-only">Edit</span>
                                         @endcan
                                     </th>
@@ -81,9 +81,13 @@
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $unit->count }}</td>
                                         
                                         <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                                            @can('manage-units')
+                                            @can('units.list')
+                                            @can('units.edit')
                                             <button wire:click="edit({{ $unit->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
+                                            @endcan
+                                            @can('units.delete')
                                             <button wire:click="delete({{ $unit->id }})" class="ml-4 text-red-600 hover:text-red-900">Delete</button>
+                                            @endcan
                                             @endcan
                                         </td>
                                     </tr>

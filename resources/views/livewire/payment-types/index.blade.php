@@ -2,7 +2,9 @@
     <div class="p-4 bg-white border-b border-gray-200">
         <div class="flex justify-between items-center">
             <h2 class="text-2xl font-bold">Payment Types</h2>
+            @can('payment_types.create')
             <button wire:click="create()" class="px-4 py-2 bg-blue-500 text-white rounded-md">Create Payment Type</button>
+            @endcan
         </div>
         <div class="mt-4">
             <input wire:model.live="search" type="text" placeholder="Search payment types..." class="w-full px-4 py-2 border rounded-md">
@@ -45,8 +47,12 @@
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ number_format($paymentType->invoices_count) }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            @can('payment_types.edit')
                             <button wire:click="edit({{ $paymentType->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
+                            @endcan
+                            @can('payment_types.delete')
                             <button wire:click="delete({{ $paymentType->id }})" class="text-red-600 hover:text-red-900 ml-4">Delete</button>
+                            @endcan
                         </td>
                     </tr>
                 @empty

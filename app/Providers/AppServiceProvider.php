@@ -11,6 +11,7 @@ use App\Observers\InvoiceObserver;
 use Illuminate\Support\Facades\View; // Add this line
 use App\Models\Setting; // Add this line
 use Illuminate\Support\Facades\Schema;
+use App\Support\Permissions;
 use App\Support\Tenancy;
 
 class AppServiceProvider extends ServiceProvider
@@ -53,81 +54,18 @@ class AppServiceProvider extends ServiceProvider
                 return $ability === 'manage-tenants';
             }
 
-            return $ability === 'manage-tenants' ? false : null;
+            if ($ability === 'manage-tenants') {
+                return false;
+            }
+
+            // Page permissions ("items.list", "items.edit", ...): admins get all,
+            // supervisors and staff get what the shop allowed them (App\Support\Permissions)
+            return Permissions::isPermission($ability) ? Permissions::allows($user, $ability) : null;
         });
 
+        // Shop admins only: users and their page permissions
         Gate::define('manage-users', function (User $user) {
             return $user->role->name === 'admin';
         });
-
-        Gate::define('manage-invoices', function (User $user) {
-            return $user->role->name === 'admin' || $user->role->name === 'staff';
-        });
-
-        Gate::define('manage-items', function (User $user) {
-            return $user->role->name === 'admin' || $user->role->name === 'supervisor';
-        });
-
-        Gate::define('manage-units', function (User $user) {
-            return $user->role->name === 'admin' || $user->role->name === 'supervisor';
-        });
-
-        Gate::define('manage-deliveries', function (User $user) {
-            return $user->role->name === 'admin' || $user->role->name === 'supervisor';
-        });
-
-        Gate::define('manage-settings', function (User $user) {
-            return ($user->role->name === 'admin' ||  $user->role->name === 'staff');
-        });
-
-        Gate::define('view-logs', function (User $user) {
-            return $user->role->name === 'admin' || $user->role->name === 'supervisor';
-        });
-
-        Gate::define('manage-expenses', function (User $user) {
-            return $user->role->name === 'admin';
-        });
-
-        Gate::define('view-reports', function (User $user) {
-            return $user->role->name === 'admin';
-        });
-         Gate::define('view-top-sell', function (User $user) {
-            return $user->role->name === 'admin' || $user->role->name === 'staff';
-        });
-
-        Gate::define('manage-owners', function (User $user) {
-            return $user->role->name === 'admin';
-        });
-
-        Gate::define('manage-shops', function (User $user) {
-            return $user->role->name === 'admin';
-        });
-
-        Gate::define('manage-townships', function (User $user) {
-            return $user->role->name === 'admin' || $user->role->name === 'supervisor';
-        });
-
-        Gate::define('manage-payment-types', function (User $user) {
-            return $user->role->name === 'admin' || $user->role->name === 'supervisor';
-        });
-
-        Gate::define('manage-buyers', function (User $user) {
-            return $user->role->name === 'admin' || $user->role->name === 'supervisor';
-        });
-        Gate::define('reports.townships', function (User $user) {
-            return $user->role->name === 'admin';
-        });
-
-
-                Gate::define('manage-categories', function (User $user) {
-            return $user->role->name === 'admin';
-        });
-
-
-          Gate::define('manage-item_unit_prices', function (User $user) {
-            return $user->role->name === 'admin';
-        });
-
-
     }
 }

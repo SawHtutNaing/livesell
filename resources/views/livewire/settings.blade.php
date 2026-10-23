@@ -78,12 +78,95 @@
                     </div>
                 </div>
 
+                @php
+                    $previewLogoUrl = $logo ? $logo->temporaryUrl() : ($current_logo_path ? \Storage::url($current_logo_path) : null);
+                @endphp
+
+                <div class="border-t border-gray-200 pt-6">
+                    <h2 class="text-sm font-semibold text-gray-900">Logo on printed receipt</h2>
+                    <p class="mt-1 text-sm text-gray-500">Thermal printers only print black dots. Choose how the logo is turned into black and white, and check the preview — it is exactly what prints.</p>
+
+                    <div class="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                        <div class="space-y-4">
+                            <div>
+                                <label for="logo_print_mode" class="block text-sm font-medium leading-6 text-gray-900">Print style</label>
+                                <select wire:model.live="logo_print_mode" id="logo_print_mode" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                                    @foreach (\App\Models\Setting::LOGO_PRINT_MODES as $value => $label)
+                                        <option value="{{ $value }}">{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                                @error('logo_print_mode') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                            </div>
+                            <div>
+                                <label for="logo_size" class="block text-sm font-medium leading-6 text-gray-900">Logo size</label>
+                                <select wire:model.live="logo_size" id="logo_size" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                                    @foreach (\App\Models\Setting::LOGO_SIZES as $value => $label)
+                                        <option value="{{ $value }}">{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                                @error('logo_size') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="text-sm font-medium text-gray-900">Print preview</p>
+                            <div wire:key="logo-preview-{{ md5(($previewLogoUrl ?? '') . $logo_print_mode . $logo_size) }}"
+                                 x-data="{
+                                     async draw() {
+                                         for (let i = 0; i < 40 && !window.ReceiptLogo; i++) await new Promise(r => setTimeout(r, 50));
+                                         if (!window.ReceiptLogo) return;
+                                         const canvas = this.$refs.canvas;
+                                         const img = await window.ReceiptLogo.load(@js($previewLogoUrl));
+                                         const ctx = canvas.getContext('2d');
+                                         canvas.width = 576;
+                                         if (!img) { canvas.height = 1; return; }
+                                         canvas.height = 360;
+                                         ctx.fillStyle = '#fff';
+                                         ctx.fillRect(0, 0, canvas.width, canvas.height);
+                                         const h = window.ReceiptLogo.draw(ctx, img, 288, 10, @js($logo_size), @js($logo_print_mode));
+                                         const trimmed = ctx.getImageData(0, 0, 576, h + 20);
+                                         canvas.height = h + 20;
+                                         ctx.putImageData(trimmed, 0, 0);
+                                     }
+                                 }"
+                                 x-init="draw()"
+                                 class="mt-2 rounded-md border border-dashed border-gray-300 bg-white p-2">
+                                @if ($previewLogoUrl)
+                                    <canvas x-ref="canvas" class="w-full max-w-xs mx-auto block" style="image-rendering: pixelated;"></canvas>
+                                @else
+                                    <canvas x-ref="canvas" class="hidden"></canvas>
+                                    <p class="text-sm text-gray-500 p-4 text-center">Upload a logo to see how it prints.</p>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-gray-200 pt-6">
+                    <h2 class="text-sm font-semibold text-gray-900">Show on receipt</h2>
+                    <p class="mt-1 text-sm text-gray-500">Tick the lines to print on the receipt (preview and Bluetooth print). Items and the total always print.</p>
+                    <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        @foreach (\App\Models\Setting::RECEIPT_FIELDS as $key => [$label])
+                            <label class="flex items-center gap-2 text-sm text-gray-700">
+                                <input type="checkbox" wire:model="receipt_fields.{{ $key }}" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                                {{ $label }}
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+
+                @can('settings.edit')
                 <div class="flex items-center justify-end gap-x-6">
                     <button type="submit" class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                         Save Settings
                     </button>
                 </div>
+                @endcan
             </form>
         </div>
     </div>
 </div>
+
+@push('scripts')
+@include('partials.receipt-logo-script')
+@endpush

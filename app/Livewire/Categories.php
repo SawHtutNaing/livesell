@@ -2,15 +2,14 @@
 
 namespace App\Livewire;
 
+use App\Support\Permissions;
 use App\Models\Category;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Authorize;
 use Livewire\Attributes\Validate;
 use Livewire\Attributes\On;
 
-#[Authorize('manage-categories')]
 #[Layout('layouts.app')]
 class Categories extends Component
 {
@@ -33,6 +32,7 @@ class Categories extends Component
 
     public function save(): void
     {
+        Permissions::authorize($this->editing ? 'categories.edit' : 'categories.create');
         $this->validate();
 
         if ($this->editing) {
@@ -60,12 +60,14 @@ class Categories extends Component
 
     public function edit(Category $category): void
     {
+        Permissions::authorize('categories.edit');
         $this->editing = $category;
         $this->name = $category->name;
     }
 
     public function delete(Category $category): void
     {
+        Permissions::authorize('categories.delete');
         $this->dispatch('swal:confirm', [
             'title' => 'Are you sure?',
             'text' => 'You will not be able to recover this category!',
@@ -79,6 +81,7 @@ class Categories extends Component
     #[On('deleteConfirmed')]
     public function deleteConfirmed(): void
     {
+        Permissions::authorize('categories.delete');
         $category = Category::findOrFail($this->categoryIdToDelete);
         $category->delete();
 

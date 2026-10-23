@@ -2,16 +2,20 @@
 
 namespace App\Livewire\ExpenseGroups;
 
+use App\Support\Permissions;
 use App\Models\ExpenseGroup;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Authorize;
 
-#[Authorize('manage-expenses')]
 #[Layout('layouts.app')]
 
 class ExpenseGroupCreate extends Component
 {
+    public function mount(): void
+    {
+        Permissions::authorize('expenses.create');
+    }
+
     public $name;
     public $description;
 
@@ -22,6 +26,7 @@ class ExpenseGroupCreate extends Component
 
     public function store()
     {
+        Permissions::authorize('expenses.create');
         $this->validate();
 
         ExpenseGroup::create([

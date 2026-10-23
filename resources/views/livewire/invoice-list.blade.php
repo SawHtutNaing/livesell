@@ -6,7 +6,7 @@
                 <p class="mt-2 text-sm text-gray-700">A list of all the invoices.</p>
             </div>
             <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none flex flex-wrap gap-2">
-                @can('manage-invoices')
+                @can('invoices.create')
                 <a href="{{ route('invoices.create') }}" class="inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
@@ -60,7 +60,7 @@
                     @endforeach
                 </select>
 
-                @can('manage-invoices')
+                @can('invoices.list')
                 <button wire:click="export" class="inline-flex items-center justify-center rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600">
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
@@ -88,7 +88,7 @@
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Total</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Seller</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Date</th>
-                                    @can('manage-invoices')
+                                    @can('invoices.list')
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Actions</th>
                                     @endcan
                                 </tr>
@@ -119,15 +119,17 @@
                                         <td data-label="Total" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ number_format($invoice->net_total, 2) }} {{ $settings->currency ?? 'ကျပ်' }}</td>
                                         <td data-label="Seller" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->seller->name }}</td>
                                         <td data-label="Date" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->created_at->format('M d, Y') }}</td>
-                                        @can('manage-invoices')
+                                        @can('invoices.list')
                                         <td data-label="Actions" class="block sm:table-cell px-3 py-4 text-sm before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">
                                             <div class="flex flex-wrap gap-2">
+                                                @can('invoices.create')
                                                 <button wire:click="copyInvoice({{ $invoice->id }})" class="inline-flex items-center rounded-md bg-indigo-600 px-2 py-1 text-white text-xs font-semibold hover:bg-indigo-700 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                                                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
                                                     </svg>
                                                     Copy
                                                 </button>
+                                                @endcan
                                                 <button
                                                     onclick="connectAndPrint({{ $invoice->id }})"
                                                     class="inline-flex items-center rounded-md bg-indigo-600 px-2 py-1 text-white text-xs font-semibold hover:bg-indigo-700 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
@@ -146,25 +148,31 @@
                                                     Preview
                                                 </button>
                                                 @unless ($invoice->isRefund())
+                                                @can('invoices.create')
                                                 <a href="{{ route('invoices.refund', $invoice->id) }}" wire:navigate class="inline-flex items-center rounded-md bg-red-50 px-2 py-1 text-red-700 text-xs font-semibold ring-1 ring-inset ring-red-600/30 hover:bg-red-100 shadow-sm">
                                                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a5 5 0 015 5v2M3 10l5-5M3 10l5 5"></path>
                                                     </svg>
                                                     Refund
                                                 </a>
+                                                @endcan
+                                                @can('invoices.edit')
                                                 <a href="{{ route('invoices.edit', $invoice->id) }}" class="inline-flex items-center rounded-md bg-yellow-600 px-2 py-1 text-white text-xs font-semibold hover:bg-yellow-700 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600">
                                                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                                     </svg>
                                                     Edit
                                                 </a>
+                                                @endcan
                                                 @endunless
+                                                @can('invoices.delete')
                                                 <button wire:click="delete({{ $invoice->id }})" wire:confirm="Are you sure you want to delete this invoice?" class="inline-flex items-center rounded-md bg-red-600 px-2 py-1 text-white text-xs font-semibold hover:bg-red-700 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
                                                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                                     </svg>
                                                     Delete
                                                 </button>
+                                                @endcan
                                             </div>
                                         </td>
                                         @endcan
@@ -214,6 +222,7 @@
 </div>
 
 @push('scripts')
+@include('partials.receipt-logo-script')
 <link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap" rel="stylesheet">
 
 <script>
@@ -301,88 +310,19 @@
 
     document.getElementById('closeModal').addEventListener('click', hideModal);
 
-    // Logo from Settings, loaded before drawing (see loadInvoiceLogo)
+    // Logo from Settings, loaded before drawing (see ReceiptLogo.load)
     var invoiceLogo = null;
 
     function loadInvoiceLogo(url) {
-        return new Promise((resolve) => {
-            if (!url) return resolve(null);
-            const img = new Image();
-            img.onload = () => resolve(img);
-            img.onerror = () => resolve(null); // a missing logo must never block printing
-            img.src = url;
-        });
+        return window.ReceiptLogo.load(url);
     }
 
-    // Bounding box of the logo's visible pixels (not transparent, not near-white),
-    // so a logo saved with wide empty margins is still drawn at a useful size.
-    function logoContentRect(img) {
-        const full = { x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight };
-        try {
-            const k = Math.min(1, 800 / Math.max(img.naturalWidth, img.naturalHeight));
-            const w = Math.max(1, Math.round(img.naturalWidth * k));
-            const h = Math.max(1, Math.round(img.naturalHeight * k));
-            const c = document.createElement('canvas');
-            c.width = w; c.height = h;
-            const cctx = c.getContext('2d');
-            cctx.drawImage(img, 0, 0, w, h);
-            const d = cctx.getImageData(0, 0, w, h).data;
-
-            let minX = w, minY = h, maxX = -1, maxY = -1;
-            for (let py = 0; py < h; py++) {
-                for (let px = 0; px < w; px++) {
-                    const i = (py * w + px) * 4;
-                    const blank = d[i + 3] < 16 || (d[i] > 245 && d[i + 1] > 245 && d[i + 2] > 245);
-                    if (!blank) {
-                        if (px < minX) minX = px;
-                        if (px > maxX) maxX = px;
-                        if (py < minY) minY = py;
-                        if (py > maxY) maxY = py;
-                    }
-                }
-            }
-            if (maxX < 0) return full;
-
-            const pad = 4;
-            minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
-            maxX = Math.min(w - 1, maxX + pad); maxY = Math.min(h - 1, maxY + pad);
-            return { x: minX / k, y: minY / k, w: (maxX - minX + 1) / k, h: (maxY - minY + 1) / k };
-        } catch (e) {
-            return full;
-        }
+    // Receipt lines the shop chose to show (Settings > Receipt). Missing = shown.
+    function shows(key) {
+        return !invoiceData.show || invoiceData.show[key] !== false;
     }
 
-    // Thermal printers only print black or white. Floyd–Steinberg dithering turns the
-    // logo's colours and greys into dots, so it prints as a picture, not a black block.
-    function ditherRegion(ctx, x, y, w, h) {
-        const img = ctx.getImageData(x, y, w, h);
-        const d = img.data;
-        const lum = new Float32Array(w * h);
-        for (let i = 0; i < w * h; i++) {
-            lum[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
-        }
-        for (let py = 0; py < h; py++) {
-            for (let px = 0; px < w; px++) {
-                const i = py * w + px;
-                const value = lum[i] < 128 ? 0 : 255;
-                const err = lum[i] - value;
-                lum[i] = value;
-                if (px + 1 < w) lum[i + 1] += err * 7 / 16;
-                if (py + 1 < h) {
-                    if (px > 0) lum[i + w - 1] += err * 3 / 16;
-                    lum[i + w] += err * 5 / 16;
-                    if (px + 1 < w) lum[i + w + 1] += err * 1 / 16;
-                }
-            }
-        }
-        for (let i = 0; i < w * h; i++) {
-            d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = lum[i];
-            d[i * 4 + 3] = 255;
-        }
-        ctx.putImageData(img, x, y);
-    }
-
-    function generateInvoiceCanvas(forPrint = false) {
+    function generateInvoiceCanvas() {
         const canvas = document.getElementById('invoiceCanvas');
         const ctx = canvas.getContext('2d');
 
@@ -408,33 +348,28 @@
         ctx.textBaseline = 'top';
         y = 28;
 
-        if (invoiceLogo && invoiceLogo.naturalWidth) {
-            const src = logoContentRect(invoiceLogo); // skip empty margins inside the image
-            const scale = Math.min(320 / src.w, 190 / src.h, 4);
-            const logoW = Math.round(src.w * scale);
-            const logoH = Math.round(src.h * scale);
-            const logoX = Math.round(centerX - logoW / 2);
-            const logoY = y;
-            ctx.drawImage(invoiceLogo, src.x, src.y, src.w, src.h, logoX, logoY, logoW, logoH);
-            if (forPrint) ditherRegion(ctx, logoX, logoY, logoW, logoH);
-            y = logoY + logoH + 26;
+        // Preview shows the logo exactly as the printer will (black and white)
+        if (shows('logo') && invoiceLogo && invoiceLogo.naturalWidth) {
+            y += window.ReceiptLogo.draw(ctx, invoiceLogo, centerX, y, invoiceData.logo_size, invoiceData.logo_print_mode) + 26;
         }
 
         // Long text shrinks to fit the paper width, and wraps if it still doesn't fit.
         const headerWidth = rightMargin - leftMargin;
         const hasText = (v) => v && v !== 'null' && String(v).trim() !== '';
 
-        y += drawFittedCentered(ctx, invoiceData.shop_name || invoiceData.shop_title || '', centerX, y, headerWidth, 46, 32, 1.3);
+        if (shows('shop_name')) {
+            y += drawFittedCentered(ctx, invoiceData.shop_name || invoiceData.shop_title || '', centerX, y, headerWidth, 46, 32, 1.3);
+        }
 
-        if (hasText(invoiceData.shop_description)) {
+        if (shows('shop_description') && hasText(invoiceData.shop_description)) {
             y += 8 + drawFittedCentered(ctx, invoiceData.shop_description, centerX, y + 8, headerWidth, 30, 24, 1.45);
         }
 
-        if (hasText(invoiceData.shop_address)) {
+        if (shows('shop_address') && hasText(invoiceData.shop_address)) {
             y += 14 + drawFittedCentered(ctx, invoiceData.shop_address, centerX, y + 14, headerWidth, 27, 24, 1.5);
         }
 
-        if (hasText(invoiceData.shop_phone)) {
+        if (shows('shop_phone') && hasText(invoiceData.shop_phone)) {
             y += 10 + drawFittedCentered(ctx, invoiceData.shop_phone, centerX, y + 10, headerWidth, 30, 24, 1.35);
         }
 
@@ -467,50 +402,23 @@
             ctx.textAlign = 'left';
         }
 
-        // Only Invoice, Date, Customer, Phone and Address are shown here.
+        // Each line can be hidden in Settings > Receipt.
         // Payment and Remark are printed under the Total; delivery cost is in the totals.
-        ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-        ctx.fillText('Invoice', leftMargin, y);
-        ctx.fillText(invoiceData.invoice_number, leftMargin + labelWidth, y);
-        y += 48;
-
-        ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-        ctx.fillText('Date', leftMargin, y);
-        ctx.fillText(invoiceData.date, leftMargin + labelWidth, y);
-        y += 48;
-
-        // Hidden for now — uncomment to print the seller again.
-        // ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-        // ctx.fillText('Seller', leftMargin, y);
-        // ctx.fillText(invoiceData.seller, leftMargin + labelWidth, y);
-        // y += 48;
-
-        ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-        ctx.fillText('Customer', leftMargin, y);
-        const buyerLines = wrapTextLeft(ctx, invoiceData.buyer_name || '', leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 48);
-        y += buyerLines * 48;
-
-        if (invoiceData.buyer_phone && invoiceData.buyer_phone.trim() !== '') {
+        const infoRow = (label, value) => {
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-            ctx.fillText('Phone', leftMargin, y);
-            ctx.fillText(invoiceData.buyer_phone, leftMargin + labelWidth, y);
-            y += 48;
-        }
+            ctx.fillText(label, leftMargin, y);
+            const lines = wrapTextLeft(ctx, String(value), leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 48);
+            y += lines * 48;
+        };
 
-        if (invoiceData.buyer_address && invoiceData.buyer_address.trim() !== '') {
-            ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-            ctx.fillText('Address', leftMargin, y);
-            const addressLines = wrapTextLeft(ctx, invoiceData.buyer_address, leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 48);
-            y += addressLines * 48;
-        }
-
-        // Hidden for now — uncomment to print the delivery service again.
-        // if (invoiceData.delivery_name && invoiceData.delivery_name.trim() !== '') {
-        //     ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-        //     ctx.fillText('Delivery', leftMargin, y);
-        //     ctx.fillText(invoiceData.delivery_name, leftMargin + labelWidth, y);
-        //     y += 48;
-        // }
+        if (shows('invoice_number')) infoRow('Invoice', invoiceData.invoice_number);
+        if (shows('date')) infoRow('Date', invoiceData.date);
+        if (shows('seller') && hasText(invoiceData.seller)) infoRow('Seller', invoiceData.seller);
+        if (shows('customer') && hasText(invoiceData.buyer_name)) infoRow('Customer', invoiceData.buyer_name);
+        if (shows('customer_phone') && hasText(invoiceData.buyer_phone) && invoiceData.buyer_phone !== 'N/A') infoRow('Phone', invoiceData.buyer_phone);
+        if (shows('customer_address') && hasText(invoiceData.buyer_address)) infoRow('Address', invoiceData.buyer_address);
+        if (shows('township') && hasText(invoiceData.township_name)) infoRow('Township', invoiceData.township_name);
+        if (shows('delivery') && hasText(invoiceData.delivery_name)) infoRow('Delivery', invoiceData.delivery_name);
 
         y += 25;
 
@@ -534,7 +442,8 @@
 
             // Qty x Price: 24px * 1.2 = 29px
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
-            const qtyPriceText = `${item.qty}  × ${toNum(item.price).toLocaleString()} ${currencySymbol}`;
+            const unitText = shows('item_unit') && hasText(item.unit) ? ` ${item.unit}` : '';
+            const qtyPriceText = `${item.qty}${unitText}  × ${toNum(item.price).toLocaleString()} ${currencySymbol}`;
             ctx.fillText(qtyPriceText, leftMargin, y);
 
             // Total on the right
@@ -562,13 +471,15 @@
         // Subtotal/Discount: 26px * 1.2 = 31px
         ctx.font = 'bold 31px Padauk, "Myanmar Text", Arial';
 
-        ctx.textAlign = 'left';
-        ctx.fillText('Subtotal:', leftMargin, y);
-        ctx.textAlign = 'right';
-        ctx.fillText(toNum(invoiceData.subtotal).toLocaleString() + ' ' + currencySymbol, rightMargin, y);
-        y += 52;
+        if (shows('subtotal')) {
+            ctx.textAlign = 'left';
+            ctx.fillText('Subtotal:', leftMargin, y);
+            ctx.textAlign = 'right';
+            ctx.fillText(toNum(invoiceData.subtotal).toLocaleString() + ' ' + currencySymbol, rightMargin, y);
+            y += 52;
+        }
 
-        if (!invoiceData.is_refund) {
+        if (shows('discount') && !invoiceData.is_refund) {
             ctx.textAlign = 'left';
             ctx.fillText('Discount:', leftMargin, y);
             ctx.textAlign = 'right';
@@ -578,7 +489,7 @@
 
         // Delivery cost sits with the amounts so the Total adds up on paper
         const deliveryCostNum = toNum(invoiceData.delivery_cost);
-        if (deliveryCostNum > 0) {
+        if (shows('delivery_cost') && deliveryCostNum > 0) {
             ctx.textAlign = 'left';
             ctx.fillText('Delivery:', leftMargin, y);
             ctx.textAlign = 'right';
@@ -606,14 +517,14 @@
 
         // Payment and Remark, under the Total
         ctx.textAlign = 'left';
-        if (invoiceData.payment_type) {
+        if (shows('payment') && invoiceData.payment_type) {
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
             ctx.fillText('Payment', leftMargin, y);
             ctx.fillText(invoiceData.payment_type, leftMargin + labelWidth, y);
             y += 48;
         }
 
-        if (invoiceData.remark && invoiceData.remark.trim() !== '') {
+        if (shows('remark') && invoiceData.remark && invoiceData.remark.trim() !== '') {
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
             ctx.fillText('Remark', leftMargin, y);
             const remarkLines = wrapTextLeft(ctx, invoiceData.remark, leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 48);
@@ -634,14 +545,16 @@
         // 24px * 1.2 = 29px
         ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
         ctx.textAlign = 'center';
-        if (invoiceData.shop_thankyou_text && invoiceData.shop_thankyou_text.trim() !== '' && invoiceData.shop_thankyou_text !== 'null') {
-            const thankYouLines = wrapTextLeft(ctx, invoiceData.shop_thankyou_text, leftMargin, y, width - 60, 48, true, centerX);
-            y += thankYouLines * 48;
-        } else {
-            ctx.fillText('♥ ဝယ်ယူအားပေးမှုအတွက် ♥', centerX, y);
-            y += 48;
-            ctx.fillText('ကျေးဇူးတင်ပါတယ်', centerX, y);
-            y += 48;
+        if (shows('thank_you')) {
+            if (hasText(invoiceData.shop_thankyou_text)) {
+                const thankYouLines = wrapTextLeft(ctx, invoiceData.shop_thankyou_text, leftMargin, y, width - 60, 48, true, centerX);
+                y += thankYouLines * 48;
+            } else {
+                ctx.fillText('♥ ဝယ်ယူအားပေးမှုအတွက် ♥', centerX, y);
+                y += 48;
+                ctx.fillText('ကျေးဇူးတင်ပါတယ်', centerX, y);
+                y += 48;
+            }
         }
         y += 45;
 
@@ -875,7 +788,7 @@
             await ensureFontsLoaded();
             invoiceLogo = await loadInvoiceLogo(invoiceData.logo_url);
 
-            const canvas = generateInvoiceCanvas(true);
+            const canvas = generateInvoiceCanvas();
             const ctx = canvas.getContext('2d');
             const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
 

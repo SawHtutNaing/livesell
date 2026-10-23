@@ -7,9 +7,7 @@ use App\Models\Invoice;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Authorize;
 
-#[Authorize('view-logs')]
 #[Layout('layouts.app')]
 class InvoiceLogs extends Component
 {

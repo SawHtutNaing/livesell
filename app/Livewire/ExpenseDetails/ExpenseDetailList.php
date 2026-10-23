@@ -2,16 +2,15 @@
 
 namespace App\Livewire\ExpenseDetails;
 
+use App\Support\Permissions;
 use App\Models\ExpenseGroup;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Authorize;
 use Livewire\Attributes\On; // Added this line
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ExpenseDetailsExport;
 
-#[Authorize('manage-expenses')]
 #[Layout('layouts.app')]
 class ExpenseDetailList extends Component
 {
@@ -47,6 +46,7 @@ class ExpenseDetailList extends Component
 
     public function delete(int $expenseDetailId)
     {
+        Permissions::authorize('expenses.delete');
         $this->dispatch('swal:confirm', [
             'title' => 'Are you sure?',
             'text' => 'You will not be able to recover this expense detail!',
@@ -60,6 +60,7 @@ class ExpenseDetailList extends Component
     #[On('deleteConfirmed')]
     public function deleteConfirmed(): void
     {
+        Permissions::authorize('expenses.delete');
         $this->expenseGroup->expenseDetails()->findOrFail($this->expenseDetailIdToDelete)->delete();
         $this->dispatch('swal:message', [
             'icon' => 'success',

@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\Permissions;
 use App\Support\TenantRule;
 use App\Models\Item;
 use App\Models\ItemLog;
@@ -116,6 +117,7 @@ class Items extends Component
 
     public function save()
     {
+        Permissions::authorize($this->editing ? 'items.edit' : 'items.create');
         $this->validate($this->getValidationRules());
 
         $data = [
@@ -173,6 +175,7 @@ class Items extends Component
 
     public function edit($itemId)
     {
+        Permissions::authorize('items.edit');
         $item = Item::findOrFail($itemId);
 
         $this->editing = $item;
@@ -189,6 +192,7 @@ class Items extends Component
 
     public function delete($itemId)
     {
+        Permissions::authorize('items.delete');
         $this->dispatch('swal:confirm', [
             'title' => 'Are you sure?',
             'text' => 'You will not be able to recover this item!',
@@ -202,6 +206,7 @@ class Items extends Component
     #[On('deleteConfirmed')]
     public function deleteConfirmed()
     {
+        Permissions::authorize('items.delete');
         $item = Item::findOrFail($this->itemIdToDelete);
 
         if ($item->image) {

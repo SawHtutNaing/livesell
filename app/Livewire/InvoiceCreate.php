@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\Permissions;
 use App\Support\TenantRule;
 use App\Models\Item;
 use App\Models\Unit;
@@ -15,10 +16,8 @@ use Livewire\Component;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Authorize;
 use App\Models\Buyer;
 
-#[Authorize('manage-invoices')]
 #[Layout('layouts.app')]
 class InvoiceCreate extends Component
 {
@@ -50,6 +49,7 @@ class InvoiceCreate extends Component
 
     public function mount()
     {
+        Permissions::authorize('invoices.create');
         $this->addItem();
         $this->delivery_cost = 0;
         $this->discount = 0;
@@ -234,6 +234,7 @@ class InvoiceCreate extends Component
 
     public function save()
     {
+        Permissions::authorize('invoices.create');
         $this->validate([
             'buyer_name' => 'required|string|max:255',
             'buyer_phone' => 'required|string|max:20',

@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\Permissions;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Invoice;
 use App\Models\Shop;
@@ -9,7 +10,6 @@ use App\Models\Township;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Authorize;
 use Livewire\Attributes\On;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\InvoicesExport;
@@ -19,7 +19,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 
-#[Authorize('manage-invoices')]
 #[Layout('layouts.app')]
 class InvoiceList extends Component
 {
@@ -36,7 +35,7 @@ class InvoiceList extends Component
     #[On('printInvoice')]
     public function prepareInvoicePrint($invoiceId)
     {
-        $invoice = Invoice::with(['seller', 'items.item', 'delivery', 'shop', 'township', 'paymentType', 'originalInvoice'])->findOrFail($invoiceId); // Eager load delivery
+        $invoice = Invoice::with(['seller', 'items.item', 'items.unit', 'delivery', 'shop', 'township', 'paymentType', 'originalInvoice'])->findOrFail($invoiceId); // Eager load delivery
         $settings = Setting::firstOrCreate([]); // Retrieve settings
 
         $invoiceData = [
@@ -52,6 +51,7 @@ class InvoiceList extends Component
 
                 return [
                     'name' => $item->item->name,
+                    'unit' => $item->unit->name ?? null,
                     'qty' => $item->quantity,
                     'price' => $item->each_price, // Use invoice item's each_price
                     'total' => $item->quantity * $item->each_price,
@@ -77,6 +77,10 @@ class InvoiceList extends Component
             'original_invoice_number' => $invoice->originalInvoice->invoice_number ?? null,
             // Same-origin URL, so the receipt canvas can draw it and still be exported/printed
             'logo_url' => $settings->logo ? Storage::url($settings->logo) : null,
+            'logo_print_mode' => $settings->logo_print_mode ?: 'bold',
+            'logo_size' => $settings->logo_size ?: 'medium',
+            // Lines the shop chose to show or hide (Settings > Receipt)
+            'show' => $settings->receiptFields(),
         ];
 
 
@@ -127,6 +131,7 @@ class InvoiceList extends Component
 
     public function delete(Invoice $invoice): void
     {
+        Permissions::authorize('invoices.delete');
         $this->dispatch('swal:confirm', [
             'title' => 'Are you sure?',
             'text' => 'You will not be able to recover this invoice!',
@@ -140,6 +145,7 @@ class InvoiceList extends Component
     #[On('deleteInvoiceConfirmed')]
     public function deleteInvoiceConfirmed(): void
     {
+        Permissions::authorize('invoices.delete');
         $invoice = Invoice::findOrFail($this->invoiceIdToDelete);
 
         if ($invoice->invoice_type === 'sell' && $invoice->refunds()->exists()) {
@@ -173,6 +179,7 @@ class InvoiceList extends Component
 
     public function edit(Invoice $invoice)
     {
+        Permissions::authorize('invoices.edit');
         return redirect()->route('invoices.edit', $invoice);
     }
 
@@ -182,6 +189,7 @@ class InvoiceList extends Component
     }
     public function copyInvoice($invoiceId)
 {
+        Permissions::authorize('invoices.create');
     DB::transaction(function () use ($invoiceId) {
         $originalInvoice = Invoice::find($invoiceId);
 

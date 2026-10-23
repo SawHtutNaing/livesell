@@ -2,12 +2,11 @@
 
 namespace App\Livewire\ExpenseDetails;
 
+use App\Support\Permissions;
 use App\Models\ExpenseDetail;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Authorize;
 
-#[Authorize('manage-expenses')]
 #[Layout('layouts.app')]
 
 
@@ -28,6 +27,7 @@ class ExpenseDetailEdit extends Component
 
     public function mount(ExpenseDetail $expenseDetail)
     {
+        Permissions::authorize('expenses.edit');
         $this->expenseDetail = $expenseDetail;
         $this->name = $expenseDetail->name;
         $this->amount = $expenseDetail->amount;
@@ -37,6 +37,7 @@ class ExpenseDetailEdit extends Component
 
     public function update()
     {
+        Permissions::authorize('expenses.edit');
         $this->validate();
 
         $this->expenseDetail->update([

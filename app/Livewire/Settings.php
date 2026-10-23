@@ -9,9 +9,8 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Illuminate\Support\Facades\Storage;
 
-use Livewire\Attributes\Authorize;
+use App\Support\Permissions;
 
-#[Authorize('manage-settings')]
 #[Layout('layouts.app')]
 class Settings extends Component
 {
@@ -41,6 +40,12 @@ class Settings extends Component
     #[Validate('required|integer')]
     public $this_month_target;
 
+    /** @var array<string, bool> receipt line => shown */
+    public array $receipt_fields = [];
+
+    public string $logo_print_mode = 'bold';
+    public string $logo_size = 'medium';
+
     public function mount()
     {
         $this->setting = Setting::firstOrCreate([]);
@@ -51,6 +56,9 @@ class Settings extends Component
         $this->phone_number = $this->setting->phone_number;
         $this->thank_you_text = $this->setting->thank_you_text;
         $this->this_month_target = $this->setting->this_month_target;
+        $this->receipt_fields = $this->setting->receiptFields();
+        $this->logo_print_mode = $this->setting->logo_print_mode ?: 'bold';
+        $this->logo_size = $this->setting->logo_size ?: 'medium';
     }
 
     public function render()
@@ -60,7 +68,18 @@ class Settings extends Component
 
     public function save()
     {
+        Permissions::authorize('settings.edit');
+
         $this->validate();
+        $this->validate([
+            'logo_print_mode' => 'required|in:' . implode(',', array_keys(Setting::LOGO_PRINT_MODES)),
+            'logo_size' => 'required|in:' . implode(',', array_keys(Setting::LOGO_SIZES)),
+        ]);
+
+        $receiptFields = [];
+        foreach (array_keys(Setting::RECEIPT_FIELDS) as $key) {
+            $receiptFields[$key] = (bool) ($this->receipt_fields[$key] ?? false);
+        }
 
         $data = [
             'shop_name_title_one' => $this->shop_name_title_one,
@@ -69,6 +88,9 @@ class Settings extends Component
             'phone_number' => $this->phone_number,
             'thank_you_text' => $this->thank_you_text,
             'this_month_target' => $this->this_month_target,
+            'receipt_fields' => $receiptFields,
+            'logo_print_mode' => $this->logo_print_mode,
+            'logo_size' => $this->logo_size,
         ];
 
         if ($this->logo) {

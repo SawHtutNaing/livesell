@@ -17,9 +17,11 @@
                         </div>
                         <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2 w-full sm:w-auto">
                             <button wire:click="export" class="block w-full sm:w-auto rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 text-center">Export to Excel</button>
+                            @can('expenses.create')
                             <a href="{{ route('expense-groups.details.create', $expenseGroup) }}" class="block w-full sm:w-auto bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded text-center">
                                 {{ __('Add Expense Detail') }}
                             </a>
+                            @endcan
                         </div>
                     </div>
                     @if (session()->has('message'))
@@ -48,8 +50,12 @@
                                         <td class="border px-4 py-2">{{ $detail->date->format('Y-m-d') }}</td>
                                         <td class="border px-4 py-2">{{ $detail->description }}</td>
                                         <td class="border px-4 py-2">
+                                            @can('expenses.edit')
                                             <a href="{{ route('expense-details.edit', $detail) }}" class="bg-yellow-500 hover:bg-yellow-700 text-white font-bold py-1 px-2 rounded">{{ __('Edit') }}</a>
+                                            @endcan
+                                            @can('expenses.delete')
                                             <button wire:click="delete({{ $detail->id }})" class="bg-red-500 hover:bg-red-700 text-white font-bold py-1 px-2 rounded">{{ __('Delete') }}</button>
+                                            @endcan
                                         </td>
                                     </tr>
                                 @endforeach

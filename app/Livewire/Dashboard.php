@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\Permissions;
 use App\Support\Tenancy;
 use Livewire\Component;
 use App\Models\Setting;
@@ -23,6 +24,16 @@ class Dashboard extends Component
 
     public function mount()
     {
+        // Login always lands here; send users without dashboard access to a page they can open
+        $user = auth()->user();
+        if (! $user->isSuperAdmin() && ! Permissions::allows($user, 'dashboard.list')) {
+            $home = Permissions::homeRoute($user);
+            abort_unless($home, 403);
+
+            $this->redirectRoute($home, navigate: true);
+            return;
+        }
+
         $this->loadDashboardData();
         $this->loadChartData();
     }

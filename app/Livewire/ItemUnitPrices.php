@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\Permissions;
 use App\Support\TenantRule;
 use App\Models\Item;
 use App\Models\Unit;
@@ -81,6 +82,7 @@ class ItemUnitPrices extends Component
 
     public function editPivot($pivotId)
     {
+        Permissions::authorize('item_unit_prices.edit');
         $pivot = ItemUnit::findOrFail($pivotId);
 
         $this->pivotEditingId = $pivot->id;
@@ -90,6 +92,7 @@ class ItemUnitPrices extends Component
 
     public function savePivot()
     {
+        Permissions::authorize($this->pivotEditingId ? 'item_unit_prices.edit' : 'item_unit_prices.create');
         $rules = [
             'unit_id' => ['required', TenantRule::exists('units')],
             'price' => 'required|numeric|min:0',
@@ -144,6 +147,7 @@ class ItemUnitPrices extends Component
 
     public function deletePivot($pivotId)
     {
+        Permissions::authorize('item_unit_prices.delete');
         $this->dispatch('swal:confirm', [
             'title' => 'Are you sure?',
             'text' => 'This will remove the unit price for this item!',
@@ -157,6 +161,7 @@ class ItemUnitPrices extends Component
     #[On('pivotDeleteConfirmed')]
     public function pivotDeleteConfirmed()
     {
+        Permissions::authorize('item_unit_prices.delete');
         ItemUnit::findOrFail($this->pivotIdToDelete)->delete();
 
         $this->dispatch('swal:message', [

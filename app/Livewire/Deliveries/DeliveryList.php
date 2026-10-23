@@ -2,14 +2,13 @@
 
 namespace App\Livewire\Deliveries;
 
+use App\Support\Permissions;
 use App\Models\Delivery;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Authorize;
 use Livewire\Attributes\On; // Added this line
 
-#[Authorize('manage-deliveries')]
 #[Layout('layouts.app')]
 class DeliveryList extends Component
 {
@@ -31,6 +30,7 @@ class DeliveryList extends Component
 
     public function delete(Delivery $delivery): void
     {
+        Permissions::authorize('deliveries.delete');
         $this->dispatch('swal:confirm', [
             'title' => 'Are you sure?',
             'text' => 'You will not be able to recover this delivery!',
@@ -44,6 +44,7 @@ class DeliveryList extends Component
     #[On('deleteConfirmed')]
     public function deleteConfirmed(): void
     {
+        Permissions::authorize('deliveries.delete');
         $delivery = Delivery::findOrFail($this->deliveryIdToDelete);
         $delivery->delete();
         $this->dispatch('swal:message', [

@@ -2,15 +2,14 @@
 
 namespace App\Livewire\Deliveries;
 
+use App\Support\Permissions;
 use App\Support\TenantRule;
 use App\Models\Delivery;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Authorize;
 use Livewire\Attributes\Validate;
 use Illuminate\Validation\Rule;
 
-#[Authorize('manage-deliveries')]
 #[Layout('layouts.app')]
 class DeliveryEdit extends Component
 {
@@ -21,6 +20,7 @@ class DeliveryEdit extends Component
 
     public function mount(Delivery $delivery)
     {
+        Permissions::authorize('deliveries.edit');
         $this->delivery = $delivery;
         $this->name = $delivery->name;
     }
@@ -44,6 +44,7 @@ class DeliveryEdit extends Component
 
     public function save()
     {
+        Permissions::authorize('deliveries.edit');
         $this->validate();
 
         $this->delivery->update([

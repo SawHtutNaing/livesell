@@ -7,7 +7,7 @@
             @endcan
         </div>
         <div class="mt-4">
-            <input wire:model.live="search" type="text" placeholder="Search buyers..." class="w-full px-4 py-2 border rounded-md">
+            <input wire:model.live="search" type="text" placeholder="Search by name or phone..." class="w-full px-4 py-2 border rounded-md">
         </div>
     </div>
 
@@ -20,6 +20,10 @@
 
         @if($isOpen)
             @include('livewire.buyers.create')
+        @endif
+
+        @if($pointsBuyer)
+            @include('livewire.buyers.points')
         @endif
 
         <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -36,6 +40,9 @@
                     </th>
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Phone
+                    </th>
+                    <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Points
                     </th>
                     <th scope="col" class="relative px-6 py-3">
                         <span class="sr-only">Edit</span>
@@ -54,7 +61,13 @@
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="text-sm text-gray-900">{{ $buyer->phone }}</div>
                         </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right">
+                            <button wire:click="openPoints({{ $buyer->id }})" class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-sm font-semibold text-amber-800 hover:bg-amber-200">
+                                {{ number_format($buyer->points) }}
+                            </button>
+                        </td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <button wire:click="openPoints({{ $buyer->id }})" class="text-amber-700 hover:text-amber-900 mr-4">Points</button>
                             @can('buyers.edit')
                             <button wire:click="edit({{ $buyer->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
                             @endcan

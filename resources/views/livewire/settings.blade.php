@@ -143,6 +143,17 @@
                 </div>
 
                 <div class="border-t border-gray-200 pt-6">
+                    <h2 class="text-sm font-semibold text-gray-900">Loyalty points</h2>
+                    <p class="mt-1 text-sm text-gray-500">When creating an invoice, suggest 1 point for every this many Ks of the total. Staff can still change the number. Leave empty to type points by hand.</p>
+                    <div class="mt-3 flex items-center gap-2 text-sm text-gray-700">
+                        <span>1 point for every</span>
+                        <input type="number" min="1" step="1" wire:model="points_per_amount" placeholder="e.g. 1000" class="w-32 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                        <span>Ks</span>
+                    </div>
+                    @error('points_per_amount') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="border-t border-gray-200 pt-6">
                     <h2 class="text-sm font-semibold text-gray-900">Show on receipt</h2>
                     <p class="mt-1 text-sm text-gray-500">Tick the lines to print on the receipt (preview and Bluetooth print). Items and the total always print.</p>
                     <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

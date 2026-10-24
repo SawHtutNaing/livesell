@@ -29,11 +29,12 @@ class Setting extends Model
         'customer_address' => ['Customer address', true],
         'delivery' => ['Delivery service', false],
         'township' => ['Township', false],
-        'item_unit' => ['Unit name on each item', false],
+        'item_unit' => ['Unit name on each item (e.g. 3ထည်)', false],
         'subtotal' => ['Subtotal', true],
         'discount' => ['Discount', true],
         'delivery_cost' => ['Delivery cost', true],
         'payment' => ['Payment method', true],
+        'points' => ['Loyalty points (earned, used, balance)', true],
         'remark' => ['Remark', true],
         'thank_you' => ['Thank-you message', true],
     ];
@@ -62,6 +63,7 @@ class Setting extends Model
         'logo_print_mode',
         'logo_size',
         'role_permissions',
+        'points_per_amount',
     ];
 
     protected $casts = [

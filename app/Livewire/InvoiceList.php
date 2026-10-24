@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\LoyaltyPoints;
 use App\Support\Permissions;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Invoice;
@@ -46,7 +47,7 @@ class InvoiceList extends Component
             'seller' => $invoice->seller->name,
             'buyer_address' => $invoice->buyer_address,
 
-            'date' => $invoice->created_at->format('M d, Y H:i A'),
+            'date' => $invoice->created_at->format('d M Y, h:i A'),
             'items' => $invoice->items->map(function ($item) {
 
                 return [
@@ -81,6 +82,10 @@ class InvoiceList extends Component
             'logo_size' => $settings->logo_size ?: 'medium',
             // Lines the shop chose to show or hide (Settings > Receipt)
             'show' => $settings->receiptFields(),
+            // Loyalty points on this invoice, and the customer's balance right after it
+            'points_earned' => (int) $invoice->points_earned,
+            'points_used' => (int) $invoice->points_used,
+            'points_balance' => $invoice->pointLogs()->whereIn('type', ['earn', 'redeem'])->latest('id')->value('balance_after'),
         ];
 
 
@@ -166,6 +171,9 @@ class InvoiceList extends Component
                     Item::whereKey($invoiceItem->item_id)->decrement('left_stock', $invoiceItem->quantity);
                 }
             }
+
+            // Take back the points this invoice gave, give back the points it used
+            LoyaltyPoints::reverseInvoice($invoice);
 
             $invoice->items()->delete();
             $invoice->delete();

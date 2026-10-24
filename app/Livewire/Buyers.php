@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Support\Permissions;
 use App\Models\Buyer;
+use App\Support\LoyaltyPoints;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\On; // Added this line
@@ -17,11 +18,26 @@ class Buyers extends Component
     public $search = '';
     public $buyerIdToDelete; // Added public property for deletion
 
+    // Points panel: history and manual add / take off
+    public ?int $pointsBuyerId = null;
+    public $pointsChange = null;
+    public string $pointsNote = '';
+
     public function render()
     {
-        $buyers = Buyer::where('name', 'like', '%' . $this->search . '%')->paginate(10);
+        $buyers = Buyer::where(function ($q) {
+            $q->where('name', 'like', '%' . $this->search . '%')
+                ->orWhere('phone', 'like', '%' . $this->search . '%');
+        })->paginate(10);
+
+        $pointsBuyer = $this->pointsBuyerId ? Buyer::find($this->pointsBuyerId) : null;
+
         return view('livewire.buyers.index', [
-            'buyers' => $buyers
+            'buyers' => $buyers,
+            'pointsBuyer' => $pointsBuyer,
+            'pointLogs' => $pointsBuyer
+                ? $pointsBuyer->pointLogs()->with('user')->latest('id')->limit(100)->get()
+                : collect(),
         ]);
     }
 
@@ -107,6 +123,43 @@ class Buyers extends Component
         $this->dispatch('swal:message', [
             'icon' => 'success',
             'title' => 'Customer Deleted Successfully.',
+        ]);
+    }
+
+    public function openPoints(int $id): void
+    {
+        Permissions::authorize('buyers.list');
+        $this->pointsBuyerId = Buyer::findOrFail($id)->id;
+        $this->reset(['pointsChange', 'pointsNote']);
+        $this->resetErrorBag();
+    }
+
+    public function closePoints(): void
+    {
+        $this->reset(['pointsBuyerId', 'pointsChange', 'pointsNote']);
+    }
+
+    /**
+     * Add (e.g. 50) or take off (e.g. -20) points by hand, with a reason.
+     */
+    public function adjustPoints(): void
+    {
+        Permissions::authorize('buyers.edit');
+        $this->validate([
+            'pointsChange' => 'required|integer|not_in:0',
+            'pointsNote' => 'required|string|max:255',
+        ], [
+            'pointsChange.not_in' => 'Enter a number other than 0.',
+            'pointsNote.required' => 'Write why the points change.',
+        ]);
+
+        $buyer = Buyer::findOrFail($this->pointsBuyerId);
+        LoyaltyPoints::change($buyer, (int) $this->pointsChange, 'adjust', $this->pointsNote, null, 'pointsChange');
+
+        $this->reset(['pointsChange', 'pointsNote']);
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => 'Points updated. New balance: ' . number_format($buyer->points),
         ]);
     }
 }

@@ -32,6 +32,9 @@ class Invoice extends Model
         'payment_type_id',
         'restocked',
         'township_id',
+        'buyer_id',
+        'points_earned',
+        'points_used',
     ];
 
     protected $casts = [
@@ -40,6 +43,16 @@ class Invoice extends Model
         'updated_at' => 'datetime',
         'restocked' => 'boolean',
     ];
+
+    public function buyer()
+    {
+        return $this->belongsTo(Buyer::class);
+    }
+
+    public function pointLogs()
+    {
+        return $this->hasMany(BuyerPointLog::class);
+    }
 
     public function delivery()
     {

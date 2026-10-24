@@ -58,6 +58,7 @@ class DatabaseController extends Controller
         // Children before parents, so foreign keys never block a delete.
         $tables = [
             'logs',
+            'buyer_point_logs',
             'invoice_items',
             'invoices',
             'item_logs',

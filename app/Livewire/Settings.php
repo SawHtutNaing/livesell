@@ -46,6 +46,9 @@ class Settings extends Component
     public string $logo_print_mode = 'bold';
     public string $logo_size = 'medium';
 
+    // Suggest 1 loyalty point for every this many Ks (empty = no suggestion)
+    public $points_per_amount = null;
+
     public function mount()
     {
         $this->setting = Setting::firstOrCreate([]);
@@ -59,6 +62,7 @@ class Settings extends Component
         $this->receipt_fields = $this->setting->receiptFields();
         $this->logo_print_mode = $this->setting->logo_print_mode ?: 'bold';
         $this->logo_size = $this->setting->logo_size ?: 'medium';
+        $this->points_per_amount = $this->setting->points_per_amount;
     }
 
     public function render()
@@ -74,6 +78,7 @@ class Settings extends Component
         $this->validate([
             'logo_print_mode' => 'required|in:' . implode(',', array_keys(Setting::LOGO_PRINT_MODES)),
             'logo_size' => 'required|in:' . implode(',', array_keys(Setting::LOGO_SIZES)),
+            'points_per_amount' => 'nullable|integer|min:1',
         ]);
 
         $receiptFields = [];
@@ -91,6 +96,7 @@ class Settings extends Component
             'receipt_fields' => $receiptFields,
             'logo_print_mode' => $this->logo_print_mode,
             'logo_size' => $this->logo_size,
+            'points_per_amount' => $this->points_per_amount ?: null,
         ];
 
         if ($this->logo) {

@@ -55,6 +55,35 @@
                         <textarea wire:model.blur="buyer_address" id="buyer_address" rows="2" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm"></textarea>
                     </div>
 
+                    {{-- Loyalty points --}}
+                    <div class="col-span-1 sm:col-span-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-sm font-semibold text-amber-900">Loyalty points</h3>
+                            @if ($buyer_id)
+                                <span class="text-sm text-amber-900">Balance: <span class="font-bold">{{ number_format($buyer_points) }}</span> points</span>
+                            @elseif (trim($buyer_phone) !== '')
+                                <span class="text-sm text-amber-800">New customer — starts at 0 points</span>
+                            @else
+                                <span class="text-sm text-amber-800">Enter the customer phone to see their points</span>
+                            @endif
+                        </div>
+                        <div class="mt-3 grid grid-cols-2 gap-4 sm:max-w-md">
+                            <div>
+                                <label for="points_earned" class="block text-xs font-medium text-gray-700">Points to add</label>
+                                <input type="number" min="0" step="1" inputmode="numeric" wire:model.blur="points_earned" id="points_earned" class="mt-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-amber-500 sm:text-sm">
+                                @error('points_earned') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
+                            </div>
+                            <div>
+                                <label for="points_used" class="block text-xs font-medium text-gray-700">Points to use</label>
+                                <input type="number" min="0" step="1" inputmode="numeric" max="{{ (int) $buyer_points }}" wire:model.blur="points_used" id="points_used" @disabled(! $buyer_id || ! $buyer_points) class="mt-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-amber-500 disabled:bg-gray-100 disabled:text-gray-400 sm:text-sm">
+                                @error('points_used') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
+                            </div>
+                        </div>
+                        @if ($buyer_id && ($points_earned || $points_used))
+                            <p class="mt-2 text-xs text-amber-900">After this invoice: {{ number_format($buyer_points + $points_earned - $points_used) }} points</p>
+                        @endif
+                    </div>
+
                     <div class="col-span-1 sm:col-span-2">
                         <label for="shop_id" class="block text-sm font-medium leading-6 text-gray-900">Shop</label>
                         <select wire:model.live="shop_id" id="shop_id" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">

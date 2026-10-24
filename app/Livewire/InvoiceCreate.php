@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use App\Models\Buyer;
+use App\Models\Setting;
+use App\Support\LoyaltyPoints;
 
 #[Layout('layouts.app')]
 class InvoiceCreate extends Component
@@ -35,6 +37,13 @@ class InvoiceCreate extends Component
     public ?int $township_id = null;
     public ?int $payment_type_id = null;
     public array $buyerSearchResults = [];
+
+    // Loyalty points of the customer found by phone (null = new customer)
+    public ?int $buyer_id = null;
+    public ?int $buyer_points = null;
+    public int $points_earned = 0;
+    public int $points_used = 0;
+    public bool $pointsEdited = false; // stop suggesting once the user types a number
 
     // Delivery fields
     public ?int $delivery_id = null;
@@ -59,6 +68,8 @@ class InvoiceCreate extends Component
 
     public function updatedBuyerPhone()
     {
+        $this->findBuyerByPhone();
+
         if (strlen($this->buyer_phone) > 2) {
             $this->buyerSearchResults = Buyer::where('phone', 'like', '%' . $this->buyer_phone . '%')
                 ->limit(5)
@@ -77,6 +88,37 @@ class InvoiceCreate extends Component
             $this->buyer_phone = $buyer->phone;
             $this->buyer_address = $buyer->address;
             $this->buyerSearchResults = [];
+            $this->findBuyerByPhone();
+        }
+    }
+
+    /**
+     * Customer with exactly this phone number, for their points balance.
+     */
+    private function findBuyerByPhone(): void
+    {
+        $buyer = trim($this->buyer_phone) !== '' ? Buyer::where('phone', trim($this->buyer_phone))->first() : null;
+
+        $this->buyer_id = $buyer?->id;
+        $this->buyer_points = $buyer?->points;
+        $this->points_used = min($this->points_used, (int) $this->buyer_points);
+    }
+
+    public function updatedPointsEarned(): void
+    {
+        $this->pointsEdited = true;
+        $this->points_earned = max(0, (int) $this->points_earned);
+    }
+
+    public function updatedPointsUsed(): void
+    {
+        $this->points_used = max(0, min((int) $this->points_used, (int) $this->buyer_points));
+    }
+
+    private function suggestPoints(): void
+    {
+        if (! $this->pointsEdited) {
+            $this->points_earned = LoyaltyPoints::suggest($this->net_total, Setting::query()->value('points_per_amount'));
         }
     }
 
@@ -230,6 +272,7 @@ class InvoiceCreate extends Component
     {
         $this->total_price = array_sum(array_column($this->invoiceItems, 'total'));
         $this->net_total = $this->total_price - (float) $this->discount + (float) ($this->delivery_cost ?? 0);
+        $this->suggestPoints();
     }
 
     public function save()
@@ -253,6 +296,8 @@ class InvoiceCreate extends Component
             'invoiceItems.*.unit_id' => ['required', TenantRule::exists('units')],
             'invoiceItems.*.quantity' => 'required|numeric|min:1',
             'invoiceItems.*.price' => 'required|numeric|min:0',
+            'points_earned' => 'required|integer|min:0',
+            'points_used' => 'required|integer|min:0',
         ]);
 
         // Stock + unit-price validation
@@ -275,9 +320,10 @@ class InvoiceCreate extends Component
         }
 
         DB::transaction(function () {
+            $buyer = null;
             if ($this->buyer_phone) {
-                Buyer::firstOrCreate(
-                    ['phone' => $this->buyer_phone],
+                $buyer = Buyer::firstOrCreate(
+                    ['phone' => trim($this->buyer_phone)],
                     [
                         'name' => $this->buyer_name,
                         'address' => $this->buyer_address,
@@ -303,10 +349,18 @@ class InvoiceCreate extends Component
                 'transition_id' => $this->transition_id,
                 'township_id' => $this->township_id,
                 'payment_type_id' => $this->payment_type_id,
+                'buyer_id' => $buyer?->id,
+                'points_earned' => $buyer ? $this->points_earned : 0,
+                'points_used' => $buyer ? $this->points_used : 0,
             ]);
 
             $generatedInvoiceNumber = 'DD' . str_pad($invoice->id, 6, '0', STR_PAD_LEFT);
             $invoice->update(['invoice_number' => $generatedInvoiceNumber]);
+
+            // Loyalty points (fails the whole invoice if more points are used than the customer has)
+            if ($buyer) {
+                LoyaltyPoints::applyToInvoice($invoice, $buyer, $this->points_earned, $this->points_used);
+            }
 
             foreach ($this->invoiceItems as $formItem) {
                 $invoice->items()->create([

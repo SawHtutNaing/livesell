@@ -16,5 +16,15 @@ class Buyer extends Model
         'name',
         'address',
         'phone',
+        'points',
     ];
+
+    protected $casts = [
+        'points' => 'integer',
+    ];
+
+    public function pointLogs()
+    {
+        return $this->hasMany(BuyerPointLog::class);
+    }
 }

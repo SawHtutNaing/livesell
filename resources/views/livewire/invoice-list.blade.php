@@ -336,6 +336,8 @@
         ctx.fillStyle = '#000000';
 
         let y = 0;
+        // Height of one line of 29px text. Kept tight (Myanmar stacked letters still fit).
+        const ROW = 40;
         const centerX = width / 2;
         const leftMargin = 30;
         const rightMargin = width - 30;
@@ -346,11 +348,11 @@
         // Laid out top-down (textBaseline 'top'): each block starts a fixed gap below
         // the previous one, whatever its font size, so lines never crowd each other.
         ctx.textBaseline = 'top';
-        y = 28;
+        y = 20;
 
         // Preview shows the logo exactly as the printer will (black and white)
         if (shows('logo') && invoiceLogo && invoiceLogo.naturalWidth) {
-            y += window.ReceiptLogo.draw(ctx, invoiceLogo, centerX, y, invoiceData.logo_size, invoiceData.logo_print_mode) + 26;
+            y += window.ReceiptLogo.draw(ctx, invoiceLogo, centerX, y, invoiceData.logo_size, invoiceData.logo_print_mode) + 14;
         }
 
         // Long text shrinks to fit the paper width, and wraps if it still doesn't fit.
@@ -358,23 +360,23 @@
         const hasText = (v) => v && v !== 'null' && String(v).trim() !== '';
 
         if (shows('shop_name')) {
-            y += drawFittedCentered(ctx, invoiceData.shop_name || invoiceData.shop_title || '', centerX, y, headerWidth, 46, 32, 1.3);
+            y += drawFittedCentered(ctx, invoiceData.shop_name || invoiceData.shop_title || '', centerX, y, headerWidth, 46, 32, 1.2);
         }
 
         if (shows('shop_description') && hasText(invoiceData.shop_description)) {
-            y += 8 + drawFittedCentered(ctx, invoiceData.shop_description, centerX, y + 8, headerWidth, 30, 24, 1.45);
+            y += 4 + drawFittedCentered(ctx, invoiceData.shop_description, centerX, y + 4, headerWidth, 30, 24, 1.25);
         }
 
         if (shows('shop_address') && hasText(invoiceData.shop_address)) {
-            y += 14 + drawFittedCentered(ctx, invoiceData.shop_address, centerX, y + 14, headerWidth, 27, 24, 1.5);
+            y += 4 + drawFittedCentered(ctx, invoiceData.shop_address, centerX, y + 4, headerWidth, 27, 24, 1.25);
         }
 
         if (shows('shop_phone') && hasText(invoiceData.shop_phone)) {
-            y += 10 + drawFittedCentered(ctx, invoiceData.shop_phone, centerX, y + 10, headerWidth, 30, 24, 1.35);
+            y += 4 + drawFittedCentered(ctx, invoiceData.shop_phone, centerX, y + 4, headerWidth, 30, 24, 1.2);
         }
 
         ctx.textBaseline = 'alphabetic';
-        y += 30;
+        y += 12;
 
         // Separator line
         ctx.strokeStyle = '#000000';
@@ -383,7 +385,7 @@
         ctx.moveTo(leftMargin, y);
         ctx.lineTo(rightMargin, y);
         ctx.stroke();
-        y += 45;
+        y += 36;
 
         // ============ INVOICE INFO SECTION (LEFT ALIGNED) ============
         ctx.textAlign = 'left';
@@ -393,11 +395,11 @@
             ctx.textAlign = 'center';
             ctx.font = 'bold 34px Padauk, "Myanmar Text", Arial';
             ctx.fillText('ငွေပြန်အမ်း / REFUND', centerX, y);
-            y += 44;
+            y += 40;
             if (invoiceData.original_invoice_number) {
                 ctx.font = 'bold 27px Padauk, "Myanmar Text", Arial';
                 ctx.fillText('for invoice ' + invoiceData.original_invoice_number, centerX, y);
-                y += 48;
+                y += 40;
             }
             ctx.textAlign = 'left';
         }
@@ -407,8 +409,8 @@
         const infoRow = (label, value) => {
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
             ctx.fillText(label, leftMargin, y);
-            const lines = wrapTextLeft(ctx, String(value), leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 48);
-            y += lines * 48;
+            const lines = wrapTextLeft(ctx, String(value), leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, ROW);
+            y += lines * ROW;
         };
 
         if (shows('invoice_number')) infoRow('Invoice', invoiceData.invoice_number);
@@ -420,7 +422,7 @@
         if (shows('township') && hasText(invoiceData.township_name)) infoRow('Township', invoiceData.township_name);
         if (shows('delivery') && hasText(invoiceData.delivery_name)) infoRow('Delivery', invoiceData.delivery_name);
 
-        y += 25;
+        y += 4;
 
         // Separator
         ctx.strokeStyle = '#000000';
@@ -429,7 +431,7 @@
         ctx.moveTo(leftMargin, y);
         ctx.lineTo(rightMargin, y);
         ctx.stroke();
-        y += 45;
+        y += 36;
 
         // ============ ITEMS SECTION (LEFT ALIGNED) ============
         ctx.textAlign = 'left';
@@ -437,8 +439,8 @@
             // Item name: 24px * 1.2 = 29px
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
             const itemName = `${item.name}`;
-            const itemLines = wrapTextLeft(ctx, itemName, leftMargin, y, width - 60, 48);
-            y += itemLines * 48;
+            const itemLines = wrapTextLeft(ctx, itemName, leftMargin, y, width - 60, ROW);
+            y += itemLines * ROW;
 
             // Qty x Price: 24px * 1.2 = 29px
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
@@ -452,10 +454,10 @@
             ctx.fillText(toNum(item.total).toLocaleString() + ' ' + currencySymbol, rightMargin, y);
 
             ctx.textAlign = 'left';
-            y += 55;
+            y += ROW + 4;
         });
 
-        y += 20;
+        y += 2;
 
         // ============ TOTALS SECTION ============
 
@@ -466,7 +468,7 @@
         ctx.moveTo(leftMargin, y);
         ctx.lineTo(rightMargin, y);
         ctx.stroke();
-        y += 45;
+        y += 38;
 
         // Subtotal/Discount: 26px * 1.2 = 31px
         ctx.font = 'bold 31px Padauk, "Myanmar Text", Arial';
@@ -476,7 +478,7 @@
             ctx.fillText('Subtotal:', leftMargin, y);
             ctx.textAlign = 'right';
             ctx.fillText(toNum(invoiceData.subtotal).toLocaleString() + ' ' + currencySymbol, rightMargin, y);
-            y += 52;
+            y += 42;
         }
 
         if (shows('discount') && !invoiceData.is_refund) {
@@ -484,7 +486,7 @@
             ctx.fillText('Discount:', leftMargin, y);
             ctx.textAlign = 'right';
             ctx.fillText(toNum(invoiceData.discount).toLocaleString() + ' ' + currencySymbol, rightMargin, y);
-            y += 52;
+            y += 42;
         }
 
         // Delivery cost sits with the amounts so the Total adds up on paper
@@ -494,9 +496,8 @@
             ctx.fillText('Delivery:', leftMargin, y);
             ctx.textAlign = 'right';
             ctx.fillText(deliveryCostNum.toLocaleString() + ' ' + currencySymbol, rightMargin, y);
-            y += 52;
+            y += 42;
         }
-        y += 6;
 
         // Final separator
         ctx.strokeStyle = '#000000';
@@ -505,7 +506,7 @@
         ctx.moveTo(leftMargin, y);
         ctx.lineTo(rightMargin, y);
         ctx.stroke();
-        y += 50;
+        y += 42;
 
         // Grand Total: 32px * 1.2 = 38px
         ctx.font = 'bold 38px Padauk, "Myanmar Text", Arial';
@@ -513,7 +514,7 @@
         ctx.fillText(invoiceData.is_refund ? 'Refund:' : 'Total:', leftMargin, y);
         ctx.textAlign = 'right';
         ctx.fillText(toNum(invoiceData.total).toLocaleString() + ' ' + currencySymbol, rightMargin, y);
-        y += 62;
+        y += 48;
 
         // Payment and Remark, under the Total
         ctx.textAlign = 'left';
@@ -521,16 +522,29 @@
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
             ctx.fillText('Payment', leftMargin, y);
             ctx.fillText(invoiceData.payment_type, leftMargin + labelWidth, y);
-            y += 48;
+            y += ROW;
+        }
+
+        // Loyalty points: "+16  -50  (Balance 120)"
+        if (shows('points') && (invoiceData.points_earned || invoiceData.points_used)) {
+            const parts = [];
+            if (invoiceData.points_earned) parts.push('+' + invoiceData.points_earned.toLocaleString());
+            if (invoiceData.points_used) parts.push('-' + invoiceData.points_used.toLocaleString());
+            if (invoiceData.points_balance !== null && invoiceData.points_balance !== undefined) {
+                parts.push('(Balance ' + Number(invoiceData.points_balance).toLocaleString() + ')');
+            }
+            ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
+            ctx.fillText('Points', leftMargin, y);
+            ctx.fillText(parts.join('  '), leftMargin + labelWidth, y);
+            y += ROW;
         }
 
         if (shows('remark') && invoiceData.remark && invoiceData.remark.trim() !== '') {
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
             ctx.fillText('Remark', leftMargin, y);
-            const remarkLines = wrapTextLeft(ctx, invoiceData.remark, leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, 48);
-            y += remarkLines * 48;
+            const remarkLines = wrapTextLeft(ctx, invoiceData.remark, leftMargin + labelWidth, y, width - leftMargin - labelWidth - 30, ROW);
+            y += remarkLines * ROW;
         }
-        y += 6;
 
         // Bottom separator
         ctx.strokeStyle = '#000000';
@@ -539,7 +553,7 @@
         ctx.moveTo(leftMargin, y);
         ctx.lineTo(rightMargin, y);
         ctx.stroke();
-        y += 55;
+        y += 40;
 
         // ============ FOOTER (CENTERED) ============
         // 24px * 1.2 = 29px
@@ -547,16 +561,16 @@
         ctx.textAlign = 'center';
         if (shows('thank_you')) {
             if (hasText(invoiceData.shop_thankyou_text)) {
-                const thankYouLines = wrapTextLeft(ctx, invoiceData.shop_thankyou_text, leftMargin, y, width - 60, 48, true, centerX);
-                y += thankYouLines * 48;
+                const thankYouLines = wrapTextLeft(ctx, invoiceData.shop_thankyou_text, leftMargin, y, width - 60, ROW, true, centerX);
+                y += thankYouLines * ROW;
             } else {
                 ctx.fillText('♥ ဝယ်ယူအားပေးမှုအတွက် ♥', centerX, y);
-                y += 48;
+                y += ROW;
                 ctx.fillText('ကျေးဇူးတင်ပါတယ်', centerX, y);
-                y += 48;
+                y += ROW;
             }
         }
-        y += 45;
+        y += 24;
 
         // Trim canvas
         const trimmedCanvas = document.createElement('canvas');

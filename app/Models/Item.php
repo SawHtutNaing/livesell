@@ -12,6 +12,7 @@ class Item extends Model
     protected $fillable = [
         'name',
         'code',
+        'barcode',
         'input_date',
         'quantity',
         'category_id',
@@ -25,6 +26,20 @@ class Item extends Model
     protected $casts = [
         'input_date' => 'date'
     ];
+
+    /**
+     * The item with this barcode (or, if none, this shop code). Used by barcode scanners,
+     * which type the code and press Enter.
+     */
+    public static function findByScan(string $code): ?self
+    {
+        $code = trim($code);
+        if ($code === '') {
+            return null;
+        }
+
+        return static::where('barcode', $code)->first() ?? static::where('code', $code)->first();
+    }
 
     public function category()
     {

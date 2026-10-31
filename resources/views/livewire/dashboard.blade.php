@@ -10,6 +10,25 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     {{-- You're logged in! --}}
+                    {{-- Money owed to and by the shop --}}
+                    @if (auth()->user()->can('receivables.list') || auth()->user()->can('payables.list'))
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 mb-4">
+                            @can('receivables.list')
+                                <a href="{{ route('receivables.index') }}" wire:navigate class="block rounded-lg bg-amber-50 p-4 ring-1 ring-amber-200 hover:bg-amber-100">
+                                    <p class="text-sm font-semibold text-amber-900">To receive <span class="font-normal">· ရရန်ရှိ</span></p>
+                                    <p class="mt-1 text-2xl font-bold text-amber-700">{{ number_format(\App\Support\Credit::totalReceivable()) }}</p>
+                                    <p class="text-xs text-amber-800">Customers who bought on credit</p>
+                                </a>
+                            @endcan
+                            @can('payables.list')
+                                <a href="{{ route('payables.index') }}" wire:navigate class="block rounded-lg bg-rose-50 p-4 ring-1 ring-rose-200 hover:bg-rose-100">
+                                    <p class="text-sm font-semibold text-rose-900">To pay <span class="font-normal">· ပေးရန်ရှိ</span></p>
+                                    <p class="mt-1 text-2xl font-bold text-rose-700">{{ number_format(\App\Support\Credit::totalPayable()) }}</p>
+                                    <p class="text-xs text-rose-800">Owed to suppliers</p>
+                                </a>
+                            @endcan
+                        </div>
+                    @endif
                     <div class="md:flex md:space-x-4 md:space-y-0 space-y-4">
                         <div class="mt-4 p-4 bg-indigo-50 rounded-lg shadow-inner flex-1">
                             <h3 class="text-lg font-semibold text-indigo-800">This Month Target</h3>

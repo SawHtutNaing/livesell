@@ -33,6 +33,7 @@ class Setting extends Model
         'subtotal' => ['Subtotal', true],
         'discount' => ['Discount', true],
         'delivery_cost' => ['Delivery cost', true],
+        'balance' => ['Paid and balance (credit sales)', true],
         'payment' => ['Payment method', true],
         'points' => ['Loyalty points (earned, used, balance)', true],
         'remark' => ['Remark', true],

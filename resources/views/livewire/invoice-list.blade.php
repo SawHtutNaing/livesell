@@ -52,6 +52,10 @@
                     <option value="pending">Pending</option>
                     <option value="completed">Completed</option>
                 </select>
+                <select wire:model.live="paymentStatus" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                    <option value="">Paid and credit</option>
+                    <option value="credit">Credit (still owed)</option>
+                </select>
 
                 <select wire:model.live="township_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                     <option value="">All Townships</option>
@@ -116,7 +120,16 @@
                                         <td data-label="Transition ID" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->transition_id ?? 'N/A' }}</td>
                                         <td data-label="Delivery Service" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->delivery->name ?? 'N/A' }}</td>
                                         <td data-label="Delivery Cost" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ number_format($invoice->delivery_cost, 2) }}</td>
-                                        <td data-label="Total" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ number_format($invoice->net_total, 2) }} {{ $settings->currency ?? 'ကျပ်' }}</td>
+                                        <td data-label="Total" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ number_format($invoice->net_total, 2) }} {{ $settings->currency ?? 'ကျပ်' }}
+                                            @if (! $invoice->isRefund() && ($owes = $invoice->balance()) > 0)
+                                                <span class="block text-xs font-semibold text-amber-700 mt-1">Owes {{ number_format($owes) }}</span>
+                                                @can('receivables.list')
+                                                    @if ($invoice->buyer_id)
+                                                        <a href="{{ route('receivables.index', ['buyer' => $invoice->buyer_id]) }}" wire:navigate class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Receive</a>
+                                                    @endif
+                                                @endcan
+                                            @endif
+                                        </td>
                                         <td data-label="Seller" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->seller->name }}</td>
                                         <td data-label="Date" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->created_at->format('M d, Y') }}</td>
                                         @can('invoices.list')
@@ -515,6 +528,28 @@
         ctx.textAlign = 'right';
         ctx.fillText(toNum(invoiceData.total).toLocaleString() + ' ' + currencySymbol, rightMargin, y);
         y += 48;
+
+        // Credit sale: what was paid and what is still owed
+        if (shows('balance') && !invoiceData.is_refund && toNum(invoiceData.balance) > 0) {
+            ctx.font = 'bold 31px Padauk, "Myanmar Text", Arial';
+            ctx.textAlign = 'left';
+            ctx.fillText('Paid:', leftMargin, y);
+            ctx.textAlign = 'right';
+            ctx.fillText(toNum(invoiceData.paid_amount).toLocaleString() + ' ' + currencySymbol, rightMargin, y);
+            y += 42;
+            ctx.textAlign = 'left';
+            ctx.fillText('Balance:', leftMargin, y);
+            ctx.textAlign = 'right';
+            ctx.fillText(toNum(invoiceData.balance).toLocaleString() + ' ' + currencySymbol, rightMargin, y);
+            y += 42;
+            if (invoiceData.due_date) {
+                ctx.font = 'bold 27px Padauk, "Myanmar Text", Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('Due ' + invoiceData.due_date, leftMargin, y);
+                y += 40;
+            }
+            y += 6;
+        }
 
         // Payment and Remark, under the Total
         ctx.textAlign = 'left';

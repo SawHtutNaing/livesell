@@ -35,6 +35,8 @@ class Invoice extends Model
         'buyer_id',
         'points_earned',
         'points_used',
+        'paid_amount',
+        'due_date',
     ];
 
     protected $casts = [
@@ -42,7 +44,56 @@ class Invoice extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'restocked' => 'boolean',
+        'due_date' => 'date',
     ];
+
+    /**
+     * SQL for what is still owed on a sell invoice: total, less what was paid, less refunds.
+     * (A refund of an unpaid credit sale lowers what the customer owes.)
+     */
+    public const BALANCE_SQL = "(invoices.net_total - invoices.paid_amount - COALESCE((SELECT SUM(r.net_total) FROM invoices r WHERE r.original_invoice_id = invoices.id AND r.invoice_type = 'return'), 0))";
+
+    /**
+     * Sell invoices the customer still owes money on.
+     */
+    public function scopeOutstanding($query)
+    {
+        return $query->where('invoices.invoice_type', 'sell')
+            ->whereRaw(self::BALANCE_SQL . ' > 0.009');
+    }
+
+    /**
+     * Adds a `balance` column (what is still owed) to the query.
+     */
+    public function scopeWithBalance($query)
+    {
+        if (empty($query->getQuery()->columns)) {
+            $query->select('invoices.*');
+        }
+
+        return $query->selectRaw(self::BALANCE_SQL . ' as balance');
+    }
+
+    /**
+     * What the customer still owes on this invoice.
+     */
+    public function balance(): float
+    {
+        if ($this->invoice_type !== 'sell') {
+            return 0;
+        }
+
+        $refunded = array_key_exists('refunds_sum_net_total', $this->attributes)
+            ? (float) $this->refunds_sum_net_total
+            : (float) $this->refunds()->sum('net_total');
+
+        return max(0, round((float) $this->net_total - (float) $this->paid_amount - $refunded, 2));
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(InvoicePayment::class);
+    }
 
     public function buyer()
     {

@@ -30,6 +30,7 @@ class InvoiceList extends Component
     public string $endDate = '';
     public ?int $shop_id = null;
     public ?string $order_status = null;
+    public string $paymentStatus = ''; // '' | credit (still owed)
     public ?int $township_id = null;
     public string $itemCode = '';
 
@@ -82,6 +83,10 @@ class InvoiceList extends Component
             'logo_size' => $settings->logo_size ?: 'medium',
             // Lines the shop chose to show or hide (Settings > Receipt)
             'show' => $settings->receiptFields(),
+            // Credit sale: what is paid so far and still owed
+            'paid_amount' => (float) $invoice->paid_amount,
+            'balance' => $invoice->balance(),
+            'due_date' => $invoice->due_date?->format('d M Y'),
             // Loyalty points on this invoice, and the customer's balance right after it
             'points_earned' => (int) $invoice->points_earned,
             'points_used' => (int) $invoice->points_used,
@@ -108,6 +113,7 @@ class InvoiceList extends Component
             ->when($this->shop_id, function ($query) {
                 $query->where('shop_id', $this->shop_id);
             })
+            ->when($this->paymentStatus === 'credit', fn ($query) => $query->outstanding())
             ->when($this->order_status, function ($query) {
                 $query->where('order_status', $this->order_status);
             })

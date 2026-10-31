@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Item;
+use App\Models\ItemLog;
+use App\Models\Purchase;
+use App\Models\PurchaseItem;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Buying stock from a supplier: each line becomes a stock-in log (same as Items → Log),
+ * and whatever is not paid at once is owed to the supplier.
+ */
+class Purchasing
+{
+    /**
+     * @param  array{supplier_id:int, purchase_date:string, due_date:?string, note:?string}  $header
+     * @param  array<int, array{item_id:int, quantity:int, unit_cost:float}>  $lines
+     */
+    public static function create(array $header, array $lines, float $paidNow, ?int $paymentTypeId): Purchase
+    {
+        return DB::transaction(function () use ($header, $lines, $paidNow, $paymentTypeId) {
+            $total = round(collect($lines)->sum(fn ($l) => (int) $l['quantity'] * (float) $l['unit_cost']), 2);
+
+            $purchase = Purchase::create($header + [
+                'total' => $total,
+                'paid_amount' => 0,
+                'user_id' => Auth::id(),
+            ]);
+            $purchase->update(['purchase_number' => 'PO' . str_pad($purchase->id, 6, '0', STR_PAD_LEFT)]);
+            $supplierName = $purchase->supplier->name ?? '';
+
+            foreach ($lines as $line) {
+                $item = Item::lockForUpdate()->findOrFail($line['item_id']);
+                $qty = (int) $line['quantity'];
+                $cost = round((float) $line['unit_cost'], 2);
+
+                $log = ItemLog::create([
+                    'item_id' => $item->id,
+                    'user_id' => Auth::id(),
+                    'type' => 'in',
+                    'quantity' => $qty,
+                    'each_price' => $cost,
+                    'total_cost_price' => round($qty * $cost, 2),
+                    'note' => trim("Purchase {$purchase->purchase_number} · {$supplierName}"),
+                ]);
+
+                // Same effect as a stock-in on the item's log page: stock up, latest cost price
+                $item->left_stock += $qty;
+                $item->each_price = $cost;
+                $item->save();
+
+                PurchaseItem::create([
+                    'purchase_id' => $purchase->id,
+                    'item_id' => $item->id,
+                    'quantity' => $qty,
+                    'unit_cost' => $cost,
+                    'item_log_id' => $log->id,
+                ]);
+            }
+
+            if ($paidNow > 0) {
+                Credit::addSupplierPayment($purchase, min($paidNow, $total), $paymentTypeId, $header['purchase_date'], 'Paid at purchase');
+            }
+
+            return $purchase->fresh();
+        });
+    }
+
+    /**
+     * Undo a purchase: take its stock back out and remove it with its payments.
+     * Refused when some of that stock has already been sold.
+     */
+    public static function delete(Purchase $purchase): void
+    {
+        DB::transaction(function () use ($purchase) {
+            foreach ($purchase->items()->with('item')->get() as $line) {
+                $item = Item::lockForUpdate()->find($line->item_id);
+                if ($item && $item->left_stock < $line->quantity) {
+                    throw ValidationException::withMessages([
+                        'purchase' => "{$item->name}: only {$item->left_stock} left in stock, so {$line->quantity} cannot be taken back out.",
+                    ]);
+                }
+            }
+
+            foreach ($purchase->items as $line) {
+                Item::whereKey($line->item_id)->decrement('left_stock', $line->quantity);
+                if ($line->item_log_id) {
+                    ItemLog::whereKey($line->item_log_id)->delete();
+                }
+            }
+
+            $purchase->delete(); // lines and payments cascade
+        });
+    }
+}

@@ -17,6 +17,7 @@ use App\Models\Setting;
 use App\Models\Shop;
 use App\Models\Tenant;
 use App\Models\Township;
+use App\Models\Supplier;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Support\Carbon;
@@ -168,6 +169,45 @@ class DemoShopData
         $this->invoices($admin, $items, $buyers, $shops, $townships, $deliveries, $piece, $dozen, $start);
         $this->expenses($start);
         $this->refunds($admin);
+        $this->purchases($items, $start);
+    }
+
+    /**
+     * Three suppliers and a restock from each every few weeks; the latest ones partly unpaid.
+     */
+    private function purchases($items, Carbon $start): void
+    {
+        $paymentTypes = PaymentType::pluck('id', 'name');
+        $suppliers = collect([
+            ['အမရပူရ ယက်ကန်းစက်ရုံ', 'မန္တလေး'],
+            ['ရွှေပိုး အထည်ကုန်သည်', 'ရန်ကုန်၊ ဗိုလ်ချုပ်ဈေး'],
+            ['မြဝတီ Fashion လက်ကား', 'မြဝတီ'],
+        ])->map(fn ($s) => Supplier::create([
+            'name' => $s[0],
+            'phone' => '09-' . mt_rand(250000000, 799999999),
+            'address' => $s[1],
+        ]));
+
+        for ($date = $start->copy()->addDays(10); $date->lt(now()); $date->addDays(mt_rand(18, 30))) {
+            $supplier = $suppliers[mt_rand(0, $suppliers->count() - 1)];
+            $lines = $items->random(min(3, $items->count()))->map(fn ($i) => [
+                'item_id' => $i['model']->id,
+                'quantity' => mt_rand(1, 4) * 6,
+                'unit_cost' => (float) $i['model']->each_price,
+            ])->values()->all();
+            $total = collect($lines)->sum(fn ($l) => $l['quantity'] * $l['unit_cost']);
+
+            // Older purchases are paid; the last month's are partly on credit
+            $recent = $date->greaterThan(now()->subDays(35));
+            $paid = $recent ? round($total * [0, 0.4, 0.6][mt_rand(0, 2)], -3) : $total;
+
+            Purchasing::create([
+                'supplier_id' => $supplier->id,
+                'purchase_date' => $date->toDateString(),
+                'due_date' => $paid < $total ? $date->copy()->addDays(30)->toDateString() : null,
+                'note' => null,
+            ], $lines, $paid, $paymentTypes['ငွေသား'] ?? null);
+        }
     }
 
     private function invoices(User $admin, $items, $buyers, $shops, $townships, $deliveries, Unit $piece, Unit $dozen, Carbon $start): void
@@ -236,6 +276,9 @@ class DemoShopData
                 $discount = mt_rand(1, 5) === 1 ? mt_rand(1, 4) * 500 : 0;
                 $deliveryCost = $isDelivery ? [2000, 2500, 3000, 3500][mt_rand(0, 3)] : 0;
                 $isRecent = $date->greaterThan(now()->subDays(3));
+                $net = $total - $discount + $deliveryCost;
+                // A few recent sales are on credit, so Receivables has something to show
+                $onCredit = $date->greaterThan(now()->subDays(60)) && mt_rand(1, 100) <= 6;
 
                 $invoice = Invoice::create([
                     'invoice_type' => 'sell',
@@ -246,7 +289,10 @@ class DemoShopData
                     'received_date' => $date->toDateString(),
                     'total_price' => $total,
                     'discount' => $discount,
-                    'net_total' => $total - $discount + $deliveryCost,
+                    'net_total' => $net,
+                    'buyer_id' => $buyer->id,
+                    'paid_amount' => $onCredit ? 0 : $net,
+                    'due_date' => $onCredit ? $date->copy()->addDays(30)->toDateString() : null,
                     'delivery_id' => $isDelivery ? $deliveries[mt_rand(1, $deliveries->count() - 1)] : $deliveries[0],
                     'delivery_cost' => $deliveryCost,
                     'shop_id' => $shops[mt_rand(1, 10) <= 7 ? 0 : 1],
@@ -266,6 +312,10 @@ class DemoShopData
 
                 foreach ($lines as $line) {
                     $invoice->items()->create(collect($line)->except('stock_out')->all());
+                }
+
+                if ($onCredit && ($deposit = round($net * [0, 0.3, 0.5][mt_rand(0, 2)], -3)) > 0) {
+                    Credit::addInvoicePayment($invoice, $deposit, $invoice->payment_type_id, $date->toDateString(), 'Deposit', $buyer->id);
                 }
             }
         }

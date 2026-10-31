@@ -109,6 +109,13 @@ Route::view('profile', 'profile')
         ->middleware('can:payment_types.list')
         ->name('payment-types.index');
 
+    // Credit: receivables (customers owe), suppliers, purchases and payables (shop owes)
+    Route::get('receivables', \App\Livewire\Credit\Receivables::class)->middleware('can:receivables.list')->name('receivables.index');
+    Route::get('payables', \App\Livewire\Credit\Payables::class)->middleware('can:payables.list')->name('payables.index');
+    Route::get('suppliers', \App\Livewire\Credit\Suppliers::class)->middleware('can:suppliers.list')->name('suppliers.index');
+    Route::get('purchases', \App\Livewire\Credit\Purchases::class)->middleware('can:purchases.list')->name('purchases.index');
+    Route::get('purchases/create', \App\Livewire\Credit\PurchaseCreate::class)->middleware('can:purchases.create')->name('purchases.create');
+
     // Buyer Management
     Route::get('buyers', \App\Livewire\Buyers::class)
         ->middleware('can:buyers.list')

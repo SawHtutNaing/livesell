@@ -32,3 +32,5 @@
 * {
     font-family: 'Padauk', 'Pyidaungsu', 'Myanmar3', 'Myanmar Text', sans-serif;
 }
+
+[x-cloak] { display: none !important; }

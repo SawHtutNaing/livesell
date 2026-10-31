@@ -23,6 +23,16 @@ class Buyer extends Model
         'points' => 'integer',
     ];
 
+    public function invoices()
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(InvoicePayment::class);
+    }
+
     public function pointLogs()
     {
         return $this->hasMany(BuyerPointLog::class);

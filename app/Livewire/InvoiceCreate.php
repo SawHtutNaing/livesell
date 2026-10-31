@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use App\Models\Buyer;
 use App\Models\Setting;
+use App\Support\Credit;
 use App\Support\LoyaltyPoints;
 
 #[Layout('layouts.app')]
@@ -44,6 +45,14 @@ class InvoiceCreate extends Component
     public int $points_earned = 0;
     public int $points_used = 0;
     public bool $pointsEdited = false; // stop suggesting once the user types a number
+
+    // Payment: what the customer pays now. Less than the total = credit sale (receivable).
+    public float $paid_now = 0;
+    public bool $paidEdited = false; // stop following the total once the user types a number
+    public ?string $due_date = null;
+
+    // Barcode scanner input (scanners type the code and press Enter)
+    public string $scanCode = '';
 
     // Delivery fields
     public ?int $delivery_id = null;
@@ -231,7 +240,8 @@ class InvoiceCreate extends Component
             if (strlen($searchTerm) > 1) {
                 $items = Item::where(function ($query) use ($searchTerm) {
                     $query->where('name', 'like', '%' . $searchTerm . '%')
-                        ->orWhere('code', 'like', '%' . $searchTerm . '%');
+                        ->orWhere('code', 'like', '%' . $searchTerm . '%')
+                        ->orWhere('barcode', $searchTerm);
                 })
                     ->where('left_stock', '>', 0)
                     ->limit(5)
@@ -273,6 +283,81 @@ class InvoiceCreate extends Component
         $this->total_price = array_sum(array_column($this->invoiceItems, 'total'));
         $this->net_total = $this->total_price - (float) $this->discount + (float) ($this->delivery_cost ?? 0);
         $this->suggestPoints();
+
+        if (! $this->paidEdited) {
+            $this->paid_now = max(0, round($this->net_total, 2));
+        }
+    }
+
+    public function updatedPaidNow(): void
+    {
+        $this->paidEdited = true;
+        $this->paid_now = max(0, min(round((float) $this->paid_now, 2), round($this->net_total, 2)));
+    }
+
+    public function payInFull(): void
+    {
+        $this->paidEdited = false;
+        $this->calculateTotals();
+    }
+
+    /**
+     * Add the scanned item (barcode or shop code) in its smallest unit, or one more of it.
+     */
+    public function scan(): void
+    {
+        $code = trim($this->scanCode);
+        $this->scanCode = '';
+        $this->resetErrorBag('scanCode');
+
+        if ($code === '') {
+            return;
+        }
+
+        $item = Item::findByScan($code);
+        if (! $item) {
+            $this->addError('scanCode', "No item with barcode or code \"{$code}\".");
+            return;
+        }
+
+        $unit = $item->unitPrices()->with('unit')->get()
+            ->sortBy(fn ($p) => [$p->unit->count ?? PHP_INT_MAX, $p->id])->first();
+        if (! $unit) {
+            $this->addError('scanCode', "{$item->name} has no unit price yet.");
+            return;
+        }
+
+        // Same item and unit already on the invoice: one more
+        foreach ($this->invoiceItems as $i => $line) {
+            if ((int) $line['item_id'] === $item->id && (int) $line['unit_id'] === (int) $unit->unit_id) {
+                if ($line['quantity'] + 1 > $item->left_stock) {
+                    $this->addError('scanCode', "Only {$item->left_stock} {$item->name} in stock.");
+                    return;
+                }
+                $this->invoiceItems[$i]['quantity'] = (int) $line['quantity'] + 1;
+                $this->invoiceItems[$i]['total'] = $this->invoiceItems[$i]['quantity'] * (float) $line['price'];
+                $this->calculateTotals();
+                $this->dispatch('scanned');
+                return;
+            }
+        }
+
+        if ($item->left_stock < 1) {
+            $this->addError('scanCode', "{$item->name} is out of stock.");
+            return;
+        }
+
+        // Fill the empty line if there is one, otherwise add a line
+        $index = collect($this->invoiceItems)->search(fn ($line) => empty($line['item_id']));
+        if ($index === false) {
+            $this->addItem();
+            $index = count($this->invoiceItems) - 1;
+        }
+
+        $this->selectItem($index, $item->id);
+        $this->invoiceItems[$index]['quantity'] = 1;
+        $this->selectItemUnit($index, $unit->unit_id);
+        $this->dispatch('scanned');
     }
 
     public function save()
@@ -298,6 +383,10 @@ class InvoiceCreate extends Component
             'invoiceItems.*.price' => 'required|numeric|min:0',
             'points_earned' => 'required|integer|min:0',
             'points_used' => 'required|integer|min:0',
+            'paid_now' => 'required|numeric|min:0|max:' . round($this->net_total, 2),
+            'due_date' => 'nullable|date',
+        ], [
+            'paid_now.max' => 'Paid now cannot be more than the net total.',
         ]);
 
         // Stock + unit-price validation
@@ -350,12 +439,19 @@ class InvoiceCreate extends Component
                 'township_id' => $this->township_id,
                 'payment_type_id' => $this->payment_type_id,
                 'buyer_id' => $buyer?->id,
+                'paid_amount' => 0,
+                'due_date' => $this->paid_now < $this->net_total ? ($this->due_date ?: null) : null,
                 'points_earned' => $buyer ? $this->points_earned : 0,
                 'points_used' => $buyer ? $this->points_used : 0,
             ]);
 
             $generatedInvoiceNumber = 'DD' . str_pad($invoice->id, 6, '0', STR_PAD_LEFT);
             $invoice->update(['invoice_number' => $generatedInvoiceNumber]);
+
+            // What the customer paid now; the rest is owed (Receivables)
+            if ($this->paid_now > 0) {
+                Credit::addInvoicePayment($invoice, min($this->paid_now, $this->net_total), $this->payment_type_id, $this->received_date, null, $buyer?->id);
+            }
 
             // Loyalty points (fails the whole invoice if more points are used than the customer has)
             if ($buyer) {

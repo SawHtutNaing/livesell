@@ -18,6 +18,7 @@ use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Validate;
 use App\Models\Buyer;
+use App\Support\Credit;
 
 #[Layout('layouts.app')]
 class InvoiceEdit extends Component
@@ -63,6 +64,14 @@ class InvoiceEdit extends Component
     public float $lost_amount = 0;
 
     public array $buyerSearchResults = [];
+
+    // Payment: what the customer has paid so far. An invoice that was fully paid stays
+    // fully paid when its total changes, unless the paid amount is changed by hand.
+    public float $paid_now = 0;
+    public ?string $due_date = null;
+    public bool $paidFollowsTotal = false;
+    public bool $paidEdited = false;
+    public float $refunded = 0;
 
     public function updatedBuyerPhone()
     {
@@ -113,6 +122,10 @@ class InvoiceEdit extends Component
         if ($this->invoice_type === 'sell') {
             $this->delivery_id = $invoice->delivery_id;
             $this->delivery_cost = $invoice->delivery_cost;
+            $this->refunded = (float) $invoice->refunds()->sum('net_total');
+            $this->paid_now = (float) $invoice->paid_amount;
+            $this->paidFollowsTotal = $invoice->balance() <= 0;
+            $this->due_date = $invoice->due_date?->format('Y-m-d');
 
             foreach ($invoice->items as $invoiceItem) {
                 $item = $invoiceItem->item;
@@ -363,6 +376,23 @@ class InvoiceEdit extends Component
         if ($this->net_total < 0) {
             $this->net_total = 0;
         }
+
+        if ($this->invoice_type === 'sell' && $this->paidFollowsTotal && ! $this->paidEdited) {
+            $this->paid_now = max(0, round($this->net_total - $this->refunded, 2));
+        }
+    }
+
+    public function updatedPaidNow(): void
+    {
+        $this->paidEdited = true;
+        $this->paid_now = max(0, min(round((float) $this->paid_now, 2), $this->net_total));
+    }
+
+    public function payInFull(): void
+    {
+        $this->paidEdited = false;
+        $this->paidFollowsTotal = true;
+        $this->calculateTotals();
     }
 
     public function save()
@@ -395,6 +425,8 @@ class InvoiceEdit extends Component
             'invoiceItems.*.unit_id' => ['required', TenantRule::exists('units')],
             'invoiceItems.*.quantity' => 'required|integer|min:1',
             'invoiceItems.*.price' => 'required|numeric|min:0',
+            'paid_now' => 'required|numeric|min:0|max:' . $this->net_total,
+            'due_date' => 'nullable|date',
         ]);
 
         // Validate stock + unit-price pair before touching the DB
@@ -420,9 +452,10 @@ class InvoiceEdit extends Component
         }
 
         DB::transaction(function () {
+            $buyer = null;
             if ($this->buyer_phone) {
-                Buyer::firstOrCreate(
-                    ['phone' => $this->buyer_phone],
+                $buyer = Buyer::firstOrCreate(
+                    ['phone' => trim($this->buyer_phone)],
                     [
                         'name' => $this->buyer_name,
                         'address' => $this->buyer_address,
@@ -431,6 +464,7 @@ class InvoiceEdit extends Component
             }
 
             $originalItems = $this->invoice->items()->get()->keyBy('item_id');
+            $paidBefore = (float) $this->invoice->paid_amount;
 
             $this->invoice->update([
                 'buyer_name' => $this->buyer_name,
@@ -448,7 +482,15 @@ class InvoiceEdit extends Component
                 'transition_id' => $this->transition_id,
                 'township_id' => $this->township_id,
                 'payment_type_id' => $this->payment_type_id,
+                'buyer_id' => $buyer?->id ?? $this->invoice->buyer_id,
+                'due_date' => $this->due_date ?: null,
             ]);
+
+            // A change to the paid amount is kept as a payment line, so payments always add up
+            $change = round($this->paid_now - $paidBefore, 2);
+            if (abs($change) >= 0.01) {
+                Credit::addInvoicePayment($this->invoice, $change, $this->payment_type_id, now()->toDateString(), 'Changed when the invoice was edited', $buyer?->id);
+            }
 
             $newItemIds = [];
             foreach ($this->invoiceItems as $itemData) {

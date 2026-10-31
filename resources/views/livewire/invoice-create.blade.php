@@ -154,6 +154,10 @@
             <div class="mt-8 bg-white p-4 sm:p-6 rounded-lg shadow-md">
                 <h2 class="text-lg font-medium leading-6 text-gray-900">Invoice Items</h2>
 
+                <div class="mt-4">
+                    @include('partials.barcode-scan')
+                </div>
+
                 <!-- Mobile Card View -->
                 <div class="mt-6 lg:hidden space-y-4">
                     @foreach ($invoiceItems as $index => $item)
@@ -334,6 +338,37 @@
                                 <span class="text-base font-semibold text-gray-900">Net Total</span>
                                 <span class="text-lg font-bold text-indigo-600">{{ number_format($net_total, 2) }}</span>
                             </div>
+
+                            {{-- Paid now: less than the total makes it a credit sale (Receivables) --}}
+                            <div class="flex justify-between items-center gap-2 pt-2 border-t border-gray-300">
+                                <label for="paid_now" class="text-sm font-medium text-gray-700">Paid now</label>
+                                <div class="flex items-center gap-2">
+                                    @if ($paidEdited)
+                                        <button type="button" wire:click="payInFull" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Full</button>
+                                    @endif
+                                    <input type="number" inputmode="decimal" step="0.01" min="0" wire:model.blur="paid_now" id="paid_now" class="block w-32 rounded-md border-0 py-1.5 text-right text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                                </div>
+                            </div>
+                            @error('paid_now') <span class="text-red-600 text-xs block">{{ $message }}</span> @enderror
+
+                            @php $balanceDue = max(0, round($net_total - $paid_now, 2)); @endphp
+                            @if ($balanceDue > 0)
+                                <div class="rounded-md bg-amber-50 border border-amber-200 p-3 space-y-2">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-sm font-semibold text-amber-900">Credit (to receive)</span>
+                                        <span class="text-base font-bold text-amber-700">{{ number_format($balanceDue, 2) }}</span>
+                                    </div>
+                                    <div class="flex justify-between items-center gap-2">
+                                        <label for="due_date" class="text-xs font-medium text-amber-900">Due date</label>
+                                        <input type="date" wire:model.blur="due_date" id="due_date" class="block w-40 rounded-md border-0 py-1 text-gray-900 shadow-sm ring-1 ring-inset ring-amber-300 focus:ring-2 focus:ring-inset focus:ring-amber-500 sm:text-sm">
+                                    </div>
+                                    <p class="text-xs text-amber-800">The rest goes to Receivables under this customer's phone number.</p>
+                                </div>
+                            @else
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-medium text-green-700">Paid in full</span>
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>

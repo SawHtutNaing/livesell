@@ -59,8 +59,13 @@ class DatabaseController extends Controller
         $tables = [
             'logs',
             'buyer_point_logs',
+            'invoice_payments',
             'invoice_items',
             'invoices',
+            'supplier_payments',
+            'purchase_items',
+            'purchases',
+            'suppliers',
             'item_logs',
             'item_unit',
             'items',

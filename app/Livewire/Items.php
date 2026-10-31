@@ -36,6 +36,7 @@ class Items extends Component
     // Form fields
     public $name = '';
     public $code = '';
+    public $barcode = '';
     public $input_date = '';
     public $quantity = 1;
     public $category_id = null;
@@ -54,7 +55,8 @@ class Items extends Component
         $items = Item::with('category', 'owner')
             ->where(function ($query) {
                 $query->where('name', 'like', "%{$this->search}%")
-                    ->orWhere('code', 'like', "%{$this->search}%");
+                    ->orWhere('code', 'like', "%{$this->search}%")
+                    ->orWhere('barcode', $this->search);
             })
             ->when($this->startDate && $this->endDate, function ($query) {
                 $query->whereBetween('input_date', [$this->startDate, $this->endDate]);
@@ -100,6 +102,7 @@ class Items extends Component
         $rules = [
             'name' => 'required|string|max:255',
             'code' => ['required', 'string', 'max:50', TenantRule::unique('items', 'code')],
+            'barcode' => ['nullable', 'string', 'max:64', TenantRule::unique('items', 'barcode')],
             'input_date' => 'nullable|date',
             'quantity' => 'required|integer|min:1',
             'category_id' => ['required', TenantRule::exists('categories')],
@@ -110,6 +113,7 @@ class Items extends Component
 
         if ($this->editing) {
             $rules['code'] = ['required', 'string', 'max:50', TenantRule::unique('items', 'code')->ignore($this->editing->id)];
+            $rules['barcode'] = ['nullable', 'string', 'max:64', TenantRule::unique('items', 'barcode')->ignore($this->editing->id)];
         }
 
         return $rules;
@@ -123,6 +127,7 @@ class Items extends Component
         $data = [
             'name' => $this->name,
             'code' => $this->code,
+            'barcode' => trim((string) $this->barcode) ?: null,
             'input_date' => $this->input_date,
             'quantity' => $this->quantity,
             'category_id' => $this->category_id,
@@ -181,6 +186,7 @@ class Items extends Component
         $this->editing = $item;
         $this->name = $item->name;
         $this->code = $item->code;
+        $this->barcode = (string) $item->barcode;
         $this->input_date = $item->input_date ? $item->input_date->format('Y-m-d') : now()->format('Y-m-d');
         $this->quantity = $item->quantity;
         $this->category_id = $item->category_id;
@@ -209,6 +215,15 @@ class Items extends Component
         Permissions::authorize('items.delete');
         $item = Item::findOrFail($this->itemIdToDelete);
 
+        // Deleting it would silently change purchases (and what is owed to suppliers)
+        if (\App\Models\PurchaseItem::where('item_id', $item->id)->exists()) {
+            $this->dispatch('swal:message', [
+                'icon' => 'error',
+                'title' => 'This item is on a purchase. Delete the purchase first.',
+            ]);
+            return;
+        }
+
         if ($item->image) {
             Storage::disk('public')->delete($item->image);
         }
@@ -233,6 +248,7 @@ class Items extends Component
             'editing',
             'name',
             'code',
+            'barcode',
             'input_date',
             'quantity',
             'category_id',

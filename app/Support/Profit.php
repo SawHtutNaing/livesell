@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Profit for a period, using the cost price saved on each invoice line when it was sold
- * (invoice_items.unit_cost, per piece), so a later cost change does not rewrite old profit.
+ * (invoice_items.unit_cost, per unit of stock), so a later cost change does not rewrite old profit.
  *
  *   Sales − Refunds = Net sales
  *   Net sales − Cost of goods sold = Gross profit
@@ -44,14 +44,13 @@ class Profit
     }
 
     /**
-     * What the pieces sold cost the shop, less the cost of refunded pieces that went back on the shelf.
+     * What the stock sold cost the shop (quantity × cost price on the day of sale), less the cost of refunded stock that went back on the shelf.
      * (Refunded items that were not restocked, e.g. damaged, stay a cost.)
      */
     public static function costOfGoodsSold(CarbonInterface $start, CarbonInterface $end): float
     {
         return (float) DB::table('invoice_items')
             ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
-            ->leftJoin('units', 'invoice_items.unit_id', '=', 'units.id')
             ->leftJoin('items', 'invoice_items.item_id', '=', 'items.id')
             ->where('invoices.tenant_id', Tenancy::id())
             ->whereBetween('invoices.received_date', [$start, $end])
@@ -59,7 +58,6 @@ class Profit
                 ->orWhere(fn ($r) => $r->where('invoices.invoice_type', 'return')->where('invoices.restocked', true)))
             ->sum(DB::raw("CASE WHEN invoices.invoice_type = 'return' THEN -1 ELSE 1 END
                 * invoice_items.quantity
-                * CASE WHEN units.count > 0 THEN units.count ELSE 1 END
                 * COALESCE(invoice_items.unit_cost, items.each_price, 0)"));
     }
 }

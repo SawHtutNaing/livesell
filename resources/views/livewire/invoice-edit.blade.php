@@ -178,7 +178,7 @@
                                                         <option value="">{{ __('Select unit price') }}</option>
                                                         @foreach($item['availableUnits'] as $unitOption)
                                                             <option value="{{ $unitOption['unit_id'] }}" @selected($item['unit_id'] == $unitOption['unit_id'])>
-                                                                {{ $unitOption['unit_name'] }}@if(($unitOption['count'] ?? 1) > 1) ({{ __(':n pcs', ['n' => $unitOption['count']]) }})@endif — {{ number_format($unitOption['price'], 2) }}
+                                                                {{ $unitOption['unit_name'] }} — {{ number_format($unitOption['price'], 2) }}
                                                             </option>
                                                         @endforeach
                                                     </select>
@@ -255,7 +255,7 @@
                                                                     <option value="">{{ __('Select unit price') }}</option>
                                                                     @foreach($item['availableUnits'] as $unitOption)
                                                                         <option value="{{ $unitOption['unit_id'] }}" @selected($item['unit_id'] == $unitOption['unit_id'])>
-                                                                            {{ $unitOption['unit_name'] }}@if(($unitOption['count'] ?? 1) > 1) ({{ __(':n pcs', ['n' => $unitOption['count']]) }})@endif — {{ number_format($unitOption['price'], 2) }}
+                                                                            {{ $unitOption['unit_name'] }} — {{ number_format($unitOption['price'], 2) }}
                                                                         </option>
                                                                     @endforeach
                                                                 </select>

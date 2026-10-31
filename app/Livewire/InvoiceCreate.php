@@ -348,7 +348,7 @@ class InvoiceCreate extends Component
         }
 
         $alreadyOnInvoice = Stock::piecesByItem($this->invoiceItems)[$item->id] ?? 0;
-        if ($item->left_stock < $alreadyOnInvoice + Stock::unitCount($unit->unit_id)) {
+        if ($item->left_stock < $alreadyOnInvoice + 1) {
             $this->addError('scanCode', $item->left_stock < 1
                 ? __(':item is out of stock.', ['item' => $item->name])
                 : __('Only :n pcs of :item in stock.', ['n' => $item->left_stock, 'item' => $item->name]));

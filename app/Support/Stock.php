@@ -2,32 +2,22 @@
 
 namespace App\Support;
 
-use App\Models\Unit;
-
 /**
- * Stock (items.left_stock) is always kept in pieces (ထည်), the smallest unit.
- * A line sold in a bigger unit (ဒါဇင် = 12) takes quantity × unit count pieces.
+ * How much an invoice line takes off (or puts back into) items.left_stock.
+ *
+ * The shop's rule: stock moves by the line's quantity only. The unit (ထည်, ဒါဇင်, 3ထည် …)
+ * sets the price; its count is not multiplied into stock.
  */
 class Stock
 {
-    /** How many pieces one of this unit holds (never less than 1). */
-    public static function unitCount(?int $unitId): int
-    {
-        if (! $unitId) {
-            return 1;
-        }
-
-        return max(1, (int) (Unit::whereKey($unitId)->value('count') ?? 1));
-    }
-
-    /** Pieces for a quantity of a unit. */
+    /** Stock taken by a quantity of any unit: the quantity itself. */
     public static function pieces(?int $unitId, $quantity): int
     {
-        return (int) round((float) $quantity * static::unitCount($unitId));
+        return (int) round((float) $quantity);
     }
 
     /**
-     * Total pieces per item for invoice lines (the same item can be on several lines).
+     * Total stock per item for invoice lines (the same item can be on several lines).
      *
      * @param  iterable<array{item_id:mixed, unit_id:mixed, quantity:mixed}>  $lines
      * @return array<int, int>

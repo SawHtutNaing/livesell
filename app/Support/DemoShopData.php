@@ -248,7 +248,7 @@ class DemoShopData
                     $item = $items[$index];
                     $byDozen = mt_rand(1, 14) === 1;
                     $qty = $byDozen ? 1 : mt_rand(1, 3);
-                    $needed = $byDozen ? 12 : $qty;
+                    $needed = $qty; // stock moves by the invoice quantity
 
                     if ($stock[$item['model']->id] - $needed < 3) {
                         continue;

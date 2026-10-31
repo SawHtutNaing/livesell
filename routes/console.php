@@ -62,39 +62,3 @@ Artisan::command('app:demo-data {tenant : Tenant (shop account) ID}', function (
     $this->info("Demo data added to {$shop->name}.");
 })->purpose('Fill a shop account with sample items, customers, invoices and expenses');
 
-// One-off: correct stock for sales made before stock was counted in pieces
-// (1 ဒါဇင် used to take only 1 piece off). Shows the changes first; add --apply to save them.
-// Usage: php artisan app:fix-unit-stock 1 --before="2026-11-01 09:00"          (check)
-//        php artisan app:fix-unit-stock 1 --before="2026-11-01 09:00" --apply  (save)
-Artisan::command('app:fix-unit-stock {tenant : Tenant (shop account) ID} {--before= : Only invoice lines saved before this time (when the new version went live)} {--apply : Save the changes}', function (int $tenant) {
-    $shop = \App\Models\Tenant::find($tenant);
-    if (! $shop) {
-        $this->error("No shop account with ID {$tenant}.");
-        return 1;
-    }
-    if (! $this->option('before')) {
-        $this->error('Give --before="YYYY-MM-DD HH:MM": the time the new version went live. Sales after it are already counted in pieces.');
-        return 1;
-    }
-
-    $before = \Illuminate\Support\Carbon::parse($this->option('before'));
-    $plan = \App\Support\UnitStockRepair::plan($shop->id, $before);
-
-    if ($plan->isEmpty()) {
-        $this->info("{$shop->name}: nothing to fix.");
-        return 0;
-    }
-
-    $this->table(['Code', 'Item', 'Stock now', 'Change', 'Stock after'], $plan->map(fn ($r) => [
-        $r->code, $r->name, $r->stock, ($r->change > 0 ? '+' : '') . $r->change, max(0, $r->after),
-    ]));
-
-    if (! $this->option('apply')) {
-        $this->warn('Nothing saved. Check the list, then run again with --apply.');
-        return 0;
-    }
-
-    $admin = $shop->users()->whereHas('role', fn ($q) => $q->where('name', 'admin'))->oldest()->value('id');
-    \App\Support\UnitStockRepair::apply($shop->id, $before, $admin);
-    $this->info("{$shop->name}: stock corrected for {$plan->count()} item(s). Each change is in the item's Log.");
-})->purpose('Correct stock for old sales made in multi-piece units (ဒါဇင်)');

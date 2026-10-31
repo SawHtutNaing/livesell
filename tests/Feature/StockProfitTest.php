@@ -18,7 +18,6 @@ use App\Models\Township;
 use App\Models\Unit;
 use App\Models\User;
 use App\Support\Profit;
-use App\Support\UnitStockRepair;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -59,18 +58,19 @@ function sellLines(array $lines, string $phone = '0911111')
     return $test->call('save');
 }
 
-test('selling a dozen takes 12 pieces off stock', function () {
+test('selling takes the invoice quantity off stock, whatever the unit', function () {
     sellLines([[$this->dozen, 1], [$this->piece, 3]])->assertHasNoErrors();
 
-    expect($this->item->fresh()->left_stock)->toBe(30 - 12 - 3);
+    expect($this->item->fresh()->left_stock)->toBe(30 - 1 - 3);
 });
 
 test('stock check counts pieces across all lines of the invoice', function () {
-    // 2 dozen (24) + 7 pieces = 31 > 30
+    $this->item->update(['left_stock' => 8]);
+    // 2 + 7 = 9 > 8
     sellLines([[$this->dozen, 2], [$this->piece, 7]])->assertHasErrors('invoiceItems.0.quantity');
 
     expect(Invoice::count())->toBe(0)
-        ->and($this->item->fresh()->left_stock)->toBe(30);
+        ->and($this->item->fresh()->left_stock)->toBe(8);
 });
 
 test('scanning stops at the pieces in stock', function () {
@@ -83,10 +83,10 @@ test('scanning stops at the pieces in stock', function () {
         ->assertSet('invoiceItems.0.quantity', 2);
 });
 
-test('editing a sale from 1 dozen to 2 pieces gives 10 pieces back', function () {
+test('editing a sale moves stock by the change in quantity', function () {
     sellLines([[$this->dozen, 1]]);
     $invoice = Invoice::latest('id')->first();
-    expect($this->item->fresh()->left_stock)->toBe(18);
+    expect($this->item->fresh()->left_stock)->toBe(29);
 
     Livewire::test(InvoiceEdit::class, ['invoice' => $invoice])
         ->call('selectItemUnit', 0, $this->piece->id)
@@ -97,18 +97,18 @@ test('editing a sale from 1 dozen to 2 pieces gives 10 pieces back', function ()
     expect($this->item->fresh()->left_stock)->toBe(28);
 });
 
-test('refunding a dozen puts 12 pieces back, deleting a sale too', function () {
+test('refunding puts the quantity back, deleting a sale too', function () {
     sellLines([[$this->dozen, 2]]);
     $sale = Invoice::latest('id')->first();
-    expect($this->item->fresh()->left_stock)->toBe(6);
+    expect($this->item->fresh()->left_stock)->toBe(28);
 
     Livewire::test(InvoiceRefund::class, ['invoice' => $sale])
         ->set('lines.0.quantity', 1)->call('save')->assertHasNoErrors();
-    expect($this->item->fresh()->left_stock)->toBe(18);
+    expect($this->item->fresh()->left_stock)->toBe(29);
 
     $refund = Invoice::where('invoice_type', 'return')->first();
     Livewire::test(InvoiceList::class)->set('invoiceIdToDelete', $refund->id)->call('deleteInvoiceConfirmed');
-    expect($this->item->fresh()->left_stock)->toBe(6);
+    expect($this->item->fresh()->left_stock)->toBe(28);
 
     Livewire::test(InvoiceList::class)->set('invoiceIdToDelete', $sale->id)->call('deleteInvoiceConfirmed');
     expect($this->item->fresh()->left_stock)->toBe(30);
@@ -125,13 +125,13 @@ test('the cost price at the time of sale is kept for profit', function () {
 
     $summary = Profit::summary(now()->startOfMonth(), now()->endOfMonth());
     expect($summary['sales'])->toBe(60000.0)
-        ->and($summary['cogs'])->toBe(42000.0)           // 14 pieces × 3,000
-        ->and($summary['gross_profit'])->toBe(18000.0)
-        ->and($summary['net_profit'])->toBe(18000.0);
+        ->and($summary['cogs'])->toBe(9000.0)            // quantity 3 × 3,000
+        ->and($summary['gross_profit'])->toBe(51000.0)
+        ->and($summary['net_profit'])->toBe(51000.0);
 
     Livewire::test(ProfitLossReport::class)
-        ->assertSet('totalCogs', 42000.0)
-        ->assertSet('profitLoss', 18000.0)
+        ->assertSet('totalCogs', 9000.0)
+        ->assertSet('profitLoss', 51000.0)
         ->assertSee('Gross profit');
 });
 
@@ -199,28 +199,4 @@ test('the statement has the unpaid invoices and totals', function () {
         ->and($data['totals']['balance'])->toBe(6000.0)
         ->and($data['totals']['overdue'])->toBe(6000.0)
         ->and($data['shop']['name'])->not->toBeEmpty();
-});
-
-test('old dozen sales can be corrected once', function () {
-    // A sale saved by the old version: 2 dozen took only 2 pieces off
-    $sale = Invoice::create([
-        'invoice_number' => 'DD000001', 'invoice_type' => 'sell', 'buyer_name' => 'Old', 'buyer_phone' => '09',
-        'seller_id' => $this->user->id, 'received_date' => now()->toDateString(),
-        'total_price' => 100000, 'discount' => 0, 'net_total' => 100000, 'order_status' => 'completed',
-    ]);
-    $sale->items()->create(['item_id' => $this->item->id, 'unit_id' => $this->dozen->id, 'quantity' => 2, 'each_price' => 50000]);
-    $this->item->update(['left_stock' => 28]);
-
-    $before = now()->addMinute();
-    $plan = UnitStockRepair::plan($this->user->tenant_id, $before);
-    expect($plan)->toHaveCount(1)
-        ->and($plan[0]->change)->toBe(-22)
-        ->and($this->item->fresh()->left_stock)->toBe(28); // only a preview
-
-    UnitStockRepair::apply($this->user->tenant_id, $before, $this->user->id);
-    expect($this->item->fresh()->left_stock)->toBe(6)
-        ->and(ItemLog::where('item_id', $this->item->id)->where('type', 'out')->value('quantity'))->toBe(22);
-
-    // Lines saved after the cut-off are left alone
-    expect(UnitStockRepair::plan($this->user->tenant_id, now()->subMinute()))->toHaveCount(0);
 });

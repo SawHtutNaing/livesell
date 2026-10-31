@@ -318,14 +318,14 @@ class InvoiceCreate extends Component
 
         $item = Item::findByScan($code);
         if (! $item) {
-            $this->addError('scanCode', "No item with barcode or code \"{$code}\".");
+            $this->addError('scanCode', __('No item with barcode or code ":code".', ['code' => $code]));
             return;
         }
 
         $unit = $item->unitPrices()->with('unit')->get()
             ->sortBy(fn ($p) => [$p->unit->count ?? PHP_INT_MAX, $p->id])->first();
         if (! $unit) {
-            $this->addError('scanCode', "{$item->name} has no unit price yet.");
+            $this->addError('scanCode', __(':item has no unit price yet.', ['item' => $item->name]));
             return;
         }
 
@@ -336,7 +336,7 @@ class InvoiceCreate extends Component
                 $lines = $this->invoiceItems;
                 $lines[$i]['quantity'] = (int) $line['quantity'] + 1;
                 if ((Stock::piecesByItem($lines)[$item->id] ?? 0) > $item->left_stock) {
-                    $this->addError('scanCode', "Only {$item->left_stock} pcs of {$item->name} in stock.");
+                    $this->addError('scanCode', __('Only :n pcs of :item in stock.', ['n' => $item->left_stock, 'item' => $item->name]));
                     return;
                 }
                 $this->invoiceItems[$i]['quantity'] = (int) $line['quantity'] + 1;
@@ -350,8 +350,8 @@ class InvoiceCreate extends Component
         $alreadyOnInvoice = Stock::piecesByItem($this->invoiceItems)[$item->id] ?? 0;
         if ($item->left_stock < $alreadyOnInvoice + Stock::unitCount($unit->unit_id)) {
             $this->addError('scanCode', $item->left_stock < 1
-                ? "{$item->name} is out of stock."
-                : "Only {$item->left_stock} pcs of {$item->name} in stock.");
+                ? __(':item is out of stock.', ['item' => $item->name])
+                : __('Only :n pcs of :item in stock.', ['n' => $item->left_stock, 'item' => $item->name]));
             return;
         }
 
@@ -404,7 +404,7 @@ class InvoiceCreate extends Component
             $item = Item::find($formItem['item_id']);
 
             if (!$item || $item->left_stock < ($needed[$item->id] ?? 0)) {
-                $this->addError('invoiceItems.' . $index . '.quantity', 'Not enough stock. Needed: ' . ($needed[$formItem['item_id']] ?? 0) . ' pcs, available: ' . ($item ? $item->left_stock : 0) . ' pcs.');
+                $this->addError('invoiceItems.' . $index . '.quantity', __('Not enough stock. Needed: :need pcs, available: :have pcs.', ['need' => $needed[$formItem['item_id']] ?? 0, 'have' => $item ? $item->left_stock : 0]));
                 return;
             }
 
@@ -413,7 +413,7 @@ class InvoiceCreate extends Component
                 ->exists();
 
             if (!$pivotExists) {
-                $this->addError('invoiceItems.' . $index . '.unit_id', 'Selected unit price is no longer valid for this item.');
+                $this->addError('invoiceItems.' . $index . '.unit_id', __('Selected unit price is no longer valid for this item.'));
                 return;
             }
         }
@@ -483,9 +483,9 @@ class InvoiceCreate extends Component
             }
         });
 
-        $this->dispatch('swal:message', [
+        session()->flash('swal', [
             'icon' => 'success',
-            'title' => 'Sell invoice created successfully!',
+            'title' => __('Sell invoice created successfully!'),
         ]);
         return redirect()->route('invoices.list');
     }

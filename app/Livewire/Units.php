@@ -2,6 +2,8 @@
 
 namespace App\Livewire;
 
+use App\Support\TenantRule;
+
 use App\Support\Permissions;
 use App\Models\Unit;
 use Livewire\Component;
@@ -18,11 +20,17 @@ class Units extends Component
     public ?Unit $editing = null;
     public $unitIdToDelete; // Added public property for deletion
 
-    #[Validate('required|string|max:255')]
     public string $name = '';
 
-    #[Validate('required|integer|min:1')]
     public int $count = 1;
+
+    protected function rules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255', TenantRule::unique('units', 'name')->ignore($this->editing?->id)],
+            'count' => 'required|integer|min:1|max:100000',
+        ];
+    }
 
     public function render()
     {
@@ -45,7 +53,7 @@ class Units extends Component
 
             $this->dispatch('swal:message', [
                 'icon' => 'success',
-                'title' => 'Unit updated successfully!',
+                'title' => __('Unit updated successfully!'),
             ]);
         } else {
             Unit::create([
@@ -55,7 +63,7 @@ class Units extends Component
 
             $this->dispatch('swal:message', [
                 'icon' => 'success',
-                'title' => 'Unit created successfully!',
+                'title' => __('Unit created successfully!'),
             ]);
         }
 
@@ -74,10 +82,10 @@ class Units extends Component
     {
         Permissions::authorize('units.delete');
         $this->dispatch('swal:confirm', [
-            'title' => 'Are you sure?',
-            'text' => 'You will not be able to recover this unit!',
+            'title' => __('Are you sure?'),
+            'text' => __('You will not be able to recover this unit!'),
             'icon' => 'warning',
-            'confirmButtonText' => 'Yes, delete it!',
+            'confirmButtonText' => __('Yes, delete it!'),
             'onConfirm' => 'deleteConfirmed', // This event will be dispatched if confirmed
         ]);
         $this->unitIdToDelete = $unit->id;
@@ -88,10 +96,19 @@ class Units extends Component
     {
         Permissions::authorize('units.delete');
         $unit = Unit::findOrFail($this->unitIdToDelete);
+        if (\App\Models\InvoiceItem::where('unit_id', $unit->id)->exists()) {
+            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Cannot delete'), 'text' => __('This unit is used on invoices, so it cannot be deleted.')]);
+            return;
+        }
+        if (\App\Models\ItemUnit::where('unit_id', $unit->id)->exists()) {
+            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Cannot delete'), 'text' => __('Items have prices in this unit. Remove those prices first.')]);
+            return;
+        }
+
         $unit->delete();
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Unit deleted successfully!',
+            'title' => __('Unit deleted successfully!'),
         ]);
         $this->resetForm();
     }

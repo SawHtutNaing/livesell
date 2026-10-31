@@ -51,10 +51,10 @@ class Credit
             $amount = round($amount, 2);
 
             if ($amount <= 0) {
-                throw ValidationException::withMessages([$errorKey => 'Enter an amount more than 0.']);
+                throw ValidationException::withMessages([$errorKey => __('Enter an amount more than 0.')]);
             }
             if ($amount > $owed + 0.001) {
-                throw ValidationException::withMessages([$errorKey => 'That is more than what is owed (' . number_format($owed) . ').']);
+                throw ValidationException::withMessages([$errorKey => __('That is more than what is owed (:amount).', ['amount' => number_format($owed)])]);
             }
 
             $payments = collect();
@@ -134,10 +134,10 @@ class Credit
             $amount = round($amount, 2);
 
             if ($amount <= 0) {
-                throw ValidationException::withMessages([$errorKey => 'Enter an amount more than 0.']);
+                throw ValidationException::withMessages([$errorKey => __('Enter an amount more than 0.')]);
             }
             if ($amount > $owed + 0.001) {
-                throw ValidationException::withMessages([$errorKey => 'That is more than what is owed (' . number_format($owed) . ').']);
+                throw ValidationException::withMessages([$errorKey => __('That is more than what is owed (:amount).', ['amount' => number_format($owed)])]);
             }
 
             $payments = collect();

@@ -2,6 +2,8 @@
 
 namespace App\Livewire;
 
+use App\Support\TenantRule;
+
 use App\Support\Permissions;
 use App\Models\Owner;
 use Livewire\Component;
@@ -53,7 +55,7 @@ class Owners extends Component
     {
         Permissions::authorize($this->owner_id ? 'owners.edit' : 'owners.create');
         $this->validate([
-            'name' => 'required',
+            'name' => ['required', 'string', 'max:255', TenantRule::unique('owners', 'name')->ignore($this->owner_id)],
         ]);
 
         Owner::updateOrCreate(['id' => $this->owner_id], [
@@ -62,7 +64,7 @@ class Owners extends Component
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => $this->owner_id ? 'Owner Updated Successfully.' : 'Owner Created Successfully.',
+            'title' => $this->owner_id ? __('Owner Updated Successfully.') : __('Owner Created Successfully.'),
         ]);
 
         $this->closeModal();
@@ -83,10 +85,10 @@ class Owners extends Component
     {
         Permissions::authorize('owners.delete');
         $this->dispatch('swal:confirm', [
-            'title' => 'Are you sure?',
-            'text' => 'You will not be able to recover this owner!',
+            'title' => __('Are you sure?'),
+            'text' => __('You will not be able to recover this owner!'),
             'icon' => 'warning',
-            'confirmButtonText' => 'Yes, delete it!',
+            'confirmButtonText' => __('Yes, delete it!'),
             'onConfirm' => 'deleteConfirmed', // This event will be dispatched if confirmed
         ]);
         $this->ownerIdToDelete = $id;
@@ -96,10 +98,15 @@ class Owners extends Component
     public function deleteConfirmed(): void
     {
         Permissions::authorize('owners.delete');
-        Owner::find($this->ownerIdToDelete)->delete();
+        // Deleting an owner would delete their items with them
+        if (\App\Models\Item::where('owner_id', $this->ownerIdToDelete)->exists()) {
+            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Cannot delete'), 'text' => __('This owner has items. Move or delete the items first.')]);
+            return;
+        }
+        Owner::findOrFail($this->ownerIdToDelete)->delete();
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Owner Deleted Successfully.',
+            'title' => __('Owner Deleted Successfully.'),
         ]);
     }
 }

@@ -441,7 +441,7 @@ class InvoiceEdit extends Component
             $piecesChange = ($after[$item->id] ?? 0) - ($before[$item->id] ?? 0);
 
             if ($piecesChange > 0 && $item->left_stock < $piecesChange) {
-                $this->addError('invoiceItems.' . $index . '.quantity', 'Not enough stock. Needs ' . $piecesChange . ' more pcs, available: ' . $item->left_stock . ' pcs.');
+                $this->addError('invoiceItems.' . $index . '.quantity', __('Not enough stock. Needs :need more pcs, available: :have pcs.', ['need' => $piecesChange, 'have' => $item->left_stock]));
                 return;
             }
 
@@ -450,7 +450,7 @@ class InvoiceEdit extends Component
                 ->exists();
 
             if (!$pivotExists) {
-                $this->addError('invoiceItems.' . $index . '.unit_id', 'Selected unit price is no longer valid for this item.');
+                $this->addError('invoiceItems.' . $index . '.unit_id', __('Selected unit price is no longer valid for this item.'));
                 return;
             }
         }
@@ -526,9 +526,9 @@ class InvoiceEdit extends Component
             }
         });
 
-        $this->dispatch('swal:message', [
+        session()->flash('swal', [
             'icon' => 'success',
-            'title' => 'Sell invoice updated successfully!',
+            'title' => __('Sell invoice updated successfully!'),
         ]);
         return redirect()->route('invoices.list');
     }
@@ -583,9 +583,9 @@ class InvoiceEdit extends Component
             }
         });
 
-        $this->dispatch('swal:message', [
+        session()->flash('swal', [
             'icon' => 'success',
-            'title' => 'Return invoice updated successfully!',
+            'title' => __('Return invoice updated successfully!'),
         ]);
         return redirect()->route('invoices.list');
     }

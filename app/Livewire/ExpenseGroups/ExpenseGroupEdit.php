@@ -18,7 +18,7 @@ class ExpenseGroupEdit extends Component
 
     protected $rules = [
         'name' => 'required|string|max:255',
-        'description' => 'nullable|string',
+        'description' => 'nullable|string|max:1000',
     ];
 
     public function mount(ExpenseGroup $expenseGroup)
@@ -39,9 +39,9 @@ class ExpenseGroupEdit extends Component
             'description' => $this->description,
         ]);
 
-        $this->dispatch('swal:message', [
+        session()->flash('swal', [
             'icon' => 'success',
-            'title' => 'Expense Group updated successfully!',
+            'title' => __('Expense Group updated successfully!'),
         ]);
 
         return redirect()->route('expense-groups.list');

@@ -51,9 +51,9 @@ class DeliveryEdit extends Component
             'name' => $this->name,
         ]);
 
-        $this->dispatch('swal:message', [
+        session()->flash('swal', [
             'icon' => 'success',
-            'title' => 'Delivery updated successfully!',
+            'title' => __('Delivery updated successfully!'),
         ]);
 
         return $this->redirect('/deliveries', navigate: true);

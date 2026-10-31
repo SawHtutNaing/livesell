@@ -109,7 +109,7 @@ class ItemUnitPrices extends Component
             ->exists();
 
         if ($exists) {
-            $this->addError('unit_id', 'This unit already has a price set for this item.');
+            $this->addError('unit_id', __('This unit already has a price set for this item.'));
             return;
         }
 
@@ -121,7 +121,7 @@ class ItemUnitPrices extends Component
 
             $this->dispatch('swal:message', [
                 'icon' => 'success',
-                'title' => 'Unit price updated successfully!',
+                'title' => __('Unit price updated successfully!'),
             ]);
         } else {
             ItemUnit::create([
@@ -132,7 +132,7 @@ class ItemUnitPrices extends Component
 
             $this->dispatch('swal:message', [
                 'icon' => 'success',
-                'title' => 'Unit price added successfully!',
+                'title' => __('Unit price added successfully!'),
             ]);
         }
 
@@ -149,10 +149,10 @@ class ItemUnitPrices extends Component
     {
         Permissions::authorize('item_unit_prices.delete');
         $this->dispatch('swal:confirm', [
-            'title' => 'Are you sure?',
-            'text' => 'This will remove the unit price for this item!',
+            'title' => __('Are you sure?'),
+            'text' => __('This will remove the unit price for this item!'),
             'icon' => 'warning',
-            'confirmButtonText' => 'Yes, delete it!',
+            'confirmButtonText' => __('Yes, delete it!'),
             'onConfirm' => 'pivotDeleteConfirmed',
         ]);
         $this->pivotIdToDelete = $pivotId;
@@ -166,7 +166,7 @@ class ItemUnitPrices extends Component
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Unit price deleted successfully!',
+            'title' => __('Unit price deleted successfully!'),
         ]);
 
         if ($this->managingItem) {

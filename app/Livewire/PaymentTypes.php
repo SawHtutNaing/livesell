@@ -76,7 +76,7 @@ class PaymentTypes extends Component
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => $this->payment_type_id ? 'Payment Type Updated Successfully.' : 'Payment Type Created Successfully.',
+            'title' => $this->payment_type_id ? __('Payment Type Updated Successfully.') : __('Payment Type Created Successfully.'),
         ]);
 
         $this->closeModal();
@@ -97,10 +97,10 @@ class PaymentTypes extends Component
     {
         Permissions::authorize('payment_types.delete');
         $this->dispatch('swal:confirm', [
-            'title' => 'Are you sure?',
-            'text' => 'Invoices that use this payment type will show no payment type.',
+            'title' => __('Are you sure?'),
+            'text' => __('Invoices that use this payment type will show no payment type.'),
             'icon' => 'warning',
-            'confirmButtonText' => 'Yes, delete it!',
+            'confirmButtonText' => __('Yes, delete it!'),
             'onConfirm' => 'paymentTypeDeleteConfirmed',
         ]);
         $this->paymentTypeIdToDelete = $id;
@@ -113,7 +113,7 @@ class PaymentTypes extends Component
         PaymentType::findOrFail($this->paymentTypeIdToDelete)->delete();
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Payment Type Deleted Successfully.',
+            'title' => __('Payment Type Deleted Successfully.'),
         ]);
     }
 }

@@ -145,10 +145,10 @@ class InvoiceList extends Component
     {
         Permissions::authorize('invoices.delete');
         $this->dispatch('swal:confirm', [
-            'title' => 'Are you sure?',
-            'text' => 'You will not be able to recover this invoice!',
+            'title' => __('Are you sure?'),
+            'text' => __('You will not be able to recover this invoice!'),
             'icon' => 'warning',
-            'confirmButtonText' => 'Yes, delete it!',
+            'confirmButtonText' => __('Yes, delete it!'),
             'onConfirm' => 'deleteInvoiceConfirmed', // This event will be dispatched if confirmed
         ]);
         $this->invoiceIdToDelete = $invoice->id;
@@ -163,7 +163,7 @@ class InvoiceList extends Component
         if ($invoice->invoice_type === 'sell' && $invoice->refunds()->exists()) {
             $this->dispatch('swal:message', [
                 'icon' => 'error',
-                'title' => 'This invoice has refunds. Delete its refunds first.',
+                'title' => __('This invoice has refunds. Delete its refunds first.'),
             ]);
             return;
         }
@@ -188,7 +188,7 @@ class InvoiceList extends Component
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Invoice deleted successfully!',
+            'title' => __('Invoice deleted successfully!'),
         ]);
     }
 
@@ -235,7 +235,7 @@ class InvoiceList extends Component
 
             $this->dispatch('swal:message', [
                 'icon' => 'success',
-                'title' => 'Invoice copied successfully!',
+                'title' => __('Invoice copied successfully!'),
             ]);
         }
     });

@@ -82,7 +82,7 @@ class RolePermissions extends Component
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Permissions saved.',
+            'title' => __('Permissions saved.'),
         ]);
     }
 
@@ -95,7 +95,7 @@ class RolePermissions extends Component
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Permissions reset to default.',
+            'title' => __('Permissions reset to default.'),
         ]);
     }
 

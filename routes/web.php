@@ -4,6 +4,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome');
 
+// English / Myanmar screen language
+Route::get('locale/{locale}', \App\Http\Controllers\LocaleController::class)->name('locale.switch');
+
 Route::get('dashboard', \App\Livewire\Dashboard::class)
     ->middleware(['auth', 'verified'])
     ->name('dashboard');

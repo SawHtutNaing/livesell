@@ -88,7 +88,7 @@ class Payables extends Component
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Paid ' . number_format($payments->sum('amount')) . ' to ' . $supplier->name,
+            'title' => __('Paid :amount to :name', ['amount' => number_format($payments->sum('amount')), 'name' => $supplier->name]),
         ]);
         $this->open($supplier->id);
     }
@@ -98,10 +98,10 @@ class Payables extends Component
         Permissions::authorize('payables.delete');
         $this->paymentIdToDelete = $paymentId;
         $this->dispatch('swal:confirm', [
-            'title' => 'Delete this payment?',
-            'text' => 'The amount will be owed again.',
+            'title' => __('Delete this payment?'),
+            'text' => __('The amount will be owed again.'),
             'icon' => 'warning',
-            'confirmButtonText' => 'Yes, delete it',
+            'confirmButtonText' => __('Yes, delete it'),
             'onConfirm' => 'payablePaymentDeleteConfirmed',
         ]);
     }
@@ -112,7 +112,7 @@ class Payables extends Component
         Permissions::authorize('payables.delete');
         Credit::deleteSupplierPayment(SupplierPayment::findOrFail($this->paymentIdToDelete));
         $this->paymentIdToDelete = null;
-        $this->dispatch('swal:message', ['icon' => 'success', 'title' => 'Payment deleted.']);
+        $this->dispatch('swal:message', ['icon' => 'success', 'title' => __('Payment deleted.')]);
         if ($this->supplierId) {
             $this->open($this->supplierId);
         }

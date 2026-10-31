@@ -1,13 +1,13 @@
 <div>
     <div class="p-4 bg-white border-b border-gray-200">
         <div class="flex justify-between items-center">
-            <h2 class="text-2xl font-bold">Buyers</h2>
+            <h2 class="text-2xl font-bold">{{ __('Buyers') }}</h2>
             @can('buyers.create')
-            <button wire:click="create()" class="px-4 py-2 bg-blue-500 text-white rounded-md">Create Buyer</button>
+            <button wire:click="create()" class="px-4 py-2 bg-blue-500 text-white rounded-md">{{ __('Create Buyer') }}</button>
             @endcan
         </div>
         <div class="mt-4">
-            <input wire:model.live="search" type="text" placeholder="Search by name or phone..." class="w-full px-4 py-2 border rounded-md">
+            <input wire:model.live="search" type="text" placeholder="{{ __('Search by name or phone...') }}" class="w-full px-4 py-2 border rounded-md">
         </div>
     </div>
 
@@ -33,19 +33,19 @@
             <thead class="bg-gray-50">
                 <tr>
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Name
+                        {{ __('Name') }}
                     </th>
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Address
+                        {{ __('Address') }}
                     </th>
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Phone
+                        {{ __('Phone') }}
                     </th>
                     <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Points
+                        {{ __('Points') }}
                     </th>
                     <th scope="col" class="relative px-6 py-3">
-                        <span class="sr-only">Edit</span>
+                        <span class="sr-only">{{ __('Edit') }}</span>
                     </th>
                 </tr>
             </thead>
@@ -67,12 +67,12 @@
                             </button>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <button wire:click="openPoints({{ $buyer->id }})" class="text-amber-700 hover:text-amber-900 mr-4">Points</button>
+                            <button wire:click="openPoints({{ $buyer->id }})" class="text-amber-700 hover:text-amber-900 mr-4">{{ __('Points') }}</button>
                             @can('buyers.edit')
-                            <button wire:click="edit({{ $buyer->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
+                            <button wire:click="edit({{ $buyer->id }})" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</button>
                             @endcan
                             @can('buyers.delete')
-                            <button wire:click="delete({{ $buyer->id }})" class="text-red-600 hover:text-red-900 ml-4">Delete</button>
+                            <button wire:click="delete({{ $buyer->id }})" class="text-red-600 hover:text-red-900 ml-4">{{ __('Delete') }}</button>
                             @endcan
                         </td>
                     </tr>

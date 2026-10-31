@@ -1,13 +1,13 @@
 <div>
     <div class="p-4 bg-white border-b border-gray-200">
         <div class="flex justify-between items-center">
-            <h2 class="text-2xl font-bold">Payment Types</h2>
+            <h2 class="text-2xl font-bold">{{ __('Payment Types') }}</h2>
             @can('payment_types.create')
-            <button wire:click="create()" class="px-4 py-2 bg-blue-500 text-white rounded-md">Create Payment Type</button>
+            <button wire:click="create()" class="px-4 py-2 bg-blue-500 text-white rounded-md">{{ __('Create Payment Type') }}</button>
             @endcan
         </div>
         <div class="mt-4">
-            <input wire:model.live="search" type="text" placeholder="Search payment types..." class="w-full px-4 py-2 border rounded-md">
+            <input wire:model.live="search" type="text" placeholder="{{ __('Search payment types...') }}" class="w-full px-4 py-2 border rounded-md">
         </div>
     </div>
 
@@ -29,13 +29,13 @@
             <thead class="bg-gray-50">
                 <tr>
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Name
+                        {{ __('Name') }}
                     </th>
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Invoices
+                        {{ __('Invoices') }}
                     </th>
                     <th scope="col" class="relative px-6 py-3">
-                        <span class="sr-only">Edit</span>
+                        <span class="sr-only">{{ __('Edit') }}</span>
                     </th>
                 </tr>
             </thead>
@@ -48,16 +48,16 @@
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ number_format($paymentType->invoices_count) }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                             @can('payment_types.edit')
-                            <button wire:click="edit({{ $paymentType->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
+                            <button wire:click="edit({{ $paymentType->id }})" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</button>
                             @endcan
                             @can('payment_types.delete')
-                            <button wire:click="delete({{ $paymentType->id }})" class="text-red-600 hover:text-red-900 ml-4">Delete</button>
+                            <button wire:click="delete({{ $paymentType->id }})" class="text-red-600 hover:text-red-900 ml-4">{{ __('Delete') }}</button>
                             @endcan
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="3" class="px-6 py-8 text-center text-sm text-gray-500">No payment types yet. Add one with “Create Payment Type”, e.g. COD or ငွေကြိုလွှဲ.</td>
+                        <td colspan="3" class="px-6 py-8 text-center text-sm text-gray-500">{{ __('No payment types yet. Add one with “Create Payment Type”, e.g. COD or Bank transfer.') }}</td>
                     </tr>
                 @endforelse
             </tbody>

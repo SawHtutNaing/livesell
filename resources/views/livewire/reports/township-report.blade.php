@@ -14,7 +14,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
                                 <x-input-label for="search" :value="__('Search Township')" />
-                                <x-text-input wire:model.live.debounce.300ms="search" id="search" class="block mt-1 w-full" type="text" placeholder="Search by township name..." />
+                                <x-text-input wire:model.live.debounce.300ms="search" id="search" class="block mt-1 w-full" type="text" placeholder="{{ __('Search by township name...') }}" />
                             </div>
                         </div>
                     </div>

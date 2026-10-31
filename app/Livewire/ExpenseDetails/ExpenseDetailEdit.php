@@ -22,7 +22,7 @@ class ExpenseDetailEdit extends Component
         'name' => 'required|string|max:255',
         'amount' => 'required|numeric|min:0',
         'date' => 'required|date',
-        'description' => 'nullable|string',
+        'description' => 'nullable|string|max:1000',
     ];
 
     public function mount(ExpenseDetail $expenseDetail)
@@ -47,9 +47,9 @@ class ExpenseDetailEdit extends Component
             'description' => $this->description,
         ]);
 
-        $this->dispatch('swal:message', [
+        session()->flash('swal', [
             'icon' => 'success',
-            'title' => 'Expense Detail updated successfully!',
+            'title' => __('Expense Detail updated successfully!'),
         ]);
 
         return redirect()->route('expense-groups.details.list', $this->expenseDetail->expenseGroup);

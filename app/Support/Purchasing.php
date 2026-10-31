@@ -81,7 +81,7 @@ class Purchasing
                 $item = Item::lockForUpdate()->find($line->item_id);
                 if ($item && $item->left_stock < $line->quantity) {
                     throw ValidationException::withMessages([
-                        'purchase' => "{$item->name}: only {$item->left_stock} left in stock, so {$line->quantity} cannot be taken back out.",
+                        'purchase' => __(':item: only :left left in stock, so :qty cannot be taken back out.', ['item' => $item->name, 'left' => $item->left_stock, 'qty' => $line->quantity]),
                     ]);
                 }
             }

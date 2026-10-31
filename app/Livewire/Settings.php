@@ -27,7 +27,7 @@ class Settings extends Component
     #[Validate('nullable|string|max:10')]
     public $currency;
 
-    #[Validate('nullable|image')] // 1MB Max
+    #[Validate('nullable|image|max:2048')] // 2 MB
     public $logo;
     public $current_logo_path;
 
@@ -37,7 +37,7 @@ class Settings extends Component
     #[Validate('nullable|string|max:500')]
     public $thank_you_text;
 
-    #[Validate('required|integer')]
+    #[Validate('required|integer|min:0')]
     public $this_month_target;
 
     /** @var array<string, bool> receipt line => shown */
@@ -111,7 +111,7 @@ class Settings extends Component
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Settings updated successfully!',
+            'title' => __('Settings updated successfully!'),
         ]);
     }
 }

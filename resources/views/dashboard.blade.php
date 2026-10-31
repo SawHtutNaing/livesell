@@ -12,7 +12,7 @@
                     {{ __("You're logged in!") }}
 
                     <div class="mt-4 p-4 bg-indigo-50 rounded-lg shadow-inner">
-                        <h3 class="text-lg font-semibold text-indigo-800">This Month Target</h3>
+                        <h3 class="text-lg font-semibold text-indigo-800">{{ __('This Month Target') }}</h3>
                         <div x-data="{ count: 0 }"
                              x-init="
                                 const target = {{ $settings->this_month_target ?? 0 }};

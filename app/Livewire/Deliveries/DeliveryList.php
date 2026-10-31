@@ -32,10 +32,10 @@ class DeliveryList extends Component
     {
         Permissions::authorize('deliveries.delete');
         $this->dispatch('swal:confirm', [
-            'title' => 'Are you sure?',
-            'text' => 'You will not be able to recover this delivery!',
+            'title' => __('Are you sure?'),
+            'text' => __('You will not be able to recover this delivery!'),
             'icon' => 'warning',
-            'confirmButtonText' => 'Yes, delete it!',
+            'confirmButtonText' => __('Yes, delete it!'),
             'onConfirm' => 'deleteConfirmed', // This event will be dispatched if confirmed
         ]);
         $this->deliveryIdToDelete = $delivery->id;
@@ -49,7 +49,7 @@ class DeliveryList extends Component
         $delivery->delete();
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Delivery deleted successfully!',
+            'title' => __('Delivery deleted successfully!'),
         ]);
     }
 }

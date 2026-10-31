@@ -82,7 +82,7 @@
 
                 <!-- Optional: Add quick actions, notifications, esidebartc. here -->
                 <div class="flex items-center space-x-4">
-                    <!-- You can add additional header items here -->
+                    @include('partials.locale-switch')
                 </div>
             </header>
 
@@ -105,40 +105,85 @@
     {{-- ✅ Livewire scripts --}}
     @livewireScripts
 
+    {{-- Message saved for the next page (e.g. "Invoice saved" after a redirect) --}}
+    <div id="flash-swal" hidden data-swal='@json(session('swal'))'></div>
+
     <script>
+        window.swalText = {{ \Illuminate\Support\Js::from([
+            'success' => __('Done!'),
+            'sure' => __('Are you sure?'),
+            'cannotUndo' => __('This cannot be undone.'),
+            'yesDelete' => __('Yes, delete it'),
+            'cancel' => __('Cancel'),
+            'checkForm' => __('Please check the form'),
+        ]) }};
+
+        window.showToast = (opts = {}) => {
+            const icon = opts.icon || 'success';
+            Swal.mixin({
+                toast: true,
+                position: opts.position || 'top-end',
+                showConfirmButton: false,
+                timer: opts.timer || (icon === 'error' || icon === 'warning' ? 5000 : 3000),
+                timerProgressBar: true,
+                didOpen: (toast) => {
+                    toast.onmouseenter = Swal.stopTimer;
+                    toast.onmouseleave = Swal.resumeTimer;
+                }
+            }).fire({ icon, title: opts.title || window.swalText.success, text: opts.text || undefined });
+        };
+
+        // Toast handed over from the previous page
+        document.addEventListener('livewire:navigated', () => {
+            const el = document.getElementById('flash-swal');
+            if (!el) return;
+            try {
+                const data = JSON.parse(el.dataset.swal || 'null');
+                if (data) window.showToast(data);
+            } catch (e) {}
+            el.dataset.swal = 'null';
+        });
+
         document.addEventListener('livewire:initialized', () => {
-            Livewire.on('swal:message', (event) => {
-                const Toast = Swal.mixin({
-                    toast: true,
-                    position: event[0].position || 'top-end',
-                    showConfirmButton: false,
-                    timer: event[0].timer || 3000,
-                    timerProgressBar: true,
-                    didOpen: (toast) => {
-                        toast.onmouseenter = Swal.stopTimer;
-                        toast.onmouseleave = Swal.resumeTimer;
+            Livewire.on('swal:message', (event) => window.showToast(event[0] || {}));
+
+            Livewire.on('swal:confirm', (event) => {
+                const o = event[0] || {};
+                const danger = (o.icon || 'warning') === 'warning';
+                Swal.fire({
+                    title: o.title || window.swalText.sure,
+                    text: o.text || window.swalText.cannotUndo,
+                    icon: o.icon || 'warning',
+                    showCancelButton: true,
+                    reverseButtons: true,
+                    focusCancel: danger,
+                    confirmButtonColor: o.confirmButtonColor || (danger ? '#dc2626' : '#4f46e5'),
+                    cancelButtonColor: o.cancelButtonColor || '#6b7280',
+                    confirmButtonText: o.confirmButtonText || window.swalText.yesDelete,
+                    cancelButtonText: o.cancelButtonText || window.swalText.cancel,
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        Livewire.dispatch(o.onConfirm);
                     }
-                });
-                Toast.fire({
-                    icon: event[0].icon || 'success',
-                    title: event[0].title || 'Success!'
                 });
             });
 
-            Livewire.on('swal:confirm', (event) => {
-                Swal.fire({
-                    title: event[0].title || 'Are you sure?',
-                    text: event[0].text || "You won't be able to revert this!",
-                    icon: event[0].icon || 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: event[0].confirmButtonColor || '#3085d6',
-                    cancelButtonColor: event[0].cancelButtonColor || '#d33',
-                    confirmButtonText: event[0].confirmButtonText || 'Yes, delete it!'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        Livewire.dispatch(event[0].onConfirm);
-                    }
-                })
+            // A button was pressed (save, receive, ...) and the form has errors: say so,
+            // with the first message, and scroll to the first field in error.
+            Livewire.hook('commit', ({ commit, succeed }) => {
+                const pressed = (commit.calls || []).some(c => c.method && !c.method.startsWith('$') && !c.method.startsWith('_'));
+                if (!pressed) return;
+                succeed(({ snapshot }) => {
+                    let errors = {};
+                    try { errors = (typeof snapshot === 'string' ? JSON.parse(snapshot) : snapshot).memo.errors || {}; } catch (e) {}
+                    const first = Object.values(errors).flat()[0];
+                    if (!first) return;
+                    window.showToast({ icon: 'error', title: window.swalText.checkForm, text: first });
+                    setTimeout(() => {
+                        const el = document.querySelector('.text-red-600, .text-red-500');
+                        if (el && el.offsetParent !== null) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 80);
+                });
             });
         });
     </script>

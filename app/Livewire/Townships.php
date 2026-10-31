@@ -2,6 +2,8 @@
 
 namespace App\Livewire;
 
+use App\Support\TenantRule;
+
 use App\Support\Permissions;
 use App\Models\Township;
 use Livewire\Component;
@@ -53,7 +55,7 @@ class Townships extends Component
     {
         Permissions::authorize($this->township_id ? 'townships.edit' : 'townships.create');
         $this->validate([
-            'name' => 'required',
+            'name' => ['required', 'string', 'max:255', TenantRule::unique('townships', 'name')->ignore($this->township_id)],
         ]);
 
         Township::updateOrCreate(['id' => $this->township_id], [
@@ -62,7 +64,7 @@ class Townships extends Component
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => $this->township_id ? 'Township Updated Successfully.' : 'Township Created Successfully.',
+            'title' => $this->township_id ? __('Township Updated Successfully.') : __('Township Created Successfully.'),
         ]);
 
         $this->closeModal();
@@ -83,10 +85,10 @@ class Townships extends Component
     {
         Permissions::authorize('townships.delete');
         $this->dispatch('swal:confirm', [
-            'title' => 'Are you sure?',
-            'text' => 'You will not be able to recover this township!',
+            'title' => __('Are you sure?'),
+            'text' => __('You will not be able to recover this township!'),
             'icon' => 'warning',
-            'confirmButtonText' => 'Yes, delete it!',
+            'confirmButtonText' => __('Yes, delete it!'),
             'onConfirm' => 'deleteConfirmed', // This event will be dispatched if confirmed
         ]);
         $this->townshipIdToDelete = $id;
@@ -96,10 +98,15 @@ class Townships extends Component
     public function deleteConfirmed(): void
     {
         Permissions::authorize('townships.delete');
-        Township::find($this->townshipIdToDelete)->delete();
+        // Deleting a township would delete its invoices with it
+        if (\App\Models\Invoice::where('township_id', $this->townshipIdToDelete)->exists()) {
+            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Cannot delete'), 'text' => __('This township is used on invoices, so it cannot be deleted.')]);
+            return;
+        }
+        Township::findOrFail($this->townshipIdToDelete)->delete();
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Township Deleted Successfully.',
+            'title' => __('Township Deleted Successfully.'),
         ]);
     }
 }

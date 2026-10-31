@@ -2,19 +2,19 @@
     <div class="p-4 sm:p-6 lg:p-8">
         <div class="sm:flex sm:items-center">
             <div class="sm:flex-auto">
-                <h1 class="text-base font-semibold leading-6 text-gray-900">Item Unit Prices</h1>
-                <p class="mt-2 text-sm text-gray-700">Manage per-unit prices for each item.</p>
+                <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Item Unit Prices') }}</h1>
+                <p class="mt-2 text-sm text-gray-700">{{ __('Manage per-unit prices for each item.') }}</p>
             </div>
         </div>
 
         {{-- Filters --}}
         <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <input wire:model.live.debounce.300ms="search" type="search" placeholder="Search items..."
+            <input wire:model.live.debounce.300ms="search" type="search" placeholder="{{ __('Search items...') }}"
                 class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
 
             <select wire:model.live="category_id"
                 class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                <option value="">All Categories</option>
+                <option value="">{{ __('All Categories') }}</option>
                 @foreach($categories as $category)
                     <option value="{{ $category->id }}">{{ $category->name }}</option>
                 @endforeach
@@ -29,12 +29,12 @@
                         <table class="min-w-full divide-y divide-gray-300">
                             <thead class="bg-gray-50">
                                 <tr>
-                                    <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Name</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Code</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Category</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Units Priced</th>
+                                    <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">{{ __('Name') }}</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Code') }}</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Category') }}</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Units Priced') }}</th>
                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
-                                        <span class="sr-only">Manage</span>
+                                        <span class="sr-only">{{ __('Manage') }}</span>
                                     </th>
                                 </tr>
                             </thead>
@@ -50,19 +50,19 @@
                                                     {{ $pivot->unit->name }}: {{ number_format($pivot->price, 2) }}
                                                 </span>
                                             @empty
-                                                <span class="text-gray-400 text-xs">No prices set</span>
+                                                <span class="text-gray-400 text-xs">{{ __('No prices set') }}</span>
                                             @endforelse
                                         </td>
                                         <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                             <button wire:click="openManage({{ $item->id }})" class="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-500">
-                                                Manage Units
+                                                {{ __('Manage Units') }}
                                             </button>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
                                         <td colspan="5" class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-center">
-                                            No items found.
+                                            {{ __('No items found.') }}
                                         </td>
                                     </tr>
                                 @endforelse
@@ -101,10 +101,10 @@
                     @can($pivotEditingId ? 'item_unit_prices.edit' : 'item_unit_prices.create')
                     <form wire:submit.prevent="savePivot" class="mt-6 grid grid-cols-1 sm:grid-cols-6 gap-4 items-end">
                         <div class="sm:col-span-3">
-                            <label for="unit_id" class="block text-sm font-medium leading-6 text-gray-900">Unit</label>
+                            <label for="unit_id" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Unit') }}</label>
                             <div class="mt-2">
                                 <select wire:model="unit_id" id="unit_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                                    <option value="">Select a unit</option>
+                                    <option value="">{{ __('Select a unit') }}</option>
                                     @foreach($units as $unit)
                                         <option value="{{ $unit->id }}">{{ $unit->name }}</option>
                                     @endforeach
@@ -114,7 +114,7 @@
                         </div>
 
                         <div class="sm:col-span-2">
-                            <label for="price" class="block text-sm font-medium leading-6 text-gray-900">Price</label>
+                            <label for="price" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Price') }}</label>
                             <div class="mt-2">
                                 <input type="number" step="0.01" wire:model="price" id="price" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                                 @error('price') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
@@ -123,14 +123,14 @@
 
                         <div class="sm:col-span-1 flex gap-2">
                             <button type="submit" class="w-full rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
-                                {{ $pivotEditingId ? 'Update' : 'Add' }}
+                                {{ $pivotEditingId ? __('Update') : __('Add') }}
                             </button>
                         </div>
 
                         @if ($pivotEditingId)
                             <div class="sm:col-span-6 -mt-2">
                                 <button type="button" wire:click="cancelPivotEdit" class="text-sm font-semibold leading-6 text-gray-600">
-                                    Cancel edit
+                                    {{ __('Cancel edit') }}
                                 </button>
                             </div>
                         @endif
@@ -142,9 +142,9 @@
                         <table class="min-w-full divide-y divide-gray-200">
                             <thead>
                                 <tr>
-                                    <th class="py-2 text-left text-sm font-semibold text-gray-900">Unit</th>
-                                    <th class="py-2 text-left text-sm font-semibold text-gray-900">Price</th>
-                                    <th class="py-2 text-right text-sm font-semibold text-gray-900">Actions</th>
+                                    <th class="py-2 text-left text-sm font-semibold text-gray-900">{{ __('Unit') }}</th>
+                                    <th class="py-2 text-left text-sm font-semibold text-gray-900">{{ __('Price') }}</th>
+                                    <th class="py-2 text-right text-sm font-semibold text-gray-900">{{ __('Actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-200">
@@ -154,16 +154,16 @@
                                         <td class="py-2 text-sm text-gray-500">{{ number_format($pivot->price, 2) }}</td>
                                         <td class="py-2 text-right text-sm font-medium">
                                             @can('item_unit_prices.edit')
-                                            <button wire:click="editPivot({{ $pivot->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
+                                            <button wire:click="editPivot({{ $pivot->id }})" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</button>
                                             @endcan
                                             @can('item_unit_prices.delete')
-                                            <button wire:click="deletePivot({{ $pivot->id }})" class="ml-4 text-red-600 hover:text-red-900">Delete</button>
+                                            <button wire:click="deletePivot({{ $pivot->id }})" class="ml-4 text-red-600 hover:text-red-900">{{ __('Delete') }}</button>
                                             @endcan
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="3" class="py-4 text-sm text-gray-500 text-center">No unit prices set yet.</td>
+                                        <td colspan="3" class="py-4 text-sm text-gray-500 text-center">{{ __('No unit prices set yet.') }}</td>
                                     </tr>
                                 @endforelse
                             </tbody>

@@ -48,10 +48,10 @@ class ExpenseDetailList extends Component
     {
         Permissions::authorize('expenses.delete');
         $this->dispatch('swal:confirm', [
-            'title' => 'Are you sure?',
-            'text' => 'You will not be able to recover this expense detail!',
+            'title' => __('Are you sure?'),
+            'text' => __('You will not be able to recover this expense detail!'),
             'icon' => 'warning',
-            'confirmButtonText' => 'Yes, delete it!',
+            'confirmButtonText' => __('Yes, delete it!'),
             'onConfirm' => 'deleteConfirmed', // This event will be dispatched if confirmed
         ]);
         $this->expenseDetailIdToDelete = $expenseDetailId;
@@ -64,7 +64,7 @@ class ExpenseDetailList extends Component
         $this->expenseGroup->expenseDetails()->findOrFail($this->expenseDetailIdToDelete)->delete();
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Expense Detail deleted successfully!',
+            'title' => __('Expense Detail deleted successfully!'),
         ]);
     }
 

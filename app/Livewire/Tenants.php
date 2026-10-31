@@ -149,7 +149,7 @@ class Tenants extends Component
         $from = $tenant->expires_at && $tenant->expires_at->isFuture() ? $tenant->expires_at : now();
         $tenant->update(['expires_at' => $from->copy()->addDays(30)->endOfDay()]);
 
-        $this->dispatch('swal:message', ['icon' => 'success', 'title' => 'Extended to ' . $tenant->expires_at->toDateString()]);
+        $this->dispatch('swal:message', ['icon' => 'success', 'title' => __('Extended to :date', ['date' => $tenant->expires_at->toDateString()])]);
     }
 
     public function toggleStatus(int $id): void

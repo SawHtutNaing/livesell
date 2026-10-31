@@ -93,7 +93,7 @@ class Receivables extends Component
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Received ' . number_format($payments->sum('amount')) . ' from ' . $buyer->name,
+            'title' => __('Received :amount from :name', ['amount' => number_format($payments->sum('amount')), 'name' => $buyer->name]),
         ]);
         $this->open($buyer->id);
     }
@@ -109,7 +109,7 @@ class Receivables extends Component
         $date = trim((string) $date);
         $validator = Validator::make(['date' => $date], ['date' => 'nullable|date']);
         if ($validator->fails()) {
-            $this->addError('due_date.' . $invoiceId, 'Enter a valid date.');
+            $this->addError('due_date.' . $invoiceId, __('Enter a valid date.'));
             return;
         }
 
@@ -118,7 +118,9 @@ class Receivables extends Component
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => $invoice->invoice_number . ': due ' . ($invoice->due_date?->format('d M Y') ?? 'date removed'),
+            'title' => $invoice->due_date
+                ? __(':invoice: due :date', ['invoice' => $invoice->invoice_number, 'date' => $invoice->due_date->format('d M Y')])
+                : __(':invoice: due date removed', ['invoice' => $invoice->invoice_number]),
         ]);
     }
 
@@ -127,10 +129,10 @@ class Receivables extends Component
         Permissions::authorize('receivables.delete');
         $this->paymentIdToDelete = $paymentId;
         $this->dispatch('swal:confirm', [
-            'title' => 'Delete this payment?',
-            'text' => 'The amount will be owed again.',
+            'title' => __('Delete this payment?'),
+            'text' => __('The amount will be owed again.'),
             'icon' => 'warning',
-            'confirmButtonText' => 'Yes, delete it',
+            'confirmButtonText' => __('Yes, delete it'),
             'onConfirm' => 'receivablePaymentDeleteConfirmed',
         ]);
     }
@@ -142,7 +144,7 @@ class Receivables extends Component
         $payment = InvoicePayment::findOrFail($this->paymentIdToDelete);
         Credit::deleteInvoicePayment($payment);
         $this->paymentIdToDelete = null;
-        $this->dispatch('swal:message', ['icon' => 'success', 'title' => 'Payment deleted.']);
+        $this->dispatch('swal:message', ['icon' => 'success', 'title' => __('Payment deleted.')]);
         if ($this->buyerId) {
             $this->open($this->buyerId);
         }

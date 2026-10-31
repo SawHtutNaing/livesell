@@ -73,7 +73,7 @@ class ItemLogs extends Component
         }
 
         if ($this->type === 'out' && $this->quantity > $baseline) {
-            $this->addError('quantity', "Not enough stock available. Only {$baseline} left.");
+            $this->addError('quantity', __('Not enough stock available. Only :n left.', ['n' => $baseline]));
             return;
         }
 
@@ -98,7 +98,7 @@ class ItemLogs extends Component
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => $this->editing ? 'Log updated successfully!' : 'Log added successfully!',
+            'title' => $this->editing ? __('Log updated successfully!') : __('Log added successfully!'),
         ]);
 
         $this->resetForm();
@@ -136,7 +136,7 @@ class ItemLogs extends Component
         if ($purchase) {
             $this->dispatch('swal:message', [
                 'icon' => 'info',
-                'title' => "This stock came in with purchase {$purchase->purchase_number}. Change it on the Purchases page.",
+                'title' => __('This stock came in with purchase :number. Change it on the Purchases page.', ['number' => $purchase->purchase_number]),
             ]);
 
             return true;
@@ -167,10 +167,10 @@ class ItemLogs extends Component
             return;
         }
         $this->dispatch('swal:confirm', [
-            'title' => 'Are you sure?',
-            'text' => 'This will reverse its effect on stock.',
+            'title' => __('Are you sure?'),
+            'text' => __('This will reverse its effect on stock.'),
             'icon' => 'warning',
-            'confirmButtonText' => 'Yes, delete it!',
+            'confirmButtonText' => __('Yes, delete it!'),
             'onConfirm' => 'deleteConfirmed',
         ]);
         $this->logIdToDelete = $logId;
@@ -189,7 +189,7 @@ class ItemLogs extends Component
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Log deleted successfully!',
+            'title' => __('Log deleted successfully!'),
         ]);
         $this->item->refresh();
     }

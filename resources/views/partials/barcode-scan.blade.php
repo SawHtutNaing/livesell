@@ -49,7 +49,7 @@
     x-on:scanned.window="beep(); $nextTick(() => $refs.scan && $refs.scan.focus())"
     x-on:livewire:navigating.window="stop()"
     class="rounded-lg border border-indigo-200 bg-indigo-50 p-3 sm:p-4">
-    <label for="scanCode" class="block text-sm font-medium text-indigo-900">Scan barcode</label>
+    <label for="scanCode" class="block text-sm font-medium text-indigo-900">{{ __('Scan barcode') }}</label>
     <div class="mt-2 flex gap-2">
         <div class="relative flex-1">
             <svg class="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -57,7 +57,7 @@
             </svg>
             <input x-ref="scan" id="scanCode" type="text" inputmode="text" autocomplete="off"
                    wire:model="scanCode" wire:keydown.enter.prevent="scan"
-                   placeholder="Scan, or type a barcode / item code and press Enter"
+                   placeholder="{{ __('Scan, or type a barcode / item code and press Enter') }}"
                    class="block w-full rounded-md border-0 py-2 pl-10 text-gray-900 shadow-sm ring-1 ring-inset ring-indigo-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
         </div>
         <button type="button" x-show="supported" @click="start()"
@@ -65,14 +65,14 @@
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
             </svg>
-            <span class="hidden sm:inline">Camera</span>
+            <span class="hidden sm:inline">{{ __('Camera') }}</span>
         </button>
     </div>
     @error('scanCode') <span class="mt-1 block text-sm text-red-600">{{ $message }}</span> @enderror
 
     <div x-show="open" x-cloak class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/80 p-4" @keydown.escape.window="stop()">
         <video x-ref="video" playsinline muted class="w-full max-w-md rounded-lg bg-black"></video>
-        <p class="mt-3 text-sm text-white">Point the camera at the barcode</p>
-        <button type="button" @click="stop()" class="mt-3 rounded-md bg-white px-4 py-2 text-sm font-semibold text-gray-900">Close</button>
+        <p class="mt-3 text-sm text-white">{{ __('Point the camera at the barcode') }}</p>
+        <button type="button" @click="stop()" class="mt-3 rounded-md bg-white px-4 py-2 text-sm font-semibold text-gray-900">{{ __('Close') }}</button>
     </div>
 </div>

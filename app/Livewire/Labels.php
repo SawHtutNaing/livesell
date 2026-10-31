@@ -118,7 +118,7 @@ class Labels extends Component
 
         $item = Item::findByScan($code);
         if (! $item) {
-            $this->addError('scanCode', "No item with barcode or code \"{$code}\".");
+            $this->addError('scanCode', __('No item with barcode or code ":code".', ['code' => $code]));
             return;
         }
         $this->addItem($item->id);
@@ -173,7 +173,7 @@ class Labels extends Component
             }
             $this->lines[$i]['barcode'] = $item?->barcode;
         }
-        $this->dispatch('swal:message', ['icon' => 'success', 'title' => 'Barcodes made.']);
+        $this->dispatch('swal:message', ['icon' => 'success', 'title' => __('Barcodes made.')]);
     }
 
     // ------------------------------------------------------------ settings

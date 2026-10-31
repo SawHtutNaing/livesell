@@ -2,8 +2,8 @@
     <div class="p-4 sm:p-6 lg:p-8">
         <div class="sm:flex sm:items-center">
             <div class="sm:flex-auto">
-                <h1 class="text-base font-semibold leading-6 text-gray-900">Categories</h1>
-                <p class="mt-2 text-sm text-gray-700">A list of all the categories in your business.</p>
+                <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Categories') }}</h1>
+                <p class="mt-2 text-sm text-gray-700">{{ __('A list of all the categories in your business.') }}</p>
             </div>
         </div>
 
@@ -24,11 +24,11 @@
 
         @can($editing ? 'categories.edit' : 'categories.create')
         <div class="mt-8 bg-white p-6 rounded-lg shadow-md">
-            <h2 class="text-lg font-medium leading-6 text-gray-900">{{ $editing ? 'Edit Category' : 'Create Category' }}</h2>
+            <h2 class="text-lg font-medium leading-6 text-gray-900">{{ $editing ? __('Edit Category') : __('Create Category') }}</h2>
             <form wire:submit.prevent="save" class="mt-6 space-y-6">
                 <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
                     <div class="sm:col-span-4">
-                        <label for="name" class="block text-sm font-medium leading-6 text-gray-900">Category Name</label>
+                        <label for="name" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Category Name') }}</label>
                         <div class="mt-2">
                             <input type="text" wire:model.live="name" id="name" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                             @error('name') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
@@ -38,10 +38,10 @@
 
                 <div class="flex items-center justify-end gap-x-6">
                     @if($editing)
-                    <button type="button" wire:click="cancel" class="text-sm font-semibold leading-6 text-gray-900">Cancel</button>
+                    <button type="button" wire:click="cancel" class="text-sm font-semibold leading-6 text-gray-900">{{ __('Cancel') }}</button>
                     @endif
                     <button type="submit" class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
-                        {{ $editing ? 'Update Category' : 'Save Category' }}
+                        {{ $editing ? __('Update Category') : __('Save Category') }}
                     </button>
                 </div>
             </form>
@@ -55,11 +55,11 @@
                         <table class="min-w-full divide-y divide-gray-300">
                             <thead class="bg-gray-50">
                                 <tr>
-                                    <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Name</th>
+                                    <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">{{ __('Name') }}</th>
 
                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
                                         @can('categories.list')
-                                        <span class="sr-only">Edit</span>
+                                        <span class="sr-only">{{ __('Edit') }}</span>
                                         @endcan
                                     </th>
                                 </tr>
@@ -72,10 +72,10 @@
                                         <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                             @can('categories.list')
                                             @can('categories.edit')
-                                            <button wire:click="edit({{ $category->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
+                                            <button wire:click="edit({{ $category->id }})" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</button>
                                             @endcan
                                             @can('categories.delete')
-                                            <button wire:click="delete({{ $category->id }})" class="ml-4 text-red-600 hover:text-red-900">Delete</button>
+                                            <button wire:click="delete({{ $category->id }})" class="ml-4 text-red-600 hover:text-red-900">{{ __('Delete') }}</button>
                                             @endcan
                                             @endcan
                                         </td>
@@ -83,7 +83,7 @@
                                 @empty
                                     <tr>
                                         <td colspan="2" class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-center">
-                                            No categories found.
+                                            {{ __('No categories found.') }}
                                         </td>
                                     </tr>
                                 @endforelse

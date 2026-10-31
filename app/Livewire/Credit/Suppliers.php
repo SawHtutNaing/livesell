@@ -64,7 +64,7 @@ class Suppliers extends Component
 
         Supplier::updateOrCreate(['id' => $this->editingId], $data);
 
-        $this->dispatch('swal:message', ['icon' => 'success', 'title' => $this->editingId ? 'Supplier updated.' : 'Supplier added.']);
+        $this->dispatch('swal:message', ['icon' => 'success', 'title' => $this->editingId ? __('Supplier updated.') : __('Supplier added.')]);
         $this->cancel();
     }
 
@@ -73,9 +73,9 @@ class Suppliers extends Component
         Permissions::authorize('suppliers.delete');
         $this->idToDelete = $id;
         $this->dispatch('swal:confirm', [
-            'title' => 'Delete this supplier?',
+            'title' => __('Delete this supplier?'),
             'icon' => 'warning',
-            'confirmButtonText' => 'Yes, delete it',
+            'confirmButtonText' => __('Yes, delete it'),
             'onConfirm' => 'supplierDeleteConfirmed',
         ]);
     }
@@ -87,12 +87,12 @@ class Suppliers extends Component
         $supplier = Supplier::findOrFail($this->idToDelete);
 
         if ($supplier->purchases()->exists()) {
-            $this->dispatch('swal:message', ['icon' => 'error', 'title' => 'This supplier has purchases. Delete the purchases first.']);
+            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('This supplier has purchases. Delete the purchases first.')]);
             return;
         }
 
         $supplier->delete();
-        $this->dispatch('swal:message', ['icon' => 'success', 'title' => 'Supplier deleted.']);
+        $this->dispatch('swal:message', ['icon' => 'success', 'title' => __('Supplier deleted.')]);
     }
 
     public function render()

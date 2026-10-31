@@ -39,9 +39,9 @@ class DeliveryCreate extends Component
             'name' => $this->name,
         ]);
 
-        $this->dispatch('swal:message', [
+        session()->flash('swal', [
             'icon' => 'success',
-            'title' => 'Delivery created successfully!',
+            'title' => __('Delivery created successfully!'),
         ]);
 
         return $this->redirect('/deliveries', navigate: true);

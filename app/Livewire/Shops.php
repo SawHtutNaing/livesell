@@ -60,12 +60,12 @@ class Shops extends Component
     {
         Permissions::authorize($this->shop_id ? 'shops.edit' : 'shops.create');
         $this->validate([
-            'name' => 'required',
-            'phone' => 'nullable',
-            'address' => 'nullable',
-            'logo' => 'nullable|image', // 1MB Max
-            'thankyou_text' => 'nullable',
-            'description' => 'nullable',
+            'name' => 'required|string|max:255',
+            'phone' => 'nullable|string|max:50',
+            'address' => 'nullable|string|max:500',
+            'logo' => 'nullable|image|max:2048', // 2 MB
+            'thankyou_text' => 'nullable|string|max:500',
+            'description' => 'nullable|string|max:500',
         ]);
 
         $logoPath = $this->existingLogo;
@@ -84,7 +84,7 @@ class Shops extends Component
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => $this->shop_id ? 'Shop Updated Successfully.' : 'Shop Created Successfully.',
+            'title' => $this->shop_id ? __('Shop Updated Successfully.') : __('Shop Created Successfully.'),
         ]);
 
         $this->closeModal();
@@ -111,10 +111,10 @@ class Shops extends Component
     {
         Permissions::authorize('shops.delete');
         $this->dispatch('swal:confirm', [
-            'title' => 'Are you sure?',
-            'text' => 'You will not be able to recover this shop!',
+            'title' => __('Are you sure?'),
+            'text' => __('You will not be able to recover this shop!'),
             'icon' => 'warning',
-            'confirmButtonText' => 'Yes, delete it!',
+            'confirmButtonText' => __('Yes, delete it!'),
             'onConfirm' => 'deleteConfirmed', // This event will be dispatched if confirmed
         ]);
         $this->shopIdToDelete = $id;
@@ -124,10 +124,15 @@ class Shops extends Component
     public function deleteConfirmed(): void
     {
         Permissions::authorize('shops.delete');
-        Shop::find($this->shopIdToDelete)->delete();
+        // Deleting a shop would delete all of its invoices with it
+        if (\App\Models\Invoice::where('shop_id', $this->shopIdToDelete)->exists()) {
+            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Cannot delete'), 'text' => __('This shop has invoices, so it cannot be deleted.')]);
+            return;
+        }
+        Shop::findOrFail($this->shopIdToDelete)->delete();
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Shop Deleted Successfully.',
+            'title' => __('Shop Deleted Successfully.'),
         ]);
     }
 }

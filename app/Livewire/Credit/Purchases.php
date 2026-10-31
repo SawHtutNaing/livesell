@@ -47,10 +47,10 @@ class Purchases extends Component
         Permissions::authorize('purchases.delete');
         $this->idToDelete = $id;
         $this->dispatch('swal:confirm', [
-            'title' => 'Delete this purchase?',
-            'text' => 'Its stock is taken back out and its payments are removed.',
+            'title' => __('Delete this purchase?'),
+            'text' => __('Its stock is taken back out and its payments are removed.'),
             'icon' => 'warning',
-            'confirmButtonText' => 'Yes, delete it',
+            'confirmButtonText' => __('Yes, delete it'),
             'onConfirm' => 'purchaseDeleteConfirmed',
         ]);
     }
@@ -68,7 +68,7 @@ class Purchases extends Component
             return;
         }
 
-        $this->dispatch('swal:message', ['icon' => 'success', 'title' => "Purchase {$purchase->purchase_number} deleted."]);
+        $this->dispatch('swal:message', ['icon' => 'success', 'title' => __('Purchase :number deleted.', ['number' => $purchase->purchase_number])]);
     }
 
     public function render()

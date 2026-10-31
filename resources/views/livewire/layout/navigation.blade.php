@@ -80,7 +80,7 @@ new class extends Component
                 <path d="M5 21V7l7-4 7 4v14"></path>
                 <path d="M9 21v-6h6v6"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Shop Accounts</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Shop Accounts') }}</span>
         </x-nav-link>
         @elsecan('dashboard.list')
         <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate class="flex items-center px-3 py-2">
@@ -88,7 +88,7 @@ new class extends Component
                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                 <polyline points="9 22 9 12 15 12 15 22"></polyline>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Dashboard</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Dashboard') }}</span>
         </x-nav-link>
         @endcan
     <br/>
@@ -100,7 +100,7 @@ new class extends Component
                 <path d="M3 9h18"></path>
                 <path d="M9 21V9"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Units</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Units') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -112,7 +112,7 @@ new class extends Component
                 <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
                 <line x1="12" y1="22.08" x2="12" y2="12"></line>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Items</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Items') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -122,7 +122,7 @@ new class extends Component
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M4 6v12M7 6v12M10 6v12M14 6v12M17 6v12M20 6v12"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Barcode Stickers</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Barcode Stickers') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -133,7 +133,7 @@ new class extends Component
     <path d="M20.59 13.41 11 22.98a2 2 0 0 1-2.83 0L2 16.83a2 2 0 0 1 0-2.83L11.59 4.4a2 2 0 0 1 1.41-.58H20a2 2 0 0 1 2 2v6.59a2 2 0 0 1-.58 1.41z"></path>
     <line x1="7" y1="7.01" x2="7.01" y2="7"></line>
 </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Categories</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Categories') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -145,7 +145,7 @@ new class extends Component
     <path d="M20.59 13.41 11 22.98a2 2 0 0 1-2.83 0L2 16.83a2 2 0 0 1 0-2.83L11.59 4.4a2 2 0 0 1 1.41-.58H20a2 2 0 0 1 2 2v6.59a2 2 0 0 1-.58 1.41z"></path>
     <line x1="7" y1="7.01" x2="7.01" y2="7"></line>
 </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Item Unit Prices</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Item Unit Prices') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -162,7 +162,7 @@ new class extends Component
                 <line x1="16" y1="17" x2="8" y2="17"></line>
                 <polyline points="10 9 9 9 8 9"></polyline>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Invoices</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Invoices') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -172,7 +172,7 @@ new class extends Component
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 1v22"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path><path d="M19 15l2 2 3-4"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Receivables</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Receivables') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -182,7 +182,7 @@ new class extends Component
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Purchases</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Purchases') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -192,7 +192,7 @@ new class extends Component
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Suppliers</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Suppliers') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -202,7 +202,7 @@ new class extends Component
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path><path d="M6 15h4"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Payables</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Payables') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -213,7 +213,7 @@ new class extends Component
                 <line x1="12" y1="1" x2="12" y2="23"></line>
                 <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Expenses</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Expenses') }}</span>
         </x-nav-link>
         @endcan
 
@@ -226,7 +226,7 @@ new class extends Component
     <rect x="17" y="3" width="4" height="18"></rect>
     <line x1="2" y1="21" x2="22" y2="21"></line>
 </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Expenses Report</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Expenses Report') }}</span>
         </x-nav-link>
 
     <br/>
@@ -238,7 +238,7 @@ new class extends Component
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Top Sell Report</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Top Sell Report') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -251,7 +251,7 @@ new class extends Component
                 <path d="M9 11l3 3L22 4"></path>
                 <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Inventory Report</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Inventory Report') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -263,7 +263,7 @@ new class extends Component
                 <line x1="12" y1="1" x2="12" y2="23"></line>
                 <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Profit</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Profit Report') }}</span>
         </x-nav-link> --}}
     {{-- <br/> --}}
 
@@ -272,7 +272,7 @@ new class extends Component
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Township Report</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Township Report') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -283,7 +283,7 @@ new class extends Component
                 <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"></path>
                 <path d="M12 12v4M12 8h.01"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Dead Stock Report</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Dead Stock Report') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -295,7 +295,7 @@ new class extends Component
                 <path d="M3 10h10a5 5 0 0 1 5 5v2"></path>
                 <path d="M3 10l5-5M3 10l5 5"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Refund Report</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Refund Report') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -308,7 +308,7 @@ new class extends Component
                 <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Users</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Users') }}</span>
         </x-nav-link>
     <br/>
         <x-nav-link :href="route('permissions.index')" :active="request()->routeIs('permissions.index')" wire:navigate class="flex items-center px-3 py-2">
@@ -316,7 +316,7 @@ new class extends Component
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                 <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Permissions</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Permissions') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -326,7 +326,7 @@ new class extends Component
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Owners</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Owners') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -336,7 +336,7 @@ new class extends Component
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Shops</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Shops') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -347,7 +347,7 @@ new class extends Component
                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                 <polyline points="9 22 9 12 15 12 15 22"></polyline>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Townships</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Townships') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -357,7 +357,7 @@ new class extends Component
                 <rect x="2" y="5" width="20" height="14" rx="2"></rect>
                 <line x1="2" y1="10" x2="22" y2="10"></line>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Payment Types</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Payment Types') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -370,7 +370,7 @@ new class extends Component
                 <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Customers</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Customers') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -382,7 +382,7 @@ new class extends Component
                 <circle cx="12" cy="12" r="3"></circle>
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0-.33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Settings</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Settings') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -395,7 +395,7 @@ new class extends Component
                 <circle cx="5.5" cy="18.5" r="2.5"></circle>
                 <circle cx="18.5" cy="18.5" r="2.5"></circle>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Deliveries</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Deliveries') }}</span>
         </x-nav-link>
     <br/>
         @endcan
@@ -409,7 +409,7 @@ new class extends Component
                 <line x1="16" y1="17" x2="8" y2="17"></line>
                 <polyline points="10 9 9 9 8 9"></polyline>
             </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Invoice Logs</span>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Invoice Logs') }}</span>
         </x-nav-link>
     <br/>
         @endcan

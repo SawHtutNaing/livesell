@@ -106,7 +106,7 @@ class PurchaseCreate extends Component
 
         $item = Item::findByScan($code);
         if (! $item) {
-            $this->addError('scanCode', "No item with barcode or code \"{$code}\". Add it on the Items page first.");
+            $this->addError('scanCode', __('No item with barcode or code ":code". Add it on the Items page first.', ['code' => $code]));
             return;
         }
         $this->addItem($item->id, true);
@@ -166,7 +166,7 @@ class PurchaseCreate extends Component
             'note' => $this->note ?: null,
         ], $this->lines, (float) $this->paid_now, $this->payment_type_id);
 
-        $this->dispatch('swal:message', ['icon' => 'success', 'title' => "Purchase {$purchase->purchase_number} saved. Stock updated."]);
+        session()->flash('swal', ['icon' => 'success', 'title' => __('Purchase :number saved. Stock updated.', ['number' => $purchase->purchase_number])]);
 
         return $this->redirect(route('purchases.index'), navigate: true);
     }

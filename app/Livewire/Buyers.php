@@ -2,6 +2,8 @@
 
 namespace App\Livewire;
 
+use App\Support\TenantRule;
+
 use App\Support\Permissions;
 use App\Models\Buyer;
 use App\Support\LoyaltyPoints;
@@ -70,9 +72,10 @@ class Buyers extends Component
     {
         Permissions::authorize($this->buyer_id ? 'buyers.edit' : 'buyers.create');
         $this->validate([
-            'name' => 'required',
-            'address' => 'nullable',
-            'phone' => 'nullable',
+            'name' => 'required|string|max:255',
+            'address' => 'nullable|string|max:500',
+            // The phone finds the customer when selling, so two customers cannot share one
+            'phone' => ['nullable', 'string', 'max:20', TenantRule::unique('buyers', 'phone')->ignore($this->buyer_id)],
         ]);
 
         Buyer::updateOrCreate(['id' => $this->buyer_id], [
@@ -83,7 +86,7 @@ class Buyers extends Component
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => $this->buyer_id ? 'Customer Updated Successfully.' : 'Customer Created Successfully.',
+            'title' => $this->buyer_id ? __('Customer Updated Successfully.') : __('Customer Created Successfully.'),
         ]);
 
         $this->closeModal();
@@ -106,10 +109,10 @@ class Buyers extends Component
     {
         Permissions::authorize('buyers.delete');
         $this->dispatch('swal:confirm', [
-            'title' => 'Are you sure?',
-            'text' => 'You will not be able to recover this customer!',
+            'title' => __('Are you sure?'),
+            'text' => __('You will not be able to recover this customer!'),
             'icon' => 'warning',
-            'confirmButtonText' => 'Yes, delete it!',
+            'confirmButtonText' => __('Yes, delete it!'),
             'onConfirm' => 'deleteConfirmed', // This event will be dispatched if confirmed
         ]);
         $this->buyerIdToDelete = $id;
@@ -119,10 +122,14 @@ class Buyers extends Component
     public function deleteConfirmed(): void
     {
         Permissions::authorize('buyers.delete');
-        Buyer::find($this->buyerIdToDelete)->delete();
+        if (\App\Models\Invoice::where('buyer_id', $this->buyerIdToDelete)->outstanding()->exists()) {
+            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Cannot delete'), 'text' => __('This customer still owes money, so they cannot be deleted.')]);
+            return;
+        }
+        Buyer::findOrFail($this->buyerIdToDelete)->delete();
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Customer Deleted Successfully.',
+            'title' => __('Customer Deleted Successfully.'),
         ]);
     }
 
@@ -149,7 +156,7 @@ class Buyers extends Component
             'pointsChange' => 'required|integer|not_in:0',
             'pointsNote' => 'required|string|max:255',
         ], [
-            'pointsChange.not_in' => 'Enter a number other than 0.',
+            'pointsChange.not_in' => __('Enter a number other than 0.'),
             'pointsNote.required' => 'Write why the points change.',
         ]);
 
@@ -159,7 +166,7 @@ class Buyers extends Component
         $this->reset(['pointsChange', 'pointsNote']);
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Points updated. New balance: ' . number_format($buyer->points),
+            'title' => __('Points updated. New balance: :n', ['n' => number_format($buyer->points)]),
         ]);
     }
 }

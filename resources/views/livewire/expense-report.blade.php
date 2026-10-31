@@ -70,11 +70,11 @@
                                 </td>
                                 <td class="px-4 py-3 text-right text-gray-600">
                                     {{ number_format($row['prev']) }}
-                                    <span class="text-xs text-gray-400">MMK</span>
+                                    <span class="text-xs text-gray-400">{{ __('MMK') }}</span>
                                 </td>
                                 <td class="px-4 py-3 text-right text-gray-600">
                                     {{ number_format($row['curr']) }}
-                                    <span class="text-xs text-gray-400">MMK</span>
+                                    <span class="text-xs text-gray-400">{{ __('MMK') }}</span>
                                 </td>
                                 <td class="px-4 py-3 text-right font-medium
                                     {{ $row['change'] > 0 ? 'text-red-600' : ($row['change'] < 0 ? 'text-green-600' : 'text-gray-500') }}
@@ -87,11 +87,11 @@
                                     @else
                                         +0
                                     @endif
-                                    <span class="text-xs opacity-70">MMK</span>
+                                    <span class="text-xs opacity-70">{{ __('MMK') }}</span>
                                 </td>
                                 <td class="px-4 py-3 text-right font-semibold">
                                     @if($row['is_new'])
-                                        <span class="text-blue-500 font-bold">New</span>
+                                        <span class="text-blue-500 font-bold">{{ __('New') }}</span>
 
                                  @elseif($row['pct_change'] > 0)
                                             <span class="text-red-600">{{ $row['pct_change'] }}%</span>
@@ -111,22 +111,22 @@
     {{-- Previous Month Total --}}
     <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
         <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
-            Previous Month Total
+            {{ __('Previous Month Total') }}
         </p>
         <p class="text-2xl font-bold text-gray-700">
             {{ number_format(collect($comparisonData)->sum('prev')) }}
-            <span class="text-sm font-normal text-gray-400">MMK</span>
+            <span class="text-sm font-normal text-gray-400">{{ __('MMK') }}</span>
         </p>
     </div>
 
     {{-- Current Month Total --}}
     <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
         <p class="text-xs font-semibold text-blue-500 uppercase tracking-wider mb-1">
-            Current Month Total
+            {{ __('Current Month Total') }}
         </p>
         <p class="text-2xl font-bold text-blue-700">
             {{ number_format(collect($comparisonData)->sum('curr')) }}
-            <span class="text-sm font-normal text-blue-400">MMK</span>
+            <span class="text-sm font-normal text-blue-400">{{ __('MMK') }}</span>
         </p>
     </div>
 
@@ -141,16 +141,16 @@
         {{ $totalChange > 0 ? 'bg-red-50 border-red-200' : ($totalChange < 0 ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-200') }}">
         <p class="text-xs font-semibold uppercase tracking-wider mb-1
             {{ $totalChange > 0 ? 'text-red-500' : ($totalChange < 0 ? 'text-green-500' : 'text-gray-500') }}">
-            Net Change
+            {{ __('Net Change') }}
         </p>
         <p class="text-2xl font-bold
             {{ $totalChange > 0 ? 'text-red-700' : ($totalChange < 0 ? 'text-green-700' : 'text-gray-700') }}">
             {{ $totalChange >= 0 ? '+' : '' }}{{ number_format($totalChange) }}
-            <span class="text-sm font-normal opacity-60">MMK</span>
+            <span class="text-sm font-normal opacity-60">{{ __('MMK') }}</span>
         </p>
         <p class="text-sm mt-1
             {{ $totalChange > 0 ? 'text-red-500' : ($totalChange < 0 ? 'text-green-500' : 'text-gray-500') }}">
-            {{ $totalChange >= 0 ? '▲' : '▼' }} {{ abs($totalPct) }}% vs previous month
+            {{ $totalChange >= 0 ? '▲' : '▼' }} {{ __(':pct% vs previous month', ['pct' => abs($totalPct)]) }}
         </p>
     </div>
 </div>

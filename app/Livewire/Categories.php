@@ -2,6 +2,8 @@
 
 namespace App\Livewire;
 
+use App\Support\TenantRule;
+
 use App\Support\Permissions;
 use App\Models\Category;
 use Livewire\Component;
@@ -18,8 +20,12 @@ class Categories extends Component
     public ?Category $editing = null;
     public $categoryIdToDelete;
 
-    #[Validate('required|string|max:255')]
     public string $name = '';
+
+    protected function rules(): array
+    {
+        return ['name' => ['required', 'string', 'max:255', TenantRule::unique('categories', 'name')->ignore($this->editing?->id)]];
+    }
 
     public function render()
     {
@@ -42,7 +48,7 @@ class Categories extends Component
 
             $this->dispatch('swal:message', [
                 'icon' => 'success',
-                'title' => 'Category updated successfully!',
+                'title' => __('Category updated successfully!'),
             ]);
         } else {
             Category::create([
@@ -51,7 +57,7 @@ class Categories extends Component
 
             $this->dispatch('swal:message', [
                 'icon' => 'success',
-                'title' => 'Category created successfully!',
+                'title' => __('Category created successfully!'),
             ]);
         }
 
@@ -69,10 +75,10 @@ class Categories extends Component
     {
         Permissions::authorize('categories.delete');
         $this->dispatch('swal:confirm', [
-            'title' => 'Are you sure?',
-            'text' => 'You will not be able to recover this category!',
+            'title' => __('Are you sure?'),
+            'text' => __('You will not be able to recover this category!'),
             'icon' => 'warning',
-            'confirmButtonText' => 'Yes, delete it!',
+            'confirmButtonText' => __('Yes, delete it!'),
             'onConfirm' => 'deleteConfirmed',
         ]);
         $this->categoryIdToDelete = $category->id;
@@ -83,11 +89,15 @@ class Categories extends Component
     {
         Permissions::authorize('categories.delete');
         $category = Category::findOrFail($this->categoryIdToDelete);
+        if (\App\Models\Item::where('category_id', $category->id)->exists()) {
+            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Cannot delete'), 'text' => __('This category has items. Move the items to another category first.')]);
+            return;
+        }
         $category->delete();
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Category deleted successfully!',
+            'title' => __('Category deleted successfully!'),
         ]);
 
         $this->resetForm();

@@ -2,8 +2,8 @@
     <div class="p-4 sm:p-6 lg:p-8">
         <div class="sm:flex sm:items-center">
             <div class="sm:flex-auto">
-                <h1 class="text-base font-semibold leading-6 text-gray-900">Settings</h1>
-                <p class="mt-2 text-sm text-gray-700">Manage your shop settings here.</p>
+                <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Settings') }}</h1>
+                <p class="mt-2 text-sm text-gray-700">{{ __('Manage your shop settings here.') }}</p>
             </div>
         </div>
 
@@ -26,53 +26,53 @@
             <form wire:submit.prevent="save" class="mt-6 space-y-6">
                 <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
                     <div class="sm:col-span-3">
-                        <label for="shop_name_title_one" class="block text-sm font-medium leading-6 text-gray-900">Shop Name (Title One)</label>
+                        <label for="shop_name_title_one" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Shop Name (Title One)') }}</label>
                         <input type="text" wire:model.live="shop_name_title_one" id="shop_name_title_one" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                         @error('shop_name_title_one') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="sm:col-span-3">
-                        <label for="shop_name_title_two" class="block text-sm font-medium leading-6 text-gray-900">Shop Name (Title Two - Description)</label>
+                        <label for="shop_name_title_two" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Shop Name (Title Two - Description)') }}</label>
                         <input type="text" wire:model.live="shop_name_title_two" id="shop_name_title_two" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                         @error('shop_name_title_two') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="sm:col-span-3">
-                        <label for="currency" class="block text-sm font-medium leading-6 text-gray-900">Used Currency</label>
+                        <label for="currency" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Used Currency') }}</label>
                         <input type="text" wire:model.live="currency" id="currency" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                         @error('currency') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="sm:col-span-3">
-                        <label for="phone_number" class="block text-sm font-medium leading-6 text-gray-900">Phone Number</label>
+                        <label for="phone_number" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Phone Number') }}</label>
                         <input type="text" wire:model.live="phone_number" id="phone_number" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                         @error('phone_number') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="sm:col-span-3">
-                        <label for="this_month_target" class="block text-sm font-medium leading-6 text-gray-900">This Month Target</label>
+                        <label for="this_month_target" class="block text-sm font-medium leading-6 text-gray-900">{{ __('This Month Target') }}</label>
                         <input type="text" wire:model.live="this_month_target" id="this_month_target" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                         @error('this_month_target') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="sm:col-span-6">
-                        <label for="thank_you_text" class="block text-sm font-medium leading-6 text-gray-900">Thank You Text</label>
+                        <label for="thank_you_text" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Thank You Text') }}</label>
                         <textarea wire:model.live="thank_you_text" id="thank_you_text" rows="3" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm"></textarea>
                         @error('thank_you_text') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="sm:col-span-6">
-                        <label for="logo" class="block text-sm font-medium leading-6 text-gray-900">Shop Logo</label>
+                        <label for="logo" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Shop Logo') }}</label>
                         <input type="file" wire:model="logo" id="logo" class="mt-2 block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 focus:outline-none">
                         @error('logo') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
 
                         @if ($current_logo_path)
-                            <p class="mt-2 text-sm text-gray-500">Current Logo:</p>
+                            <p class="mt-2 text-sm text-gray-500">{{ __('Current Logo:') }}</p>
                             <img src="{{ \Storage::url($current_logo_path) }}" class="mt-2 h-20 w-20 object-contain">
                         @endif
 
                         @if ($logo)
-                            <p class="mt-2 text-sm text-gray-500">New Logo Preview:</p>
+                            <p class="mt-2 text-sm text-gray-500">{{ __('New Logo Preview:') }}</p>
                             <img src="{{ $logo->temporaryUrl() }}" class="mt-2 h-20 w-20 object-contain">
                         @endif
                     </div>
@@ -83,25 +83,25 @@
                 @endphp
 
                 <div class="border-t border-gray-200 pt-6">
-                    <h2 class="text-sm font-semibold text-gray-900">Logo on printed receipt</h2>
-                    <p class="mt-1 text-sm text-gray-500">Thermal printers only print black dots. Choose how the logo is turned into black and white, and check the preview — it is exactly what prints.</p>
+                    <h2 class="text-sm font-semibold text-gray-900">{{ __('Logo on printed receipt') }}</h2>
+                    <p class="mt-1 text-sm text-gray-500">{{ __('Thermal printers only print black dots. Choose how the logo is turned into black and white, and check the preview — it is exactly what prints.') }}</p>
 
                     <div class="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2">
                         <div class="space-y-4">
                             <div>
-                                <label for="logo_print_mode" class="block text-sm font-medium leading-6 text-gray-900">Print style</label>
+                                <label for="logo_print_mode" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Print style') }}</label>
                                 <select wire:model.live="logo_print_mode" id="logo_print_mode" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                                     @foreach (\App\Models\Setting::LOGO_PRINT_MODES as $value => $label)
-                                        <option value="{{ $value }}">{{ $label }}</option>
+                                        <option value="{{ $value }}">{{ __($label) }}</option>
                                     @endforeach
                                 </select>
                                 @error('logo_print_mode') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
                             </div>
                             <div>
-                                <label for="logo_size" class="block text-sm font-medium leading-6 text-gray-900">Logo size</label>
+                                <label for="logo_size" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Logo size') }}</label>
                                 <select wire:model.live="logo_size" id="logo_size" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                                     @foreach (\App\Models\Setting::LOGO_SIZES as $value => $label)
-                                        <option value="{{ $value }}">{{ $label }}</option>
+                                        <option value="{{ $value }}">{{ __($label) }}</option>
                                     @endforeach
                                 </select>
                                 @error('logo_size') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
@@ -109,7 +109,7 @@
                         </div>
 
                         <div>
-                            <p class="text-sm font-medium text-gray-900">Print preview</p>
+                            <p class="text-sm font-medium text-gray-900">{{ __('Print preview') }}</p>
                             <div wire:key="logo-preview-{{ md5(($previewLogoUrl ?? '') . $logo_print_mode . $logo_size) }}"
                                  x-data="{
                                      async draw() {
@@ -135,7 +135,7 @@
                                     <canvas x-ref="canvas" class="w-full max-w-xs mx-auto block" style="image-rendering: pixelated;"></canvas>
                                 @else
                                     <canvas x-ref="canvas" class="hidden"></canvas>
-                                    <p class="text-sm text-gray-500 p-4 text-center">Upload a logo to see how it prints.</p>
+                                    <p class="text-sm text-gray-500 p-4 text-center">{{ __('Upload a logo to see how it prints.') }}</p>
                                 @endif
                             </div>
                         </div>
@@ -143,24 +143,24 @@
                 </div>
 
                 <div class="border-t border-gray-200 pt-6">
-                    <h2 class="text-sm font-semibold text-gray-900">Loyalty points</h2>
-                    <p class="mt-1 text-sm text-gray-500">When creating an invoice, suggest 1 point for every this many Ks of the total. Staff can still change the number. Leave empty to type points by hand.</p>
+                    <h2 class="text-sm font-semibold text-gray-900">{{ __('Loyalty points') }}</h2>
+                    <p class="mt-1 text-sm text-gray-500">{{ __('When creating an invoice, suggest 1 point for every this many Ks of the total. Staff can still change the number. Leave empty to type points by hand.') }}</p>
                     <div class="mt-3 flex items-center gap-2 text-sm text-gray-700">
-                        <span>1 point for every</span>
-                        <input type="number" min="1" step="1" wire:model="points_per_amount" placeholder="e.g. 1000" class="w-32 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                        <span>Ks</span>
+                        <span>{{ __('1 point for every') }}</span>
+                        <input type="number" min="1" step="1" wire:model="points_per_amount" placeholder="{{ __('e.g. 1000') }}" class="w-32 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                        <span>{{ __('Ks') }}</span>
                     </div>
                     @error('points_per_amount') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="border-t border-gray-200 pt-6">
-                    <h2 class="text-sm font-semibold text-gray-900">Show on receipt</h2>
-                    <p class="mt-1 text-sm text-gray-500">Tick the lines to print on the receipt (preview and Bluetooth print). Items and the total always print.</p>
+                    <h2 class="text-sm font-semibold text-gray-900">{{ __('Show on receipt') }}</h2>
+                    <p class="mt-1 text-sm text-gray-500">{{ __('Tick the lines to print on the receipt (preview and Bluetooth print). Items and the total always print.') }}</p>
                     <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                         @foreach (\App\Models\Setting::RECEIPT_FIELDS as $key => [$label])
                             <label class="flex items-center gap-2 text-sm text-gray-700">
                                 <input type="checkbox" wire:model="receipt_fields.{{ $key }}" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
-                                {{ $label }}
+                                {{ __($label) }}
                             </label>
                         @endforeach
                     </div>
@@ -169,7 +169,7 @@
                 @can('settings.edit')
                 <div class="flex items-center justify-end gap-x-6">
                     <button type="submit" class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
-                        Save Settings
+                        {{ __('Save Settings') }}
                     </button>
                 </div>
                 @endcan

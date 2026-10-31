@@ -98,15 +98,15 @@ class Items extends Component
         Permissions::authorize('items.edit');
         $missing = Item::where(fn ($q) => $q->whereNull('barcode')->orWhere('barcode', ''))->count();
         if ($missing === 0) {
-            $this->dispatch('swal:message', ['icon' => 'info', 'title' => 'Every item already has a barcode.']);
+            $this->dispatch('swal:message', ['icon' => 'info', 'title' => __('Every item already has a barcode.')]);
             return;
         }
 
         $this->dispatch('swal:confirm', [
-            'title' => "Make barcodes for {$missing} item(s)?",
-            'text' => 'Items that already have a barcode are not changed.',
+            'title' => __('Make barcodes for :n item(s)?', ['n' => $missing]),
+            'text' => __('Items that already have a barcode are not changed.'),
             'icon' => 'question',
-            'confirmButtonText' => 'Yes, make them',
+            'confirmButtonText' => __('Yes, make them'),
             'onConfirm' => 'generateMissingBarcodesConfirmed',
         ]);
     }
@@ -116,7 +116,7 @@ class Items extends Component
     {
         Permissions::authorize('items.edit');
         $count = Barcodes::fillMissing();
-        $this->dispatch('swal:message', ['icon' => 'success', 'title' => "Barcodes made for {$count} item(s)."]);
+        $this->dispatch('swal:message', ['icon' => 'success', 'title' => __('Barcodes made for :n item(s).', ['n' => $count])]);
     }
 
     public function updatingLowStockOnly(): void
@@ -156,7 +156,7 @@ class Items extends Component
             'owner_id_form' => ['required', TenantRule::exists('owners')],
             'each_price' => 'required|numeric|min:0',
             'low_stock_alert' => 'nullable|integer|min:0|max:1000000',
-            'image' => 'nullable|image',
+            'image' => 'nullable|image|max:4096', // 4 MB
         ];
 
         if ($this->editing) {
@@ -201,7 +201,7 @@ class Items extends Component
 
             $this->dispatch('swal:message', [
                 'icon' => 'success',
-                'title' => 'Item updated successfully!',
+                'title' => __('Item updated successfully!'),
             ]);
         } else {
             $data['left_stock'] = $this->quantity;
@@ -219,7 +219,7 @@ class Items extends Component
 
             $this->dispatch('swal:message', [
                 'icon' => 'success',
-                'title' => 'Item created successfully!',
+                'title' => __('Item created successfully!'),
             ]);
         }
 
@@ -250,10 +250,10 @@ class Items extends Component
     {
         Permissions::authorize('items.delete');
         $this->dispatch('swal:confirm', [
-            'title' => 'Are you sure?',
-            'text' => 'You will not be able to recover this item!',
+            'title' => __('Are you sure?'),
+            'text' => __('You will not be able to recover this item!'),
             'icon' => 'warning',
-            'confirmButtonText' => 'Yes, delete it!',
+            'confirmButtonText' => __('Yes, delete it!'),
             'onConfirm' => 'deleteConfirmed',
         ]);
         $this->itemIdToDelete = $itemId;
@@ -269,7 +269,7 @@ class Items extends Component
         if (\App\Models\PurchaseItem::where('item_id', $item->id)->exists()) {
             $this->dispatch('swal:message', [
                 'icon' => 'error',
-                'title' => 'This item is on a purchase. Delete the purchase first.',
+                'title' => __('This item is on a purchase. Delete the purchase first.'),
             ]);
             return;
         }
@@ -282,7 +282,7 @@ class Items extends Component
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Item deleted successfully!',
+            'title' => __('Item deleted successfully!'),
         ]);
         $this->resetForm();
     }

@@ -43,7 +43,7 @@
                                 </thead>
                                 <tbody class="bg-white divide-y divide-gray-200">
                                     <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ __('Sales') }}<span class="block text-xs font-normal text-gray-500">After discounts of {{ number_format($totalDiscounts, 2) }}</span></td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ __('Sales') }}<span class="block text-xs font-normal text-gray-500">{{ __('After discounts of :amount', ['amount' => number_format($totalDiscounts, 2)]) }}</span></td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-700">{{ number_format($totalRevenue, 2) }}</td>
                                     </tr>
                                     <tr>
@@ -55,7 +55,7 @@
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-bold text-gray-900">{{ number_format($totalRevenue - $totalRefunds, 2) }}</td>
                                     </tr>
                                     <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ __('Cost of goods sold') }}<span class="block text-xs font-normal text-gray-500">Cost price of the pieces sold, as it was on the day of each sale</span></td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ __('Cost of goods sold') }}<span class="block text-xs font-normal text-gray-500">{{ __('Cost price of the pieces sold, as it was on the day of each sale') }}</span></td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-red-600">− {{ number_format($totalCogs, 2) }}</td>
                                     </tr>
                                     <tr class="bg-gray-50">

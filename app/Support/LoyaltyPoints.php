@@ -32,7 +32,7 @@ class LoyaltyPoints
 
             if ($balance < 0) {
                 throw ValidationException::withMessages([
-                    $errorKey => "{$fresh->name} only has {$fresh->points} points.",
+                    $errorKey => __(':name only has :n points.', ['name' => $fresh->name, 'n' => $fresh->points]),
                 ]);
             }
 

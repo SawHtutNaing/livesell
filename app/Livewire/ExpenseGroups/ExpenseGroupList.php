@@ -27,10 +27,10 @@ class ExpenseGroupList extends Component
     {
         Permissions::authorize('expenses.delete');
         $this->dispatch('swal:confirm', [
-            'title' => 'Are you sure?',
-            'text' => 'You will not be able to recover this expense group and its details!',
+            'title' => __('Are you sure?'),
+            'text' => __('You will not be able to recover this expense group and its details!'),
             'icon' => 'warning',
-            'confirmButtonText' => 'Yes, delete it!',
+            'confirmButtonText' => __('Yes, delete it!'),
             'onConfirm' => 'deleteConfirmed', // This event will be dispatched if confirmed
         ]);
         $this->expenseGroupIdToDelete = $expenseGroup->id;
@@ -41,10 +41,15 @@ class ExpenseGroupList extends Component
     {
         Permissions::authorize('expenses.delete');
         $expenseGroup = ExpenseGroup::findOrFail($this->expenseGroupIdToDelete);
+        // Deleting a group would delete every expense in it
+        if ($expenseGroup->expenseDetails()->exists()) {
+            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Cannot delete'), 'text' => __('This group has expenses. Delete its expenses first.')]);
+            return;
+        }
         $expenseGroup->delete();
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => 'Expense group deleted successfully!',
+            'title' => __('Expense group deleted successfully!'),
         ]);
     }
 }

@@ -137,7 +137,7 @@ class InvoiceRefund extends Component
         $returned = array_values(array_filter($this->lines, fn ($l) => (int) $l['quantity'] > 0));
 
         if ($returned === [] && (float) $this->refund_amount <= 0) {
-            $this->addError('lines', 'Enter the quantity returned for at least one item, or a refund amount.');
+            $this->addError('lines', __('Enter the quantity returned for at least one item, or a refund amount.'));
             return;
         }
 
@@ -185,9 +185,9 @@ class InvoiceRefund extends Component
             return $refund;
         });
 
-        $this->dispatch('swal:message', [
+        session()->flash('swal', [
             'icon' => 'success',
-            'title' => 'Refund ' . $refund->invoice_number . ' saved.',
+            'title' => __('Refund :number saved.', ['number' => $refund->invoice_number]),
         ]);
 
         return $this->redirect(route('invoices.list'), navigate: true);

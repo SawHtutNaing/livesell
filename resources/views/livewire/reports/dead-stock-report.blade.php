@@ -1,7 +1,7 @@
 <div>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dead Stock Report') }} <span class="text-base font-normal text-gray-500">· မရောင်းရတဲ့ ပစ္စည်း</span>
+            {{ __('Dead Stock Report') }}
         </h2>
     </x-slot>
 
@@ -14,14 +14,14 @@
                         <x-input-label for="deadDays" :value="__('Not sold for')" />
                         <select wire:model.live="days" id="deadDays" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                             @foreach (\App\Livewire\Reports\DeadStockReport::PERIODS as $p)
-                                <option value="{{ $p }}">{{ $p }} days or more</option>
+                                <option value="{{ $p }}">{{ __(':n days or more', ['n' => $p]) }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div>
                         <x-input-label for="deadCategory" :value="__('Category')" />
                         <select wire:model.live="categoryId" id="deadCategory" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                            <option value="">All</option>
+                            <option value="">{{ __('All') }}</option>
                             @foreach ($categories as $category)
                                 <option value="{{ $category->id }}">{{ $category->name }}</option>
                             @endforeach
@@ -30,14 +30,14 @@
                     <div>
                         <x-input-label for="deadSort" :value="__('Sort by')" />
                         <select wire:model.live="sort" id="deadSort" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                            <option value="value">Most money tied up</option>
-                            <option value="days">Longest not sold</option>
-                            <option value="stock">Most pieces</option>
+                            <option value="value">{{ __('Most money tied up') }}</option>
+                            <option value="days">{{ __('Longest not sold') }}</option>
+                            <option value="stock">{{ __('Most pieces') }}</option>
                         </select>
                     </div>
                     <div>
                         <x-input-label for="deadSearch" :value="__('Search')" />
-                        <x-text-input wire:model.live.debounce.300ms="search" id="deadSearch" class="block mt-1 w-full" type="text" placeholder="Item name or code" />
+                        <x-text-input wire:model.live.debounce.300ms="search" id="deadSearch" class="block mt-1 w-full" type="text" placeholder="{{ __('Item name or code') }}" />
                     </div>
                 </div>
                 <div class="mt-4">
@@ -48,19 +48,19 @@
             {{-- Summary --}}
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="bg-white shadow-sm sm:rounded-lg p-5">
-                    <p class="text-sm text-gray-500">Items not selling</p>
+                    <p class="text-sm text-gray-500">{{ __('Items not selling') }}</p>
                     <p class="mt-1 text-2xl font-semibold tabular-nums text-gray-900">{{ number_format($totals->items) }}</p>
                 </div>
                 <div class="bg-white shadow-sm sm:rounded-lg p-5">
-                    <p class="text-sm text-gray-500">Pieces on the shelf</p>
+                    <p class="text-sm text-gray-500">{{ __('Pieces on the shelf') }}</p>
                     <p class="mt-1 text-2xl font-semibold tabular-nums text-gray-900">{{ number_format($totals->pieces) }}</p>
                 </div>
                 <div class="bg-red-50 shadow-sm sm:rounded-lg p-5 ring-1 ring-red-100">
-                    <p class="text-sm text-red-800">Money tied up (at cost)</p>
+                    <p class="text-sm text-red-800">{{ __('Money tied up (at cost)') }}</p>
                     <p class="mt-1 text-2xl font-semibold tabular-nums text-red-700">{{ number_format($totals->value) }}</p>
                 </div>
                 <div class="bg-white shadow-sm sm:rounded-lg p-5">
-                    <p class="text-sm text-gray-500">Never sold</p>
+                    <p class="text-sm text-gray-500">{{ __('Never sold') }}</p>
                     <p class="mt-1 text-2xl font-semibold tabular-nums text-gray-900">{{ number_format($totals->never) }}</p>
                 </div>
             </div>
@@ -68,21 +68,21 @@
             {{-- Items --}}
             <div class="bg-white shadow-sm sm:rounded-lg p-6">
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 class="font-semibold text-gray-900">Items with no sale in {{ $days }} days or more</h3>
-                    <p class="text-xs text-gray-500">Tip: put these on sale, bundle them, or stop re-ordering them.</p>
+                    <h3 class="font-semibold text-gray-900">{{ __('Items with no sale in :n days or more', ['n' => $days]) }}</h3>
+                    <p class="text-xs text-gray-500">{{ __('Tip: put these on sale, bundle them, or stop re-ordering them.') }}</p>
                 </div>
 
                 <div class="mt-3 hidden sm:block overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 text-sm">
                         <thead class="bg-gray-50">
                             <tr>
-                                <th class="px-3 py-2 text-left font-semibold text-gray-900">Item</th>
-                                <th class="px-3 py-2 text-left font-semibold text-gray-900">Category</th>
-                                <th class="px-3 py-2 text-left font-semibold text-gray-900">Last sold</th>
-                                <th class="px-3 py-2 text-right font-semibold text-gray-900">Days</th>
-                                <th class="px-3 py-2 text-right font-semibold text-gray-900">Pieces left</th>
-                                <th class="px-3 py-2 text-right font-semibold text-gray-900">Cost each</th>
-                                <th class="px-3 py-2 text-right font-semibold text-gray-900">Money tied up</th>
+                                <th class="px-3 py-2 text-left font-semibold text-gray-900">{{ __('Item') }}</th>
+                                <th class="px-3 py-2 text-left font-semibold text-gray-900">{{ __('Category') }}</th>
+                                <th class="px-3 py-2 text-left font-semibold text-gray-900">{{ __('Last sold') }}</th>
+                                <th class="px-3 py-2 text-right font-semibold text-gray-900">{{ __('Days') }}</th>
+                                <th class="px-3 py-2 text-right font-semibold text-gray-900">{{ __('Pieces left') }}</th>
+                                <th class="px-3 py-2 text-right font-semibold text-gray-900">{{ __('Cost each') }}</th>
+                                <th class="px-3 py-2 text-right font-semibold text-gray-900">{{ __('Money tied up') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
@@ -101,9 +101,9 @@
                                         @if ($item->last_sold_at)
                                             <span class="text-gray-700">{{ \Illuminate\Support\Carbon::parse($item->last_sold_at)->format('d M Y') }}</span>
                                         @else
-                                            <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">Never sold</span>
+                                            <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">{{ __('Never sold') }}</span>
                                             @if ($item->idle_since)
-                                                <span class="block text-xs text-gray-500">in stock since {{ \Illuminate\Support\Carbon::parse($item->idle_since)->format('d M Y') }}</span>
+                                                <span class="block text-xs text-gray-500">{{ __('in stock since') }} {{ \Illuminate\Support\Carbon::parse($item->idle_since)->format('d M Y') }}</span>
                                             @endif
                                         @endif
                                     </td>
@@ -113,7 +113,7 @@
                                     <td class="px-3 py-2 text-right tabular-nums font-semibold text-red-700">{{ number_format($item->stock_value) }}</td>
                                 </tr>
                             @empty
-                                <tr><td colspan="7" class="px-3 py-8 text-center text-gray-500">Everything in stock has sold in the last {{ $days }} days. 🎉</td></tr>
+                                <tr><td colspan="7" class="px-3 py-8 text-center text-gray-500">{{ __('Everything in stock has sold in the last :n days.', ['n' => $days]) }} 🎉</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -128,18 +128,18 @@
                                     <p class="truncate font-medium text-gray-900">{{ $item->name }}</p>
                                     <p class="text-xs text-gray-500">{{ $item->code }} · {{ $item->category->name ?? '—' }}</p>
                                     <p class="text-xs text-gray-600 mt-1">
-                                        {{ $item->last_sold_at ? 'Last sold ' . \Illuminate\Support\Carbon::parse($item->last_sold_at)->format('d M Y') : 'Never sold' }}
-                                        · {{ $item->idle_days ?? '—' }} days
+                                        {{ $item->last_sold_at ? __('Last sold :date', ['date' => \Illuminate\Support\Carbon::parse($item->last_sold_at)->format('d M Y')]) : __('Never sold') }}
+                                        · {{ __(':n days', ['n' => $item->idle_days ?? '—']) }}
                                     </p>
                                 </div>
                                 <div class="shrink-0 text-right">
                                     <p class="font-semibold text-red-700 tabular-nums">{{ number_format($item->stock_value) }}</p>
-                                    <p class="text-xs text-gray-500">{{ number_format($item->left_stock) }} pcs</p>
+                                    <p class="text-xs text-gray-500">{{ __(':n pcs', ['n' => number_format($item->left_stock)]) }}</p>
                                 </div>
                             </div>
                         </li>
                     @empty
-                        <li class="py-8 text-center text-gray-500">Everything in stock has sold in the last {{ $days }} days. 🎉</li>
+                        <li class="py-8 text-center text-gray-500">{{ __('Everything in stock has sold in the last :n days.', ['n' => $days]) }} 🎉</li>
                     @endforelse
                 </ul>
 

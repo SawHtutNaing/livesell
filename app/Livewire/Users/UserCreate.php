@@ -47,9 +47,9 @@ class UserCreate extends Component
             'tenant_id' => Tenancy::id(),
         ]);
 
-        $this->dispatch('swal:message', [
+        session()->flash('swal', [
             'icon' => 'success',
-            'title' => 'User created successfully!',
+            'title' => __('User created successfully!'),
         ]);
 
         return $this->redirect('/users', navigate: true);

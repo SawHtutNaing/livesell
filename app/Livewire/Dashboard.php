@@ -63,11 +63,10 @@ class Dashboard extends Component
 // Pieces sold this month, minus pieces refunded this month
 $this->thisMonthTotalSellQuantity = DB::table('invoice_items')
     ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
-    ->join('units', 'invoice_items.unit_id', '=', 'units.id')
     ->where('invoices.tenant_id', Tenancy::id())
     ->whereIn('invoices.invoice_type', ['sell', 'return'])
     ->whereBetween('invoices.received_date', [$startOfMonth, $endOfMonth])
-    ->sum(DB::raw("CASE WHEN invoices.invoice_type = 'return' THEN -1 ELSE 1 END * invoice_items.quantity * units.count"));
+    ->sum(DB::raw("CASE WHEN invoices.invoice_type = 'return' THEN -1 ELSE 1 END * invoice_items.quantity"));
 
         // Calculate Target Left
         $this->targetLeft = $this->thisMonthTarget - $this->thisMonthTotalSellQuantity;

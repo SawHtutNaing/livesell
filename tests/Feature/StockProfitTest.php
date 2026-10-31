@@ -200,3 +200,11 @@ test('the statement has the unpaid invoices and totals', function () {
         ->and($data['totals']['overdue'])->toBe(6000.0)
         ->and($data['shop']['name'])->not->toBeEmpty();
 });
+
+test('reports count the invoice quantity, not the unit count', function () {
+    sellLines([[$this->dozen, 2], [$this->piece, 3]]);
+
+    Livewire::test(Dashboard::class)->assertSet('thisMonthTotalSellQuantity', 5);
+    Livewire::test(\App\Livewire\Reports\TopSellReport::class)
+        ->assertViewHas('topSellingItems', fn ($rows) => (int) $rows->first()->total_quantity_sold === 5);
+});

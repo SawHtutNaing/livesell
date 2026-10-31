@@ -75,12 +75,10 @@ class RefundReport extends Component
         $sales = (float) Invoice::where('invoice_type', 'sell')->whereBetween('received_date', [$start, $end])->sum('net_total');
 
         $piecesReturned = (int) InvoiceItem::whereIn('invoice_items.invoice_id', $refundIds)
-            ->join('units', 'invoice_items.unit_id', '=', 'units.id')
-            ->sum(DB::raw('invoice_items.quantity * units.count'));
+            ->sum(DB::raw('invoice_items.quantity'));
 
         $topItems = InvoiceItem::whereIn('invoice_items.invoice_id', $refundIds)
-            ->join('units', 'invoice_items.unit_id', '=', 'units.id')
-            ->selectRaw('invoice_items.item_id, sum(invoice_items.quantity * units.count) as pieces, sum(invoice_items.quantity * invoice_items.each_price) as value')
+            ->selectRaw('invoice_items.item_id, sum(invoice_items.quantity) as pieces, sum(invoice_items.quantity * invoice_items.each_price) as value')
             ->groupBy('invoice_items.item_id')
             ->orderByDesc('pieces')
             ->with('item')

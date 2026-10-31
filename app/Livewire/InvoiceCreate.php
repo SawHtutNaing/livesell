@@ -177,7 +177,6 @@ class InvoiceCreate extends Component
                 return [
                     'unit_id' => $pivot->unit_id,
                     'unit_name' => $pivot->unit->name ?? '',
-                    'count' => max(1, (int) ($pivot->unit->count ?? 1)),
                     'price' => (float) $pivot->price,
                 ];
             })->toArray();
@@ -323,7 +322,7 @@ class InvoiceCreate extends Component
         }
 
         $unit = $item->unitPrices()->with('unit')->get()
-            ->sortBy(fn ($p) => [$p->unit->count ?? PHP_INT_MAX, $p->id])->first();
+            ->sortBy(fn ($p) => [(float) $p->price, $p->id])->first();
         if (! $unit) {
             $this->addError('scanCode', __(':item has no unit price yet.', ['item' => $item->name]));
             return;

@@ -61,7 +61,7 @@ test('duplicate names are refused', function () {
     Livewire::test(Townships::class)->set('name', 'Bago')->call('store')->assertHasErrors(['name' => 'unique']);
 
     Unit::create(['name' => 'ထည်', 'count' => 1]);
-    Livewire::test(Units::class)->set('name', 'ထည်')->set('count', 1)->call('save')->assertHasErrors(['name' => 'unique']);
+    Livewire::test(Units::class)->set('name', 'ထည်')->call('save')->assertHasErrors(['name' => 'unique']);
 });
 
 test('records still in use cannot be deleted', function () {

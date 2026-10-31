@@ -138,7 +138,6 @@ class InvoiceEdit extends Component
                         return [
                             'unit_id' => $pivot->unit_id,
                             'unit_name' => $pivot->unit->name ?? '',
-                            'count' => max(1, (int) ($pivot->unit->count ?? 1)),
                             'price' => (float) $pivot->price,
                         ];
                     })->toArray();
@@ -224,7 +223,6 @@ class InvoiceEdit extends Component
                 return [
                     'unit_id' => $pivot->unit_id,
                     'unit_name' => $pivot->unit->name ?? '',
-                    'count' => max(1, (int) ($pivot->unit->count ?? 1)),
                     'price' => (float) $pivot->price,
                 ];
             })->toArray();

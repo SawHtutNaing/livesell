@@ -36,10 +36,9 @@ class TopSellReport extends Component
     public function render()
     {
         $topSellingItems = InvoiceItem::query()
-    ->join('units', 'invoice_items.unit_id', '=', 'units.id')
     ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
     // Refunded pieces count as minus, so the total is what customers kept
-    ->selectRaw("invoice_items.item_id, sum(CASE WHEN invoices.invoice_type = 'return' THEN -1 ELSE 1 END * invoice_items.quantity * units.count) as total_quantity_sold")
+    ->selectRaw("invoice_items.item_id, sum(CASE WHEN invoices.invoice_type = 'return' THEN -1 ELSE 1 END * invoice_items.quantity) as total_quantity_sold")
     ->when($this->startDate, function ($query) {
         $query->whereHas('invoice', function ($subQuery) {
             $subQuery->whereDate('received_date', '>=', $this->startDate) // ← fix column

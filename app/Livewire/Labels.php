@@ -74,7 +74,7 @@ class Labels extends Component
 
         // Price of one piece: the smallest unit's price
         $price = $item->unitPrices
-            ->sortBy(fn ($p) => [$p->unit->count ?? PHP_INT_MAX, $p->id])
+            ->sortBy(fn ($p) => [(float) $p->price, $p->id])
             ->first()?->price;
 
         $this->lines[] = [

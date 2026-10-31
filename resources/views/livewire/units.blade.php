@@ -34,14 +34,6 @@
                             @error('name') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                         </div>
                     </div>
-
-                    <div class="sm:col-span-3">
-                        <label for="count" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Count') }}</label>
-                        <div class="mt-2">
-                            <input type="number" wire:model.live="count" id="count" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                            @error('count') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
-                        </div>
-                    </div>
                 </div>
 
                 <div class="flex items-center justify-end gap-x-6">
@@ -65,7 +57,6 @@
                             <thead class="bg-gray-50">
                                 <tr>
                                     <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">{{ __('Name') }}</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Count') }}</th>
 
                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
                                         @can('units.list')
@@ -78,7 +69,6 @@
                                 @forelse ($units as $unit)
                                     <tr wire:key="{{ $unit->id }}">
                                         <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">{{ $unit->name }}</td>
-                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $unit->count }}</td>
                                         
                                         <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                             @can('units.list')
@@ -93,7 +83,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-center">
+                                        <td colspan="2" class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-center">
                                             {{ __('No units found.') }}
                                         </td>
                                     </tr>

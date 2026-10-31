@@ -22,13 +22,10 @@ class Units extends Component
 
     public string $name = '';
 
-    public int $count = 1;
-
     protected function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:255', TenantRule::unique('units', 'name')->ignore($this->editing?->id)],
-            'count' => 'required|integer|min:1|max:100000',
         ];
     }
 
@@ -48,7 +45,6 @@ class Units extends Component
         if ($this->editing) {
             $this->editing->update([
                 'name' => $this->name,
-                'count' => $this->count,
             ]);
 
             $this->dispatch('swal:message', [
@@ -58,7 +54,6 @@ class Units extends Component
         } else {
             Unit::create([
                 'name' => $this->name,
-                'count' => $this->count,
             ]);
 
             $this->dispatch('swal:message', [
@@ -75,7 +70,6 @@ class Units extends Component
         Permissions::authorize('units.edit');
         $this->editing = $unit;
         $this->name = $unit->name;
-        $this->count = $unit->count;
     }
 
     public function delete(Unit $unit): void
@@ -120,6 +114,6 @@ class Units extends Component
 
     private function resetForm(): void
     {
-        $this->reset('name', 'count', 'editing');
+        $this->reset('name', 'editing');
     }
 }

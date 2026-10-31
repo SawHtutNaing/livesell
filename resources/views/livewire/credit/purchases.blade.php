@@ -40,6 +40,7 @@
                             @if ($p->balance() > 0)
                                 @can('payables.list')<a href="{{ route('payables.index', ['supplier' => $p->supplier_id]) }}" wire:navigate class="text-xs font-semibold text-indigo-600">Pay</a>@endcan
                             @endif
+                            @can('labels.list')<a href="{{ route('labels.index', ['purchase' => $p->id]) }}" wire:navigate class="ml-3 text-xs font-semibold text-gray-700">Stickers</a>@endcan
                             @can('purchases.delete')<button type="button" wire:click="delete({{ $p->id }})" class="ml-3 text-xs text-red-600">Delete</button>@endcan
                         </td>
                     </tr>

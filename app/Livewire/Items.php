@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\Owner;
 use Livewire\Component;
 use Livewire\WithPagination;
+use App\Support\Barcodes;
 use Livewire\Attributes\Url;
 use Livewire\WithFileUploads;
 use Livewire\Attributes\Layout;
@@ -80,6 +81,42 @@ class Items extends Component
             'categories' => $categories,
             'owners' => $owners,
         ]);
+    }
+
+    /**
+     * Fill the barcode field with a new in-store barcode (saved with the item).
+     */
+    public function generateBarcode(): void
+    {
+        Permissions::authorize($this->editing ? 'items.edit' : 'items.create');
+        $this->barcode = Barcodes::generate($this->editing ?: null);
+        $this->resetErrorBag('barcode');
+    }
+
+    public function generateMissingBarcodes(): void
+    {
+        Permissions::authorize('items.edit');
+        $missing = Item::where(fn ($q) => $q->whereNull('barcode')->orWhere('barcode', ''))->count();
+        if ($missing === 0) {
+            $this->dispatch('swal:message', ['icon' => 'info', 'title' => 'Every item already has a barcode.']);
+            return;
+        }
+
+        $this->dispatch('swal:confirm', [
+            'title' => "Make barcodes for {$missing} item(s)?",
+            'text' => 'Items that already have a barcode are not changed.',
+            'icon' => 'question',
+            'confirmButtonText' => 'Yes, make them',
+            'onConfirm' => 'generateMissingBarcodesConfirmed',
+        ]);
+    }
+
+    #[On('generateMissingBarcodesConfirmed')]
+    public function generateMissingBarcodesConfirmed(): void
+    {
+        Permissions::authorize('items.edit');
+        $count = Barcodes::fillMissing();
+        $this->dispatch('swal:message', ['icon' => 'success', 'title' => "Barcodes made for {$count} item(s)."]);
     }
 
     public function updatingLowStockOnly(): void

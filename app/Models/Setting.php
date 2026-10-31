@@ -40,6 +40,27 @@ class Setting extends Model
         'thank_you' => ['Thank-you message', true],
     ];
 
+    /**
+     * Barcode sticker sizes: key => [label, label width mm, label height mm, columns, rows] (columns 0 = thermal roll).
+     */
+    public const LABEL_FORMATS = [
+        'thermal_40x30' => ['Thermal label 40 × 30 mm', 40, 30, 0, 0],
+        'thermal_50x30' => ['Thermal label 50 × 30 mm', 50, 30, 0, 0],
+        'a4_24' => ['A4 sticker sheet, 24 per page (70 × 37 mm)', 70, 37, 3, 8],
+        'a4_40' => ['A4 sticker sheet, 40 per page (52.5 × 29.7 mm)', 52.5, 29.7, 4, 10],
+    ];
+
+    /**
+     * What a sticker shows: key => [label, shown by default].
+     */
+    public const LABEL_FIELDS = [
+        'shop_name' => ['Shop name', true],
+        'item_name' => ['Item name', true],
+        'barcode_number' => ['Number under the barcode', true],
+        'code' => ['Item code', true],
+        'price' => ['Price', true],
+    ];
+
     public const LOGO_PRINT_MODES = [
         'bold' => 'Bold lines (recommended for thin line logos)',
         'line' => 'Sharp lines',
@@ -61,6 +82,7 @@ class Setting extends Model
         'thank_you_text',
         'this_month_target',
         'receipt_fields',
+        'label_settings',
         'logo_print_mode',
         'logo_size',
         'role_permissions',
@@ -69,6 +91,7 @@ class Setting extends Model
 
     protected $casts = [
         'receipt_fields' => 'array',
+        'label_settings' => 'array',
         'role_permissions' => 'array',
     ];
 
@@ -86,5 +109,26 @@ class Setting extends Model
         }
 
         return $fields;
+    }
+
+    /**
+     * Sticker settings with defaults filled in.
+     *
+     * @return array{format: string, fields: array<string, bool>, offset_top: float, offset_left: float}
+     */
+    public function labelSettings(): array
+    {
+        $saved = is_array($this->label_settings) ? $this->label_settings : [];
+        $fields = [];
+        foreach (self::LABEL_FIELDS as $key => [, $default]) {
+            $fields[$key] = array_key_exists($key, $saved['fields'] ?? []) ? (bool) $saved['fields'][$key] : $default;
+        }
+
+        return [
+            'format' => array_key_exists($saved['format'] ?? '', self::LABEL_FORMATS) ? $saved['format'] : 'thermal_40x30',
+            'fields' => $fields,
+            'offset_top' => max(-10, min(10, (float) ($saved['offset_top'] ?? 0))),
+            'offset_left' => max(-10, min(10, (float) ($saved['offset_left'] ?? 0))),
+        ];
     }
 }

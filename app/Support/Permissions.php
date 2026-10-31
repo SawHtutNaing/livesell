@@ -43,6 +43,7 @@ class Permissions
             'receivables' => ['label' => 'Receivables (create = take payment)', 'group' => 'Sales', 'actions' => ['list', 'create', 'delete'], 'default' => ['staff' => ['list', 'create']], 'route' => 'receivables.index'],
 
             'items' => ['label' => 'Items (incl. stock-in logs)', 'group' => 'Stock', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'items'],
+            'labels' => ['label' => 'Barcode Stickers (print)', 'group' => 'Stock', 'actions' => ['list'], 'default' => ['supervisor' => ['list'], 'staff' => ['list']], 'route' => 'labels.index'],
             'categories' => ['label' => 'Categories', 'group' => 'Stock', 'actions' => self::CRUD, 'default' => [], 'route' => 'categories.index'],
             'units' => ['label' => 'Units', 'group' => 'Stock', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'units'],
             'item_unit_prices' => ['label' => 'Item Unit Prices', 'group' => 'Stock', 'actions' => self::CRUD, 'default' => [], 'route' => 'item-unit-prices.index'],

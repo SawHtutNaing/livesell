@@ -5,7 +5,19 @@
                 <h1 class="text-base font-semibold leading-6 text-gray-900">Items</h1>
                 <p class="mt-2 text-sm text-gray-700">A list of all the items in your business.</p>
             </div>
-            <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
+            <div class="mt-4 sm:mt-0 sm:ml-16 flex flex-wrap gap-2">
+                @can('labels.list')
+                    <a href="{{ route('labels.index') }}" wire:navigate
+                       class="block rounded-md bg-white px-3 py-2 text-center text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
+                        Print barcode stickers
+                    </a>
+                @endcan
+                @can('items.edit')
+                    <button wire:click="generateMissingBarcodes" type="button"
+                        class="block rounded-md bg-white px-3 py-2 text-center text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
+                        Make missing barcodes
+                    </button>
+                @endcan
                 <button wire:click="export" type="button"
                     class="block rounded-md bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                     Export to Excel
@@ -76,7 +88,10 @@
                     <div class="sm:col-span-3">
                         <label for="barcode" class="block text-sm font-medium leading-6 text-gray-900">Barcode <span class="font-normal text-gray-500">(optional — scan it here)</span></label>
                         <div class="mt-2">
-                            <input type="text" wire:model="barcode" x-on:keydown.enter.prevent id="barcode" inputmode="numeric" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" placeholder="Number under the product's barcode">
+                            <div class="flex gap-2">
+                            <input type="text" wire:model="barcode" x-on:keydown.enter.prevent id="barcode" inputmode="numeric" class="block w-full min-w-0 flex-1 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" placeholder="Number under the product's barcode"
+                            <button type="button" wire:click="generateBarcode" class="shrink-0 rounded-md bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50" title="Make a barcode for an item that has none">Generate</button>
+                            </div>>
                             @error('barcode') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                         </div>
                     </div>
@@ -232,7 +247,10 @@
                                 <div class="sm:col-span-3">
                                     <label for="edit_barcode" class="block text-sm font-medium leading-6 text-gray-900">Barcode <span class="font-normal text-gray-500">(optional — scan it here)</span></label>
                                     <div class="mt-2">
-                                        <input type="text" wire:model="barcode" x-on:keydown.enter.prevent id="edit_barcode" inputmode="numeric" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" placeholder="Number under the product's barcode">
+                                        <div class="flex gap-2">
+                            <input type="text" wire:model="barcode" x-on:keydown.enter.prevent id="edit_barcode" inputmode="numeric" class="block w-full min-w-0 flex-1 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" placeholder="Number under the product's barcode"
+                            <button type="button" wire:click="generateBarcode" class="shrink-0 rounded-md bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50" title="Make a barcode for an item that has none">Generate</button>
+                            </div>>
                                         @error('barcode') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                                     </div>
                                 </div>
@@ -415,6 +433,9 @@
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($item->each_price, 2) }}</td>
                                     <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                         @can('items.list')
+                                        @can('labels.list')
+                                        <a href="{{ route('labels.index', ['items' => $item->id]) }}" wire:navigate class="mr-4 text-gray-700 hover:text-gray-900">Sticker</a>
+                                        @endcan
                                         @can('items.edit')
                                         <button wire:click="edit({{ $item->id }})" class="text-indigo-600 hover:text-indigo-900">Edit</button>
                                         @endcan
@@ -461,6 +482,9 @@
                     @can('items.list')
                     <div class="mt-3 flex justify-end gap-x-4 text-sm font-medium">
                         <a href="{{ route('items.logs', $item) }}" wire:navigate class="text-gray-700">Log</a>
+                        @can('labels.list')
+                        <a href="{{ route('labels.index', ['items' => $item->id]) }}" wire:navigate class="text-gray-700">Sticker</a>
+                        @endcan
                         @can('items.edit')
                         <button wire:click="edit({{ $item->id }})" class="text-indigo-600">Edit</button>
                         @endcan

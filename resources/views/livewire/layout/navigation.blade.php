@@ -117,6 +117,16 @@ new class extends Component
     <br/>
         @endcan
 
+        @can('labels.list')
+        <x-nav-link :href="route('labels.index')" :active="request()->routeIs('labels.index')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 6v12M7 6v12M10 6v12M14 6v12M17 6v12M20 6v12"></path>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Barcode Stickers</span>
+        </x-nav-link>
+    <br/>
+        @endcan
+
           @can('categories.list')
         <x-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.index')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

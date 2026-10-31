@@ -267,6 +267,17 @@ new class extends Component
     <br/>
         @endcan
 
+        @can('dead_stock_report.list')
+        <x-nav-link :href="route('reports.dead-stock')" :active="request()->routeIs('reports.dead-stock')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"></path>
+                <path d="M12 12v4M12 8h.01"></path>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">Dead Stock Report</span>
+        </x-nav-link>
+    <br/>
+        @endcan
+
         @can('refund_report.list')
 
         <x-nav-link :href="route('reports.refunds')" :active="request()->routeIs('reports.refunds')" wire:navigate class="flex items-center px-3 py-2">

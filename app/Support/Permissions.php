@@ -59,6 +59,7 @@ class Permissions
             'top_sell_report' => ['label' => 'Top Sell Report', 'group' => 'Reports', 'actions' => ['list'], 'default' => ['staff' => ['list']], 'route' => 'reports.top-sell'],
             'inventory_report' => ['label' => 'Inventory Report', 'group' => 'Reports', 'actions' => ['list'], 'default' => [], 'route' => 'reports.inventory'],
             'township_report' => ['label' => 'Township Report', 'group' => 'Reports', 'actions' => ['list'], 'default' => [], 'route' => 'reports.townships'],
+            'dead_stock_report' => ['label' => 'Dead Stock Report', 'group' => 'Reports', 'actions' => ['list'], 'default' => [], 'route' => 'reports.dead-stock'],
             'refund_report' => ['label' => 'Refund Report', 'group' => 'Reports', 'actions' => ['list'], 'default' => [], 'route' => 'reports.refunds'],
             'profit_loss_report' => ['label' => 'Profit & Loss Report', 'group' => 'Reports', 'actions' => ['list'], 'default' => [], 'route' => 'reports.profit-loss'],
             'expense_report' => ['label' => 'Expenses Report', 'group' => 'Reports', 'actions' => ['list'], 'default' => [], 'route' => 'expense_report'],

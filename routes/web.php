@@ -61,6 +61,7 @@ Route::view('profile', 'profile')
     Route::get('reports/inventory', \App\Livewire\Reports\InventoryReport::class)->middleware('can:inventory_report.list')->name('reports.inventory');
     Route::get('reports/profit-loss', \App\Livewire\Reports\ProfitLossReport::class)->middleware('can:profit_loss_report.list')->name('reports.profit-loss');
     Route::get('reports/townships', \App\Livewire\Reports\TownshipReport::class)->middleware('can:township_report.list')->name('reports.townships');
+    Route::get('reports/dead-stock', \App\Livewire\Reports\DeadStockReport::class)->middleware('can:dead_stock_report.list')->name('reports.dead-stock');
     Route::get('reports/refunds', \App\Livewire\Reports\RefundReport::class)->middleware('can:refund_report.list')->name('reports.refunds');
     Route::get('reports/top-sell', \App\Livewire\Reports\TopSellReport::class)->middleware('can:top_sell_report.list')->name('reports.top-sell');
 

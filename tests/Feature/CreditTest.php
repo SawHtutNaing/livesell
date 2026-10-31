@@ -152,3 +152,19 @@ test('stock from a purchase is changed on the purchase, and deleting it takes th
         ->and(ItemLog::find($log->id))->toBeNull()
         ->and(Purchase::count())->toBe(0);
 });
+
+test('the due date of an unpaid invoice can be changed from receivables', function () {
+    newSale(2, 10000)->assertHasNoErrors();
+    $invoice = Invoice::latest('id')->first();
+
+    $page = Livewire::test(Receivables::class)
+        ->call('open', $invoice->buyer_id)
+        ->call('updateDueDate', $invoice->id, '2026-12-15')
+        ->assertHasNoErrors();
+    expect($invoice->fresh()->due_date->toDateString())->toBe('2026-12-15');
+
+    $page->call('updateDueDate', $invoice->id, '');
+    expect($invoice->fresh()->due_date)->toBeNull();
+
+    $page->call('updateDueDate', $invoice->id, 'not a date')->assertHasErrors('due_date.' . $invoice->id);
+});

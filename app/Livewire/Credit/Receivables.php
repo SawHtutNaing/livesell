@@ -15,6 +15,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -95,6 +96,30 @@ class Receivables extends Component
             'title' => 'Received ' . number_format($payments->sum('amount')) . ' from ' . $buyer->name,
         ]);
         $this->open($buyer->id);
+    }
+
+    /**
+     * Change when an unpaid invoice should be paid (empty clears it).
+     */
+    public function updateDueDate(int $invoiceId, ?string $date = null): void
+    {
+        Permissions::authorize('receivables.create');
+        $this->resetErrorBag('due_date.' . $invoiceId);
+
+        $date = trim((string) $date);
+        $validator = Validator::make(['date' => $date], ['date' => 'nullable|date']);
+        if ($validator->fails()) {
+            $this->addError('due_date.' . $invoiceId, 'Enter a valid date.');
+            return;
+        }
+
+        $invoice = Invoice::where('buyer_id', $this->buyerId)->findOrFail($invoiceId);
+        $invoice->update(['due_date' => $date === '' ? null : $date]);
+
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => $invoice->invoice_number . ': due ' . ($invoice->due_date?->format('d M Y') ?? 'date removed'),
+        ]);
     }
 
     public function deletePayment(int $paymentId): void

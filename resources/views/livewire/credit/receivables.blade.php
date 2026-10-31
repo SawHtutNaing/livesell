@@ -91,7 +91,20 @@
                                             <tr>
                                                 <td class="py-2 pr-3 font-medium text-gray-900">{{ $inv->invoice_number }}</td>
                                                 <td class="py-2 pr-3 text-gray-600">{{ optional($inv->received_date)->format('d M Y') }}</td>
-                                                <td class="py-2 pr-3 {{ $inv->due_date && $inv->due_date->isPast() && ! $inv->due_date->isToday() ? 'text-red-600 font-medium' : 'text-gray-600' }}">{{ optional($inv->due_date)->format('d M Y') ?? '—' }}</td>
+                                                @php $late = $inv->due_date && $inv->due_date->isPast() && ! $inv->due_date->isToday(); @endphp
+                                                <td class="py-2 pr-3 {{ $late ? 'text-red-600 font-medium' : 'text-gray-600' }}">
+                                                    @can('receivables.create')
+                                                        {{-- Change the due date: saved as soon as a date is picked --}}
+                                                        <input type="date" value="{{ optional($inv->due_date)->format('Y-m-d') }}"
+                                                               wire:key="due-{{ $inv->id }}-{{ optional($inv->due_date)->format('Ymd') }}"
+                                                               wire:change="updateDueDate({{ $inv->id }}, $event.target.value)"
+                                                               title="Change due date"
+                                                               class="w-36 rounded-md border-0 py-1 text-sm shadow-sm ring-1 ring-inset {{ $late ? 'text-red-600 ring-red-300 bg-red-50' : 'text-gray-700 ring-gray-300' }} focus:ring-2 focus:ring-inset focus:ring-indigo-600">
+                                                        @error('due_date.' . $inv->id) <span class="block text-xs text-red-600">{{ $message }}</span> @enderror
+                                                    @else
+                                                        {{ optional($inv->due_date)->format('d M Y') ?? '—' }}
+                                                    @endcan
+                                                </td>
                                                 <td class="py-2 pr-3 text-right">{{ number_format($inv->net_total) }}</td>
                                                 <td class="py-2 pr-3 text-right">{{ number_format($inv->paid_amount) }}</td>
                                                 <td class="py-2 text-right font-semibold text-amber-700">{{ number_format($inv->balance) }}</td>

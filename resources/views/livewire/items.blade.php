@@ -81,6 +81,14 @@
                         </div>
                     </div>
 
+                    <div class="sm:col-span-3">
+                        <label for="low_stock_alert" class="block text-sm font-medium leading-6 text-gray-900">Low stock alert <span class="font-normal text-gray-500">(optional — warn when pieces left are this or fewer)</span></label>
+                        <div class="mt-2">
+                            <input type="number" min="0" step="1" inputmode="numeric" wire:model="low_stock_alert" id="low_stock_alert" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" placeholder="e.g. 5">
+                            @error('low_stock_alert') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+
 
                     <div class="sm:col-span-3">
                         <label for="input_date" class="block text-sm font-medium leading-6 text-gray-900">Date</label>
@@ -229,6 +237,14 @@
                                     </div>
                                 </div>
 
+                                <div class="sm:col-span-3">
+                                    <label for="edit_low_stock_alert" class="block text-sm font-medium leading-6 text-gray-900">Low stock alert <span class="font-normal text-gray-500">(optional — warn when pieces left are this or fewer)</span></label>
+                                    <div class="mt-2">
+                                        <input type="number" min="0" step="1" inputmode="numeric" wire:model="low_stock_alert" id="edit_low_stock_alert" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" placeholder="e.g. 5">
+                                        @error('low_stock_alert') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
+                                    </div>
+                                </div>
+
 
                                 <div class="sm:col-span-3">
                                     <label for="edit_input_date" class="block text-sm font-medium leading-6 text-gray-900">Date</label>
@@ -323,7 +339,7 @@
         @endcan
 
         {{-- ============ FILTERS ============ --}}
-        <div class="mt-8 my-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="mt-8 my-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
             <input wire:model.live.debounce.300ms="search" type="search" placeholder="Search items..."
                 class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
             <select wire:model.live="owner_id"
@@ -333,6 +349,10 @@
                     <option value="{{ $owner->id }}">{{ $owner->name }}</option>
                 @endforeach
             </select>
+            <label class="inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-gray-700 ring-1 ring-inset ring-gray-300 bg-white">
+                <input type="checkbox" wire:model.live="lowStockOnly" class="rounded border-gray-300 text-red-600 focus:ring-red-500">
+                Only items running low
+            </label>
         </div>
 
         {{-- ============ DESKTOP TABLE ============ --}}
@@ -387,7 +407,11 @@
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->code }}</td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->input_date->format('d/m/Y') }}</td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->quantity }}</td>
-                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->left_stock }}</td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->left_stock }}
+                                        @if ($item->low_stock_alert !== null && $item->left_stock <= $item->low_stock_alert)
+                                            <span class="ml-1 inline-flex items-center rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/20" title="Alert at {{ $item->low_stock_alert }}">Low</span>
+                                        @endif
+                                    </td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($item->each_price, 2) }}</td>
                                     <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                         @can('items.list')
@@ -431,7 +455,7 @@
                     </div>
                     <dl class="mt-3 grid grid-cols-3 gap-2 text-sm">
                         <div><dt class="text-gray-500 text-xs">Qty</dt><dd class="font-medium">{{ $item->quantity }}</dd></div>
-                        <div><dt class="text-gray-500 text-xs">Left</dt><dd class="font-medium">{{ $item->left_stock }}</dd></div>
+                        <div><dt class="text-gray-500 text-xs">Left</dt><dd class="font-medium">{{ $item->left_stock }}@if ($item->low_stock_alert !== null && $item->left_stock <= $item->low_stock_alert) <span class="text-xs font-semibold text-red-600">Low</span>@endif</dd></div>
                         <div><dt class="text-gray-500 text-xs">Price</dt><dd class="font-medium">{{ number_format($item->each_price, 2) }}</dd></div>
                     </dl>
                     @can('items.list')

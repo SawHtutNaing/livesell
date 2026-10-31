@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Validate;
 use App\Models\Buyer;
 use App\Support\Credit;
+use App\Support\Stock;
 
 #[Layout('layouts.app')]
 class InvoiceEdit extends Component
@@ -137,6 +138,7 @@ class InvoiceEdit extends Component
                         return [
                             'unit_id' => $pivot->unit_id,
                             'unit_name' => $pivot->unit->name ?? '',
+                            'count' => max(1, (int) ($pivot->unit->count ?? 1)),
                             'price' => (float) $pivot->price,
                         ];
                     })->toArray();
@@ -145,7 +147,7 @@ class InvoiceEdit extends Component
 
                 // left_stock currently held (excluding this line's already-committed quantity,
                 // since that stock is "reserved" by this existing invoice line)
-                $availableStock = $item->left_stock + $invoiceItem->quantity;
+                $availableStock = $item->left_stock + Stock::pieces($invoiceItem->unit_id, $invoiceItem->quantity);
 
                 $this->invoiceItems[] = [
                     'item_id' => $item->id,
@@ -222,6 +224,7 @@ class InvoiceEdit extends Component
                 return [
                     'unit_id' => $pivot->unit_id,
                     'unit_name' => $pivot->unit->name ?? '',
+                    'count' => max(1, (int) ($pivot->unit->count ?? 1)),
                     'price' => (float) $pivot->price,
                 ];
             })->toArray();
@@ -429,15 +432,16 @@ class InvoiceEdit extends Component
             'due_date' => 'nullable|date',
         ]);
 
-        // Validate stock + unit-price pair before touching the DB
+        // Validate stock + unit-price pair before touching the DB.
+        // Stock is in pieces: compare the pieces this invoice takes now with what it took before.
+        $before = Stock::piecesByItem($this->invoice->items()->get(['item_id', 'unit_id', 'quantity'])->toArray());
+        $after = Stock::piecesByItem($this->invoiceItems);
         foreach ($this->invoiceItems as $index => $formItem) {
             $item = Item::find($formItem['item_id']);
-            $originalItem = $this->invoice->items()->where('item_id', $formItem['item_id'])->first();
-            $originalQuantity = $originalItem ? $originalItem->quantity : 0;
-            $quantityChange = $formItem['quantity'] - $originalQuantity;
+            $piecesChange = ($after[$item->id] ?? 0) - ($before[$item->id] ?? 0);
 
-            if ($quantityChange > 0 && $item->left_stock < $quantityChange) {
-                $this->addError('invoiceItems.' . $index . '.quantity', 'Not enough stock. Available: ' . $item->left_stock);
+            if ($piecesChange > 0 && $item->left_stock < $piecesChange) {
+                $this->addError('invoiceItems.' . $index . '.quantity', 'Not enough stock. Needs ' . $piecesChange . ' more pcs, available: ' . $item->left_stock . ' pcs.');
                 return;
             }
 
@@ -497,9 +501,11 @@ class InvoiceEdit extends Component
                 $newItemIds[] = $itemData['item_id'];
                 $item = Item::find($itemData['item_id']);
                 $originalItem = $originalItems->get($itemData['item_id']);
-                $quantityChange = $itemData['quantity'] - ($originalItem ? $originalItem->quantity : 0);
 
-                $item->decrement('left_stock', $quantityChange);
+                // In pieces, so changing 1 ဒါဇင် to 2 ထည် gives 10 pieces back
+                $piecesChange = Stock::pieces((int) $itemData['unit_id'], $itemData['quantity'])
+                    - ($originalItem ? Stock::pieces($originalItem->unit_id, $originalItem->quantity) : 0);
+                $item->decrement('left_stock', $piecesChange);
 
                 $this->invoice->items()->updateOrCreate(
                     ['item_id' => $itemData['item_id']],
@@ -507,13 +513,15 @@ class InvoiceEdit extends Component
                         'quantity' => $itemData['quantity'],
                         'each_price' => $itemData['price'],
                         'unit_id' => $itemData['unit_id'],
+                        // keep the cost from the day it was sold; a newly added item takes today's cost
+                        'unit_cost' => $originalItem?->unit_cost ?? $item->each_price,
                     ]
                 );
             }
 
             $removedItems = $originalItems->whereNotIn('item_id', $newItemIds);
             foreach ($removedItems as $removedItem) {
-                Item::find($removedItem->item_id)?->increment('left_stock', $removedItem->quantity);
+                Item::find($removedItem->item_id)?->increment('left_stock', Stock::pieces($removedItem->unit_id, $removedItem->quantity));
                 $removedItem->delete();
             }
         });
@@ -544,13 +552,17 @@ class InvoiceEdit extends Component
                 'net_total' => $this->net_total,
             ]);
 
-            foreach ($this->returnItems as $itemData) {
-                if ($itemData['return_quantity'] > 0) {
-                    $item = Item::find($itemData['item_id']);
-                    $originalReturnItem = $originalReturnItems->get($itemData['item_id']);
-                    $quantityChange = $itemData['return_quantity'] - ($originalReturnItem ? $originalReturnItem->quantity : 0);
+            $soldLines = $this->originalInvoice?->items()->get()->keyBy('id') ?? collect();
 
-                    $item->increment('left_stock', $quantityChange);
+            foreach ($this->returnItems as $itemData) {
+                $item = Item::find($itemData['item_id']);
+                $originalReturnItem = $originalReturnItems->get($itemData['item_id']);
+                $returnedBefore = $originalReturnItem ? Stock::pieces($originalReturnItem->unit_id, $originalReturnItem->quantity) : 0;
+
+                if ($itemData['return_quantity'] > 0) {
+                    // Stock is in pieces: returning 1 ဒါဇင် puts 12 back
+                    $piecesChange = Stock::pieces((int) $itemData['unit_id'], $itemData['return_quantity']) - $returnedBefore;
+                    $item?->increment('left_stock', $piecesChange);
 
                     $this->invoice->items()->updateOrCreate(
                         ['item_id' => $itemData['item_id']],
@@ -558,9 +570,14 @@ class InvoiceEdit extends Component
                             'quantity' => $itemData['return_quantity'],
                             'each_price' => $itemData['price'],
                             'unit_id' => $itemData['unit_id'],
+                            'unit_cost' => $soldLines->get($itemData['invoice_item_id'] ?? 0)?->unit_cost ?? $item?->each_price,
                         ]
                     );
                 } else {
+                    // Nothing returned any more: take back out what this return had put in
+                    if ($returnedBefore > 0) {
+                        $item?->decrement('left_stock', $returnedBefore);
+                    }
                     $this->invoice->items()->where('item_id', $itemData['item_id'])->delete();
                 }
             }

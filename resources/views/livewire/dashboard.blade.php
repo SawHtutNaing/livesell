@@ -29,6 +29,35 @@
                             @endcan
                         </div>
                     @endif
+                    {{-- Items at or below their low stock alert --}}
+                    @if ($lowStockCount > 0)
+                        <div class="mb-4 rounded-lg bg-red-50 p-4 ring-1 ring-red-200">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <p class="text-sm font-semibold text-red-900">
+                                    <svg class="inline h-5 w-5 -mt-0.5 mr-1 text-red-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+                                    Low stock <span class="font-normal">· ပစ္စည်းနည်းနေပြီ</span>
+                                    <span class="ml-1 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">{{ $lowStockCount }}</span>
+                                </p>
+                                @can('items.list')
+                                    <a href="{{ route('items', ['low' => 1]) }}" wire:navigate class="text-sm font-semibold text-red-700 hover:text-red-900">See all →</a>
+                                @endcan
+                            </div>
+                            <ul class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                                @foreach ($lowStockItems as $low)
+                                    <li class="flex items-center justify-between rounded-md bg-white px-3 py-2 text-sm ring-1 ring-red-100">
+                                        <span class="min-w-0 truncate">
+                                            <span class="font-medium text-gray-900">{{ $low->name }}</span>
+                                            <span class="text-xs text-gray-500">{{ $low->code }}</span>
+                                        </span>
+                                        <span class="ml-2 shrink-0 text-right">
+                                            <span class="font-bold {{ $low->left_stock <= 0 ? 'text-red-700' : 'text-red-600' }}">{{ $low->left_stock <= 0 ? 'Out' : number_format($low->left_stock) . ' left' }}</span>
+                                            <span class="block text-[11px] text-gray-500">alert at {{ number_format($low->low_stock_alert) }}</span>
+                                        </span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                     <div class="md:flex md:space-x-4 md:space-y-0 space-y-4">
                         <div class="mt-4 p-4 bg-indigo-50 rounded-lg shadow-inner flex-1">
                             <h3 class="text-lg font-semibold text-indigo-800">This Month Target</h3>

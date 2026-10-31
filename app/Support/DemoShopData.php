@@ -147,6 +147,7 @@ class DemoShopData
                 'each_price' => $cost,
                 'total_cost_price' => $cost * $stock,
                 'left_stock' => $stock,
+                'low_stock_alert' => $stock >= 60 ? 12 : 6,
                 'owner_id' => $owners[mt_rand(0, $owners->count() - 1)],
             ]);
 
@@ -259,6 +260,7 @@ class DemoShopData
                         'unit_id' => $byDozen ? $dozen->id : $piece->id,
                         'quantity' => $qty,
                         'each_price' => $byDozen ? $item['dozen'] : $item['price'],
+                        'unit_cost' => $item['model']->each_price,
                         'stock_out' => $needed,
                     ];
                 }
@@ -378,10 +380,11 @@ class DemoShopData
                 'unit_id' => $line->unit_id,
                 'quantity' => $qty,
                 'each_price' => $line->each_price,
+                'unit_cost' => $line->unit_cost,
             ]);
 
             if ($restock) {
-                Item::whereKey($line->item_id)->increment('left_stock', $qty);
+                Item::whereKey($line->item_id)->increment('left_stock', Stock::pieces($line->unit_id, $qty));
             }
         }
     }

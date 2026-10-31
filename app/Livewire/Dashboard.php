@@ -3,10 +3,12 @@
 namespace App\Livewire;
 
 use App\Support\Permissions;
+use App\Support\Profit;
 use App\Support\Tenancy;
 use Livewire\Component;
 use App\Models\Setting;
 use App\Models\Invoice;
+use App\Models\Item;
 use App\Models\ExpenseDetail;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -40,7 +42,13 @@ class Dashboard extends Component
 
     public function render()
     {
-        return view('livewire.dashboard');
+        $lowStock = Item::query()->lowStock();
+
+        return view('livewire.dashboard', [
+            'lowStockCount' => (clone $lowStock)->count(),
+            // Emptiest first: out of stock, then the furthest below their alert
+            'lowStockItems' => $lowStock->orderBy('left_stock')->orderByRaw('low_stock_alert - left_stock desc')->limit(9)->get(['id', 'name', 'code', 'left_stock', 'low_stock_alert']),
+        ]);
     }
 
     private function loadDashboardData()
@@ -78,24 +86,10 @@ $this->thisMonthTotalSellQuantity = DB::table('invoice_items')
             $endOfMonth = Carbon::now()->subMonths($i)->endOfMonth();
             $monthLabel = Carbon::now()->subMonths($i)->format('M Y');
 
-            // Revenue for the month = sales minus money refunded in the month
-            $totalRevenue = (float) Invoice::whereBetween('received_date', [$startOfMonth, $endOfMonth])
-                                    ->where('invoice_type', 'sell')
-                                    ->sum('net_total')
-                          - (float) Invoice::whereBetween('received_date', [$startOfMonth, $endOfMonth])
-                                    ->where('invoice_type', 'return')
-                                    ->sum('net_total');
-
-            // Calculate total discounts (representing COGS)
-            $totalDiscounts = (float) Invoice::whereBetween('received_date', [$startOfMonth, $endOfMonth])
-                                    ->where('invoice_type', 'sell')
-                                    ->sum('discount');
-
-            // Calculate total expenses for the month
-            $totalExpenses = (float) ExpenseDetail::whereBetween('date', [$startOfMonth, $endOfMonth])
-                                            ->sum('amount');
-
-            $profitLoss = $totalRevenue - $totalDiscounts - $totalExpenses;
+            // Revenue = sales minus refunds; profit also takes off the cost of what was sold and expenses
+            $summary = Profit::summary($startOfMonth, $endOfMonth);
+            $totalRevenue = $summary['net_sales'];
+            $profitLoss = $summary['net_profit'];
 
             $months->push($monthLabel);
             $revenueData->push($totalRevenue);

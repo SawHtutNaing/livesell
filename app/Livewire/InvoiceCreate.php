@@ -19,6 +19,7 @@ use Livewire\Attributes\Layout;
 use App\Models\Buyer;
 use App\Models\Setting;
 use App\Support\Credit;
+use App\Support\Stock;
 use App\Support\LoyaltyPoints;
 
 #[Layout('layouts.app')]
@@ -176,6 +177,7 @@ class InvoiceCreate extends Component
                 return [
                     'unit_id' => $pivot->unit_id,
                     'unit_name' => $pivot->unit->name ?? '',
+                    'count' => max(1, (int) ($pivot->unit->count ?? 1)),
                     'price' => (float) $pivot->price,
                 ];
             })->toArray();
@@ -330,8 +332,11 @@ class InvoiceCreate extends Component
         // Same item and unit already on the invoice: one more
         foreach ($this->invoiceItems as $i => $line) {
             if ((int) $line['item_id'] === $item->id && (int) $line['unit_id'] === (int) $unit->unit_id) {
-                if ($line['quantity'] + 1 > $item->left_stock) {
-                    $this->addError('scanCode', "Only {$item->left_stock} {$item->name} in stock.");
+                // Stock is in pieces: everything of this item already on the invoice, plus one more of this unit
+                $lines = $this->invoiceItems;
+                $lines[$i]['quantity'] = (int) $line['quantity'] + 1;
+                if ((Stock::piecesByItem($lines)[$item->id] ?? 0) > $item->left_stock) {
+                    $this->addError('scanCode', "Only {$item->left_stock} pcs of {$item->name} in stock.");
                     return;
                 }
                 $this->invoiceItems[$i]['quantity'] = (int) $line['quantity'] + 1;
@@ -342,8 +347,11 @@ class InvoiceCreate extends Component
             }
         }
 
-        if ($item->left_stock < 1) {
-            $this->addError('scanCode', "{$item->name} is out of stock.");
+        $alreadyOnInvoice = Stock::piecesByItem($this->invoiceItems)[$item->id] ?? 0;
+        if ($item->left_stock < $alreadyOnInvoice + Stock::unitCount($unit->unit_id)) {
+            $this->addError('scanCode', $item->left_stock < 1
+                ? "{$item->name} is out of stock."
+                : "Only {$item->left_stock} pcs of {$item->name} in stock.");
             return;
         }
 
@@ -389,12 +397,14 @@ class InvoiceCreate extends Component
             'paid_now.max' => 'Paid now cannot be more than the net total.',
         ]);
 
-        // Stock + unit-price validation
+        // Stock + unit-price validation. Stock is in pieces, so a dozen needs 12
+        // and the same item on several lines is added up.
+        $needed = Stock::piecesByItem($this->invoiceItems);
         foreach ($this->invoiceItems as $index => $formItem) {
             $item = Item::find($formItem['item_id']);
 
-            if (!$item || $item->left_stock < $formItem['quantity']) {
-                $this->addError('invoiceItems.' . $index . '.quantity', 'Not enough stock. Available: ' . ($item ? $item->left_stock : 0));
+            if (!$item || $item->left_stock < ($needed[$item->id] ?? 0)) {
+                $this->addError('invoiceItems.' . $index . '.quantity', 'Not enough stock. Needed: ' . ($needed[$formItem['item_id']] ?? 0) . ' pcs, available: ' . ($item ? $item->left_stock : 0) . ' pcs.');
                 return;
             }
 
@@ -459,15 +469,17 @@ class InvoiceCreate extends Component
             }
 
             foreach ($this->invoiceItems as $formItem) {
+                $item = Item::find($formItem['item_id']);
+
                 $invoice->items()->create([
                     'item_id' => $formItem['item_id'],
                     'quantity' => $formItem['quantity'],
                     'unit_id' => $formItem['unit_id'],
                     'each_price' => $formItem['price'],
+                    'unit_cost' => $item->each_price, // cost of one piece today, for profit
                 ]);
 
-                $item = Item::find($formItem['item_id']);
-                $item->decrement('left_stock', $formItem['quantity']);
+                $item->decrement('left_stock', Stock::pieces((int) $formItem['unit_id'], $formItem['quantity']));
             }
         });
 

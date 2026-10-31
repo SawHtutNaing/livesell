@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Reports;
 
+use App\Support\Profit;
 use App\Models\ExpenseDetail;
 use App\Models\Invoice;
 use Livewire\Component;
@@ -19,6 +20,8 @@ class ProfitLossReport extends Component
     public $totalCogs = 0;
     public $totalExpenses = 0;
     public $profitLoss = 0;
+    public $totalDiscounts = 0;
+    public $grossProfit = 0;
 
     protected $queryString = [
         'startDate' => ['except' => ''],
@@ -37,26 +40,16 @@ class ProfitLossReport extends Component
         $start = Carbon::parse($this->startDate)->startOfDay();
         $end = Carbon::parse($this->endDate)->endOfDay();
 
-        // Sales (refund invoices are counted separately below, not as revenue)
-        $this->totalRevenue = Invoice::whereBetween('received_date', [$start, $end])
-                                    ->where('invoice_type', 'sell')
-                                    ->sum('net_total');
+        $summary = Profit::summary($start, $end);
 
-        // Money given back to customers in the period
-        $this->totalRefunds = Invoice::whereBetween('received_date', [$start, $end])
-                                    ->where('invoice_type', 'return')
-                                    ->sum('net_total');
-
-        // Calculate Total COGS (now representing Total Discounts)
-        $this->totalCogs = Invoice::whereBetween('received_date', [$start, $end])
-                                    ->where('invoice_type', 'sell')
-                                    ->sum('discount');
-
-        // Calculate Total Expenses
-        $this->totalExpenses = ExpenseDetail::whereBetween('date', [$start, $end])
-                                            ->sum('amount');
-
-        $this->profitLoss = $this->totalRevenue - $this->totalRefunds - $this->totalCogs - $this->totalExpenses;
+        $this->totalRevenue = $summary['sales'];
+        $this->totalRefunds = $summary['refunds'];
+        $this->totalDiscounts = $summary['discounts'];
+        // Cost price of what was sold, saved on each line on the day it was sold
+        $this->totalCogs = $summary['cogs'];
+        $this->grossProfit = $summary['gross_profit'];
+        $this->totalExpenses = $summary['expenses'];
+        $this->profitLoss = $summary['net_profit'];
     }
 
     public function resetFilters()

@@ -184,7 +184,7 @@
                             @if($item['item_id'])
                                 <div class="pt-2 border-t">
                                     <div class="text-sm font-semibold text-gray-900">{{ $item['search'] }}</div>
-                                    <div class="text-xs text-gray-500 mt-1">Available stock: {{ $item['stock'] }}</div>
+                                    <div class="text-xs text-gray-500 mt-1">Available stock: {{ $item['stock'] }} pcs</div>
                                 </div>
 
                                 <div>
@@ -193,7 +193,7 @@
                                         <option value="">Select unit price</option>
                                         @foreach($item['availableUnits'] as $unitOption)
                                             <option value="{{ $unitOption['unit_id'] }}" @selected($item['unit_id'] == $unitOption['unit_id'])>
-                                                {{ $unitOption['unit_name'] }} — {{ number_format($unitOption['price'], 2) }}
+                                                {{ $unitOption['unit_name'] }}@if(($unitOption['count'] ?? 1) > 1) ({{ $unitOption['count'] }} pcs)@endif — {{ number_format($unitOption['price'], 2) }}
                                             </option>
                                         @endforeach
                                     </select>
@@ -263,7 +263,7 @@
                                         </td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                             @if($item['item_id'])
-                                                <span class="font-medium">{{ $item['stock'] }}</span>
+                                                <span class="font-medium">{{ $item['stock'] }} pcs</span>
                                             @else
                                                 <span class="text-gray-400">-</span>
                                             @endif
@@ -274,7 +274,7 @@
                                                     <option value="">Select unit price</option>
                                                     @foreach($item['availableUnits'] as $unitOption)
                                                         <option value="{{ $unitOption['unit_id'] }}" @selected($item['unit_id'] == $unitOption['unit_id'])>
-                                                            {{ $unitOption['unit_name'] }} — {{ number_format($unitOption['price'], 2) }}
+                                                            {{ $unitOption['unit_name'] }}@if(($unitOption['count'] ?? 1) > 1) ({{ $unitOption['count'] }} pcs)@endif — {{ number_format($unitOption['price'], 2) }}
                                                         </option>
                                                     @endforeach
                                                 </select>

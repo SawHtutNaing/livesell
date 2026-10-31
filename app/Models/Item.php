@@ -19,6 +19,7 @@ class Item extends Model
         'each_price',
         'total_cost_price',
         'left_stock',
+        'low_stock_alert',
         'image',
         'owner_id',
     ];
@@ -26,6 +27,14 @@ class Item extends Model
     protected $casts = [
         'input_date' => 'date'
     ];
+
+    /**
+     * Items whose stock (pieces) is at or below the minimum set for them.
+     */
+    public function scopeLowStock($query)
+    {
+        return $query->whereNotNull('low_stock_alert')->whereColumn('left_stock', '<=', 'low_stock_alert');
+    }
 
     /**
      * The item with this barcode (or, if none, this shop code). Used by barcode scanners,

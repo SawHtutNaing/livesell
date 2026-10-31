@@ -43,22 +43,30 @@
                                 </thead>
                                 <tbody class="bg-white divide-y divide-gray-200">
                                     <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ __('Total Revenue') }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">{{ number_format($totalRevenue, 2) }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ __('Sales') }}<span class="block text-xs font-normal text-gray-500">After discounts of {{ number_format($totalDiscounts, 2) }}</span></td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-700">{{ number_format($totalRevenue, 2) }}</td>
                                     </tr>
                                     <tr>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ __('Refunds') }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 text-right">− {{ number_format($totalRefunds, 2) }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ __('Total Cost of Goods Sold (COGS)') }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">{{ number_format($totalCogs, 2) }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ __('Total Expenses') }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">{{ number_format($totalExpenses, 2) }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-red-600">− {{ number_format($totalRefunds, 2) }}</td>
                                     </tr>
                                     <tr class="bg-gray-50">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">{{ __('Net sales') }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-bold text-gray-900">{{ number_format($totalRevenue - $totalRefunds, 2) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ __('Cost of goods sold') }}<span class="block text-xs font-normal text-gray-500">Cost price of the pieces sold, as it was on the day of each sale</span></td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-red-600">− {{ number_format($totalCogs, 2) }}</td>
+                                    </tr>
+                                    <tr class="bg-gray-50">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">{{ __('Gross profit') }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-bold {{ $grossProfit >= 0 ? 'text-green-700' : 'text-red-600' }}">{{ number_format($grossProfit, 2) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ __('Expenses') }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-red-600">− {{ number_format($totalExpenses, 2) }}</td>
+                                    </tr>
+                                    <tr class="bg-gray-100">
                                         <td class="px-6 py-4 whitespace-nowrap text-base font-bold text-gray-900">{{ __('Net Profit') }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-base font-bold text-right {{ $profitLoss >= 0 ? 'text-green-600' : 'text-red-600' }}">{{ number_format($profitLoss, 2) }}</td>
                                     </tr>

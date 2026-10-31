@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Support\Permissions;
+use App\Support\Stock;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Item;
@@ -60,6 +61,7 @@ class InvoiceRefund extends Component
                 'name' => $line->item->name ?? '—',
                 'unit' => $line->unit->name ?? '',
                 'price' => (float) $line->each_price,
+                'unit_cost' => $line->unit_cost,
                 'sold' => (int) $line->quantity,
                 'refunded' => $refunded,
                 'quantity' => 0,
@@ -171,11 +173,12 @@ class InvoiceRefund extends Component
                     'unit_id' => $line['unit_id'],
                     'quantity' => (int) $line['quantity'],
                     'each_price' => $line['price'],
+                    'unit_cost' => $line['unit_cost'] ?? Item::whereKey($line['item_id'])->value('each_price'),
                 ]);
 
                 if ($this->restock) {
-                    // Same stock rule as selling, which takes `quantity` off left_stock
-                    Item::whereKey($line['item_id'])->increment('left_stock', (int) $line['quantity']);
+                    // Stock is in pieces: 1 ဒါဇင် back on the shelf is 12 pieces
+                    Item::whereKey($line['item_id'])->increment('left_stock', Stock::pieces((int) $line['unit_id'], (int) $line['quantity']));
                 }
             }
 

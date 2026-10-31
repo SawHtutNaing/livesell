@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Support\LoyaltyPoints;
 use App\Support\Permissions;
+use App\Support\Stock;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Invoice;
 use App\Models\Shop;
@@ -171,10 +172,10 @@ class InvoiceList extends Component
             foreach ($invoice->items as $invoiceItem) {
                 if ($invoice->invoice_type === 'sell') {
                     // Undo the sale: the items go back into stock
-                    Item::whereKey($invoiceItem->item_id)->increment('left_stock', $invoiceItem->quantity);
+                    Item::whereKey($invoiceItem->item_id)->increment('left_stock', Stock::pieces($invoiceItem->unit_id, $invoiceItem->quantity));
                 } elseif ($invoice->restocked) {
                     // Undo a refund that had put the items back into stock
-                    Item::whereKey($invoiceItem->item_id)->decrement('left_stock', $invoiceItem->quantity);
+                    Item::whereKey($invoiceItem->item_id)->decrement('left_stock', Stock::pieces($invoiceItem->unit_id, $invoiceItem->quantity));
                 }
             }
 

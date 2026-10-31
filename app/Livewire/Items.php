@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\Owner;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\Attributes\Url;
 use Livewire\WithFileUploads;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
@@ -32,11 +33,14 @@ class Items extends Component
     public $startDate = '';
     public $endDate = '';
     public $owner_id = null;
+    #[Url(as: 'low')]
+    public $lowStockOnly = false;
 
     // Form fields
     public $name = '';
     public $code = '';
     public $barcode = '';
+    public $low_stock_alert = '';
     public $input_date = '';
     public $quantity = 1;
     public $category_id = null;
@@ -64,6 +68,7 @@ class Items extends Component
             ->when($this->owner_id, function ($query) {
                 $query->where('owner_id', $this->owner_id);
             })
+            ->when($this->lowStockOnly, fn ($query) => $query->lowStock())
             ->latest()
             ->paginate(10);
 
@@ -75,6 +80,11 @@ class Items extends Component
             'categories' => $categories,
             'owners' => $owners,
         ]);
+    }
+
+    public function updatingLowStockOnly(): void
+    {
+        $this->resetPage();
     }
 
     public function updatedQuantity($value)
@@ -108,6 +118,7 @@ class Items extends Component
             'category_id' => ['required', TenantRule::exists('categories')],
             'owner_id_form' => ['required', TenantRule::exists('owners')],
             'each_price' => 'required|numeric|min:0',
+            'low_stock_alert' => 'nullable|integer|min:0|max:1000000',
             'image' => 'nullable|image',
         ];
 
@@ -134,6 +145,7 @@ class Items extends Component
             'owner_id' => $this->owner_id_form,
             'each_price' => $this->each_price,
             'total_cost_price' => $this->total_cost_price,
+            'low_stock_alert' => $this->low_stock_alert === '' || $this->low_stock_alert === null ? null : (int) $this->low_stock_alert,
         ];
 
         if ($this->image && is_object($this->image)) {
@@ -187,6 +199,7 @@ class Items extends Component
         $this->name = $item->name;
         $this->code = $item->code;
         $this->barcode = (string) $item->barcode;
+        $this->low_stock_alert = $item->low_stock_alert === null ? '' : (string) $item->low_stock_alert;
         $this->input_date = $item->input_date ? $item->input_date->format('Y-m-d') : now()->format('Y-m-d');
         $this->quantity = $item->quantity;
         $this->category_id = $item->category_id;
@@ -249,6 +262,7 @@ class Items extends Component
             'name',
             'code',
             'barcode',
+            'low_stock_alert',
             'input_date',
             'quantity',
             'category_id',

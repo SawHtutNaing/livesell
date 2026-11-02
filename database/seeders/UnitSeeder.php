@@ -10,9 +10,9 @@ class UnitSeeder extends Seeder
     public function run(): void
     {
         Unit::insert([
-            ['name' => 'Piece', 'count' => 1],
-            ['name' => 'Box', 'count' => 12],
-            ['name' => 'Carton', 'count' => 48],
+            ['name' => 'Piece'],
+            ['name' => 'Box'],
+            ['name' => 'Carton'],
         ]);
     }
 }

@@ -9,7 +9,7 @@ class Unit extends Model
 {
     use BelongsToTenant;
 
-    protected $fillable = ['name', 'count'];
+    protected $fillable = ['name'];
 
     public function itemPrices()
     {

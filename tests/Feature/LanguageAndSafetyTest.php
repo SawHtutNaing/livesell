@@ -60,7 +60,7 @@ test('duplicate names are refused', function () {
     Township::create(['name' => 'Bago']);
     Livewire::test(Townships::class)->set('name', 'Bago')->call('store')->assertHasErrors(['name' => 'unique']);
 
-    Unit::create(['name' => 'ထည်', 'count' => 1]);
+    Unit::create(['name' => 'ထည်']);
     Livewire::test(Units::class)->set('name', 'ထည်')->call('save')->assertHasErrors(['name' => 'unique']);
 });
 

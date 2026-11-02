@@ -53,7 +53,7 @@ test('admin can give a role list only, and the role then cannot create, edit or 
     $this->actingAs($this->staff);
     $this->get(route('units'))->assertOk()->assertDontSee('Create Unit');
 
-    $unit = Unit::create(['name' => 'ထည်', 'count' => 1]);
+    $unit = Unit::create(['name' => 'ထည်']);
     Livewire::test(Units::class)->call('delete', $unit->id)->assertForbidden();
     Livewire::test(Units::class)->set('name', 'ဒါဇင်')->call('save')->assertForbidden();
     expect(Unit::count())->toBe(1);

@@ -14,7 +14,7 @@ beforeEach(function () {
     Role::firstOrCreate(['name' => 'admin']);
     $this->user = User::factory()->create(['tenant_id' => Tenant::factory()->create()->id]);
     $this->actingAs($this->user);
-    $this->piece = Unit::create(['name' => 'ထည်', 'count' => 1]);
+    $this->piece = Unit::create(['name' => 'ထည်']);
 });
 
 function stockItem(string $code, int $stock, string $inputDate, float $cost = 1000): Item

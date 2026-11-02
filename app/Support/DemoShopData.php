@@ -100,8 +100,8 @@ class DemoShopData
 
         PaymentType::createDefaults();
 
-        $piece = Unit::create(['name' => 'ထည်', 'count' => 1]);
-        $dozen = Unit::create(['name' => 'ဒါဇင်', 'count' => 12]);
+        $piece = Unit::create(['name' => 'ထည်']);
+        $dozen = Unit::create(['name' => 'ဒါဇင်']);
 
         $categories = collect(self::CATEGORIES)->mapWithKeys(fn ($name) => [$name => Category::create(['name' => $name])->id]);
 

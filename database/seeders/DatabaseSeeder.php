@@ -103,16 +103,16 @@ class DatabaseSeeder extends Seeder
         // UNITS
         // -------------------------------------------------------
         DB::table('units')->insert([
-            ['name' => 'Box (ဘောက်စ်)',     'count' => 12,  'created_at' => $now, 'updated_at' => $now],
-            ['name' => 'Carton (ကတုန်း)',   'count' => 24,  'created_at' => $now, 'updated_at' => $now],
-            ['name' => 'Dozen (တစ်ဒါဇင်)',  'count' => 12,  'created_at' => $now, 'updated_at' => $now],
-            ['name' => 'Piece (ခု)',         'count' => 1,   'created_at' => $now, 'updated_at' => $now],
-            ['name' => 'Bag (အိတ်)',         'count' => 1,   'created_at' => $now, 'updated_at' => $now],
-            ['name' => 'Tin (တောင်း)',       'count' => 1,   'created_at' => $now, 'updated_at' => $now],
-            ['name' => 'Bundle (တွဲ)',       'count' => 10,  'created_at' => $now, 'updated_at' => $now],
-            ['name' => 'Pack (ထုပ်)',        'count' => 6,   'created_at' => $now, 'updated_at' => $now],
-            ['name' => 'Sack (အိတ်ကြီး)',   'count' => 1,   'created_at' => $now, 'updated_at' => $now],
-            ['name' => 'Bottle (ပုလင်း)',    'count' => 1,   'created_at' => $now, 'updated_at' => $now],
+            ['name' => 'Box (ဘောက်စ်)',  'created_at' => $now, 'updated_at' => $now],
+            ['name' => 'Carton (ကတုန်း)',  'created_at' => $now, 'updated_at' => $now],
+            ['name' => 'Dozen (တစ်ဒါဇင်)',  'created_at' => $now, 'updated_at' => $now],
+            ['name' => 'Piece (ခု)',   'created_at' => $now, 'updated_at' => $now],
+            ['name' => 'Bag (အိတ်)',   'created_at' => $now, 'updated_at' => $now],
+            ['name' => 'Tin (တောင်း)',   'created_at' => $now, 'updated_at' => $now],
+            ['name' => 'Bundle (တွဲ)',  'created_at' => $now, 'updated_at' => $now],
+            ['name' => 'Pack (ထုပ်)',   'created_at' => $now, 'updated_at' => $now],
+            ['name' => 'Sack (အိတ်ကြီး)',   'created_at' => $now, 'updated_at' => $now],
+            ['name' => 'Bottle (ပုလင်း)',   'created_at' => $now, 'updated_at' => $now],
         ]);
         // unit IDs: 1–10
 

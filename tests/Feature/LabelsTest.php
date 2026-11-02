@@ -19,8 +19,8 @@ beforeEach(function () {
     $this->user = User::factory()->create(['tenant_id' => Tenant::factory()->create()->id]);
     $this->actingAs($this->user);
 
-    $piece = Unit::create(['name' => 'ထည်', 'count' => 1]);
-    $dozen = Unit::create(['name' => 'ဒါဇင်', 'count' => 12]);
+    $piece = Unit::create(['name' => 'ထည်']);
+    $dozen = Unit::create(['name' => 'ဒါဇင်']);
     $this->item = Item::create([
         'name' => 'Cotton Tee', 'code' => 'CT-1', 'input_date' => now(), 'quantity' => 5,
         'each_price' => 3000, 'total_cost_price' => 15000, 'left_stock' => 5,

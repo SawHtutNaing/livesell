@@ -166,9 +166,21 @@ class Items extends Component
         $this->reset(['showImport', 'importFile', 'importErrors']);
     }
 
-    public function downloadSample()
+    public function downloadSample(string $format = 'xlsx')
     {
         Permissions::authorize('items.create');
+
+        if ($format === 'csv') {
+            // UTF-8 with BOM so Excel shows Myanmar text correctly
+            return response()->streamDownload(function () {
+                $out = fopen('php://output', 'w');
+                fwrite($out, "\xEF\xBB\xBF");
+                foreach (\App\Support\ItemImport::sample() as $row) {
+                    fputcsv($out, $row);
+                }
+                fclose($out);
+            }, 'items-import-sample.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }
 
         return Excel::download(new \App\Exports\ItemImportSample, 'items-import-sample.xlsx');
     }

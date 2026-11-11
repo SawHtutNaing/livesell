@@ -325,7 +325,7 @@ class ItemImport
     {
         $map = [];
         foreach ($row as $i => $heading) {
-            $h = mb_strtolower(trim(preg_replace('/\s+/u', ' ', (string) $heading)));
+            $h = mb_strtolower(trim(preg_replace('/\s+/u', ' ', str_replace("\xEF\xBB\xBF", '', (string) $heading))));
             $h = trim(preg_replace('/\(.*\)|\*/u', '', $h)); // "Buy price (optional)" / "Name *"
             foreach (self::COLUMNS as $col => $names) {
                 if (! isset($map[$col]) && in_array($h, $names, true)) {

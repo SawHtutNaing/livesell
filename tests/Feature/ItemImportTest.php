@@ -133,6 +133,24 @@ test('a bad file shows its errors on the page and saves nothing', function () {
     expect(Item::count())->toBe(0);
 });
 
-test('the sample file downloads', function () {
+test('the sample file downloads as xlsx and csv', function () {
     Livewire::test(Items::class)->call('downloadSample')->assertFileDownloaded('items-import-sample.xlsx');
+    Livewire::test(Items::class)->call('downloadSample', 'csv')->assertFileDownloaded('items-import-sample.csv');
+});
+
+test('the csv sample, with its BOM, imports as it is', function () {
+    ob_start();
+    Livewire::test(Items::class)->call('downloadSample', 'csv');
+    $out = fopen('php://memory', 'w+');
+    fwrite($out, "\xEF\xBB\xBF");
+    foreach (ItemImport::sample() as $row) {
+        fputcsv($out, $row);
+    }
+    rewind($out);
+    $csv = stream_get_contents($out);
+    ob_end_clean();
+
+    $file = UploadedFile::fake()->createWithContent('items.csv', $csv);
+    Livewire::test(Items::class)->call('openImport')->set('importFile', $file)->call('import')->assertSet('showImport', false);
+    expect(Item::count())->toBe(3);
 });

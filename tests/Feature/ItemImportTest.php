@@ -154,3 +154,30 @@ test('the csv sample, with its BOM, imports as it is', function () {
     Livewire::test(Items::class)->call('openImport')->set('importFile', $file)->call('import')->assertSet('showImport', false);
     expect(Item::count())->toBe(3);
 });
+
+test('retail and wholesale columns: one price column for each unit', function () {
+    $this->piece->update(['name' => 'လက်လီ']);
+    $wholesale = Unit::create(['name' => 'လက်ကား']);
+
+    $sample = ItemImport::sample();
+    expect($sample[0])->toBe(['Name', 'Size', 'Quantity', 'Buy price', 'လက်လီ price', 'လက်ကား price', 'Category', 'Code']);
+    $import = new ItemImport($sample);
+    expect($import->check())->toBeTrue();
+    $import->save();
+
+    $m = Item::where('name', 'Polo Shirt')->first()->variants()->where('size', 'M')->first();
+    expect((float) $m->priceFor($this->piece->id))->toBe(18000.0)
+        ->and((float) $m->priceFor($wholesale->id))->toBe(15300.0);
+
+    // headings in Myanmar, with ဈေး
+    $import = new ItemImport([['အမည်', 'ဆိုဒ်', 'အရေအတွက်', 'ဝယ်ဈေး', 'လက်လီဈေး', 'လက်ကားဈေး'], ['Bag', 'S', 2, 50, 100, 80]]);
+    expect($import->check())->toBeTrue();
+    $import->save();
+    $s = Item::where('name', 'Bag')->first()->variants()->where('size', 'S')->first();
+    expect((float) $s->priceFor($wholesale->id))->toBe(80.0);
+});
+
+test('a file without any sell price column is refused', function () {
+    $import = new ItemImport([['Name', 'Size', 'Quantity', 'Buy price'], ['Bag', '', 1, 1]]);
+    expect($import->check())->toBeFalse()->and($import->errors[0])->toContain('Sell price');
+});

@@ -53,8 +53,8 @@ test('the same item name is fine in another shop', function () {
 
 test('an item is created with sizes: each with its own buy price, sell price and quantity', function () {
     $page = itemForm()->call('addSize')->call('addSize')
-        ->set('sizes.0.size', 'M')->set('sizes.0.cost', '9000')->set('sizes.0.price', '15000')->set('sizes.0.stock', '3')
-        ->set('sizes.1.size', 'L')->set('sizes.1.cost', '')->set('sizes.1.price', '16000')->set('sizes.1.stock', '2');
+        ->set('sizes.0.size', 'M')->set('sizes.0.cost', '9000')->set('sizes.0.prices.' . $this->piece->id, '15000')->set('sizes.0.stock', '3')
+        ->set('sizes.1.size', 'L')->set('sizes.1.cost', '')->set('sizes.1.prices.' . $this->piece->id, '16000')->set('sizes.1.stock', '2');
     expect($page->get('quantity'))->toBe(5);
     $page->call('save')->assertHasNoErrors();
 
@@ -73,25 +73,25 @@ test('an item is created with sizes: each with its own buy price, sell price and
 
 test('a size cannot be in the list twice', function () {
     itemForm()->call('addSize')->call('addSize')
-        ->set('sizes.0.size', 'M')->set('sizes.0.price', '1')
-        ->set('sizes.1.size', ' m ')->set('sizes.1.price', '1')
+        ->set('sizes.0.size', 'M')->set('sizes.0.prices.' . $this->piece->id, '1')
+        ->set('sizes.1.size', ' m ')->set('sizes.1.prices.' . $this->piece->id, '1')
         ->call('save')->assertHasErrors(['sizes.1.size']);
     expect(Item::count())->toBe(0);
 });
 
 test('editing sizes: prices change, stock changes are logged, sizes are added and removed', function () {
     itemForm()->call('addSize')->call('addSize')
-        ->set('sizes.0.size', 'M')->set('sizes.0.price', '15000')->set('sizes.0.stock', '3')
-        ->set('sizes.1.size', 'L')->set('sizes.1.price', '16000')->set('sizes.1.stock', '0')
+        ->set('sizes.0.size', 'M')->set('sizes.0.prices.' . $this->piece->id, '15000')->set('sizes.0.stock', '3')
+        ->set('sizes.1.size', 'L')->set('sizes.1.prices.' . $this->piece->id, '16000')->set('sizes.1.stock', '0')
         ->call('save')->assertHasNoErrors();
     $item = Item::first();
 
     $page = Livewire::test(Items::class)->call('edit', $item->id);
-    expect($page->get('sizes'))->toHaveCount(2)->and($page->get('sizes.0.price'))->toBe('15000');
+    expect($page->get('sizes'))->toHaveCount(2)->and($page->get('sizes.0.prices.' . $this->piece->id))->toBe('15000');
 
-    $page->set('sizes.0.price', '14000')->set('sizes.0.stock', '1')   // 2 out
+    $page->set('sizes.0.prices.' . $this->piece->id, '14000')->set('sizes.0.stock', '1')   // 2 out
         ->call('removeSize', 1)                                          // L had no stock: goes
-        ->call('addSize')->set('sizes.1.size', 'XL')->set('sizes.1.price', '17000')->set('sizes.1.stock', '4')
+        ->call('addSize')->set('sizes.1.size', 'XL')->set('sizes.1.prices.' . $this->piece->id, '17000')->set('sizes.1.stock', '4')
         ->call('save')->assertHasNoErrors();
 
     $item->refresh();
@@ -104,11 +104,11 @@ test('editing sizes: prices change, stock changes are logged, sizes are added an
 });
 
 test('a size that still has stock cannot be removed', function () {
-    itemForm()->call('addSize')->set('sizes.0.size', 'M')->set('sizes.0.price', '1')->set('sizes.0.stock', '2')->call('save');
+    itemForm()->call('addSize')->set('sizes.0.size', 'M')->set('sizes.0.prices.' . $this->piece->id, '1')->set('sizes.0.stock', '2')->call('save');
     $item = Item::first();
 
     Livewire::test(Items::class)->call('edit', $item->id)
-        ->call('addSize')->set('sizes.1.size', 'L')->set('sizes.1.price', '1')
+        ->call('addSize')->set('sizes.1.size', 'L')->set('sizes.1.prices.' . $this->piece->id, '1')
         ->call('removeSize', 0)->call('save')->assertHasErrors(['sizes']);
     expect($item->variants()->where('size', 'M')->value('left_stock'))->toBe(2);
 });
@@ -118,9 +118,49 @@ test('an item without sizes gets sizes later: its old stock stays on its own lin
     $item = Item::first();
 
     Livewire::test(Items::class)->call('edit', $item->id)
-        ->call('addSize')->set('sizes.0.size', 'M')->set('sizes.0.price', '1')->set('sizes.0.stock', '2')
+        ->call('addSize')->set('sizes.0.size', 'M')->set('sizes.0.prices.' . $this->piece->id, '1')->set('sizes.0.stock', '2')
         ->call('save')->assertHasNoErrors();
 
     expect($item->fresh()->left_stock)->toBe(6)
         ->and($item->fresh()->defaultVariant()->left_stock)->toBe(4);
+});
+
+test('retail and wholesale: each size has a price for each level, used when selling', function () {
+    $wholesale = Unit::create(['name' => 'လက်ကား']);
+    $this->piece->update(['name' => 'လက်လီ']);
+
+    $page = itemForm()->call('addSize')
+        ->set('sizes.0.size', 'M')->set("sizes.0.prices.{$this->piece->id}", '15000')->set("sizes.0.prices.{$wholesale->id}", '12000')->set('sizes.0.stock', '5')
+        ->call('addSize');
+    // the new row starts with the prices of the row above
+    expect($page->get("sizes.1.prices.{$wholesale->id}"))->toBe('12000');
+    $page->set('sizes.1.size', 'L')->set("sizes.1.prices.{$this->piece->id}", '16000')->set("sizes.1.prices.{$wholesale->id}", '')
+        ->call('save')->assertHasNoErrors();
+
+    $item = Item::first();
+    $m = $item->variants()->where('size', 'M')->first();
+    $l = $item->variants()->where('size', 'L')->first();
+    expect((float) $m->priceFor($this->piece->id))->toBe(15000.0)
+        ->and((float) $m->priceFor($wholesale->id))->toBe(12000.0)
+        ->and((float) $l->priceFor($this->piece->id))->toBe(16000.0)
+        ->and((float) $l->priceFor($wholesale->id))->toBe(12000.0)   // empty: the item's wholesale price
+        ->and($item->unitPrices()->pluck('unit_id')->sort()->values()->all())->toBe([$this->piece->id, $wholesale->id]);
+
+    // the seller sees both levels for size M
+    $choices = (new class extends \Livewire\Component {
+        use \App\Livewire\Concerns\PicksVariants;
+        public array $invoiceItems = [];
+        public function choices($item, $variant) { return $this->unitChoices($item, $variant); }
+        public function render() { return ''; }
+    })->choices($item, $m);
+    expect(collect($choices)->pluck('price', 'unit_name')->all())->toBe(['လက်လီ' => 15000.0, 'လက်ကား' => 12000.0]);
+
+    // editing loads both
+    $edit = Livewire::test(Items::class)->call('edit', $item->id);
+    expect($edit->get("sizes.0.prices.{$wholesale->id}"))->toBe('12000');
+});
+
+test('a size needs at least one sell price', function () {
+    itemForm()->call('addSize')->set('sizes.0.size', 'M')->call('save')->assertHasErrors(['sizes.0.prices']);
+    expect(Item::count())->toBe(0);
 });

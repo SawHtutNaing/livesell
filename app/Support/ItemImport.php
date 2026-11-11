@@ -15,8 +15,10 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Items from an Excel / CSV file: one row per item, or per size of an item.
  *
- *   Name | Size | Quantity | Sell price | Buy price | Category | Code
+ *   Name | Size | Quantity | Buy price | <price for each unit> | Category | Code
  *
+ * - The shop's units are its price levels (e.g. လက်လီ / လက်ကား): one sell price column for each,
+ *   headed by the unit's name ("လက်လီ", "လက်လီ price", "လက်လီဈေး"). "Sell price" = the first unit.
  * - Rows with the same Name are one item; each row is one of its sizes (Size empty = no sizes).
  * - A new name makes a new item. A name the shop already has: its quantity is ADDED to stock
  *   (logged as stock in), and the prices typed replace the old ones (empty = keep).
@@ -31,7 +33,6 @@ class ItemImport
         'name' => ['name', 'item name', 'item', 'အမည်', 'ပစ္စည်းအမည်', 'ပစ္စည်း အမည်', 'ပစ္စည်း'],
         'size' => ['size', 'variant', 'ဆိုဒ်', 'အရွယ်'],
         'quantity' => ['quantity', 'qty', 'stock', 'အရေအတွက်', 'လက်ကျန်'],
-        'sell' => ['sell price', 'price', 'selling price', 'sale price', 'ရောင်းဈေး'],
         'buy' => ['buy price', 'cost', 'cost price', 'original price', 'ဝယ်ဈေး', 'အရင်း'],
         'category' => ['category', 'အမျိုးအစား'],
         'code' => ['code', 'item code', 'ကုဒ်'],
@@ -42,6 +43,12 @@ class ItemImport
 
     /** @var array<string, array{name:string, existing:?Item, code:?string, category:?string, rows:array}> */
     private array $groups = [];
+
+    /** Column index of each price level: unit id => column */
+    private array $priceColumns = [];
+
+    /** @var \Illuminate\Support\Collection<int, \App\Models\Unit> */
+    private $units;
 
     /** @param array<int, array<int, mixed>> $sheet rows as read from the file, first row = headings */
     public function __construct(private array $sheet)
@@ -55,19 +62,36 @@ class ItemImport
         return new self($rows);
     }
 
-    /** The sample file's rows (headings + examples). */
+    /** Heading of a unit's price column in the sample file. */
+    public static function priceHeading(\App\Models\Unit $unit, int $unitCount): string
+    {
+        return $unitCount > 1 ? $unit->name . ' price' : 'Sell price';
+    }
+
+    /** The sample file's rows (headings + examples), with a price column for each of the shop's units. */
     public static function sample(): array
     {
-        return [
-            ['Name', 'Size', 'Quantity', 'Sell price', 'Buy price', 'Category', 'Code'],
-            ['Jeans Slim Fit', '30', 5, 25000, 15000, 'Pants', ''],
-            ['Jeans Slim Fit', '32', 3, 25000, 15000, 'Pants', ''],
-            ['Jeans Slim Fit', '34', 2, 26000, 15500, 'Pants', ''],
-            ['Polo Shirt', 'M', 4, 18000, 10000, 'Shirts', ''],
-            ['Polo Shirt', 'L', 4, 18000, 10000, 'Shirts', ''],
-            ['Polo Shirt', 'XL', 2, 19000, 10500, 'Shirts', ''],
-            ['Cap', '', 10, 5000, 2500, 'Accessories', 'CAP-01'],
+        $units = ItemSizes::priceUnits();
+        $priceHeads = $units->isEmpty() ? ['Sell price'] : $units->map(fn ($u) => static::priceHeading($u, $units->count()))->all();
+        // examples: the first level is the full price, the next ones a little less (e.g. wholesale)
+        $prices = fn (int $full) => array_map(fn ($i) => $i === 0 ? $full : ($i === 1 ? (int) round($full * 0.85, -2) : ''), array_keys($priceHeads));
+
+        $examples = [
+            ['Jeans Slim Fit', '30', 5, 15000, 25000, 'Pants', ''],
+            ['Jeans Slim Fit', '32', 3, 15000, 25000, 'Pants', ''],
+            ['Jeans Slim Fit', '34', 2, 15500, 26000, 'Pants', ''],
+            ['Polo Shirt', 'M', 4, 10000, 18000, 'Shirts', ''],
+            ['Polo Shirt', 'L', 4, 10000, 18000, 'Shirts', ''],
+            ['Polo Shirt', 'XL', 2, 10500, 19000, 'Shirts', ''],
+            ['Cap', '', 10, 2500, 5000, 'Accessories', 'CAP-01'],
         ];
+
+        $rows = [array_merge(['Name', 'Size', 'Quantity', 'Buy price'], $priceHeads, ['Category', 'Code'])];
+        foreach ($examples as [$name, $size, $qty, $buy, $sell, $category, $code]) {
+            $rows[] = array_merge([$name, $size, $qty, $buy], $prices($sell), [$category, $code]);
+        }
+
+        return $rows;
     }
 
     /** Read and check every row. True when the file can be saved. */
@@ -77,9 +101,12 @@ class ItemImport
         $this->groups = [];
 
         $rows = array_values($this->sheet);
+        $this->units = ItemSizes::priceUnits(true);
         $map = $this->headings($rows[0] ?? []);
-        if (! isset($map['name'])) {
-            $this->errors[] = __('The first row must be the headings: Name, Size, Quantity, Sell price, Buy price.');
+        if (! isset($map['name']) || ! $this->priceColumns) {
+            $this->errors[] = __('The first row must be the headings: Name, Size, Quantity, Buy price and a sell price column (:units).', [
+                'units' => $this->units->map(fn ($u) => static::priceHeading($u, $this->units->count()))->implode(', '),
+            ]);
             return false;
         }
 
@@ -117,14 +144,21 @@ class ItemImport
             }
 
             $qty = static::number($cell('quantity'));
-            $sell = static::number($cell('sell'));
             $buy = static::number($cell('buy'));
-            foreach (['quantity' => [$qty, __('Quantity')], 'sell' => [$sell, __('Sell price')], 'buy' => [$buy, __('Buy price')]] as $col => [$value, $label]) {
+            $checks = ['quantity' => [$qty, __('Quantity')], 'buy' => [$buy, __('Buy price')]];
+            $prices = [];
+            foreach ($this->priceColumns as $unitId => $col) {
+                $prices[$unitId] = static::number(trim(static::digits((string) ($row[$col] ?? ''))));
+                $checks['price' . $unitId] = [$prices[$unitId], $this->units->firstWhere('id', $unitId)?->name . ' ' . __('Sell price')];
+            }
+            foreach ($checks as [$value, $label]) {
                 if ($value === false) {
-                    $err(__(':field must be a number, 0 or more.', ['field' => $label]));
+                    $err(__(':field must be a number, 0 or more.', ['field' => trim($label)]));
                     continue 2;
                 }
             }
+            $prices = array_filter($prices, fn ($p) => $p !== null);
+            $sell = $prices ? min($prices) : null;
             if ($qty !== null && floor($qty) != $qty) {
                 $err(__('Quantity must be a whole number.'));
                 continue;
@@ -188,7 +222,7 @@ class ItemImport
                 continue;
             }
 
-            $group['rows'][$sizeKey] = ['line' => $line, 'size' => $size, 'qty' => (int) ($qty ?? 0), 'sell' => $sell, 'buy' => $buy];
+            $group['rows'][$sizeKey] = ['line' => $line, 'size' => $size, 'qty' => (int) ($qty ?? 0), 'prices' => $prices, 'buy' => $buy];
             unset($group);
         }
 
@@ -262,9 +296,8 @@ class ItemImport
 
     private function saveSingle(Item $item, array $row, array &$summary): void
     {
-        $unitId = ItemSizes::baseUnitId($item);
-        if ($row['sell'] !== null) {
-            ItemUnit::updateOrCreate(['item_id' => $item->id, 'unit_id' => $unitId], ['price' => round($row['sell'], 2)]);
+        foreach ($row['prices'] as $unitId => $price) {
+            ItemUnit::updateOrCreate(['item_id' => $item->id, 'unit_id' => $unitId], ['price' => round($price, 2)]);
         }
         if ($row['qty'] > 0) {
             $this->stockIn($item, null, $row['qty'], (float) $item->each_price, null);
@@ -274,15 +307,18 @@ class ItemImport
 
     private function saveSizes(Item $item, array $rows, array &$summary): void
     {
-        $unitId = ItemSizes::baseUnitId($item);
-
         // First sizes for this item: what it had stays on its own "no size" line
         if (! $item->has_variants) {
             $item->defaultVariant()->update(['left_stock' => (int) $item->left_stock]);
             $item->forceFill(['has_variants' => true])->save();
         }
-        $prices = array_filter(array_column($rows, 'sell'), fn ($p) => $p !== null);
-        ItemSizes::ensureUnitPrice($item, $unitId, $prices ? (float) min($prices) : 0);
+        // Each price level used: the item gets it too, at its lowest price
+        foreach ($this->priceColumns as $unitId => $col) {
+            $levelPrices = array_filter(array_map(fn ($r) => $r['prices'][$unitId] ?? null, $rows), fn ($p) => $p !== null);
+            if ($levelPrices) {
+                ItemSizes::ensureUnitPrice($item, $unitId, (float) min($levelPrices));
+            }
+        }
 
         $position = (int) $item->variants()->max('position');
         foreach ($rows as $row) {
@@ -292,8 +328,8 @@ class ItemImport
                 $summary['sizes']++;
             }
             $variant->update(array_filter(['active' => true, 'cost_price' => $row['buy'] !== null ? round($row['buy'], 2) : null], fn ($v) => $v !== null));
-            if ($row['sell'] !== null) {
-                ItemVariantPrice::updateOrCreate(['item_variant_id' => $variant->id, 'unit_id' => $unitId], ['price' => round($row['sell'], 2)]);
+            foreach ($row['prices'] as $unitId => $price) {
+                ItemVariantPrice::updateOrCreate(['item_variant_id' => $variant->id, 'unit_id' => $unitId], ['price' => round($price, 2)]);
             }
             if ($row['qty'] > 0) {
                 $this->stockIn($item, $variant, $row['qty'], (float) $variant->fresh()->cost(), $variant->label);
@@ -320,18 +356,39 @@ class ItemImport
         $item->increment('quantity', $qty);
     }
 
-    /** Column index of each known heading. */
+    /** Column index of each known heading; price columns go to $priceColumns. */
     private function headings(array $row): array
     {
         $map = [];
+        $this->priceColumns = [];
+        $unitNames = $this->units->mapWithKeys(fn ($u) => [mb_strtolower(trim($u->name)) => $u->id]);
+        $sellColumn = null;
         foreach ($row as $i => $heading) {
             $h = mb_strtolower(trim(preg_replace('/\s+/u', ' ', str_replace("\xEF\xBB\xBF", '', (string) $heading))));
             $h = trim(preg_replace('/\(.*\)|\*/u', '', $h)); // "Buy price (optional)" / "Name *"
             foreach (self::COLUMNS as $col => $names) {
                 if (! isset($map[$col]) && in_array($h, $names, true)) {
                     $map[$col] = $i;
+                    continue 2;
                 }
             }
+
+            // "Sell price" / "ရောင်းဈေး": the first unit's price
+            if (in_array($h, ['sell price', 'price', 'selling price', 'sale price', 'ရောင်းဈေး', 'ရောင်းစျေး'], true)) {
+                $sellColumn ??= $i;
+                continue;
+            }
+
+            // A unit's price: "လက်လီ", "လက်လီ price", "လက်လီဈေး", "price လက်လီ"
+            $unit = trim(preg_replace('/\b(sell |sale )?price\b|ဈေး|စျေး|:/u', '', $h));
+            if ($unit !== '' && isset($unitNames[$unit]) && ! isset($this->priceColumns[$unitNames[$unit]])) {
+                $this->priceColumns[$unitNames[$unit]] = $i;
+            }
+        }
+
+        $first = $this->units->first()?->id;
+        if ($sellColumn !== null && $first && ! isset($this->priceColumns[$first])) {
+            $this->priceColumns = [$first => $sellColumn] + $this->priceColumns;
         }
 
         return $map;

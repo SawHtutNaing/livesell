@@ -17,6 +17,22 @@ class ItemSizes
         return (int) ($id ?? Unit::orderBy('id')->value('id') ?? Unit::create(['name' => 'ထည်'])->id);
     }
 
+    /**
+     * The shop's units, used as its price levels (e.g. လက်လီ / လက်ကား, or ထည် / ဒါဇင်).
+     * Units carry no count: the seller picks one and its price is used.
+     *
+     * @return \Illuminate\Support\Collection<int, Unit>
+     */
+    public static function priceUnits(bool $create = false)
+    {
+        $units = Unit::orderBy('id')->get();
+        if ($units->isEmpty() && $create) {
+            $units = collect([Unit::create(['name' => 'ထည်'])]);
+        }
+
+        return $units;
+    }
+
     /** Make sure the item has a price row for the unit (sizes are sold by it). */
     public static function ensureUnitPrice(Item $item, int $unitId, float $price): void
     {

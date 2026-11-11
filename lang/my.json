@@ -872,5 +872,8 @@
     "Buy price is empty.": "ဝယ်ဈေး ဗလာဖြစ်နေသည်။",
     ":name: write the buy price.": ":name — ဝယ်ဈေး ရေးပါ။",
     "Excel import": "Excel မှ ထည့်သွင်း",
-    "Excel import: :label": "Excel မှ ထည့်သွင်း — :label"
+    "Excel import: :label": "Excel မှ ထည့်သွင်း — :label",
+    "One sell price for each price level (unit), e.g. retail and wholesale. When selling, pick the level.": "ဈေးအဆင့် (ယူနစ်) တစ်ခုစီအတွက် ရောင်းဈေး တစ်ခုစီ — ဥပမာ လက်လီ၊ လက်ကား။ ရောင်းချိန်တွင် ဈေးအဆင့်ကို ရွေးပါ။",
+    "Write at least one sell price.": "ရောင်းဈေး အနည်းဆုံး တစ်ခု ရေးပါ။",
+    "The first row must be the headings: Name, Size, Quantity, Buy price and a sell price column (:units).": "ပထမတန်းသည် ခေါင်းစဉ်ဖြစ်ရမည် — Name, Size, Quantity, Buy price နှင့် ရောင်းဈေး column (:units)။"
 }

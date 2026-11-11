@@ -89,6 +89,7 @@ class Items extends Component
 
         return view('livewire.items', [
             'variantsOn' => $variantOptions['size'] || $variantOptions['color'],
+            'priceUnits' => \App\Support\ItemSizes::priceUnits(),
             'items' => $items,
             'categories' => $categories,
             'owners' => $owners,
@@ -259,7 +260,7 @@ class Items extends Component
             $rules['quantity'] = 'nullable';
             $rules['sizes.*.size'] = ['required', 'string', 'max:50'];
             $rules['sizes.*.cost'] = ['nullable', 'numeric', 'min:0'];
-            $rules['sizes.*.price'] = ['required', 'numeric', 'min:0'];
+            $rules['sizes.*.prices.*'] = ['nullable', 'numeric', 'min:0'];
             $rules['sizes.*.stock'] = ['required', 'integer', 'min:0', 'max:1000000'];
         }
 
@@ -270,7 +271,12 @@ class Items extends Component
 
     public function addSize(): void
     {
-        $this->sizes[] = ['id' => null, 'size' => '', 'color' => null, 'cost' => (string) ($this->each_price ?: ''), 'price' => '', 'stock' => '0', 'stock_saved' => 0];
+        $prices = \App\Support\ItemSizes::priceUnits(true)->mapWithKeys(fn ($u) => [$u->id => ''])->all();
+        // a new size starts with the prices of the size above it
+        if ($last = end($this->sizes)) {
+            $prices = array_replace($prices, array_intersect_key($last['prices'] ?? [], $prices));
+        }
+        $this->sizes[] = ['id' => null, 'size' => '', 'color' => null, 'cost' => (string) ($last['cost'] ?? ($this->each_price ?: '')), 'prices' => $prices, 'stock' => '0', 'stock_saved' => 0];
     }
 
     public function removeSize(int $index): void
@@ -305,12 +311,6 @@ class Items extends Component
             : (int) $this->editing->left_stock;
     }
 
-    /** The unit that size prices are for: the item's cheapest unit, else the shop's first unit. */
-    private function baseUnitId(?Item $item): int
-    {
-        return \App\Support\ItemSizes::baseUnitId($item);
-    }
-
     /** Problems with the size rows that rules cannot see: the same size twice, a removed size still in stock. */
     private function checkSizes(): bool
     {
@@ -322,6 +322,11 @@ class Items extends Component
                 return false;
             }
             $seen[$key] = true;
+
+            if (! collect($row['prices'] ?? [])->contains(fn ($p) => $p !== '' && $p !== null)) {
+                $this->addError("sizes.$i.prices", __('Write at least one sell price.'));
+                return false;
+            }
         }
 
         if ($this->editing) {
@@ -341,16 +346,19 @@ class Items extends Component
     /** Save the size rows of an item: create / update each, log stock changes, remove the ones taken off. */
     private function saveSizes(Item $item): void
     {
-        $unitId = $this->baseUnitId($item);
-
         // First sizes for this item: stock it already has stays on its own "no size" line
         if (! $item->has_variants) {
             $item->defaultVariant()->update(['left_stock' => (int) $item->left_stock]);
             $item->forceFill(['has_variants' => true])->save();
         }
 
-        // Sizes are sold by this unit: make sure the item has a price for it
-        \App\Support\ItemSizes::ensureUnitPrice($item, $unitId, (float) collect($this->sizes)->min(fn ($s) => (float) $s['price']));
+        // Each price level (unit) used by a size: the item gets it too, at its lowest price
+        $filled = fn ($p) => $p !== '' && $p !== null;
+        $unitIds = collect($this->sizes)->flatMap(fn ($s) => array_keys(array_filter($s['prices'] ?? [], $filled)))->unique();
+        foreach ($unitIds as $unitId) {
+            $lowest = collect($this->sizes)->map(fn ($s) => $s['prices'][$unitId] ?? '')->filter($filled)->min();
+            \App\Support\ItemSizes::ensureUnitPrice($item, (int) $unitId, (float) $lowest);
+        }
 
         $kept = [];
         $position = (int) $item->variants()->max('position');
@@ -371,7 +379,14 @@ class Items extends Component
             }
             $kept[] = $variant->id;
 
-            \App\Models\ItemVariantPrice::updateOrCreate(['item_variant_id' => $variant->id, 'unit_id' => $unitId], ['price' => round((float) $row['price'], 2)]);
+            // Its price for each level; an empty one uses the item's price for that level
+            foreach ($row['prices'] ?? [] as $unitId => $price) {
+                if ($filled($price)) {
+                    \App\Models\ItemVariantPrice::updateOrCreate(['item_variant_id' => $variant->id, 'unit_id' => (int) $unitId], ['price' => round((float) $price, 2)]);
+                } else {
+                    \App\Models\ItemVariantPrice::where('item_variant_id', $variant->id)->where('unit_id', (int) $unitId)->delete();
+                }
+            }
 
             // Quantity typed here: the difference goes into the item's log as stock in / out
             $diff = (int) $row['stock'] - (int) $variant->fresh()->left_stock;
@@ -408,7 +423,7 @@ class Items extends Component
         $this->validate($this->getValidationRules(), [], [
             'sizes.*.size' => __('Size'),
             'sizes.*.cost' => __('Buy price'),
-            'sizes.*.price' => __('Sell price'),
+            'sizes.*.prices.*' => __('Sell price'),
             'sizes.*.stock' => __('Quantity'),
         ]);
         if ($this->sizes && ! $this->checkSizes()) {
@@ -507,15 +522,19 @@ class Items extends Component
         // Its sizes: buy price, sell price (for the sizes' unit) and stock of each
         $this->sizes = [];
         if ($item->has_variants) {
-            $unitId = $this->baseUnitId($item);
+            $units = \App\Support\ItemSizes::priceUnits();
+            $itemPrices = $item->unitPrices()->pluck('price', 'unit_id');
             foreach ($item->variants()->with('prices')->where('is_default', false)->where('active', true)->orderBy('position')->get() as $v) {
-                $price = $v->prices->firstWhere('unit_id', $unitId)?->price ?? $item->unitPrices()->where('unit_id', $unitId)->value('price');
+                $prices = $units->mapWithKeys(function ($u) use ($v, $itemPrices) {
+                    $p = $v->prices->firstWhere('unit_id', $u->id)?->price ?? $itemPrices[$u->id] ?? null;
+                    return [$u->id => $p === null ? '' : (string) (float) $p];
+                })->all();
                 $this->sizes[] = [
                     'id' => $v->id,
                     'size' => (string) ($v->size ?? ''),
                     'color' => $v->color,
                     'cost' => $v->cost_price === null ? '' : (string) (float) $v->cost_price,
-                    'price' => $price === null ? '' : (string) (float) $price,
+                    'prices' => $prices,
                     'stock' => (string) (int) $v->left_stock,
                     'stock_saved' => (int) $v->left_stock,
                 ];

@@ -53,21 +53,12 @@ new class extends Component
             @if ($settings->logo)
                 <img src="{{ Storage::url($settings->logo) }}" alt="{{ $settings->shop_name_title_one ?? 'Cloud POS' }}" class="h-9 w-auto object-contain transition-all duration-300" x-show="$store.sidebar.open" />
             @else
-                <x-application-logo
-                    class="h-9 w-auto fill-current text-gray-800 transition-all duration-300"
-                    x-show="$store.sidebar.open"
-                />
+                <span class="flex items-center gap-2" x-show="$store.sidebar.open">
+                    <x-application-logo class="h-9 w-9 shrink-0" />
+                    <span class="truncate text-base font-bold text-gray-900">{{ $settings->shop_name_title_one ?? 'Book Shop' }}</span>
+                </span>
             @endif
-            <svg
-                class="h-8 w-auto text-gray-800 transition-all duration-300"
-                x-show="!$store.sidebar.open"
-                style="display: none;"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-            >
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-            </svg>
+            <x-application-logo class="h-9 w-9" x-show="!$store.sidebar.open" style="display: none;" />
         </a>
     </div>
 

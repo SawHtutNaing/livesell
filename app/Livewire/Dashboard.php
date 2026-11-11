@@ -42,12 +42,12 @@ class Dashboard extends Component
 
     public function render()
     {
-        $lowStock = Item::query()->lowStock();
+        // Emptiest first: out of stock, then the furthest below their alert (sizes count on their own)
+        $low = Item::lowStockRows(9);
 
         return view('livewire.dashboard', [
-            'lowStockCount' => (clone $lowStock)->count(),
-            // Emptiest first: out of stock, then the furthest below their alert
-            'lowStockItems' => $lowStock->orderBy('left_stock')->orderByRaw('low_stock_alert - left_stock desc')->limit(9)->get(['id', 'name', 'code', 'left_stock', 'low_stock_alert']),
+            'lowStockCount' => $low['count'],
+            'lowStockItems' => $low['rows'],
         ]);
     }
 

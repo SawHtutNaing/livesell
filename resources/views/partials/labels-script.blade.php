@@ -22,6 +22,7 @@ window.ShopLabels = window.ShopLabels || (() => {
         .slbl-bc svg { width:100%; height:100%; display:block; }
         .slbl-foot { display:flex; justify-content:space-between; align-items:baseline; gap:1mm; line-height:1.1; }
         .slbl-code { font-size:${(fs * 0.84).toFixed(2)}pt; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .slbl-var { font-size:${(fs * 1.1).toFixed(2)}pt; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .slbl-price { font-size:${(fs * 1.5).toFixed(2)}pt; font-weight:700; white-space:nowrap; margin-left:auto; }
         .slbl-cur { font-size:${(fs * 0.8).toFixed(2)}pt; font-weight:700; }
         .slbl-empty { width:${s.width}mm; height:${s.height}mm; }
@@ -75,10 +76,12 @@ window.ShopLabels = window.ShopLabels || (() => {
         const bc = el('div', 'slbl-bc');
         bc.appendChild(barcodeSvg(l.barcode, !!s.fields.barcode_number));
         box.appendChild(bc);
-        const showCode = s.fields.code && l.code && l.code !== l.barcode;
+        const showVariant = !!l.variant;
+        const showCode = !showVariant && s.fields.code && l.code && l.code !== l.barcode;
         const showPrice = s.fields.price && l.price !== null && l.price !== undefined;
-        if (showCode || showPrice) {
+        if (showVariant || showCode || showPrice) {
             const foot = el('div', 'slbl-foot');
+            if (showVariant) foot.appendChild(el('span', 'slbl-var', l.variant));
             if (showCode) foot.appendChild(el('span', 'slbl-code', l.code));
             if (showPrice) {
                 const p = el('span', 'slbl-price', money(l.price) + ' ');

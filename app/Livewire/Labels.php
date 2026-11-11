@@ -46,7 +46,7 @@ class Labels extends Component
         if ($purchaseId = (int) request()->query('purchase')) {
             $purchase = Purchase::with('items')->find($purchaseId);
             foreach ($purchase?->items ?? [] as $line) {
-                $this->addItem($line->item_id, (int) $line->quantity);
+                $this->addItem($line->item_id, (int) $line->quantity, $line->item_variant_id);
             }
         }
 
@@ -58,30 +58,47 @@ class Labels extends Component
 
     // ------------------------------------------------------------ lines
 
-    public function addItem(int $itemId, int $qty = 1): void
+    public function addItem(int $itemId, int $qty = 1, ?int $variantId = null): void
     {
         $item = Item::with('unitPrices.unit')->find($itemId);
         if (! $item) {
             return;
         }
 
+        // Items with sizes / colours: a sticker line per size (all of them, unless one was given)
+        if ($item->has_variants) {
+            $variants = $item->variants()
+                ->when($variantId, fn ($q) => $q->whereKey($variantId), fn ($q) => $q->where('is_default', false)->where('active', true))
+                ->get();
+            foreach ($variants as $variant) {
+                $this->addLine($item, $variant, $qty);
+            }
+            return;
+        }
+
+        $this->addLine($item, null, $qty);
+    }
+
+    private function addLine(Item $item, ?\App\Models\ItemVariant $variant, int $qty): void
+    {
         foreach ($this->lines as $i => $line) {
-            if ($line['item_id'] === $item->id) {
+            if ($line['item_id'] === $item->id && (int) ($line['item_variant_id'] ?? 0) === (int) $variant?->id) {
                 $this->lines[$i]['qty'] = min(1000, $line['qty'] + max(1, $qty));
                 return;
             }
         }
 
-        // Price of one piece: the smallest unit's price
-        $price = $item->unitPrices
-            ->sortBy(fn ($p) => [(float) $p->price, $p->id])
-            ->first()?->price;
+        // Price of one piece: the cheapest unit's price (the size's own price if it has one)
+        $unit = $item->unitPrices->sortBy(fn ($p) => [(float) $p->price, $p->id])->first();
+        $price = $unit ? ($variant ? $variant->priceFor($unit->unit_id) : (float) $unit->price) : null;
 
         $this->lines[] = [
             'item_id' => $item->id,
+            'item_variant_id' => $variant?->id,
             'name' => $item->name,
+            'variant' => $variant?->label ?? '',
             'code' => (string) $item->code,
-            'barcode' => $item->barcode ?: null,
+            'barcode' => ($variant ? $variant->barcode : $item->barcode) ?: null,
             'price' => $price !== null ? (float) $price : null,
             'qty' => min(1000, max(1, $qty)),
         ];
@@ -116,21 +133,21 @@ class Labels extends Component
             return;
         }
 
-        $item = Item::findByScan($code);
-        if (! $item) {
+        $scanned = Item::findVariantByScan($code);
+        if (! $scanned?->item) {
             $this->addError('scanCode', __('No item with barcode or code ":code".', ['code' => $code]));
             return;
         }
-        $this->addItem($item->id);
+        $this->addItem($scanned->item->id, 1, $scanned->is_default ? null : $scanned->id);
         $this->dispatch('scanned');
     }
 
     /** One sticker per piece in stock, for every line. */
     public function qtyFromStock(): void
     {
-        $stock = Item::whereIn('id', array_column($this->lines, 'item_id'))->pluck('left_stock', 'id');
         foreach ($this->lines as $i => $line) {
-            $this->lines[$i]['qty'] = min(1000, max(1, (int) ($stock[$line['item_id']] ?? 1)));
+            $stock = \App\Support\Stock::available((int) $line['item_id'], $line['item_variant_id'] ?? null);
+            $this->lines[$i]['qty'] = min(1000, max(1, $stock));
         }
     }
 
@@ -168,6 +185,14 @@ class Labels extends Component
                 continue;
             }
             $item = Item::find($line['item_id']);
+            if ($line['item_variant_id'] ?? null) {
+                $variant = \App\Models\ItemVariant::where('item_id', $item?->id)->find($line['item_variant_id']);
+                if ($variant && ! $variant->barcode) {
+                    $variant->update(['barcode' => Barcodes::generate($item, $variant)]);
+                }
+                $this->lines[$i]['barcode'] = $variant?->barcode;
+                continue;
+            }
             if ($item && ! $item->barcode) {
                 $item->update(['barcode' => Barcodes::generate($item)]);
             }
@@ -231,6 +256,7 @@ class Labels extends Component
                 ->filter(fn ($l) => $l['qty'] > 0 && $l['barcode'])
                 ->map(fn ($l) => [
                     'name' => $l['name'],
+                    'variant' => $l['variant'] ?? '',
                     'code' => $l['code'],
                     'barcode' => $l['barcode'],
                     'price' => $l['price'],

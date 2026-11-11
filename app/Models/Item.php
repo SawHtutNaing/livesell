@@ -83,7 +83,37 @@ class Item extends Model
      */
     public function scopeLowStock($query)
     {
-        return $query->whereNotNull('low_stock_alert')->whereColumn('left_stock', '<=', 'low_stock_alert');
+        // Items without sizes: their own alert. Items with sizes: any size at or below its alert.
+        return $query->where(fn ($q) => $q
+            ->where(fn ($plain) => $plain->where('has_variants', false)
+                ->whereNotNull('low_stock_alert')->whereColumn('left_stock', '<=', 'low_stock_alert'))
+            ->orWhere(fn ($sized) => $sized->where('has_variants', true)
+                ->whereHas('variants', fn ($v) => $v->where('active', true)->where('is_default', false)
+                    ->whereNotNull('low_stock_alert')->whereColumn('left_stock', '<=', 'low_stock_alert'))));
+    }
+
+    /**
+     * Everything running low, one row per item or per size: name, code, left_stock, low_stock_alert.
+     */
+    public static function lowStockRows(int $limit = 9): array
+    {
+        $plain = static::query()->where('has_variants', false)
+            ->whereNotNull('low_stock_alert')->whereColumn('left_stock', '<=', 'low_stock_alert')
+            ->get(['id', 'name', 'code', 'left_stock', 'low_stock_alert'])
+            ->map(fn ($i) => (object) ['name' => $i->name, 'code' => $i->code, 'left_stock' => (int) $i->left_stock, 'low_stock_alert' => (int) $i->low_stock_alert]);
+
+        $sizes = ItemVariant::query()->with('item:id,name,code')
+            ->where('active', true)->where('is_default', false)
+            ->whereNotNull('low_stock_alert')->whereColumn('left_stock', '<=', 'low_stock_alert')
+            ->whereHas('item', fn ($q) => $q->where('has_variants', true))
+            ->get()
+            ->map(fn ($v) => (object) ['name' => $v->item->name . ' (' . $v->label . ')', 'code' => $v->item->code, 'left_stock' => (int) $v->left_stock, 'low_stock_alert' => (int) $v->low_stock_alert]);
+
+        $rows = $plain->concat($sizes)
+            ->sortBy([['left_stock', 'asc'], [fn ($a, $b) => ($b->low_stock_alert - $b->left_stock) <=> ($a->low_stock_alert - $a->left_stock)]])
+            ->values();
+
+        return ['count' => $rows->count(), 'rows' => $rows->take($limit)->all()];
     }
 
     /**

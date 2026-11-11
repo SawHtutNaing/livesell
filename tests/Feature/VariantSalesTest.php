@@ -136,3 +136,23 @@ test('the receipt shows the size with the item name', function () {
     Livewire::test(InvoiceList::class)->call('prepareInvoicePrint', Invoice::first()->id)
         ->assertDispatched('invoice-data-ready', fn ($name, $params) => $params[0]['items'][0]['name'] === 'Polo (M)');
 });
+
+test('stickers get a line per size with its own barcode and price', function () {
+    Livewire::test(\App\Livewire\Labels::class)
+        ->call('pick', $this->item->id)
+        ->assertCount('lines', 2)
+        ->call('generateMissing');
+
+    $sheet = Livewire::test(\App\Livewire\Labels::class)->call('pick', $this->item->id)->instance()->sheet();
+    $xl = collect($sheet['labels'])->firstWhere('variant', 'XL');
+    expect($xl['price'])->toBe(17000.0)
+        ->and($xl['barcode'])->toBe($this->xl->fresh()->barcode)
+        ->and(collect($sheet['labels'])->firstWhere('variant', 'M')['barcode'])->toBe('2100000000017');
+});
+
+test('a size running low shows on the dashboard', function () {
+    $this->xl->update(['low_stock_alert' => 3]);   // XL has 2
+
+    expect(Item::lowStock()->pluck('id')->all())->toBe([$this->item->id]);
+    Livewire::test(\App\Livewire\Dashboard::class)->assertViewHas('lowStockCount', 1)->assertSee('Polo (XL)');
+});

@@ -25,39 +25,39 @@ beforeEach(function () {
 
 test('a shop can reorder and hide its sidebar links', function () {
     $layout = Menu::layout();
-    expect($layout[0]['key'])->toBe('dashboard')
-        ->and(collect($layout)->firstWhere('key', 'reports.profit-loss')['visible'])->toBeFalse(); // hidden by default
+    expect($layout[0]['key'])->toBe('pos')
+        ->and(collect($layout)->firstWhere('key', 'reports.profit-loss')['visible'])->toBeTrue();
 
     // Invoices first, Units hidden
-    $rows = collect($layout)->map(fn ($r) => $r['key'] === 'units' ? ['key' => 'units', 'visible' => false] : $r);
+    $rows = collect($layout)->map(fn ($r) => $r['key'] === 'categories.index' ? ['key' => 'categories.index', 'visible' => false] : $r);
     $rows = $rows->sortBy(fn ($r) => $r['key'] === 'invoices.list' ? 0 : 1)->values()->all();
 
     Livewire::test(SidebarMenu::class)->call('save', $rows)->assertRedirect(route('menu.edit'));
 
     $visible = collect(Menu::visibleItems())->pluck('route');
     expect($visible->first())->toBe('invoices.list')
-        ->and($visible)->not->toContain('units')
-        ->and($visible)->toContain('items');
+        ->and($visible)->not->toContain('categories.index')
+        ->and($visible)->toContain('books.index');
 
-    $this->get(route('dashboard'))->assertOk()->assertDontSee('href="' . route('units') . '"', false);
+    $this->get(route('dashboard'))->assertOk()->assertDontSee('href="' . route('categories.index') . '"', false);
 
     Livewire::test(SidebarMenu::class)->call('resetToDefault');
-    expect(collect(Menu::visibleItems())->pluck('route')->first())->toBe('dashboard');
+    expect(collect(Menu::visibleItems())->pluck('route')->first())->toBe('pos');
 });
 
 test('unknown or repeated keys from the editor are ignored and new links still appear', function () {
-    $clean = Menu::normalize([['key' => 'items', 'visible' => '0'], ['key' => 'nope'], ['key' => 'items', 'visible' => true]]);
+    $clean = Menu::normalize([['key' => 'books.index', 'visible' => '0'], ['key' => 'nope'], ['key' => 'books.index', 'visible' => true]]);
 
-    expect($clean[0])->toBe(['key' => 'items', 'visible' => false])
+    expect($clean[0])->toBe(['key' => 'books.index', 'visible' => false])
         ->and(count($clean))->toBe(count(Menu::ITEMS));
 });
 
 test('menu settings belong to one shop only', function () {
-    Setting::firstOrCreate([])->update(['sidebar_menu' => [['key' => 'units', 'visible' => false]]]);
+    Setting::firstOrCreate([])->update(['sidebar_menu' => [['key' => 'categories.index', 'visible' => false]]]);
 
     $other = User::factory()->create(['tenant_id' => Tenant::factory()->create()->id]);
     $this->actingAs($other);
-    expect(collect(Menu::visibleItems())->pluck('route'))->toContain('units');
+    expect(collect(Menu::visibleItems())->pluck('route'))->toContain('categories.index');
 });
 
 test('clean all invoices removes invoices and what belongs to them, and puts stock back', function () {

@@ -2,7 +2,14 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome');
+// Book shop: the website is the book search; staff log in to sell
+Route::get('/', \App\Livewire\BookCatalog::class)->name('home');
+
+Route::middleware('auth')->group(function () {
+    Route::get('sell', \App\Livewire\BookPos::class)->middleware('can:invoices.create')->name('pos');
+    Route::get('sell/receipt/{invoice}', \App\Http\Controllers\ReceiptController::class)->name('pos.receipt');
+    Route::get('books', \App\Livewire\Books::class)->middleware('can:items.list')->name('books.index');
+});
 
 // English / Myanmar screen language
 Route::get('locale/{locale}', \App\Http\Controllers\LocaleController::class)->name('locale.switch');

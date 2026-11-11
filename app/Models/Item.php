@@ -11,6 +11,12 @@ class Item extends Model
 
     protected $fillable = [
         'name',
+        'author',
+        'publisher',
+        'language',
+        'level',
+        'published_year',
+        'shelf',
         'code',
         'barcode',
         'input_date',

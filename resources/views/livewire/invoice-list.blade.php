@@ -15,7 +15,7 @@
                 @endcan
                 @endcan
                 @can('invoices.create')
-                <a href="{{ route('invoices.create') }}" class="inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                <a href="{{ route('pos') }}" class="inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                     </svg>
@@ -48,13 +48,6 @@
                 <input type="date" wire:model.live="startDate" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" title="{{ __('Start Date') }}">
                 <input type="date" wire:model.live="endDate" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" title="{{ __('End Date') }}">
 
-                <select wire:model.live="shop_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                    <option value="">{{ __('All Shops') }}</option>
-                    @foreach($shops as $shop)
-                        <option value="{{ $shop->id }}">{{ $shop->name }}</option>
-                    @endforeach
-                </select>
-
                 <select wire:model.live="order_status" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                     <option value="">{{ __('All Statuses') }}</option>
                     <option value="pending">{{ __('Pending') }}</option>
@@ -63,13 +56,6 @@
                 <select wire:model.live="paymentStatus" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                     <option value="">{{ __('Paid and credit') }}</option>
                     <option value="credit">{{ __('Credit (still owed)') }}</option>
-                </select>
-
-                <select wire:model.live="township_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                    <option value="">{{ __('All Townships') }}</option>
-                    @foreach($townships as $township)
-                        <option value="{{ $township->id }}">{{ $township->name }}</option>
-                    @endforeach
                 </select>
 
                 @can('invoices.list')
@@ -90,13 +76,9 @@
                                     <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">{{ __('Invoice #') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Type') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Customer') }}</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Shop') }}</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Township') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Order Status') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Payment') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Transition ID') }}</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Delivery Service') }}</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Delivery Cost') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Total') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Seller') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Date') }}</th>
@@ -121,13 +103,9 @@
                                             @endif
                                         </td>
                                         <td data-label="{{ __('Customer') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->buyer_name }}</td>
-                                        <td data-label="{{ __('Shop') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->shop->name ?? 'N/A' }}</td>
-                                        <td data-label="{{ __('Township') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->township->name ?? 'N/A' }}</td>
                                         <td data-label="{{ __('Order Status') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ __(ucfirst($invoice->order_status)) }}</td>
                                         <td data-label="{{ __('Payment') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->paymentType->name ?? 'N/A' }}</td>
                                         <td data-label="{{ __('Transition ID') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->transition_id ?? 'N/A' }}</td>
-                                        <td data-label="{{ __('Delivery Service') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->delivery->name ?? 'N/A' }}</td>
-                                        <td data-label="{{ __('Delivery Cost') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ number_format($invoice->delivery_cost, 2) }}</td>
                                         <td data-label="{{ __('Total') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ number_format($invoice->net_total, 2) }} {{ $settings->currency ?? 'ကျပ်' }}
                                             @if (! $invoice->isRefund() && ($owes = $invoice->balance()) > 0)
                                                 <span class="block text-xs font-semibold text-amber-700 mt-1">{{ __('Owes :amount', ['amount' => number_format($owes)]) }}</span>
@@ -168,6 +146,10 @@
                                                     </svg>
                                                     {{ __('Preview') }}
                                                 </button>
+                                                <a href="{{ route('pos.receipt', $invoice) }}" target="_blank" rel="noopener"
+                                                   class="inline-flex items-center rounded-md bg-white px-2 py-1 text-gray-800 text-xs font-semibold ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
+                                                    {{ __('Receipt') }}
+                                                </a>
                                                 @unless ($invoice->isRefund())
                                                 @can('invoices.create')
                                                 <a href="{{ route('invoices.refund', $invoice->id) }}" wire:navigate class="inline-flex items-center rounded-md bg-red-50 px-2 py-1 text-red-700 text-xs font-semibold ring-1 ring-inset ring-red-600/30 hover:bg-red-100 shadow-sm">

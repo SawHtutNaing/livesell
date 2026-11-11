@@ -45,6 +45,11 @@ class Items extends Component
 
     /** Sizes of this item: size (text), buy price, sell price, quantity — empty = no sizes */
     public array $sizes = [];
+
+    /** Import from Excel */
+    public bool $showImport = false;
+    public $importFile = null;
+    public array $importErrors = [];
     public $low_stock_alert = '';
     public $input_date = '';
     public $quantity = 1;
@@ -146,6 +151,63 @@ class Items extends Component
         $this->total_cost_price = (float)$this->quantity * (float)$this->each_price;
     }
 
+    // ------------------------------------------------------------ Excel import
+
+    public function openImport(): void
+    {
+        Permissions::authorize('items.create');
+        $this->reset(['importFile', 'importErrors']);
+        $this->resetValidation('importFile');
+        $this->showImport = true;
+    }
+
+    public function closeImport(): void
+    {
+        $this->reset(['showImport', 'importFile', 'importErrors']);
+    }
+
+    public function downloadSample()
+    {
+        Permissions::authorize('items.create');
+
+        return Excel::download(new \App\Exports\ItemImportSample, 'items-import-sample.xlsx');
+    }
+
+    public function import(): void
+    {
+        Permissions::authorize('items.create');
+        $this->importErrors = [];
+        $this->validate(
+            ['importFile' => ['required', 'file', 'mimes:xlsx,xls,csv,txt', 'max:5120']],
+            [],
+            ['importFile' => __('Excel file')]
+        );
+
+        try {
+            $import = \App\Support\ItemImport::fromFile($this->importFile->getRealPath());
+        } catch (\Throwable $e) {
+            $this->importErrors = [__('This file cannot be read. Save it as .xlsx and try again.')];
+            return;
+        }
+
+        if (! $import->check()) {
+            $this->importErrors = $import->errors;
+            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Nothing was saved'), 'text' => __('Fix the rows below and upload again.')]);
+            return;
+        }
+
+        $done = $import->save();
+        $this->closeImport();
+        $this->resetPage();
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => __('Import done'),
+            'text' => __(':created new item(s), :updated updated, :sizes new size(s), :qty added to stock.', [
+                'created' => $done['created'], 'updated' => $done['updated'], 'sizes' => $done['sizes'], 'qty' => number_format($done['quantity']),
+            ]),
+        ]);
+    }
+
     public function export()
     {
         return Excel::download(new ItemsExport($this->search, $this->startDate, $this->endDate), 'items.xlsx');
@@ -234,9 +296,7 @@ class Items extends Component
     /** The unit that size prices are for: the item's cheapest unit, else the shop's first unit. */
     private function baseUnitId(?Item $item): int
     {
-        $id = $item ? $item->unitPrices()->orderBy('price')->value('unit_id') : null;
-
-        return (int) ($id ?? \App\Models\Unit::orderBy('id')->value('id') ?? \App\Models\Unit::create(['name' => 'ထည်'])->id);
+        return \App\Support\ItemSizes::baseUnitId($item);
     }
 
     /** Problems with the size rows that rules cannot see: the same size twice, a removed size still in stock. */
@@ -278,9 +338,7 @@ class Items extends Component
         }
 
         // Sizes are sold by this unit: make sure the item has a price for it
-        if (! \App\Models\ItemUnit::where('item_id', $item->id)->where('unit_id', $unitId)->exists()) {
-            \App\Models\ItemUnit::create(['item_id' => $item->id, 'unit_id' => $unitId, 'price' => collect($this->sizes)->min(fn ($s) => (float) $s['price'])]);
-        }
+        \App\Support\ItemSizes::ensureUnitPrice($item, $unitId, (float) collect($this->sizes)->min(fn ($s) => (float) $s['price']));
 
         $kept = [];
         $position = (int) $item->variants()->max('position');

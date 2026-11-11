@@ -18,6 +18,12 @@
                         {{ __('Make missing barcodes') }}
                     </button>
                 @endcan
+                @can('items.create')
+                    <button wire:click="openImport" type="button"
+                        class="block rounded-md bg-white px-3 py-2 text-center text-sm font-semibold text-indigo-700 shadow-sm ring-1 ring-inset ring-indigo-200 hover:bg-indigo-50">
+                        {{ __('Import from Excel') }}
+                    </button>
+                @endcan
                 <button wire:click="export" type="button"
                     class="block rounded-md bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                     {{ __('Export to Excel') }}
@@ -39,6 +45,87 @@
                 </div>
             </div>
         @endif
+
+        {{-- ============ IMPORT FROM EXCEL (popup) ============ --}}
+        @can('items.create')
+        @if ($showImport)
+            <div class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" x-data x-on:keydown.escape.window="$wire.closeImport()">
+                <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" wire:click="closeImport"></div>
+                <div class="flex min-h-full items-center justify-center p-4 sm:p-0">
+                    <div class="relative w-full rounded-lg bg-white p-6 text-left shadow-xl sm:my-8 sm:max-w-2xl">
+                        <div class="flex items-start justify-between gap-4">
+                            <h2 class="text-lg font-semibold text-gray-900">{{ __('Import items from Excel') }}</h2>
+                            <button type="button" wire:click="closeImport" class="text-2xl leading-none text-gray-400 hover:text-gray-600" aria-label="{{ __('Close') }}">&times;</button>
+                        </div>
+
+                        <ol class="mt-4 list-decimal space-y-1 pl-5 text-sm text-gray-700">
+                            <li>{{ __('Download the sample file and fill it in (keep the first row).') }}</li>
+                            <li>{{ __('One row per size. Rows with the same name are one item. Leave Size empty for an item without sizes.') }}</li>
+                            <li>{{ __('A name already in the shop: its quantity is added to stock, and prices you write replace the old ones.') }}</li>
+                            <li>{{ __('Category and Code can be left empty: a code is made, and the category is "General".') }}</li>
+                        </ol>
+
+                        <div class="mt-4 overflow-x-auto rounded-md ring-1 ring-gray-200">
+                            <table class="min-w-full text-xs">
+                                <thead class="bg-gray-50 text-gray-900">
+                                    <tr>
+                                        @foreach (\App\Support\ItemImport::sample()[0] as $h)
+                                            <th class="px-2 py-1.5 text-left font-semibold">{{ $h }}</th>
+                                        @endforeach
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100 text-gray-700">
+                                    @foreach (array_slice(\App\Support\ItemImport::sample(), 1, 4) as $row)
+                                        <tr>
+                                            @foreach ($row as $v)
+                                                <td class="px-2 py-1 {{ is_int($v) ? 'text-right tabular-nums' : '' }}">{{ is_int($v) ? number_format($v) : $v }}</td>
+                                            @endforeach
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="mt-3">
+                            <button type="button" wire:click="downloadSample"
+                                    class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-indigo-700 shadow-sm ring-1 ring-inset ring-indigo-200 hover:bg-indigo-50">
+                                &darr; {{ __('Download sample file') }}
+                            </button>
+                        </div>
+
+                        <form wire:submit.prevent="import" class="mt-5 space-y-3 border-t border-gray-100 pt-5">
+                            <label for="importFile" class="block text-sm font-medium text-gray-900">{{ __('Excel file') }} <span class="font-normal text-gray-500">(.xlsx, .xls, .csv)</span></label>
+                            <input type="file" wire:model="importFile" id="importFile" accept=".xlsx,.xls,.csv"
+                                   class="block w-full cursor-pointer rounded-lg border border-gray-300 bg-gray-50 text-sm text-gray-900 focus:outline-none">
+                            @error('importFile') <span class="block text-sm text-red-600">{{ $message }}</span> @enderror
+
+                            @if ($importErrors)
+                                <div class="max-h-60 overflow-y-auto rounded-md bg-red-50 p-3 ring-1 ring-red-200">
+                                    <p class="text-sm font-semibold text-red-800">{{ __('Nothing was saved. Fix these rows and upload again:') }}</p>
+                                    <ul class="mt-1 list-disc space-y-0.5 pl-5 text-sm text-red-700">
+                                        @foreach (array_slice($importErrors, 0, 100) as $e)
+                                            <li>{{ $e }}</li>
+                                        @endforeach
+                                        @if (count($importErrors) > 100)
+                                            <li>{{ __('… and :n more', ['n' => count($importErrors) - 100]) }}</li>
+                                        @endif
+                                    </ul>
+                                </div>
+                            @endif
+
+                            <div class="flex items-center justify-end gap-x-4 pt-2">
+                                <button type="button" wire:click="closeImport" class="text-sm font-semibold text-gray-900">{{ __('Cancel') }}</button>
+                                <button type="submit" wire:loading.attr="disabled" wire:target="importFile,import" @disabled(! $importFile)
+                                        class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:opacity-50">
+                                    {{ __('Import') }}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        @endif
+        @endcan
 
         {{-- ============ CREATE FORM (always visible at top) ============ --}}
         @can('items.create')

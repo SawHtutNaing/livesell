@@ -140,3 +140,8 @@ use App\Livewire\ItemLogs;
 Route::get('/items/{item}/logs', ItemLogs::class)
     ->middleware(['auth', 'can:items.list'])
     ->name('items.logs');
+
+// An item's sizes / colours (stock, barcode, cost, price for each)
+Route::get('items/{item}/variants', \App\Livewire\ItemVariants::class)
+    ->middleware(['auth', 'can:items.edit'])
+    ->name('items.variants');

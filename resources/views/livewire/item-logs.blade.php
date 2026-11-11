@@ -27,6 +27,20 @@
 
             @can($editing ? 'items.edit' : 'items.create')
             <form wire:submit.prevent="save" class="mt-4 grid grid-cols-1 sm:grid-cols-4 gap-4">
+                @if ($item->has_variants)
+                    <div class="sm:col-span-4">
+                        <label class="block text-sm font-medium text-gray-900">{{ __('Size / Colour') }}</label>
+                        <select wire:model="item_variant_id" class="mt-1 block w-full sm:w-72 rounded-md border-0 py-1.5 ring-1 ring-inset ring-gray-300 sm:text-sm">
+                            <option value="">{{ __('Choose…') }}</option>
+                            @foreach ($item->variants as $v)
+                                @if ($v->active || (int) $item_variant_id === $v->id)
+                                    <option value="{{ $v->id }}">{{ $v->label ?: __('No size (stock from before)') }} — {{ __(':n left', ['n' => $v->left_stock]) }}</option>
+                                @endif
+                            @endforeach
+                        </select>
+                        @error('item_variant_id') <span class="text-red-600 text-xs block">{{ $message }}</span> @enderror
+                    </div>
+                @endif
                 <div>
                     <label class="block text-sm font-medium text-gray-900">{{ __('Type') }}</label>
                     <select wire:model.live="type" class="mt-1 block w-full rounded-md border-0 py-1.5 ring-1 ring-inset ring-gray-300 sm:text-sm">
@@ -85,7 +99,7 @@
                                         {{ strtoupper($log->type) }}
                                     </span>
                                 </td>
-                                <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $log->quantity }}</td>
+                                <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $log->quantity }}@if ($item->has_variants && $log->variant?->label) <span class="ml-1 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-700">{{ $log->variant->label }}</span>@endif</td>
                                 <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($log->each_price, 2) }}</td>
                                 <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($log->total_cost_price, 2) }}</td>
                                 <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $log->user?->name ?? __('System') }}</td>

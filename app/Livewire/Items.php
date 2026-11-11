@@ -76,7 +76,10 @@ class Items extends Component
         $categories = Category::all();
         $owners = Owner::all();
 
+        $variantOptions = \App\Models\Setting::firstOrCreate([])->variantOptions();
+
         return view('livewire.items', [
+            'variantsOn' => $variantOptions['size'] || $variantOptions['color'],
             'items' => $items,
             'categories' => $categories,
             'owners' => $owners,
@@ -164,6 +167,13 @@ class Items extends Component
             $rules['barcode'] = ['nullable', 'string', 'max:64', TenantRule::unique('items', 'barcode')->ignore($this->editing->id)];
         }
 
+        // nor the barcode of a size / colour
+        $rules['barcode'][] = function ($attribute, $value, $fail) {
+            if (trim((string) $value) !== '' && \App\Models\ItemVariant::where('barcode', trim($value))->exists()) {
+                $fail(__('This barcode is already used by a size or colour.'));
+            }
+        };
+
         return $rules;
     }
 
@@ -197,7 +207,9 @@ class Items extends Component
             $quantityDifference = $this->quantity - $this->editing->quantity;
 
             $this->editing->update($data);
-            \App\Support\Stock::move($this->editing->id, null, (int) $quantityDifference);
+            if (! $this->editing->has_variants) {
+                \App\Support\Stock::move($this->editing->id, null, (int) $quantityDifference);
+            } // items with sizes / colours: stock is set per size on the Sizes / Colours page
 
             $this->dispatch('swal:message', [
                 'icon' => 'success',

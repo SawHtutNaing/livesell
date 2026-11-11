@@ -49,6 +49,12 @@ class Settings extends Component
     // Suggest 1 loyalty point for every this many Ks (empty = no suggestion)
     public $points_per_amount = null;
 
+    // Sizes / colours: which options the shop uses, and its ready-made lists
+    public bool $variant_size = false;
+    public bool $variant_color = false;
+    public string $variant_sizes_text = '';
+    public string $variant_colors_text = '';
+
     public function mount()
     {
         $this->setting = Setting::firstOrCreate([]);
@@ -63,6 +69,12 @@ class Settings extends Component
         $this->logo_print_mode = $this->setting->logo_print_mode ?: 'bold';
         $this->logo_size = $this->setting->logo_size ?: 'medium';
         $this->points_per_amount = $this->setting->points_per_amount;
+
+        $options = $this->setting->variantOptions();
+        $this->variant_size = $options['size'];
+        $this->variant_color = $options['color'];
+        $this->variant_sizes_text = implode(', ', $options['sizes']);
+        $this->variant_colors_text = implode(', ', $options['colors']);
     }
 
     public function render()
@@ -79,6 +91,8 @@ class Settings extends Component
             'logo_print_mode' => 'required|in:' . implode(',', array_keys(Setting::LOGO_PRINT_MODES)),
             'logo_size' => 'required|in:' . implode(',', array_keys(Setting::LOGO_SIZES)),
             'points_per_amount' => 'nullable|integer|min:1',
+            'variant_sizes_text' => 'nullable|string|max:1000',
+            'variant_colors_text' => 'nullable|string|max:1000',
         ]);
 
         $receiptFields = [];
@@ -97,6 +111,10 @@ class Settings extends Component
             'logo_print_mode' => $this->logo_print_mode,
             'logo_size' => $this->logo_size,
             'points_per_amount' => $this->points_per_amount ?: null,
+            'variant_size' => $this->variant_size,
+            'variant_color' => $this->variant_color,
+            'variant_sizes' => Setting::parseList($this->variant_sizes_text),
+            'variant_colors' => Setting::parseList($this->variant_colors_text),
         ];
 
         if ($this->logo) {

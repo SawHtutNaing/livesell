@@ -437,6 +437,9 @@
                                         <a href="{{ route('labels.index', ['items' => $item->id]) }}" wire:navigate class="mr-4 text-gray-700 hover:text-gray-900">{{ __('Sticker') }}</a>
                                         @endcan
                                         @can('items.edit')
+                                        @if ($variantsOn || $item->has_variants)
+                                        <a href="{{ route('items.variants', $item) }}" wire:navigate class="mr-4 text-indigo-700 hover:text-indigo-900">{{ __('Sizes / Colours') }}</a>
+                                        @endif
                                         <button wire:click="edit({{ $item->id }})" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</button>
                                         @endcan
                                         @can('items.delete')
@@ -486,6 +489,9 @@
                         <a href="{{ route('labels.index', ['items' => $item->id]) }}" wire:navigate class="text-gray-700">{{ __('Sticker') }}</a>
                         @endcan
                         @can('items.edit')
+                        @if ($variantsOn || $item->has_variants)
+                        <a href="{{ route('items.variants', $item) }}" wire:navigate class="text-indigo-700">{{ __('Sizes / Colours') }}</a>
+                        @endif
                         <button wire:click="edit({{ $item->id }})" class="text-indigo-600">{{ __('Edit') }}</button>
                         @endcan
                         @can('items.delete')

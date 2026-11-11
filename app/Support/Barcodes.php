@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Item;
+use App\Models\ItemVariant;
 
 /**
  * Barcodes the shop makes itself, for items that came without one.
@@ -34,10 +35,12 @@ class Barcodes
      * A new barcode no other item of this shop has. Based on the item id when there is one,
      * so the same item tends to get the same number.
      */
-    public static function generate(?Item $item = null): string
+    public static function generate(?Item $item = null, ?ItemVariant $variant = null): string
     {
         $candidates = [];
-        if ($item?->id) {
+        if ($variant?->id) {
+            $candidates[] = '21' . str_pad((string) $variant->id, 10, '0', STR_PAD_LEFT);
+        } elseif ($item?->id) {
             $candidates[] = '2' . str_pad((string) $item->id, 11, '0', STR_PAD_LEFT);
         }
 
@@ -45,11 +48,7 @@ class Barcodes
             $twelve = $candidates[$try] ?? ('2' . str_pad((string) random_int(0, 99_999_999_999), 11, '0', STR_PAD_LEFT));
             $code = $twelve . static::checkDigit($twelve);
 
-            $taken = Item::query()
-                ->where(fn ($q) => $q->where('barcode', $code)->orWhere('code', $code))
-                ->when($item?->id, fn ($q) => $q->whereKeyNot($item->id))
-                ->exists();
-            if (! $taken) {
+            if (! static::taken($code, $variant ? null : $item?->id, $variant?->id)) {
                 return $code;
             }
         }
@@ -72,5 +71,18 @@ class Barcodes
             });
 
         return $count;
+    }
+
+    /** Is this code already an item's barcode or code, or a size/colour's barcode, in this shop? */
+    public static function taken(string $code, ?int $ignoreItemId = null, ?int $ignoreVariantId = null): bool
+    {
+        return Item::query()
+            ->where(fn ($q) => $q->where('barcode', $code)->orWhere('code', $code))
+            ->when($ignoreItemId, fn ($q) => $q->whereKeyNot($ignoreItemId))
+            ->exists()
+            || ItemVariant::query()
+                ->where('barcode', $code)
+                ->when($ignoreVariantId, fn ($q) => $q->whereKeyNot($ignoreVariantId))
+                ->exists();
     }
 }

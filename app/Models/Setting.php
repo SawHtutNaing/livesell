@@ -61,6 +61,10 @@ class Setting extends Model
         'price' => ['Price', true],
     ];
 
+    /** Ready-made sizes and colours a new shop starts with (each shop can change its lists). */
+    public const DEFAULT_SIZES = ['S', 'M', 'L', 'XL', 'XXL', 'Free'];
+    public const DEFAULT_COLORS = ['အနက်', 'အဖြူ', 'အနီ', 'အပြာ', 'အစိမ်း', 'အဝါ', 'ပန်းရောင်', 'မီးခိုး'];
+
     public const LOGO_PRINT_MODES = [
         'bold' => 'Bold lines (recommended for thin line logos)',
         'line' => 'Sharp lines',
@@ -84,6 +88,10 @@ class Setting extends Model
         'receipt_fields',
         'label_settings',
         'sidebar_menu',
+        'variant_size',
+        'variant_color',
+        'variant_sizes',
+        'variant_colors',
         'logo_print_mode',
         'logo_size',
         'role_permissions',
@@ -94,6 +102,10 @@ class Setting extends Model
         'receipt_fields' => 'array',
         'label_settings' => 'array',
         'sidebar_menu' => 'array',
+        'variant_size' => 'boolean',
+        'variant_color' => 'boolean',
+        'variant_sizes' => 'array',
+        'variant_colors' => 'array',
         'role_permissions' => 'array',
     ];
 
@@ -132,5 +144,34 @@ class Setting extends Model
             'offset_top' => max(-10, min(10, (float) ($saved['offset_top'] ?? 0))),
             'offset_left' => max(-10, min(10, (float) ($saved['offset_left'] ?? 0))),
         ];
+    }
+
+    /**
+     * Which variant options this shop uses (size, colour, both or none) and its lists.
+     *
+     * @return array{size: bool, color: bool, sizes: array<int, string>, colors: array<int, string>}
+     */
+    public function variantOptions(): array
+    {
+        return [
+            'size' => (bool) $this->variant_size,
+            'color' => (bool) $this->variant_color,
+            'sizes' => is_array($this->variant_sizes) ? array_values($this->variant_sizes) : self::DEFAULT_SIZES,
+            'colors' => is_array($this->variant_colors) ? array_values($this->variant_colors) : self::DEFAULT_COLORS,
+        ];
+    }
+
+    /** "S, M , L,,M" → ["S", "M", "L"] */
+    public static function parseList(?string $text): array
+    {
+        $seen = [];
+        foreach (preg_split('/[,\n၊]+/u', (string) $text) as $value) {
+            $value = trim($value);
+            if ($value !== '' && mb_strlen($value) <= 50 && ! in_array(mb_strtolower($value), array_map('mb_strtolower', $seen), true)) {
+                $seen[] = $value;
+            }
+        }
+
+        return array_slice($seen, 0, 60);
     }
 }

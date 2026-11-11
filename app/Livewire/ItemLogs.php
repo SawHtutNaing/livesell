@@ -39,7 +39,7 @@ class ItemLogs extends Component
     public function render()
     {
         return view('livewire.item-logs', [
-            'logs' => $this->item->logs()->with('user')->paginate(10),
+            'logs' => $this->item->logs()->with('user', 'variant')->paginate(10),
         ]);
     }
 

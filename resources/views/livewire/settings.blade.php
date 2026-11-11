@@ -162,6 +162,30 @@
                 </div>
 
                 <div class="border-t border-gray-200 pt-6">
+                    <h2 class="text-sm font-semibold text-gray-900">{{ __('Sizes and colours') }}</h2>
+                    <p class="mt-1 text-sm text-gray-500">{{ __('Turn on what your shop sells by. Each item can then have its own sizes and/or colours, each with its own stock, barcode, cost and price. Items without them work as before.') }}</p>
+                    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div class="rounded-md p-3 ring-1 ring-gray-200">
+                            <label class="flex items-center gap-2 text-sm font-semibold text-gray-800">
+                                <input type="checkbox" wire:model.live="variant_size" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                                {{ __('Sizes') }}
+                            </label>
+                            <textarea wire:model="variant_sizes_text" rows="2" @disabled(! $variant_size) placeholder="S, M, L, XL" class="mt-2 block w-full rounded-md border-0 py-1.5 text-sm text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 disabled:bg-gray-50 disabled:text-gray-400"></textarea>
+                            @error('variant_sizes_text') <span class="text-red-600 text-xs block">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="rounded-md p-3 ring-1 ring-gray-200">
+                            <label class="flex items-center gap-2 text-sm font-semibold text-gray-800">
+                                <input type="checkbox" wire:model.live="variant_color" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                                {{ __('Colours') }}
+                            </label>
+                            <textarea wire:model="variant_colors_text" rows="2" @disabled(! $variant_color) placeholder="{{ __('Black, White, Red') }}" class="mt-2 block w-full rounded-md border-0 py-1.5 text-sm text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 disabled:bg-gray-50 disabled:text-gray-400"></textarea>
+                            @error('variant_colors_text') <span class="text-red-600 text-xs block">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+                    <p class="mt-2 text-xs text-gray-500">{{ __('Separate with commas. These are ready-made choices; any other size or colour can still be typed on an item. Turning an option off hides it on new entries; sizes and colours already saved keep showing.') }}</p>
+                </div>
+
+                <div class="border-t border-gray-200 pt-6">
                     <h2 class="text-sm font-semibold text-gray-900">{{ __('Show on receipt') }}</h2>
                     <p class="mt-1 text-sm text-gray-500">{{ __('Tick the lines to print on the receipt (preview and Bluetooth print). Items and the total always print.') }}</p>
                     <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

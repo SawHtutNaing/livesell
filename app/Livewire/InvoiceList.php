@@ -218,10 +218,10 @@ class InvoiceList extends Component
             foreach ($invoice->items as $invoiceItem) {
                 if ($invoice->invoice_type === 'sell') {
                     // Undo the sale: the items go back into stock
-                    Item::whereKey($invoiceItem->item_id)->increment('left_stock', Stock::pieces($invoiceItem->unit_id, $invoiceItem->quantity));
+                    Stock::move($invoiceItem->item_id, $invoiceItem->item_variant_id, (int) $invoiceItem->quantity);
                 } elseif ($invoice->restocked) {
                     // Undo a refund that had put the items back into stock
-                    Item::whereKey($invoiceItem->item_id)->decrement('left_stock', Stock::pieces($invoiceItem->unit_id, $invoiceItem->quantity));
+                    Stock::move($invoiceItem->item_id, $invoiceItem->item_variant_id, -(int) $invoiceItem->quantity);
                 }
             }
 

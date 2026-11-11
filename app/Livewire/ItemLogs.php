@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Support\Permissions;
+use App\Support\Stock;
 use App\Models\Item;
 use App\Models\ItemLog;
 use App\Models\PurchaseItem;
@@ -22,6 +23,7 @@ class ItemLogs extends Component
     public $logIdToDelete;
 
     public $type = 'in';
+    public $item_variant_id = null; // size / colour, for items that have them
     public $quantity = 1;
     public $each_price = 0;
     public $total_cost_price = 0;
@@ -64,9 +66,15 @@ class ItemLogs extends Component
         Permissions::authorize($this->editing ? 'items.edit' : 'items.create');
         $this->validate();
 
-        // What left_stock would be if the log being edited never existed
-        $baseline = $this->item->left_stock;
-        if ($this->editing) {
+        if ($this->item->has_variants) {
+            $this->validate(['item_variant_id' => ['required', \Illuminate\Validation\Rule::exists('item_variants', 'id')->where('item_id', $this->item->id)]]);
+        }
+        $variantId = $this->item->has_variants ? (int) $this->item_variant_id : null;
+
+        // What stock would be if the log being edited never existed
+        $baseline = Stock::available($this->item->id, $variantId);
+        $sameVariant = ! $this->editing || ! $variantId || (int) $this->editing->item_variant_id === $variantId;
+        if ($this->editing && $sameVariant) {
             $baseline = $this->editing->type === 'in'
                 ? $baseline - $this->editing->quantity
                 : $baseline + $this->editing->quantity;
@@ -79,6 +87,7 @@ class ItemLogs extends Component
 
         $data = [
             'item_id' => $this->item->id,
+            'item_variant_id' => $variantId ?? $this->item->defaultVariant()->id,
             'user_id' => auth()->id(),
             'type' => $this->type,
             'quantity' => $this->quantity,
@@ -107,23 +116,17 @@ class ItemLogs extends Component
 
     private function applyStockEffect(ItemLog $log)
     {
+        Stock::move($this->item->id, $log->item_variant_id, $log->type === 'in' ? $log->quantity : -$log->quantity);
         if ($log->type === 'in') {
-            $this->item->left_stock += $log->quantity;
-            $this->item->each_price = $log->each_price; // in-logs replace the item's price
-        } else {
-            $this->item->left_stock -= $log->quantity;
+            Stock::setCost($this->item->id, $log->item_variant_id, (float) $log->each_price); // in-logs set the cost price
         }
-        $this->item->save();
+        $this->item->refresh();
     }
 
     private function reverseStockEffect(ItemLog $log)
     {
-        if ($log->type === 'in') {
-            $this->item->left_stock -= $log->quantity;
-        } else {
-            $this->item->left_stock += $log->quantity;
-        }
-        $this->item->save();
+        Stock::move($this->item->id, $log->item_variant_id, $log->type === 'in' ? -$log->quantity : $log->quantity);
+        $this->item->refresh();
     }
 
     /**
@@ -154,6 +157,7 @@ class ItemLogs extends Component
         $log = ItemLog::where('item_id', $this->item->id)->findOrFail($logId);
         $this->editing = $log;
         $this->type = $log->type;
+        $this->item_variant_id = $log->item_variant_id;
         $this->quantity = $log->quantity;
         $this->each_price = $log->each_price;
         $this->note = $log->note;

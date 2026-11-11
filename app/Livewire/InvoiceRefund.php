@@ -177,8 +177,8 @@ class InvoiceRefund extends Component
                 ]);
 
                 if ($this->restock) {
-                    // Stock is in pieces: 1 ဒါဇင် back on the shelf is 12 pieces
-                    Item::whereKey($line['item_id'])->increment('left_stock', Stock::pieces((int) $line['unit_id'], (int) $line['quantity']));
+                    // Back on the shelf: the same size / colour that was sold
+                    Stock::move((int) $line['item_id'], $line['item_variant_id'] ?? null, (int) $line['quantity']);
                 }
             }
 

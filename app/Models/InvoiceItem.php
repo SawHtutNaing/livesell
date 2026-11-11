@@ -12,6 +12,7 @@ class InvoiceItem extends Model
    protected $fillable = [
     'invoice_id',
     'item_id',
+    'item_variant_id',
     'quantity',
     'unit_id',
     'each_price',
@@ -39,4 +40,9 @@ public function unit(){
 
 
 
+
+    public function variant()
+    {
+        return $this->belongsTo(ItemVariant::class, 'item_variant_id');
+    }
 }

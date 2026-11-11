@@ -503,7 +503,7 @@ class InvoiceEdit extends Component
                 // In pieces, so changing 1 ဒါဇင် to 2 ထည် gives 10 pieces back
                 $piecesChange = Stock::pieces((int) $itemData['unit_id'], $itemData['quantity'])
                     - ($originalItem ? Stock::pieces($originalItem->unit_id, $originalItem->quantity) : 0);
-                $item->decrement('left_stock', $piecesChange);
+                Stock::move($item->id, $itemData['item_variant_id'] ?? $originalItem?->item_variant_id, -$piecesChange);
 
                 $this->invoice->items()->updateOrCreate(
                     ['item_id' => $itemData['item_id']],
@@ -519,7 +519,7 @@ class InvoiceEdit extends Component
 
             $removedItems = $originalItems->whereNotIn('item_id', $newItemIds);
             foreach ($removedItems as $removedItem) {
-                Item::find($removedItem->item_id)?->increment('left_stock', Stock::pieces($removedItem->unit_id, $removedItem->quantity));
+                Stock::move($removedItem->item_id, $removedItem->item_variant_id, (int) $removedItem->quantity);
                 $removedItem->delete();
             }
         });
@@ -560,7 +560,7 @@ class InvoiceEdit extends Component
                 if ($itemData['return_quantity'] > 0) {
                     // Stock is in pieces: returning 1 ဒါဇင် puts 12 back
                     $piecesChange = Stock::pieces((int) $itemData['unit_id'], $itemData['return_quantity']) - $returnedBefore;
-                    $item?->increment('left_stock', $piecesChange);
+                    Stock::move((int) $itemData['item_id'], $itemData['item_variant_id'] ?? $originalReturnItem?->item_variant_id, $piecesChange);
 
                     $this->invoice->items()->updateOrCreate(
                         ['item_id' => $itemData['item_id']],
@@ -574,7 +574,7 @@ class InvoiceEdit extends Component
                 } else {
                     // Nothing returned any more: take back out what this return had put in
                     if ($returnedBefore > 0) {
-                        $item?->decrement('left_stock', $returnedBefore);
+                        Stock::move((int) $itemData['item_id'], $originalReturnItem?->item_variant_id, -$returnedBefore);
                     }
                     $this->invoice->items()->where('item_id', $itemData['item_id'])->delete();
                 }

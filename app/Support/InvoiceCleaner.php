@@ -38,14 +38,12 @@ class InvoiceCleaner
                 ->whereIn('invoice_items.invoice_id', $invoiceIds)
                 ->where(fn ($q) => $q->where('invoices.invoice_type', 'sell')
                     ->orWhere(fn ($r) => $r->where('invoices.invoice_type', 'return')->where('invoices.restocked', true)))
-                ->groupBy('invoice_items.item_id')
-                ->selectRaw("invoice_items.item_id, SUM(CASE WHEN invoices.invoice_type = 'return' THEN -1 ELSE 1 END * invoice_items.quantity) AS qty")
-                ->pluck('qty', 'item_id');
+                ->groupBy('invoice_items.item_id', 'invoice_items.item_variant_id')
+                ->selectRaw("invoice_items.item_id, invoice_items.item_variant_id, SUM(CASE WHEN invoices.invoice_type = 'return' THEN -1 ELSE 1 END * invoice_items.quantity) AS qty")
+                ->get();
 
-            foreach ($stockBack as $itemId => $qty) {
-                if ((int) $qty !== 0) {
-                    Item::whereKey($itemId)->increment('left_stock', (int) $qty);
-                }
+            foreach ($stockBack as $row) {
+                Stock::move((int) $row->item_id, $row->item_variant_id ? (int) $row->item_variant_id : null, (int) $row->qty);
             }
 
             // 2. Loyalty points from invoices go; each customer keeps their manual changes
@@ -67,7 +65,7 @@ class InvoiceCleaner
             Invoice::query()->where('invoice_type', 'return')->delete();
             Invoice::query()->delete();
 
-            return ['invoices' => $invoices, 'refunds' => $refunds, 'items_restocked' => $stockBack->filter()->count()];
+            return ['invoices' => $invoices, 'refunds' => $refunds, 'items_restocked' => $stockBack->where('qty', '!=', 0)->pluck('item_id')->unique()->count()];
         });
     }
 }

@@ -11,6 +11,7 @@ class ItemLog extends Model
 
     protected $fillable = [
         'item_id',
+        'item_variant_id',
         'user_id',
         'type',
         'quantity',
@@ -32,5 +33,10 @@ class ItemLog extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function variant()
+    {
+        return $this->belongsTo(ItemVariant::class, 'item_variant_id');
     }
 }

@@ -197,7 +197,7 @@ class Items extends Component
             $quantityDifference = $this->quantity - $this->editing->quantity;
 
             $this->editing->update($data);
-            $this->editing->increment('left_stock', $quantityDifference);
+            \App\Support\Stock::move($this->editing->id, null, (int) $quantityDifference);
 
             $this->dispatch('swal:message', [
                 'icon' => 'success',

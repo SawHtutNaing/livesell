@@ -478,7 +478,7 @@ class InvoiceCreate extends Component
                     'unit_cost' => $item->each_price, // cost of one piece today, for profit
                 ]);
 
-                $item->decrement('left_stock', Stock::pieces((int) $formItem['unit_id'], $formItem['quantity']));
+                Stock::move($item->id, $formItem['item_variant_id'] ?? null, -Stock::pieces(null, $formItem['quantity']));
             }
         });
 

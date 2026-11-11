@@ -156,6 +156,12 @@ class Tenants extends Component
     {
         $tenant = Tenant::findOrFail($id);
         $tenant->update(['status' => $tenant->status === 'active' ? 'suspended' : 'active']);
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => $tenant->status === 'active'
+                ? __(':name is active again.', ['name' => $tenant->name])
+                : __(':name is suspended.', ['name' => $tenant->name]),
+        ]);
     }
 
     private function resetForm(): void

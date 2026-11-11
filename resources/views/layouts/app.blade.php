@@ -17,7 +17,7 @@
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:500,600,700,800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=roboto:400,500,700,900&display=swap" rel="stylesheet" />
 
     <!-- Styles & Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -50,11 +50,11 @@
             }"
         >
 
-            <header class="h-16 bg-white border-b flex items-center justify-between px-4 md:px-6 sticky top-0 z-30">
+            <header class="h-16 bg-indigo-600 text-white shadow-md flex items-center justify-between px-4 md:px-6 sticky top-0 z-30">
 
                 <button
                     @click="$store.sidebar.open = !$store.sidebar.open"
-                    class="text-gray-600 focus:outline-none inline-flex items-center justify-center p-2 rounded-md hover:text-gray-900 hover:bg-gray-100 transition duration-150 ease-in-out"
+                    class="text-white focus:outline-none inline-flex items-center justify-center p-2 rounded-full hover:bg-white/10 transition duration-150 ease-in-out"
                 >
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path
@@ -82,7 +82,7 @@
 
                 <!-- Optional: Add quick actions, notifications, esidebartc. here -->
                 <div class="flex items-center space-x-4">
-                    @include('partials.locale-switch')
+                    @include('partials.locale-switch', ['onDark' => true])
                 </div>
             </header>
 
@@ -157,8 +157,8 @@
                     showCancelButton: true,
                     reverseButtons: true,
                     focusCancel: danger,
-                    confirmButtonColor: o.confirmButtonColor || (danger ? '#dc2626' : '#4f46e5'),
-                    cancelButtonColor: o.cancelButtonColor || '#6b7280',
+                    confirmButtonColor: o.confirmButtonColor || (danger ? '#d32f2f' : '#1976d2'),
+                    cancelButtonColor: o.cancelButtonColor || '#757575',
                     confirmButtonText: o.confirmButtonText || window.swalText.yesDelete,
                     cancelButtonText: o.cancelButtonText || window.swalText.cancel,
                     // Dangerous actions: the person must type a word (e.g. DELETE) first

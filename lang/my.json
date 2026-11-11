@@ -20,6 +20,8 @@
     ":n left": ":n ထည် ကျန်",
     ":n pcs": ":n ထည်",
     ":n sticker(s)": "စတစ်ကာ :n ခု",
+    ":name is active again.": ":name ကို ပြန်ဖွင့်ပြီးပါပြီ။",
+    ":name is suspended.": ":name ကို ရပ်ဆိုင်းထားပြီးပါပြီ။",
     ":name only has :n points.": ":name တွင် ပွိုင့် :n မှတ်သာ ရှိပါသည်။",
     ":pct% vs previous month": "ယခင်လနှင့် နှိုင်းယှဉ်လျှင် :pct%",
     "= can open the page. Without List, Create / Edit / Delete on that page are turned off too.": "= စာမျက်နှာကို ဖွင့်ကြည့်ခွင့်။ ကြည့်ခွင့် မရှိလျှင် ထည့်/ပြင်/ဖျက် ခွင့်များလည်း ပိတ်သွားပါမည်။",

@@ -39,12 +39,56 @@
 @font-face {
     font-family: 'Pyidaungsu';
     src: url('/fonts/myanmar/Padauk-Bold.ttf') format('truetype');
-    font-weight: 600 900;
+    font-weight: 500 900;
     font-style: normal;
 }
 
-/* Bolder text everywhere: easier to read on shop screens and phones */
-body { font-weight: 600; }
-.font-light, .font-normal, .font-medium { font-weight: 600 !important; }
-.font-semibold { font-weight: 700 !important; }
-.font-bold { font-weight: 800 !important; }
+
+/* ------------------------------------------------------------------
+   Material look (MUI): bold Roboto text, 4px corners, Material elevation
+   ------------------------------------------------------------------ */
+
+/* All text bold; the boldest weight is kept for headings and big numbers */
+body { font-weight: 700; color: rgba(0, 0, 0, 0.87); background-color: #f5f5f5; }
+.font-thin, .font-light, .font-normal, .font-medium, .font-semibold { font-weight: 700 !important; }
+.font-bold, .font-extrabold, .font-black { font-weight: 900 !important; }
+
+/* Shape: Material corners */
+.rounded, .rounded-md, .rounded-lg, .sm\:rounded-lg { border-radius: 4px !important; }
+.rounded-xl { border-radius: 8px !important; }
+
+/* Elevation: Material shadows (the Tailwind ring stays, it draws input and outline borders) */
+.shadow-sm { box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), 0 2px 1px -1px rgba(0,0,0,.2), 0 1px 1px 0 rgba(0,0,0,.14), 0 1px 3px 0 rgba(0,0,0,.12) !important; }
+.shadow, .shadow-inner { box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), 0 3px 1px -2px rgba(0,0,0,.2), 0 2px 2px 0 rgba(0,0,0,.14), 0 1px 5px 0 rgba(0,0,0,.12) !important; }
+.shadow-md { box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), 0 2px 4px -1px rgba(0,0,0,.2), 0 4px 5px 0 rgba(0,0,0,.14), 0 1px 10px 0 rgba(0,0,0,.12) !important; }
+.shadow-lg, .shadow-xl { box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), 0 5px 5px -3px rgba(0,0,0,.2), 0 8px 10px 1px rgba(0,0,0,.14), 0 3px 14px 2px rgba(0,0,0,.12) !important; }
+/* Form fields are flat, outlined like Material text fields */
+input.shadow-sm, select.shadow-sm, textarea.shadow-sm, input.shadow, select.shadow, textarea.shadow { box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000) !important; }
+
+/* Sidebar: Material list, no extra gaps */
+aside nav br { display: none; }
+aside nav > a { margin-bottom: 2px; }
+
+/* Contained buttons (blue / red / green): Material capitals, spacing, lift on hover */
+button.bg-indigo-600, a.bg-indigo-600, button.bg-red-600, a.bg-red-600, button.bg-green-600, a.bg-green-600 {
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    box-shadow: 0 3px 1px -2px rgba(0,0,0,.2), 0 2px 2px 0 rgba(0,0,0,.14), 0 1px 5px 0 rgba(0,0,0,.12);
+    transition: box-shadow .2s, background-color .2s;
+}
+button.bg-indigo-600:hover, a.bg-indigo-600:hover, button.bg-red-600:hover, a.bg-red-600:hover, button.bg-green-600:hover, a.bg-green-600:hover {
+    box-shadow: 0 2px 4px -1px rgba(0,0,0,.2), 0 4px 5px 0 rgba(0,0,0,.14), 0 1px 10px 0 rgba(0,0,0,.12);
+}
+button.bg-indigo-600:hover, a.bg-indigo-600:hover { background-color: #1565c0 !important; }
+
+/* Material ripple on buttons */
+.ripple-host { position: relative; overflow: hidden; }
+.ripple { position: absolute; border-radius: 50%; transform: scale(0); background: currentColor; opacity: .25; animation: ripple .55s ease-out; pointer-events: none; }
+@keyframes ripple { to { transform: scale(2.6); opacity: 0; } }
+
+/* Table headers: Material style */
+thead th { color: rgba(0, 0, 0, 0.6) !important; }
+
+/* SweetAlert dialogs in the same style */
+.swal2-popup { border-radius: 4px !important; font-family: inherit !important; }
+.swal2-styled { border-radius: 4px !important; text-transform: uppercase; letter-spacing: .03em; font-weight: 700 !important; }

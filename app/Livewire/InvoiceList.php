@@ -141,6 +141,52 @@ class InvoiceList extends Component
 
     public $invoiceIdToDelete;
 
+    /**
+     * "Clean all invoices": shop admins only, and they must type DELETE to confirm.
+     */
+    public function cleanAll(): void
+    {
+        Permissions::authorize('invoices.delete');
+        abort_unless(\Illuminate\Support\Facades\Gate::allows('manage-users'), 403);
+
+        $count = Invoice::count();
+        if ($count === 0) {
+            $this->dispatch('swal:message', ['icon' => 'info', 'title' => __('There are no invoices to clean.')]);
+            return;
+        }
+
+        $this->dispatch('swal:confirm', [
+            'title' => __('Delete ALL :n invoices?', ['n' => number_format($count)]),
+            'text' => __('Every sale and refund, their payments, loyalty points and the invoice log are deleted. Sold items go back into stock. This cannot be undone.'),
+            'icon' => 'warning',
+            'confirmButtonText' => __('Yes, delete everything'),
+            'requireText' => 'DELETE',
+            'inputLabel' => __('Type DELETE to confirm'),
+            'onConfirm' => 'cleanAllInvoicesConfirmed',
+        ]);
+    }
+
+    #[On('cleanAllInvoicesConfirmed')]
+    public function cleanAllConfirmed(): void
+    {
+        Permissions::authorize('invoices.delete');
+        abort_unless(\Illuminate\Support\Facades\Gate::allows('manage-users'), 403);
+
+        $done = \App\Support\InvoiceCleaner::wipeAll();
+        $this->resetPage();
+
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => __('All invoices deleted.'),
+            'text' => __(':invoices invoices and :refunds refunds deleted; stock put back for :items items.', [
+                'invoices' => number_format($done['invoices']),
+                'refunds' => number_format($done['refunds']),
+                'items' => number_format($done['items_restocked']),
+            ]),
+            'timer' => 6000,
+        ]);
+    }
+
     public function delete(Invoice $invoice): void
     {
         Permissions::authorize('invoices.delete');

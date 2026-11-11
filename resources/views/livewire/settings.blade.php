@@ -5,6 +5,14 @@
                 <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Settings') }}</h1>
                 <p class="mt-2 text-sm text-gray-700">{{ __('Manage your shop settings here.') }}</p>
             </div>
+            @can('settings.edit')
+                <div class="mt-4 sm:mt-0 sm:ml-16">
+                    <a href="{{ route('menu.edit') }}" wire:navigate class="inline-flex items-center gap-2 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"></rect><rect x="3" y="10" width="18" height="4" rx="1"></rect><rect x="3" y="16" width="18" height="4" rx="1"></rect></svg>
+                        {{ __('Sidebar Menu') }}
+                    </a>
+                </div>
+            @endcan
         </div>
 
         @if (session()->has('success'))

@@ -34,3 +34,17 @@
 }
 
 [x-cloak] { display: none !important; }
+
+/* Real bold Myanmar letters for bold text (Pyidaungsu has only a regular file) */
+@font-face {
+    font-family: 'Pyidaungsu';
+    src: url('/fonts/myanmar/Padauk-Bold.ttf') format('truetype');
+    font-weight: 600 900;
+    font-style: normal;
+}
+
+/* Bolder text everywhere: easier to read on shop screens and phones */
+body { font-weight: 600; }
+.font-light, .font-normal, .font-medium { font-weight: 600 !important; }
+.font-semibold { font-weight: 700 !important; }
+.font-bold { font-weight: 800 !important; }

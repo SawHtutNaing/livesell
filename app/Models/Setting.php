@@ -83,6 +83,7 @@ class Setting extends Model
         'this_month_target',
         'receipt_fields',
         'label_settings',
+        'sidebar_menu',
         'logo_print_mode',
         'logo_size',
         'role_permissions',
@@ -92,6 +93,7 @@ class Setting extends Model
     protected $casts = [
         'receipt_fields' => 'array',
         'label_settings' => 'array',
+        'sidebar_menu' => 'array',
         'role_permissions' => 'array',
     ];
 

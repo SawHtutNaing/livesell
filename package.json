@@ -20,6 +20,7 @@
     "dependencies": {
         "chart.js": "^4.5.1",
         "jsbarcode": "^3.12.3",
+        "sortablejs": "^1.15.6",
         "sweetalert2": "^11.26.18"
     }
 }

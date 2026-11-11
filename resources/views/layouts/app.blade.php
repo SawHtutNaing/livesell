@@ -17,7 +17,7 @@
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=figtree:500,600,700,800&display=swap" rel="stylesheet" />
 
     <!-- Styles & Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -161,6 +161,20 @@
                     cancelButtonColor: o.cancelButtonColor || '#6b7280',
                     confirmButtonText: o.confirmButtonText || window.swalText.yesDelete,
                     cancelButtonText: o.cancelButtonText || window.swalText.cancel,
+                    // Dangerous actions: the person must type a word (e.g. DELETE) first
+                    ...(o.requireText ? {
+                        input: 'text',
+                        inputLabel: o.inputLabel || o.requireText,
+                        inputPlaceholder: o.requireText,
+                        inputAttributes: { autocapitalize: 'characters', autocomplete: 'off' },
+                        preConfirm: (value) => {
+                            if ((value || '').trim().toUpperCase() !== o.requireText) {
+                                Swal.showValidationMessage(o.inputLabel || o.requireText);
+                                return false;
+                            }
+                            return true;
+                        },
+                    } : {}),
                 }).then((result) => {
                     if (result.isConfirmed) {
                         Livewire.dispatch(o.onConfirm);

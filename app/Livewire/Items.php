@@ -156,6 +156,53 @@ class Items extends Component
         $this->total_cost_price = (float)$this->quantity * (float)$this->each_price;
     }
 
+    // ------------------------------------------------------------ Delete all items
+
+    /** Shop admins only, and they must type DELETE to confirm. */
+    public function deleteAll(): void
+    {
+        Permissions::authorize('items.delete');
+        abort_unless(\Illuminate\Support\Facades\Gate::allows('manage-users'), 403);
+
+        $count = Item::count();
+        if ($count === 0) {
+            $this->dispatch('swal:message', ['icon' => 'info', 'title' => __('There are no items to delete.')]);
+            return;
+        }
+
+        $this->dispatch('swal:confirm', [
+            'title' => __('Delete ALL :n items?', ['n' => number_format($count)]),
+            'text' => __('Every item with its sizes, prices, stock and log is deleted, together with every sale, refund and purchase. Customers, suppliers, categories and expenses are kept. This cannot be undone.'),
+            'icon' => 'warning',
+            'confirmButtonText' => __('Yes, delete everything'),
+            'requireText' => 'DELETE',
+            'inputLabel' => __('Type DELETE to confirm'),
+            'onConfirm' => 'deleteAllItemsConfirmed',
+        ]);
+    }
+
+    #[\Livewire\Attributes\On('deleteAllItemsConfirmed')]
+    public function deleteAllConfirmed(): void
+    {
+        Permissions::authorize('items.delete');
+        abort_unless(\Illuminate\Support\Facades\Gate::allows('manage-users'), 403);
+
+        $done = \App\Support\ItemCleaner::wipeAll();
+        $this->resetForm();
+        $this->resetPage();
+
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => __('All items deleted.'),
+            'text' => __(':items items, :invoices invoices and :purchases purchases deleted.', [
+                'items' => number_format($done['items']),
+                'invoices' => number_format($done['invoices']),
+                'purchases' => number_format($done['purchases']),
+            ]),
+            'timer' => 6000,
+        ]);
+    }
+
     // ------------------------------------------------------------ Excel import
 
     public function openImport(): void

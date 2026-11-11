@@ -882,5 +882,11 @@
     "The first row must be the headings: :headings.": "ပထမတန်းသည် ခေါင်းစဉ်ဖြစ်ရမည် — :headings။",
     "Retail price is empty.": "လက်လီဈေး ဗလာဖြစ်နေသည်။",
     "Select price": "ဈေး ရွေးပါ",
-    "When selling, pick Retail or Wholesale.": "ရောင်းချိန်တွင် လက်လီဈေး သို့မဟုတ် လက်ကားဈေး ကို ရွေးပါ။"
+    "When selling, pick Retail or Wholesale.": "ရောင်းချိန်တွင် လက်လီဈေး သို့မဟုတ် လက်ကားဈေး ကို ရွေးပါ။",
+    "Delete all items": "ပစ္စည်းအားလုံး ဖျက်မည်",
+    "There are no items to delete.": "ဖျက်ရန် ပစ္စည်း မရှိပါ။",
+    "Delete ALL :n items?": "ပစ္စည်း :n ခုလုံးကို ဖျက်မလား?",
+    "Every item with its sizes, prices, stock and log is deleted, together with every sale, refund and purchase. Customers, suppliers, categories and expenses are kept. This cannot be undone.": "ပစ္စည်းတိုင်းနှင့် ၎င်း၏ ဆိုဒ်၊ ဈေးနှုန်း၊ လက်ကျန်၊ မှတ်တမ်းများ အပြင် ဘောက်ချာ၊ ငွေပြန်အမ်း၊ အဝယ် အားလုံးကိုပါ ဖျက်မည်။ ဝယ်သူ၊ ပေးသွင်းသူ၊ အမျိုးအစားနှင့် အသုံးစရိတ်များ ကျန်မည်။ ပြန်ယူ၍ မရပါ။",
+    "All items deleted.": "ပစ္စည်းအားလုံး ဖျက်ပြီးပါပြီ။",
+    ":items items, :invoices invoices and :purchases purchases deleted.": "ပစ္စည်း :items ခု၊ ဘောက်ချာ :invoices စောင်၊ အဝယ် :purchases ခု ဖျက်ပြီး။"
 }

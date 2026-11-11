@@ -18,38 +18,55 @@ class ItemSizes
     }
 
     public const RETAIL = 'လက်လီ';
+    public const MEDIUM = 'လက်လတ်';
     public const WHOLESALE = 'လက်ကား';
 
+    /** The price levels, highest first: level => unit name. */
+    public const LEVELS = ['retail' => self::RETAIL, 'medium' => self::MEDIUM, 'wholesale' => self::WHOLESALE];
+
+    /** "Retail price" / "Medium price" / "Wholesale price" */
+    public static function label(string $level): string
+    {
+        return match ($level) {
+            'medium' => __('Medium price'),
+            'wholesale' => __('Wholesale price'),
+            default => __('Retail price'),
+        };
+    }
+
     /**
-     * The two sell prices of the item form and the Excel import: retail and wholesale.
+     * The sell prices of the item form, the sizes and the Excel import: retail, medium, wholesale.
      * Each is a unit (units carry no count, the seller picks one and its price is used):
-     * retail = the unit named လက်လီ, else the shop's first unit; wholesale = the unit named လက်ကား.
-     * With $create, the missing ones are made.
+     * the unit named လက်လီ / လက်လတ် / လက်ကား; retail falls back to the shop's first other unit,
+     * so prices from before keep working. With $create, the missing ones are made.
      *
-     * @return \Illuminate\Support\Collection<int, Unit> each with ->level 'retail' / 'wholesale'
+     * @return \Illuminate\Support\Collection<int, Unit> each with ->level 'retail' / 'medium' / 'wholesale'
      */
     public static function priceUnits(bool $create = false)
     {
-        $wholesale = Unit::where('name', self::WHOLESALE)->orderBy('id')->first();
-        $retail = Unit::where('name', self::RETAIL)->orderBy('id')->first()
-            ?? Unit::when($wholesale, fn ($q) => $q->whereKeyNot($wholesale->id))->orderBy('id')->first();
+        $found = [];
+        foreach (self::LEVELS as $level => $name) {
+            $found[$level] = Unit::where('name', $name)->orderBy('id')->first();
+        }
+        $found['retail'] ??= Unit::whereNotIn('id', array_filter([$found['medium']?->id, $found['wholesale']?->id]))->orderBy('id')->first();
 
         if ($create) {
-            $retail ??= Unit::create(['name' => self::RETAIL]);
-            $wholesale ??= Unit::create(['name' => self::WHOLESALE]);
+            foreach (self::LEVELS as $level => $name) {
+                $found[$level] ??= Unit::create(['name' => $name]);
+            }
         }
 
-        return collect(['retail' => $retail, 'wholesale' => $wholesale])
+        return collect($found)
             ->filter()
             ->map(fn (Unit $u, $level) => tap($u, fn ($u) => $u->level = $level))
             ->values();
     }
 
-    /** "Retail price" / "Wholesale price" for the two levels, keyed by unit id. */
+    /** The level labels, keyed by unit id, highest price first. */
     public static function levelLabels(bool $create = false): array
     {
         return static::priceUnits($create)
-            ->mapWithKeys(fn ($u) => [$u->id => $u->level === 'wholesale' ? __('Wholesale price') : __('Retail price')])
+            ->mapWithKeys(fn ($u) => [$u->id => static::label($u->level)])
             ->all();
     }
 

@@ -17,7 +17,8 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  *
  *   Name | Size | Quantity | Buy price | Retail price | Wholesale price | Category | Code
  *
- * - Retail / wholesale are the two sell prices of each size (or of the item, without sizes).
+ * - Retail / medium / wholesale are the three sell prices of each size (or of the item, without sizes);
+ *   retail is needed, the other two can be left empty.
  * - Rows with the same Name are one item; each row is one of its sizes (Size empty = no sizes).
  * - A new name makes a new item. A name the shop already has: its quantity is ADDED to stock
  *   (logged as stock in), and the prices typed replace the old ones (empty = keep).
@@ -61,20 +62,20 @@ class ItemImport
         return new self($rows);
     }
 
-    public const HEADINGS = ['Name', 'Size', 'Quantity', 'Buy price', 'Retail price', 'Wholesale price', 'Category', 'Code'];
+    public const HEADINGS = ['Name', 'Size', 'Quantity', 'Buy price', 'Retail price', 'Medium price', 'Wholesale price', 'Category', 'Code'];
 
     /** The sample file's rows (headings + examples). */
     public static function sample(): array
     {
         return [
             self::HEADINGS,
-            ['Jeans Slim Fit', '30', 5, 15000, 25000, 21000, 'Pants', ''],
-            ['Jeans Slim Fit', '32', 3, 15000, 25000, 21000, 'Pants', ''],
-            ['Jeans Slim Fit', '34', 2, 15500, 26000, 22000, 'Pants', ''],
-            ['Polo Shirt', 'M', 4, 10000, 18000, 15000, 'Shirts', ''],
-            ['Polo Shirt', 'L', 4, 10000, 18000, 15000, 'Shirts', ''],
-            ['Polo Shirt', 'XL', 2, 10500, 19000, 16000, 'Shirts', ''],
-            ['Cap', '', 10, 2500, 5000, '', 'Accessories', 'CAP-01'],
+            ['Jeans Slim Fit', '30', 5, 15000, 25000, 23000, 21000, 'Pants', ''],
+            ['Jeans Slim Fit', '32', 3, 15000, 25000, 23000, 21000, 'Pants', ''],
+            ['Jeans Slim Fit', '34', 2, 15500, 26000, 24000, 22000, 'Pants', ''],
+            ['Polo Shirt', 'M', 4, 10000, 18000, 16500, 15000, 'Shirts', ''],
+            ['Polo Shirt', 'L', 4, 10000, 18000, 16500, 15000, 'Shirts', ''],
+            ['Polo Shirt', 'XL', 2, 10500, 19000, 17500, 16000, 'Shirts', ''],
+            ['Cap', '', 10, 2500, 5000, '', '', 'Accessories', 'CAP-01'],
         ];
     }
 
@@ -88,7 +89,7 @@ class ItemImport
         $this->units = ItemSizes::priceUnits(true);
         $map = $this->headings($rows[0] ?? []);
         if (! isset($map['name']) || ! $this->priceColumns) {
-            $this->errors[] = __('The first row must be the headings: :headings.', ['headings' => implode(', ', array_slice(self::HEADINGS, 0, 6))]);
+            $this->errors[] = __('The first row must be the headings: :headings.', ['headings' => implode(', ', array_slice(self::HEADINGS, 0, 7))]);
             return false;
         }
 
@@ -131,7 +132,7 @@ class ItemImport
             $prices = [];
             foreach ($this->priceColumns as $unitId => $col) {
                 $prices[$unitId] = static::number(trim(static::digits((string) ($row[$col] ?? ''))));
-                $checks['price' . $unitId] = [$prices[$unitId], $this->units->firstWhere('id', $unitId)?->level === 'wholesale' ? __('Wholesale price') : __('Retail price')];
+                $checks['price' . $unitId] = [$prices[$unitId], ItemSizes::label($this->units->firstWhere('id', $unitId)?->level ?? 'retail')];
             }
             foreach ($checks as [$value, $label]) {
                 if ($value === false) {
@@ -346,6 +347,7 @@ class ItemImport
         $levels = $this->units->keyBy('level');
         $aliases = [
             'retail' => ['retail price', 'retail', 'sell price', 'price', 'selling price', 'sale price', 'လက်လီဈေး', 'လက်လီ ဈေး', 'လက်လီစျေး', 'လက်လီ', 'ရောင်းဈေး'],
+            'medium' => ['medium price', 'medium', 'middle price', 'လက်လတ်ဈေး', 'လက်လတ် ဈေး', 'လက်လတ်စျေး', 'လက်လတ်', 'အလတ်ဈေး'],
             'wholesale' => ['wholesale price', 'wholesale', 'လက်ကားဈေး', 'လက်ကား ဈေး', 'လက်ကားစျေး', 'လက်ကား'],
         ];
         foreach ($row as $i => $heading) {

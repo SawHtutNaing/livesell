@@ -78,6 +78,12 @@ class DemoShopData
         return (int) round($retail * 0.85, -2);
     }
 
+    /** Medium price, between the two: about 8% less than retail. */
+    private static function medium(int $retail): int
+    {
+        return (int) round($retail * 0.92, -2);
+    }
+
     private const TOWNSHIPS = ['လှိုင်', 'ကမာရွတ်', 'မရမ်းကုန်း', 'ဗဟန်း', 'ရန်ကင်း', 'သာကေတ', 'တာမွေ', 'မင်္ဂလာဒုံ', 'ဒဂုံမြို့သစ်(မြောက်)', 'စမ်းချောင်း', 'အင်းစိန်', 'လှိုင်သာယာ'];
 
     private const DELIVERIES = ['ဆိုင်တွင် လာယူ', 'ဆိုင်ပိုင် Delivery', 'City Express', 'Fast Delivery'];
@@ -117,8 +123,9 @@ class DemoShopData
 
         PaymentType::createDefaults();
 
-        // The two price levels: retail and wholesale (units carry no count)
+        // The price levels: retail, medium and wholesale (units carry no count)
         $retail = Unit::create(['name' => ItemSizes::RETAIL]);
+        $medium = Unit::create(['name' => ItemSizes::MEDIUM]);
         $wholesale = Unit::create(['name' => ItemSizes::WHOLESALE]);
 
         $categories = collect(self::CATEGORIES)->mapWithKeys(fn ($name) => [$name => Category::create(['name' => $name])->id]);
@@ -169,6 +176,7 @@ class DemoShopData
                 'owner_id' => $owners[mt_rand(0, $owners->count() - 1)],
             ]);
             ItemUnit::create(['item_id' => $item->id, 'unit_id' => $retail->id, 'price' => $price]);
+            ItemUnit::create(['item_id' => $item->id, 'unit_id' => $medium->id, 'price' => self::medium($price)]);
             ItemUnit::create(['item_id' => $item->id, 'unit_id' => $wholesale->id, 'price' => self::wholesale($price)]);
 
             $sizes = self::SIZES[$category] ?? null;
@@ -177,7 +185,7 @@ class DemoShopData
                     'item_id' => $item->id, 'user_id' => $admin->id, 'type' => 'in', 'quantity' => $stock,
                     'each_price' => $cost, 'total_cost_price' => $cost * $stock, 'note' => 'ကနဦး လက်ကျန်',
                 ]);
-                $skus->push(['item' => $item, 'variant' => null, 'retail' => $price, 'wholesale' => self::wholesale($price), 'cost' => $cost, 'stock' => $stock, 'start' => $stock]);
+                $skus->push(['item' => $item, 'variant' => null, 'retail' => $price, 'medium' => self::medium($price), 'wholesale' => self::wholesale($price), 'cost' => $cost, 'stock' => $stock, 'start' => $stock]);
                 continue;
             }
 
@@ -188,16 +196,17 @@ class DemoShopData
                 $qty = max(4, (int) round($stock * $share / 100));
                 $variant = ItemVariant::create(['item_id' => $item->id, 'size' => $size, 'left_stock' => 0, 'position' => ++$position]);
                 ItemVariantPrice::create(['item_variant_id' => $variant->id, 'unit_id' => $retail->id, 'price' => $price + $extra]);
+                ItemVariantPrice::create(['item_variant_id' => $variant->id, 'unit_id' => $medium->id, 'price' => self::medium($price + $extra)]);
                 ItemVariantPrice::create(['item_variant_id' => $variant->id, 'unit_id' => $wholesale->id, 'price' => self::wholesale($price + $extra)]);
                 ItemLog::create([
                     'item_id' => $item->id, 'item_variant_id' => $variant->id, 'user_id' => $admin->id, 'type' => 'in', 'quantity' => $qty,
                     'each_price' => $cost, 'total_cost_price' => $cost * $qty, 'note' => 'ကနဦး လက်ကျန် — ' . $size,
                 ]);
-                $skus->push(['item' => $item, 'variant' => $variant, 'retail' => $price + $extra, 'wholesale' => self::wholesale($price + $extra), 'cost' => $cost, 'stock' => $qty, 'start' => $qty]);
+                $skus->push(['item' => $item, 'variant' => $variant, 'retail' => $price + $extra, 'medium' => self::medium($price + $extra), 'wholesale' => self::wholesale($price + $extra), 'cost' => $cost, 'stock' => $qty, 'start' => $qty]);
             }
         }
 
-        $this->invoices($admin, $skus, $buyers, $shops, $townships, $deliveries, $retail, $wholesale, $start);
+        $this->invoices($admin, $skus, $buyers, $shops, $townships, $deliveries, ['retail' => $retail, 'medium' => $medium, 'wholesale' => $wholesale], $start);
         $this->expenses($start);
         $this->refunds($admin);
         $this->purchases($skus, $start);
@@ -242,7 +251,7 @@ class DemoShopData
         }
     }
 
-    private function invoices(User $admin, $skus, $buyers, $shops, $townships, $deliveries, Unit $retail, Unit $wholesale, Carbon $start): void
+    private function invoices(User $admin, $skus, $buyers, $shops, $townships, $deliveries, array $levels, Carbon $start): void
     {
         $paymentTypes = PaymentType::pluck('id', 'name');
         $stock = $skus->map(fn ($sku) => $sku['stock'])->all();
@@ -274,12 +283,13 @@ class DemoShopData
             $perDay = 1 + intdiv($d * 3, max($days, 1)) + ($date->isWeekend() ? 1 : 0);
 
             for ($n = 0; $n < mt_rand(max(1, $perDay - 1), $perDay + 1); $n++) {
-                // About one sale in eight is wholesale: more pieces, at the wholesale price
-                $isWholesale = mt_rand(1, 8) === 1;
+                // Most sales are retail; about one in eight is medium (3-5 pieces) and one in ten wholesale (6-12)
+                $roll = mt_rand(1, 40);
+                $level = $roll <= 4 ? 'wholesale' : ($roll <= 9 ? 'medium' : 'retail');
                 $lines = [];
                 foreach ((array) array_rand($skus->all(), mt_rand(1, 3)) as $k) {
                     $sku = $skus[$k];
-                    $qty = $isWholesale ? mt_rand(6, 12) : mt_rand(1, 3);
+                    $qty = ['retail' => mt_rand(1, 3), 'medium' => mt_rand(3, 5), 'wholesale' => mt_rand(6, 12)][$level];
                     if ($stock[$k] - $qty < 2) {
                         continue;
                     }
@@ -288,9 +298,9 @@ class DemoShopData
                     $lines[] = [
                         'item_id' => $sku['item']->id,
                         'item_variant_id' => $sku['variant']?->id ?? $sku['item']->defaultVariant()->id,
-                        'unit_id' => $isWholesale ? $wholesale->id : $retail->id,
+                        'unit_id' => $levels[$level]->id,
                         'quantity' => $qty,
-                        'each_price' => $isWholesale ? $sku['wholesale'] : $sku['retail'],
+                        'each_price' => $sku[$level],
                         'unit_cost' => $sku['cost'],
                     ];
                 }

@@ -180,3 +180,27 @@ test('an item without sizes: retail price is needed, wholesale is optional, both
     $page->set('wholesale_price', '')->call('save')->assertHasNoErrors();
     expect($item->unitPrices()->count())->toBe(1);
 });
+
+test('medium price: in the item form, for sizes and when selling, between retail and wholesale', function () {
+    itemForm(['retail_price' => 15000, 'medium_price' => 13500, 'wholesale_price' => 12000])->call('save')->assertHasNoErrors();
+    $levels = \App\Support\ItemSizes::priceUnits()->pluck('id', 'level');
+    $item = Item::first();
+    expect((float) $item->unitPrices()->where('unit_id', $levels['medium'])->value('price'))->toBe(13500.0);
+    expect(Livewire::test(Items::class)->call('edit', $item->id)->get('medium_price'))->toBe('13500');
+
+    // sizes: three price columns, in order
+    $page = itemForm(['name' => 'Polo', 'code' => 'P-1'])->call('addSize');
+    expect(array_keys($page->get('sizes.0.prices')))->toBe([$levels['retail'], $levels['medium'], $levels['wholesale']]);
+    $page->set('sizes.0.size', 'M')->set("sizes.0.prices.{$levels['retail']}", '18000')->set("sizes.0.prices.{$levels['medium']}", '16500')
+        ->set('sizes.0.stock', '3')->call('save')->assertHasNoErrors();
+    $polo = Item::where('name', 'Polo')->first();
+    $m = $polo->variants()->where('size', 'M')->first();
+
+    $choices = (new class extends \Livewire\Component {
+        use \App\Livewire\Concerns\PicksVariants;
+        public array $invoiceItems = [];
+        public function choices($item, $variant) { return $this->unitChoices($item, $variant); }
+        public function render() { return ''; }
+    })->choices($polo, $m);
+    expect(collect($choices)->pluck('price', 'unit_name')->all())->toBe(['Retail price' => 18000.0, 'Medium price' => 16500.0]);
+});

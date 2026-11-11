@@ -158,7 +158,7 @@ test('retail and wholesale price columns', function () {
     $this->piece->update(['name' => 'လက်လီ']);
 
     $import = new ItemImport(ItemImport::sample());
-    expect(ItemImport::sample()[0])->toBe(['Name', 'Size', 'Quantity', 'Buy price', 'Retail price', 'Wholesale price', 'Category', 'Code'])
+    expect(ItemImport::sample()[0])->toBe(['Name', 'Size', 'Quantity', 'Buy price', 'Retail price', 'Medium price', 'Wholesale price', 'Category', 'Code'])
         ->and($import->check())->toBeTrue();
     $import->save();
     $wholesale = Unit::where('name', 'လက်ကား')->first();   // made for the shop
@@ -180,4 +180,15 @@ test('retail and wholesale price columns', function () {
 test('a file without a retail price column is refused', function () {
     $import = new ItemImport([['Name', 'Size', 'Quantity', 'Buy price'], ['Bag', '', 1, 1]]);
     expect($import->check())->toBeFalse()->and($import->errors[0])->toContain('Retail price');
+});
+
+test('medium price column: between retail and wholesale', function () {
+    $import = new ItemImport([['Name', 'Size', 'Quantity', 'Buy price', 'Retail price', 'လက်လတ်ဈေး', 'Wholesale price'], ['Polo', 'M', 4, 10000, 18000, 16500, 15000], ['Cap', '', 2, 2500, 5000, 4600, '']]);
+    expect($import->check())->toBeTrue();
+    $import->save();
+    $medium = Unit::where('name', 'လက်လတ်')->first();
+
+    $m = Item::where('name', 'Polo')->first()->variants()->where('size', 'M')->first();
+    expect((float) $m->priceFor($medium->id))->toBe(16500.0);
+    expect((float) Item::where('name', 'Cap')->first()->unitPrices()->where('unit_id', $medium->id)->value('price'))->toBe(4600.0);
 });

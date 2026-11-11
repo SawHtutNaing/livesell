@@ -71,7 +71,7 @@
                             <li>{{ __('Download the sample Excel file and fill it in. Keep the first row as it is.') }}</li>
                             <li>{{ __('One row per size. Rows with the same name are one item. Leave Size empty for an item without sizes.') }}</li>
                             <li>{{ __('A name already in the shop: its quantity is added to stock, and prices you write replace the old ones.') }}</li>
-                            <li>{{ __('Each row has a retail price and a wholesale price. Wholesale can be left empty.') }}</li>
+                            <li>{{ __('Each row has a retail, medium and wholesale price. Medium and wholesale can be left empty.') }}</li>
                             <li>{{ __('Category and Code can be left empty: a code is made, and the category is General.') }}</li>
                         </ol>
 

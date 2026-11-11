@@ -48,6 +48,7 @@ class Items extends Component
 
     /** Sell prices of an item without sizes (sizes have their own) */
     public $retail_price = '';
+    public $medium_price = '';
     public $wholesale_price = '';
 
     /** Import from Excel */
@@ -294,9 +295,10 @@ class Items extends Component
             }
         };
 
-        // Without sizes: the item's retail price (wholesale optional)
+        // Without sizes: the item's retail price (medium and wholesale optional)
         if (! $this->sizes) {
             $rules['retail_price'] = ['required', 'numeric', 'min:0'];
+            $rules['medium_price'] = ['nullable', 'numeric', 'min:0'];
             $rules['wholesale_price'] = ['nullable', 'numeric', 'min:0'];
         }
 
@@ -471,6 +473,7 @@ class Items extends Component
             'sizes.*.prices.*' => __('Sell price'),
             'sizes.*.stock' => __('Quantity'),
             'retail_price' => __('Retail price'),
+            'medium_price' => __('Medium price'),
             'wholesale_price' => __('Wholesale price'),
         ]);
         if ($this->sizes && ! $this->checkSizes()) {
@@ -556,8 +559,10 @@ class Items extends Component
     private function saveItemPrices(Item $item): void
     {
         $levels = \App\Support\ItemSizes::priceUnits(true)->keyBy('level');
-        \App\Support\ItemSizes::setUnitPrice($item, $levels['retail']->id, (float) $this->retail_price);
-        \App\Support\ItemSizes::setUnitPrice($item, $levels['wholesale']->id, $this->wholesale_price === '' || $this->wholesale_price === null ? null : (float) $this->wholesale_price);
+        foreach (array_keys(\App\Support\ItemSizes::LEVELS) as $level) {
+            $price = $this->{$level . '_price'};
+            \App\Support\ItemSizes::setUnitPrice($item, $levels[$level]->id, $price === '' || $price === null ? null : (float) $price);
+        }
     }
 
     public function edit($itemId)
@@ -580,8 +585,10 @@ class Items extends Component
 
         $levels = \App\Support\ItemSizes::priceUnits(true)->keyBy('level');
         $own = $item->unitPrices()->pluck('price', 'unit_id');
-        $this->retail_price = isset($own[$levels['retail']->id]) ? (string) (float) $own[$levels['retail']->id] : '';
-        $this->wholesale_price = isset($own[$levels['wholesale']->id]) ? (string) (float) $own[$levels['wholesale']->id] : '';
+        foreach (array_keys(\App\Support\ItemSizes::LEVELS) as $level) {
+            $id = $levels[$level]->id;
+            $this->{$level . '_price'} = isset($own[$id]) ? (string) (float) $own[$id] : '';
+        }
 
         // Its sizes: buy price, sell price (for the sizes' unit) and stock of each
         $this->sizes = [];
@@ -669,6 +676,7 @@ class Items extends Component
             'image',
             'sizes',
             'retail_price',
+            'medium_price',
             'wholesale_price',
         ]);
 

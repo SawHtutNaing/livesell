@@ -59,10 +59,11 @@
                         </div>
 
                         <ol class="mt-4 list-decimal space-y-1 pl-5 text-sm text-gray-700">
-                            <li>{{ __('Download the sample file and fill it in (keep the first row).') }}</li>
+                            <li>{{ __('Download the sample Excel file and fill it in. Keep the first row as it is.') }}</li>
                             <li>{{ __('One row per size. Rows with the same name are one item. Leave Size empty for an item without sizes.') }}</li>
                             <li>{{ __('A name already in the shop: its quantity is added to stock, and prices you write replace the old ones.') }}</li>
-                            <li>{{ __('Category and Code can be left empty: a code is made, and the category is "General".') }}</li>
+                            <li>{{ __('Each row has a retail price and a wholesale price. Wholesale can be left empty.') }}</li>
+                            <li>{{ __('Category and Code can be left empty: a code is made, and the category is General.') }}</li>
                         </ol>
 
                         <div class="mt-4 overflow-x-auto rounded-md ring-1 ring-gray-200">
@@ -86,20 +87,16 @@
                             </table>
                         </div>
 
-                        <div class="mt-3 flex flex-wrap gap-2">
-                            <button type="button" wire:click="downloadSample('xlsx')"
+                        <div class="mt-3">
+                            <button type="button" wire:click="downloadSample"
                                     class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-indigo-700 shadow-sm ring-1 ring-inset ring-indigo-200 hover:bg-indigo-50">
-                                &darr; {{ __('Download sample file') }} (.xlsx)
-                            </button>
-                            <button type="button" wire:click="downloadSample('csv')"
-                                    class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-indigo-700 shadow-sm ring-1 ring-inset ring-indigo-200 hover:bg-indigo-50">
-                                &darr; {{ __('Download sample file') }} (.csv)
+                                &darr; {{ __('Download sample Excel file') }}
                             </button>
                         </div>
 
                         <form wire:submit.prevent="import" class="mt-5 space-y-3 border-t border-gray-100 pt-5">
-                            <label for="importFile" class="block text-sm font-medium text-gray-900">{{ __('Excel file') }} <span class="font-normal text-gray-500">(.xlsx, .xls, .csv)</span></label>
-                            <input type="file" wire:model="importFile" id="importFile" accept=".xlsx,.xls,.csv"
+                            <label for="importFile" class="block text-sm font-medium text-gray-900">{{ __('Excel file') }}</label>
+                            <input type="file" wire:model="importFile" id="importFile" accept=".xlsx,.xls"
                                    class="block w-full cursor-pointer rounded-lg border border-gray-300 bg-gray-50 text-sm text-gray-900 focus:outline-none">
                             @error('importFile') <span class="block text-sm text-red-600">{{ $message }}</span> @enderror
 
@@ -252,6 +249,8 @@
                             <input type="number" step="0.01" wire:model.live="total_cost_price" id="total_cost_price" readonly class="block w-full rounded-md border-0 py-1.5 bg-gray-100 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                         </div>
                     </div>
+
+                    @include('livewire.partials.item-prices', ['prefix' => ''])
 
                     @include('livewire.partials.item-sizes')
 
@@ -413,6 +412,8 @@
                                         <input type="number" step="0.01" wire:model.live="total_cost_price" id="edit_total_cost_price" readonly class="block w-full rounded-md border-0 py-1.5 bg-gray-100 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                                     </div>
                                 </div>
+
+                                @include('livewire.partials.item-prices', ['prefix' => 'edit_'])
 
                                 @include('livewire.partials.item-sizes')
 

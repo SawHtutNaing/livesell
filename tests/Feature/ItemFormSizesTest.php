@@ -25,7 +25,7 @@ beforeEach(function () {
 function itemForm(array $fields = [])
 {
     $page = Livewire::test(Items::class);
-    foreach (array_merge(['category_id' => test()->category->id, 'owner_id_form' => test()->owner->id, 'name' => 'Jeans', 'code' => 'J-1', 'quantity' => 1, 'each_price' => 10000], $fields) as $k => $v) {
+    foreach (array_merge(['category_id' => test()->category->id, 'owner_id_form' => test()->owner->id, 'name' => 'Jeans', 'code' => 'J-1', 'quantity' => 1, 'each_price' => 10000, 'retail_price' => 15000], $fields) as $k => $v) {
         $page->set($k, $v);
     }
 
@@ -39,7 +39,7 @@ test('item name must be unique in the shop, on create and on edit', function () 
     $other = Item::create(['name' => 'Shirt', 'code' => 'S-1', 'input_date' => now(), 'quantity' => 1, 'each_price' => 1, 'total_cost_price' => 1, 'left_stock' => 1, 'category_id' => $this->category->id, 'owner_id' => $this->owner->id]);
     Livewire::test(Items::class)->call('edit', $other->id)->set('name', 'Jeans')->call('save')->assertHasErrors(['name' => 'unique']);
     // keeping its own name is fine
-    Livewire::test(Items::class)->call('edit', $other->id)->set('each_price', 2)->call('save')->assertHasNoErrors();
+    Livewire::test(Items::class)->call('edit', $other->id)->set('each_price', 2)->set('retail_price', 5)->call('save')->assertHasNoErrors();
 });
 
 test('the same item name is fine in another shop', function () {
@@ -163,4 +163,20 @@ test('retail and wholesale: each size has a price for each level, used when sell
 test('a size needs at least one sell price', function () {
     itemForm()->call('addSize')->set('sizes.0.size', 'M')->call('save')->assertHasErrors(['sizes.0.prices']);
     expect(Item::count())->toBe(0);
+});
+
+test('an item without sizes: retail price is needed, wholesale is optional, both used when selling', function () {
+    itemForm(['retail_price' => ''])->call('save')->assertHasErrors(['retail_price' => 'required']);
+
+    itemForm(['retail_price' => 15000, 'wholesale_price' => 12000])->call('save')->assertHasNoErrors();
+    $item = Item::first();
+    $wholesale = Unit::where('name', 'လက်ကား')->first();
+    expect($item->unitPrices()->pluck('price', 'unit_id')->map(fn ($p) => (float) $p)->all())
+        ->toBe([$this->piece->id => 15000.0, $wholesale->id => 12000.0]);
+
+    // editing loads them; clearing wholesale stops selling it wholesale
+    $page = Livewire::test(Items::class)->call('edit', $item->id);
+    expect($page->get('retail_price'))->toBe('15000')->and($page->get('wholesale_price'))->toBe('12000');
+    $page->set('wholesale_price', '')->call('save')->assertHasNoErrors();
+    expect($item->unitPrices()->count())->toBe(1);
 });

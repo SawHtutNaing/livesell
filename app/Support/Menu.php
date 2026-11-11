@@ -29,8 +29,6 @@ class Menu
             'icon' => '<path d="M4 6v12M7 6v12M10 6v12M14 6v12M17 6v12M20 6v12"></path>'],
         'categories.index' => ['label' => 'Categories', 'route' => 'categories.index', 'active' => 'categories.index', 'can' => 'categories.list', 'hidden' => false,
             'icon' => '<path d="M20.59 13.41 11 22.98a2 2 0 0 1-2.83 0L2 16.83a2 2 0 0 1 0-2.83L11.59 4.4a2 2 0 0 1 1.41-.58H20a2 2 0 0 1 2 2v6.59a2 2 0 0 1-.58 1.41z"></path> <line x1="7" y1="7.01" x2="7.01" y2="7"></line>'],
-        'item-unit-prices.index' => ['label' => 'Item Unit Prices', 'route' => 'item-unit-prices.index', 'active' => 'item-unit-prices.index', 'can' => 'item_unit_prices.list', 'hidden' => false,
-            'icon' => '<path d="M20.59 13.41 11 22.98a2 2 0 0 1-2.83 0L2 16.83a2 2 0 0 1 0-2.83L11.59 4.4a2 2 0 0 1 1.41-.58H20a2 2 0 0 1 2 2v6.59a2 2 0 0 1-.58 1.41z"></path> <line x1="7" y1="7.01" x2="7.01" y2="7"></line>'],
         'invoices.list' => ['label' => 'Invoices', 'route' => 'invoices.list', 'active' => 'invoices.list', 'can' => 'invoices.list', 'hidden' => false,
             'icon' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path> <polyline points="14 2 14 8 20 8"></polyline> <line x1="16" y1="13" x2="8" y2="13"></line> <line x1="16" y1="17" x2="8" y2="17"></line> <polyline points="10 9 9 9 8 9"></polyline>'],
         'receivables.index' => ['label' => 'Receivables', 'route' => 'receivables.index', 'active' => 'receivables.*', 'can' => 'receivables.list', 'hidden' => false,

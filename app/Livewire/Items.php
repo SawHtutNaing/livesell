@@ -46,6 +46,10 @@ class Items extends Component
     /** Sizes of this item: size (text), buy price, sell price, quantity — empty = no sizes */
     public array $sizes = [];
 
+    /** Sell prices of an item without sizes (sizes have their own) */
+    public $retail_price = '';
+    public $wholesale_price = '';
+
     /** Import from Excel */
     public bool $showImport = false;
     public $importFile = null;
@@ -167,21 +171,9 @@ class Items extends Component
         $this->reset(['showImport', 'importFile', 'importErrors']);
     }
 
-    public function downloadSample(string $format = 'xlsx')
+    public function downloadSample()
     {
         Permissions::authorize('items.create');
-
-        if ($format === 'csv') {
-            // UTF-8 with BOM so Excel shows Myanmar text correctly
-            return response()->streamDownload(function () {
-                $out = fopen('php://output', 'w');
-                fwrite($out, "\xEF\xBB\xBF");
-                foreach (\App\Support\ItemImport::sample() as $row) {
-                    fputcsv($out, $row);
-                }
-                fclose($out);
-            }, 'items-import-sample.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
-        }
 
         return Excel::download(new \App\Exports\ItemImportSample, 'items-import-sample.xlsx');
     }
@@ -191,7 +183,7 @@ class Items extends Component
         Permissions::authorize('items.create');
         $this->importErrors = [];
         $this->validate(
-            ['importFile' => ['required', 'file', 'mimes:xlsx,xls,csv,txt', 'max:5120']],
+            ['importFile' => ['required', 'file', 'mimes:xlsx,xls', 'max:5120']],
             [],
             ['importFile' => __('Excel file')]
         );
@@ -254,6 +246,12 @@ class Items extends Component
                 $fail(__('This barcode is already used by a size or colour.'));
             }
         };
+
+        // Without sizes: the item's retail price (wholesale optional)
+        if (! $this->sizes) {
+            $rules['retail_price'] = ['required', 'numeric', 'min:0'];
+            $rules['wholesale_price'] = ['nullable', 'numeric', 'min:0'];
+        }
 
         // With sizes: each size has its own buy / sell price and quantity, the item's quantity is their total
         if ($this->sizes) {
@@ -357,7 +355,7 @@ class Items extends Component
         $unitIds = collect($this->sizes)->flatMap(fn ($s) => array_keys(array_filter($s['prices'] ?? [], $filled)))->unique();
         foreach ($unitIds as $unitId) {
             $lowest = collect($this->sizes)->map(fn ($s) => $s['prices'][$unitId] ?? '')->filter($filled)->min();
-            \App\Support\ItemSizes::ensureUnitPrice($item, (int) $unitId, (float) $lowest);
+            \App\Support\ItemSizes::setUnitPrice($item, (int) $unitId, (float) $lowest);
         }
 
         $kept = [];
@@ -425,6 +423,8 @@ class Items extends Component
             'sizes.*.cost' => __('Buy price'),
             'sizes.*.prices.*' => __('Sell price'),
             'sizes.*.stock' => __('Quantity'),
+            'retail_price' => __('Retail price'),
+            'wholesale_price' => __('Wholesale price'),
         ]);
         if ($this->sizes && ! $this->checkSizes()) {
             return;
@@ -458,9 +458,12 @@ class Items extends Component
                 $this->editing->update($data);
                 if ($this->sizes) {
                     $this->saveSizes($this->editing->fresh());
-                } elseif (! $this->editing->has_variants) {
-                    \App\Support\Stock::move($this->editing->id, null, (int) $quantityDifference);
-                } // items whose sizes were all removed keep their stock per size line
+                } else {
+                    $this->saveItemPrices($this->editing);
+                    if (! $this->editing->has_variants) {
+                        \App\Support\Stock::move($this->editing->id, null, (int) $quantityDifference);
+                    } // items whose sizes were all removed keep their stock per size line
+                }
             });
 
             $this->dispatch('swal:message', [
@@ -479,6 +482,7 @@ class Items extends Component
 
                 $data['left_stock'] = $this->quantity;
                 $item = Item::create($data);
+                $this->saveItemPrices($item);
 
                 ItemLog::create([
                     'item_id' => $item->id,
@@ -501,6 +505,14 @@ class Items extends Component
         $this->dispatch('item-saved');
     }
 
+    /** Retail / wholesale price of an item without sizes. */
+    private function saveItemPrices(Item $item): void
+    {
+        $levels = \App\Support\ItemSizes::priceUnits(true)->keyBy('level');
+        \App\Support\ItemSizes::setUnitPrice($item, $levels['retail']->id, (float) $this->retail_price);
+        \App\Support\ItemSizes::setUnitPrice($item, $levels['wholesale']->id, $this->wholesale_price === '' || $this->wholesale_price === null ? null : (float) $this->wholesale_price);
+    }
+
     public function edit($itemId)
     {
         Permissions::authorize('items.edit');
@@ -519,10 +531,15 @@ class Items extends Component
         $this->total_cost_price = $item->total_cost_price;
         $this->image = null;
 
+        $levels = \App\Support\ItemSizes::priceUnits(true)->keyBy('level');
+        $own = $item->unitPrices()->pluck('price', 'unit_id');
+        $this->retail_price = isset($own[$levels['retail']->id]) ? (string) (float) $own[$levels['retail']->id] : '';
+        $this->wholesale_price = isset($own[$levels['wholesale']->id]) ? (string) (float) $own[$levels['wholesale']->id] : '';
+
         // Its sizes: buy price, sell price (for the sizes' unit) and stock of each
         $this->sizes = [];
         if ($item->has_variants) {
-            $units = \App\Support\ItemSizes::priceUnits();
+            $units = \App\Support\ItemSizes::priceUnits(true);
             $itemPrices = $item->unitPrices()->pluck('price', 'unit_id');
             foreach ($item->variants()->with('prices')->where('is_default', false)->where('active', true)->orderBy('position')->get() as $v) {
                 $prices = $units->mapWithKeys(function ($u) use ($v, $itemPrices) {
@@ -604,6 +621,8 @@ class Items extends Component
             'total_cost_price',
             'image',
             'sizes',
+            'retail_price',
+            'wholesale_price',
         ]);
 
         $this->input_date = now()->format('Y-m-d');

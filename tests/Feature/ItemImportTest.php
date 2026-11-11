@@ -114,9 +114,18 @@ test('Myanmar headings work too', function () {
     expect($import->check())->toBeTrue();
 });
 
-test('uploading a file on the items page imports it', function () {
-    $csv = "Name,Size,Quantity,Sell price,Buy price\nJeans,30,2,25000,15000\nJeans,32,1,25000,15000\n";
-    $file = UploadedFile::fake()->createWithContent('items.csv', $csv);
+function xlsxFile(array $rows): UploadedFile
+{
+    $book = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+    $book->getActiveSheet()->fromArray($rows, null, 'A1', true);
+    $path = tempnam(sys_get_temp_dir(), 'imp') . '.xlsx';
+    (new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($book))->save($path);
+
+    return UploadedFile::fake()->createWithContent('items.xlsx', file_get_contents($path));
+}
+
+test('uploading an Excel file on the items page imports it', function () {
+    $file = xlsxFile([['Name', 'Size', 'Quantity', 'Buy price', 'Retail price', 'Wholesale price'], ['Jeans', '30', 2, 15000, 25000, 21000], ['Jeans', '32', 1, 15000, 25000, '']]);
 
     Livewire::test(Items::class)->call('openImport')->set('importFile', $file)->call('import')
         ->assertHasNoErrors()->assertSet('showImport', false)->assertDispatched('swal:message');
@@ -125,7 +134,7 @@ test('uploading a file on the items page imports it', function () {
 });
 
 test('a bad file shows its errors on the page and saves nothing', function () {
-    $file = UploadedFile::fake()->createWithContent('items.csv', "Name,Size,Quantity,Sell price,Buy price\nJeans,30,x,25000,15000\n");
+    $file = xlsxFile([['Name', 'Size', 'Quantity', 'Buy price', 'Retail price'], ['Jeans', '30', 'x', 15000, 25000]]);
 
     Livewire::test(Items::class)->call('openImport')->set('importFile', $file)->call('import')
         ->assertSet('showImport', true)
@@ -133,43 +142,34 @@ test('a bad file shows its errors on the page and saves nothing', function () {
     expect(Item::count())->toBe(0);
 });
 
-test('the sample file downloads as xlsx and csv', function () {
-    Livewire::test(Items::class)->call('downloadSample')->assertFileDownloaded('items-import-sample.xlsx');
-    Livewire::test(Items::class)->call('downloadSample', 'csv')->assertFileDownloaded('items-import-sample.csv');
+test('only Excel files are taken, not CSV', function () {
+    $file = UploadedFile::fake()->createWithContent('items.csv', "Name,Size,Quantity,Buy price,Retail price\nJeans,30,1,1,1\n");
+    Livewire::test(Items::class)->call('openImport')->set('importFile', $file)->call('import')->assertHasErrors(['importFile']);
 });
 
-test('the csv sample, with its BOM, imports as it is', function () {
-    ob_start();
-    Livewire::test(Items::class)->call('downloadSample', 'csv');
-    $out = fopen('php://memory', 'w+');
-    fwrite($out, "\xEF\xBB\xBF");
-    foreach (ItemImport::sample() as $row) {
-        fputcsv($out, $row);
-    }
-    rewind($out);
-    $csv = stream_get_contents($out);
-    ob_end_clean();
+test('the sample Excel file downloads, and imports as it is', function () {
+    Livewire::test(Items::class)->call('downloadSample')->assertFileDownloaded('items-import-sample.xlsx');
 
-    $file = UploadedFile::fake()->createWithContent('items.csv', $csv);
-    Livewire::test(Items::class)->call('openImport')->set('importFile', $file)->call('import')->assertSet('showImport', false);
+    Livewire::test(Items::class)->call('openImport')->set('importFile', xlsxFile(ItemImport::sample()))->call('import')->assertSet('showImport', false);
     expect(Item::count())->toBe(3);
 });
 
-test('retail and wholesale columns: one price column for each unit', function () {
+test('retail and wholesale price columns', function () {
     $this->piece->update(['name' => 'လက်လီ']);
-    $wholesale = Unit::create(['name' => 'လက်ကား']);
 
-    $sample = ItemImport::sample();
-    expect($sample[0])->toBe(['Name', 'Size', 'Quantity', 'Buy price', 'လက်လီ price', 'လက်ကား price', 'Category', 'Code']);
-    $import = new ItemImport($sample);
-    expect($import->check())->toBeTrue();
+    $import = new ItemImport(ItemImport::sample());
+    expect(ItemImport::sample()[0])->toBe(['Name', 'Size', 'Quantity', 'Buy price', 'Retail price', 'Wholesale price', 'Category', 'Code'])
+        ->and($import->check())->toBeTrue();
     $import->save();
+    $wholesale = Unit::where('name', 'လက်ကား')->first();   // made for the shop
 
     $m = Item::where('name', 'Polo Shirt')->first()->variants()->where('size', 'M')->first();
     expect((float) $m->priceFor($this->piece->id))->toBe(18000.0)
-        ->and((float) $m->priceFor($wholesale->id))->toBe(15300.0);
+        ->and((float) $m->priceFor($wholesale->id))->toBe(15000.0);
+    $cap = Item::where('name', 'Cap')->first();
+    expect($cap->unitPrices()->pluck('price', 'unit_id')->map(fn ($p) => (float) $p)->all())->toBe([$this->piece->id => 5000.0]);
 
-    // headings in Myanmar, with ဈေး
+    // headings in Myanmar
     $import = new ItemImport([['အမည်', 'ဆိုဒ်', 'အရေအတွက်', 'ဝယ်ဈေး', 'လက်လီဈေး', 'လက်ကားဈေး'], ['Bag', 'S', 2, 50, 100, 80]]);
     expect($import->check())->toBeTrue();
     $import->save();
@@ -177,7 +177,7 @@ test('retail and wholesale columns: one price column for each unit', function ()
     expect((float) $s->priceFor($wholesale->id))->toBe(80.0);
 });
 
-test('a file without any sell price column is refused', function () {
+test('a file without a retail price column is refused', function () {
     $import = new ItemImport([['Name', 'Size', 'Quantity', 'Buy price'], ['Bag', '', 1, 1]]);
-    expect($import->check())->toBeFalse()->and($import->errors[0])->toContain('Sell price');
+    expect($import->check())->toBeFalse()->and($import->errors[0])->toContain('Retail price');
 });

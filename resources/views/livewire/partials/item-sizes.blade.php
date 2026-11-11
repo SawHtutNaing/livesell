@@ -4,9 +4,7 @@
         <div>
             <p class="block text-sm font-medium leading-6 text-gray-900">{{ __('Sizes') }}</p>
             <p class="text-xs text-gray-500">{{ __('Each size has its own buy price, sell price and quantity. Leave empty for an item without sizes.') }}</p>
-            @if ($priceUnits->count() > 1)
-                <p class="text-xs text-gray-500">{{ __('One sell price for each price level (unit), e.g. retail and wholesale. When selling, pick the level.') }}</p>
-            @endif
+            <p class="text-xs text-gray-500">{{ __('When selling, pick the unit လက်လီ or လက်ကား to use that price.') }}</p>
         </div>
         <button type="button" wire:click="addSize"
                 class="rounded-md bg-white px-3 py-1.5 text-sm font-semibold text-indigo-700 shadow-sm ring-1 ring-inset ring-indigo-200 hover:bg-indigo-50">
@@ -21,17 +19,10 @@
                     <tr>
                         <th class="px-2 py-2 text-left font-semibold text-gray-900">{{ __('Size') }}</th>
                         <th class="px-2 py-2 text-right font-semibold text-gray-900">{{ __('Buy price') }}</th>
-                        @forelse ($priceUnits as $u)
-                            <th class="px-2 py-2 text-right font-semibold text-gray-900">
-                                @if ($priceUnits->count() > 1)
-                                    {{ __('Price') }} <span class="font-normal text-gray-500">/ {{ $u->name }}</span>
-                                @else
-                                    {{ __('Sell price') }}
-                                @endif
-                            </th>
-                        @empty
-                            <th class="px-2 py-2 text-right font-semibold text-gray-900">{{ __('Sell price') }}</th>
-                        @endforelse
+                        @php $levelOf = $priceUnits->pluck('level', 'id'); @endphp
+                        @foreach (array_keys($sizes[0]['prices'] ?? []) as $unitId)
+                            <th class="px-2 py-2 text-right font-semibold text-gray-900">{{ ($levelOf[$unitId] ?? 'retail') === 'wholesale' ? __('Wholesale price') : __('Retail price') }}</th>
+                        @endforeach
                         <th class="px-2 py-2 text-right font-semibold text-gray-900">{{ __('Quantity') }}</th>
                         <th class="px-2 py-2"><span class="sr-only">{{ __('Remove') }}</span></th>
                     </tr>

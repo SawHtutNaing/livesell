@@ -11,6 +11,8 @@ use App\Models\Invoice;
 use App\Models\Item;
 use App\Models\ItemLog;
 use App\Models\ItemUnit;
+use App\Models\ItemVariantPrice;
+use App\Models\ItemVariant;
 use App\Models\Owner;
 use App\Models\PaymentType;
 use App\Models\Setting;
@@ -62,6 +64,20 @@ class DemoShopData
         ['AC-003', 'လက်ကိုင်အိတ် (ယက်ကန်း)', 'ဆက်စပ်ပစ္စည်း', 10000, 18000, 60],
     ];
 
+    // Categories whose items come in sizes: size => [share of the stock, extra on the price]
+    private const SIZES = [
+        'ရှပ်အင်္ကျီ' => ['S' => [20, 0], 'M' => [30, 0], 'L' => [30, 0], 'XL' => [20, 1000]],
+        'အမျိုးသမီးအင်္ကျီ' => ['S' => [25, 0], 'M' => [35, 0], 'L' => [25, 0], 'XL' => [15, 1000]],
+        'ဂါဝန်' => ['S' => [25, 0], 'M' => [35, 0], 'L' => [25, 0], 'XL' => [15, 2000]],
+        'ကလေးဝတ်' => ['2-4' => [35, 0], '4-6' => [35, 0], '6-8' => [30, 500]],
+    ];
+
+    /** Wholesale price for a retail price: about 15% less, rounded to 100. */
+    private static function wholesale(int $retail): int
+    {
+        return (int) round($retail * 0.85, -2);
+    }
+
     private const TOWNSHIPS = ['လှိုင်', 'ကမာရွတ်', 'မရမ်းကုန်း', 'ဗဟန်း', 'ရန်ကင်း', 'သာကေတ', 'တာမွေ', 'မင်္ဂလာဒုံ', 'ဒဂုံမြို့သစ်(မြောက်)', 'စမ်းချောင်း', 'အင်းစိန်', 'လှိုင်သာယာ'];
 
     private const DELIVERIES = ['ဆိုင်တွင် လာယူ', 'ဆိုင်ပိုင် Delivery', 'City Express', 'Fast Delivery'];
@@ -90,6 +106,7 @@ class DemoShopData
 
         $setting = Setting::firstOrCreate([]);
         $setting->update([
+            'variant_size' => true,
             'shop_name_title_one' => $setting->shop_name_title_one ?: $tenant->name,
             'shop_name_title_two' => 'Fashion & Clothing',
             'currency' => 'Ks',
@@ -100,8 +117,9 @@ class DemoShopData
 
         PaymentType::createDefaults();
 
-        $piece = Unit::create(['name' => 'ထည်']);
-        $dozen = Unit::create(['name' => 'ဒါဇင်']);
+        // The two price levels: retail and wholesale (units carry no count)
+        $retail = Unit::create(['name' => ItemSizes::RETAIL]);
+        $wholesale = Unit::create(['name' => ItemSizes::WHOLESALE]);
 
         $categories = collect(self::CATEGORIES)->mapWithKeys(fn ($name) => [$name => Category::create(['name' => $name])->id]);
 
@@ -134,10 +152,10 @@ class DemoShopData
             ]);
         });
 
-        // Items, their unit prices and the stock-in log
-        $items = collect(self::ITEMS)->map(function ($row) use ($categories, $owners, $piece, $dozen, $admin, $start) {
-            [$code, $name, $category, $cost, $price, $stock] = $row;
-
+        // Items with their retail / wholesale prices; clothes come in sizes, each with its own price and stock.
+        // Every size (or the item itself, without sizes) is one "sku" for the year of sales below.
+        $skus = collect();
+        foreach (self::ITEMS as [$code, $name, $category, $cost, $price, $stock]) {
             $item = Item::create([
                 'name' => $name,
                 'code' => $code,
@@ -150,33 +168,45 @@ class DemoShopData
                 'low_stock_alert' => $stock >= 60 ? 12 : 6,
                 'owner_id' => $owners[mt_rand(0, $owners->count() - 1)],
             ]);
+            ItemUnit::create(['item_id' => $item->id, 'unit_id' => $retail->id, 'price' => $price]);
+            ItemUnit::create(['item_id' => $item->id, 'unit_id' => $wholesale->id, 'price' => self::wholesale($price)]);
 
-            ItemUnit::create(['item_id' => $item->id, 'unit_id' => $piece->id, 'price' => $price]);
-            ItemUnit::create(['item_id' => $item->id, 'unit_id' => $dozen->id, 'price' => round($price * 12 * 0.85, -3)]);
+            $sizes = self::SIZES[$category] ?? null;
+            if (! $sizes) {
+                ItemLog::create([
+                    'item_id' => $item->id, 'user_id' => $admin->id, 'type' => 'in', 'quantity' => $stock,
+                    'each_price' => $cost, 'total_cost_price' => $cost * $stock, 'note' => 'ကနဦး လက်ကျန်',
+                ]);
+                $skus->push(['item' => $item, 'variant' => null, 'retail' => $price, 'wholesale' => self::wholesale($price), 'cost' => $cost, 'stock' => $stock, 'start' => $stock]);
+                continue;
+            }
 
-            ItemLog::create([
-                'item_id' => $item->id,
-                'user_id' => $admin->id,
-                'type' => 'in',
-                'quantity' => $stock,
-                'each_price' => $cost,
-                'total_cost_price' => $cost * $stock,
-                'note' => 'ကနဦး လက်ကျန်',
-            ]);
+            $item->forceFill(['has_variants' => true])->save();
+            $item->defaultVariant()->update(['left_stock' => 0]);
+            $position = 0;
+            foreach ($sizes as $size => [$share, $extra]) {
+                $qty = max(4, (int) round($stock * $share / 100));
+                $variant = ItemVariant::create(['item_id' => $item->id, 'size' => $size, 'left_stock' => 0, 'position' => ++$position]);
+                ItemVariantPrice::create(['item_variant_id' => $variant->id, 'unit_id' => $retail->id, 'price' => $price + $extra]);
+                ItemVariantPrice::create(['item_variant_id' => $variant->id, 'unit_id' => $wholesale->id, 'price' => self::wholesale($price + $extra)]);
+                ItemLog::create([
+                    'item_id' => $item->id, 'item_variant_id' => $variant->id, 'user_id' => $admin->id, 'type' => 'in', 'quantity' => $qty,
+                    'each_price' => $cost, 'total_cost_price' => $cost * $qty, 'note' => 'ကနဦး လက်ကျန် — ' . $size,
+                ]);
+                $skus->push(['item' => $item, 'variant' => $variant, 'retail' => $price + $extra, 'wholesale' => self::wholesale($price + $extra), 'cost' => $cost, 'stock' => $qty, 'start' => $qty]);
+            }
+        }
 
-            return ['model' => $item, 'price' => $price, 'dozen' => round($price * 12 * 0.85, -3)];
-        });
-
-        $this->invoices($admin, $items, $buyers, $shops, $townships, $deliveries, $piece, $dozen, $start);
+        $this->invoices($admin, $skus, $buyers, $shops, $townships, $deliveries, $retail, $wholesale, $start);
         $this->expenses($start);
         $this->refunds($admin);
-        $this->purchases($items, $start);
+        $this->purchases($skus, $start);
     }
 
     /**
      * Three suppliers and a restock from each every few weeks; the latest ones partly unpaid.
      */
-    private function purchases($items, Carbon $start): void
+    private function purchases($skus, Carbon $start): void
     {
         $paymentTypes = PaymentType::pluck('id', 'name');
         $suppliers = collect([
@@ -191,10 +221,11 @@ class DemoShopData
 
         for ($date = $start->copy()->addDays(10); $date->lt(now()); $date->addDays(mt_rand(18, 30))) {
             $supplier = $suppliers[mt_rand(0, $suppliers->count() - 1)];
-            $lines = $items->random(min(3, $items->count()))->map(fn ($i) => [
-                'item_id' => $i['model']->id,
+            $lines = $skus->random(min(3, $skus->count()))->map(fn ($sku) => [
+                'item_id' => $sku['item']->id,
+                'item_variant_id' => $sku['variant']?->id,
                 'quantity' => mt_rand(1, 4) * 6,
-                'unit_cost' => (float) $i['model']->each_price,
+                'unit_cost' => (float) $sku['cost'],
             ])->values()->all();
             $total = collect($lines)->sum(fn ($l) => $l['quantity'] * $l['unit_cost']);
 
@@ -211,30 +242,30 @@ class DemoShopData
         }
     }
 
-    private function invoices(User $admin, $items, $buyers, $shops, $townships, $deliveries, Unit $piece, Unit $dozen, Carbon $start): void
+    private function invoices(User $admin, $skus, $buyers, $shops, $townships, $deliveries, Unit $retail, Unit $wholesale, Carbon $start): void
     {
         $paymentTypes = PaymentType::pluck('id', 'name');
-        $stock = $items->mapWithKeys(fn ($i) => [$i['model']->id => $i['model']->left_stock])->all();
+        $stock = $skus->map(fn ($sku) => $sku['stock'])->all();
         $days = (int) $start->diffInDays(now());
 
         for ($d = 0; $d <= $days; $d++) {
             $date = $start->copy()->addDays($d);
 
-            // Restock items that are running low, like a real shop buying new stock
-            foreach ($items as $item) {
-                $model = $item['model'];
-                if ($stock[$model->id] < 12 && mt_rand(1, 3) === 1) {
-                    $qty = (int) max(20, round($model->quantity * 0.8, -1));
-                    $stock[$model->id] += $qty;
+            // Restock what is running low, like a real shop buying new stock
+            foreach ($skus as $k => $sku) {
+                if ($stock[$k] < max(4, intdiv($sku['start'], 6)) && mt_rand(1, 3) === 1) {
+                    $qty = (int) max(6, round($sku['start'] * 0.8));
+                    $stock[$k] += $qty;
 
                     $log = ItemLog::create([
-                        'item_id' => $model->id,
+                        'item_id' => $sku['item']->id,
+                        'item_variant_id' => $sku['variant']?->id,
                         'user_id' => $admin->id,
                         'type' => 'in',
                         'quantity' => $qty,
-                        'each_price' => $model->each_price,
-                        'total_cost_price' => $model->each_price * $qty,
-                        'note' => 'ကုန်ထပ်ဖြည့်',
+                        'each_price' => $sku['cost'],
+                        'total_cost_price' => $sku['cost'] * $qty,
+                        'note' => 'ကုန်ထပ်ဖြည့်' . ($sku['variant'] ? ' — ' . $sku['variant']->size : ''),
                     ]);
                     $log->forceFill(['created_at' => $date->copy()->setTime(8, 30), 'updated_at' => $date->copy()->setTime(8, 30)])->saveQuietly();
                 }
@@ -243,25 +274,24 @@ class DemoShopData
             $perDay = 1 + intdiv($d * 3, max($days, 1)) + ($date->isWeekend() ? 1 : 0);
 
             for ($n = 0; $n < mt_rand(max(1, $perDay - 1), $perDay + 1); $n++) {
+                // About one sale in eight is wholesale: more pieces, at the wholesale price
+                $isWholesale = mt_rand(1, 8) === 1;
                 $lines = [];
-                foreach ((array) array_rand($items->all(), mt_rand(1, 3)) as $index) {
-                    $item = $items[$index];
-                    $byDozen = mt_rand(1, 14) === 1;
-                    $qty = $byDozen ? 1 : mt_rand(1, 3);
-                    $needed = $qty; // stock moves by the invoice quantity
-
-                    if ($stock[$item['model']->id] - $needed < 3) {
+                foreach ((array) array_rand($skus->all(), mt_rand(1, 3)) as $k) {
+                    $sku = $skus[$k];
+                    $qty = $isWholesale ? mt_rand(6, 12) : mt_rand(1, 3);
+                    if ($stock[$k] - $qty < 2) {
                         continue;
                     }
 
-                    $stock[$item['model']->id] -= $needed;
+                    $stock[$k] -= $qty;
                     $lines[] = [
-                        'item_id' => $item['model']->id,
-                        'unit_id' => $byDozen ? $dozen->id : $piece->id,
+                        'item_id' => $sku['item']->id,
+                        'item_variant_id' => $sku['variant']?->id ?? $sku['item']->defaultVariant()->id,
+                        'unit_id' => $isWholesale ? $wholesale->id : $retail->id,
                         'quantity' => $qty,
-                        'each_price' => $byDozen ? $item['dozen'] : $item['price'],
-                        'unit_cost' => $item['model']->each_price,
-                        'stock_out' => $needed,
+                        'each_price' => $isWholesale ? $sku['wholesale'] : $sku['retail'],
+                        'unit_cost' => $sku['cost'],
                     ];
                 }
 
@@ -313,7 +343,7 @@ class DemoShopData
                 ])->saveQuietly();
 
                 foreach ($lines as $line) {
-                    $invoice->items()->create(collect($line)->except('stock_out')->all());
+                    $invoice->items()->create($line);
                 }
 
                 if ($onCredit && ($deposit = round($net * [0, 0.3, 0.5][mt_rand(0, 2)], -3)) > 0) {
@@ -322,8 +352,14 @@ class DemoShopData
             }
         }
 
-        foreach ($items as $item) {
-            $item['model']->update(['left_stock' => $stock[$item['model']->id]]);
+        // Stock left after the year: on each size, the item's is their total
+        foreach ($skus as $k => $sku) {
+            $sku['variant']
+                ? $sku['variant']->update(['left_stock' => $stock[$k]])
+                : $sku['item']->update(['left_stock' => $stock[$k]]);
+        }
+        foreach ($skus->pluck('item')->unique('id') as $item) {
+            Stock::syncItem($item->fresh());
         }
     }
 
@@ -377,6 +413,7 @@ class DemoShopData
 
             $refund->items()->create([
                 'item_id' => $line->item_id,
+                'item_variant_id' => $line->item_variant_id,
                 'unit_id' => $line->unit_id,
                 'quantity' => $qty,
                 'each_price' => $line->each_price,
@@ -384,7 +421,7 @@ class DemoShopData
             ]);
 
             if ($restock) {
-                Item::whereKey($line->item_id)->increment('left_stock', Stock::pieces($line->unit_id, $qty));
+                Stock::move((int) $line->item_id, $line->item_variant_id ? (int) $line->item_variant_id : null, $qty);
             }
         }
     }

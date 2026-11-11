@@ -43,22 +43,23 @@ class InvoiceRefund extends Component
         Permissions::authorize('invoices.create');
         abort_unless($invoice->invoice_type === 'sell', 404);
 
-        $this->invoice = $invoice->load('items.item', 'items.unit');
+        $this->invoice = $invoice->load('items.item', 'items.unit', 'items.variant');
         $this->refund_date = now()->toDateString();
         $this->payment_type_id = $invoice->payment_type_id;
 
         $alreadyRefunded = $this->refundedQuantities();
 
         foreach ($invoice->items as $line) {
-            $key = $line->item_id . '-' . $line->unit_id;
+            $key = $line->item_id . '-' . (int) $line->item_variant_id . '-' . $line->unit_id;
             $refunded = min((int) ($alreadyRefunded[$key] ?? 0), (int) $line->quantity);
             $alreadyRefunded[$key] = ($alreadyRefunded[$key] ?? 0) - $refunded;
 
             $this->lines[] = [
                 'invoice_item_id' => $line->id,
                 'item_id' => $line->item_id,
+                'item_variant_id' => $line->item_variant_id,
                 'unit_id' => $line->unit_id,
-                'name' => $line->item->name ?? '—',
+                'name' => trim(($line->item->name ?? '—') . ' ' . ($line->variant?->label ?? '')),
                 'unit' => $line->unit->name ?? '',
                 'price' => (float) $line->each_price,
                 'unit_cost' => $line->unit_cost,
@@ -77,7 +78,7 @@ class InvoiceRefund extends Component
         return InvoiceItem::query()
             ->whereIn('invoice_id', $this->invoice->refunds()->pluck('id'))
             ->get()
-            ->groupBy(fn ($line) => $line->item_id . '-' . $line->unit_id)
+            ->groupBy(fn ($line) => $line->item_id . '-' . (int) $line->item_variant_id . '-' . $line->unit_id)
             ->map(fn ($lines) => $lines->sum('quantity'))
             ->all();
     }
@@ -170,6 +171,7 @@ class InvoiceRefund extends Component
             foreach ($returned as $line) {
                 $refund->items()->create([
                     'item_id' => $line['item_id'],
+                    'item_variant_id' => $line['item_variant_id'] ?? null,
                     'unit_id' => $line['unit_id'],
                     'quantity' => (int) $line['quantity'],
                     'each_price' => $line['price'],

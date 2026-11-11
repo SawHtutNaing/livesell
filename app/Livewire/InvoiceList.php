@@ -38,7 +38,7 @@ class InvoiceList extends Component
     #[On('printInvoice')]
     public function prepareInvoicePrint($invoiceId)
     {
-        $invoice = Invoice::with(['seller', 'items.item', 'items.unit', 'delivery', 'shop', 'township', 'paymentType', 'originalInvoice'])->findOrFail($invoiceId); // Eager load delivery
+        $invoice = Invoice::with(['seller', 'items.item', 'items.variant', 'items.unit', 'delivery', 'shop', 'township', 'paymentType', 'originalInvoice'])->findOrFail($invoiceId); // Eager load delivery
         $settings = Setting::firstOrCreate([]); // Retrieve settings
 
         $invoiceData = [
@@ -53,7 +53,7 @@ class InvoiceList extends Component
             'items' => $invoice->items->map(function ($item) {
 
                 return [
-                    'name' => $item->item->name,
+                    'name' => trim($item->item->name . ($item->variant?->label ? ' (' . $item->variant->label . ')' : '')),
                     'unit' => $item->unit->name ?? null,
                     'qty' => $item->quantity,
                     'price' => $item->each_price, // Use invoice item's each_price

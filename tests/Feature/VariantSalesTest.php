@@ -1,0 +1,138 @@
+<?php
+
+use App\Livewire\Credit\PurchaseCreate;
+use App\Livewire\InvoiceCreate;
+use App\Livewire\InvoiceEdit;
+use App\Livewire\InvoiceList;
+use App\Livewire\InvoiceRefund;
+use App\Models\Invoice;
+use App\Models\Item;
+use App\Models\ItemVariant;
+use App\Models\ItemVariantPrice;
+use App\Models\Role;
+use App\Models\Shop;
+use App\Models\Supplier;
+use App\Models\Tenant;
+use App\Models\Township;
+use App\Models\Unit;
+use App\Models\User;
+use App\Support\Profit;
+use Livewire\Livewire;
+
+beforeEach(function () {
+    $this->withoutVite();
+    Role::firstOrCreate(['name' => 'admin']);
+    $this->user = User::factory()->create(['tenant_id' => Tenant::factory()->create()->id]);
+    $this->actingAs($this->user);
+
+    $this->piece = Unit::create(['name' => 'ထည်']);
+    $this->item = Item::create(['name' => 'Polo', 'code' => 'PO-1', 'input_date' => now(), 'quantity' => 0,
+        'each_price' => 8000, 'total_cost_price' => 0, 'left_stock' => 0]);
+    $this->item->units()->attach($this->piece->id, ['price' => 15000, 'tenant_id' => $this->user->tenant_id]);
+    $this->item->forceFill(['has_variants' => true])->save();
+    $this->m = ItemVariant::create(['item_id' => $this->item->id, 'size' => 'M', 'barcode' => '2100000000017', 'left_stock' => 5]);
+    $this->xl = ItemVariant::create(['item_id' => $this->item->id, 'size' => 'XL', 'left_stock' => 2, 'cost_price' => 9000]);
+    ItemVariantPrice::create(['item_variant_id' => $this->xl->id, 'unit_id' => $this->piece->id, 'price' => 17000]);
+    \App\Support\Stock::syncItem($this->item);
+
+    $this->shop = Shop::create(['name' => 'Main']);
+    $this->township = Township::create(['name' => 'Bago']);
+});
+
+function invoiceForm()
+{
+    return Livewire::test(InvoiceCreate::class)
+        ->set('buyer_name', 'Ma Hla')->set('buyer_phone', '0911')
+        ->set('shop_id', test()->shop->id)->set('township_id', test()->township->id);
+}
+
+test('selling a size takes stock from that size, at its own price and cost', function () {
+    invoiceForm()
+        ->call('selectItem', 0, $this->item->id)
+        ->call('selectVariant', 0, $this->xl->id)
+        ->call('selectItemUnit', 0, $this->piece->id)
+        ->assertSet('invoiceItems.0.price', 17000.0)
+        ->set('invoiceItems.0.quantity', 2)
+        ->call('save')->assertHasNoErrors();
+
+    $line = Invoice::first()->items->first();
+    expect($line->item_variant_id)->toBe($this->xl->id)
+        ->and((float) $line->unit_cost)->toBe(9000.0)
+        ->and($this->xl->fresh()->left_stock)->toBe(0)
+        ->and($this->m->fresh()->left_stock)->toBe(5)
+        ->and($this->item->fresh()->left_stock)->toBe(5)
+        ->and(Profit::costOfGoodsSold(now()->startOfMonth(), now()->endOfMonth()))->toBe(18000.0);
+});
+
+test('a size must be picked, and its own stock is checked', function () {
+    invoiceForm()->call('selectItem', 0, $this->item->id)->call('selectItemUnit', 0, $this->piece->id)
+        ->call('save')->assertHasErrors('invoiceItems.0.item_variant_id');
+
+    invoiceForm()->call('selectItem', 0, $this->item->id)->call('selectVariant', 0, $this->xl->id)
+        ->call('selectItemUnit', 0, $this->piece->id)->set('invoiceItems.0.quantity', 3)
+        ->call('save')->assertHasErrors('invoiceItems.0.quantity');   // only 2 XL
+
+    expect(Invoice::count())->toBe(0);
+});
+
+test('scanning a size barcode adds that size', function () {
+    invoiceForm()
+        ->set('scanCode', '2100000000017')->call('scan')
+        ->set('scanCode', '2100000000017')->call('scan')
+        ->assertSet('invoiceItems.0.item_variant_id', $this->m->id)
+        ->assertSet('invoiceItems.0.quantity', 2)
+        ->call('save')->assertHasNoErrors();
+
+    expect($this->m->fresh()->left_stock)->toBe(3);
+});
+
+test('editing moves stock between sizes; refunds and deletes go back to the same size', function () {
+    invoiceForm()->call('selectItem', 0, $this->item->id)->call('selectVariant', 0, $this->m->id)
+        ->call('selectItemUnit', 0, $this->piece->id)->set('invoiceItems.0.quantity', 2)->call('save');
+    $sale = Invoice::first();
+    expect($this->m->fresh()->left_stock)->toBe(3);
+
+    // Change M → XL
+    Livewire::test(InvoiceEdit::class, ['invoice' => $sale])
+        ->call('selectVariant', 0, $this->xl->id)->set('invoiceItems.0.quantity', 1)
+        ->call('save')->assertHasNoErrors();
+    expect($this->m->fresh()->left_stock)->toBe(5)->and($this->xl->fresh()->left_stock)->toBe(1)
+        ->and($sale->items()->count())->toBe(1);
+
+    Livewire::test(InvoiceRefund::class, ['invoice' => $sale->fresh()])
+        ->set('lines.0.quantity', 1)->call('save')->assertHasNoErrors();
+    expect($this->xl->fresh()->left_stock)->toBe(2);
+
+    $refund = Invoice::where('invoice_type', 'return')->first();
+    Livewire::test(InvoiceList::class)->set('invoiceIdToDelete', $refund->id)->call('deleteInvoiceConfirmed');
+    Livewire::test(InvoiceList::class)->set('invoiceIdToDelete', $sale->id)->call('deleteInvoiceConfirmed');
+    expect($this->xl->fresh()->left_stock)->toBe(2)->and($this->item->fresh()->left_stock)->toBe(7);
+});
+
+test('buying a size adds to that size and sets its cost', function () {
+    $supplier = Supplier::create(['name' => 'Mandalay']);
+    Livewire::test(PurchaseCreate::class)
+        ->set('supplier_id', $supplier->id)
+        ->call('addItem', $this->item->id)
+        ->call('save')->assertHasErrors('lines.0.item_variant_id');
+
+    Livewire::test(PurchaseCreate::class)
+        ->set('supplier_id', $supplier->id)
+        ->call('addItem', $this->item->id)
+        ->call('setLineVariant', 0, $this->m->id)
+        ->set('lines.0.quantity', 10)->set('lines.0.unit_cost', 7500)
+        ->call('save')->assertHasNoErrors();
+
+    expect($this->m->fresh()->left_stock)->toBe(15)
+        ->and((float) $this->m->fresh()->cost_price)->toBe(7500.0)
+        ->and((float) $this->item->fresh()->each_price)->toBe(8000.0)   // the item's own cost is not changed
+        ->and($this->item->fresh()->left_stock)->toBe(17);
+});
+
+test('the receipt shows the size with the item name', function () {
+    invoiceForm()->call('selectItem', 0, $this->item->id)->call('selectVariant', 0, $this->m->id)
+        ->call('selectItemUnit', 0, $this->piece->id)->call('save');
+
+    Livewire::test(InvoiceList::class)->call('prepareInvoicePrint', Invoice::first()->id)
+        ->assertDispatched('invoice-data-ready', fn ($name, $params) => $params[0]['items'][0]['name'] === 'Polo (M)');
+});

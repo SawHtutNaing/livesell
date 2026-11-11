@@ -823,5 +823,14 @@
     "results": "ခု",
     "to": "မှ",
     "…or search by name / code": "…သို့မဟုတ် အမည် / ကုဒ်ဖြင့် ရှာပါ",
-    "← Purchases": "← ပစ္စည်းအဝယ်များ"
+    "← Purchases": "← ပစ္စည်းအဝယ်များ",
+    "Buy price": "ဝယ်ဈေး",
+    "Sell price": "ရောင်းဈေး",
+    "Add size": "ဆိုဒ်ထည့်ရန်",
+    "e.g. M, 32, Free": "ဥပမာ M, 32, Free",
+    "Total of the sizes": "ဆိုဒ်အားလုံး၏ စုစုပေါင်း",
+    "Each size has its own buy price, sell price and quantity. Leave empty for an item without sizes.": "ဆိုဒ်တစ်ခုချင်းစီတွင် ဝယ်ဈေး၊ ရောင်းဈေးနှင့် အရေအတွက် သီးခြားရှိသည်။ ဆိုဒ်မရှိသော ပစ္စည်းဖြစ်ပါက ဗလာထားပါ။",
+    "Empty buy price = the item's Original Price. Changing a quantity is saved in the item's log as stock in / out.": "ဝယ်ဈေး ဗလာထားလျှင် ပစ္စည်း၏ မူလဈေးကို သုံးမည်။ အရေအတွက်ပြောင်းလဲမှုကို ပစ္စည်းမှတ်တမ်းတွင် အဝင် / အထွက်အဖြစ် သိမ်းမည်။",
+    "This size is already in the list.": "ဤဆိုဒ်သည် စာရင်းထဲတွင် ရှိပြီးသားဖြစ်သည်။",
+    ":size still has :n in stock. Set it to 0 before removing it.": ":size တွင် လက်ကျန် :n ခု ရှိနေသေးသည်။ မဖယ်ရှားမီ 0 ပြောင်းပါ။"
 }

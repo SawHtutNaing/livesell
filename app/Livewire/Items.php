@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\Owner;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Illuminate\Support\Facades\DB;
 use App\Support\Barcodes;
 use Livewire\Attributes\Url;
 use Livewire\WithFileUploads;
@@ -41,6 +42,9 @@ class Items extends Component
     public $name = '';
     public $code = '';
     public $barcode = '';
+
+    /** Sizes of this item: size (text), buy price, sell price, quantity — empty = no sizes */
+    public array $sizes = [];
     public $low_stock_alert = '';
     public $input_date = '';
     public $quantity = 1;
@@ -150,7 +154,8 @@ class Items extends Component
     private function getValidationRules(): array
     {
         $rules = [
-            'name' => 'required|string|max:255',
+            // Two items cannot have the same name in a shop
+            'name' => ['required', 'string', 'max:255', TenantRule::unique('items', 'name')],
             'code' => ['required', 'string', 'max:50', TenantRule::unique('items', 'code')],
             'barcode' => ['nullable', 'string', 'max:64', TenantRule::unique('items', 'barcode')],
             'input_date' => 'nullable|date',
@@ -163,6 +168,7 @@ class Items extends Component
         ];
 
         if ($this->editing) {
+            $rules['name'] = ['required', 'string', 'max:255', TenantRule::unique('items', 'name')->ignore($this->editing->id)];
             $rules['code'] = ['required', 'string', 'max:50', TenantRule::unique('items', 'code')->ignore($this->editing->id)];
             $rules['barcode'] = ['nullable', 'string', 'max:64', TenantRule::unique('items', 'barcode')->ignore($this->editing->id)];
         }
@@ -174,13 +180,170 @@ class Items extends Component
             }
         };
 
+        // With sizes: each size has its own buy / sell price and quantity, the item's quantity is their total
+        if ($this->sizes) {
+            $rules['quantity'] = 'nullable';
+            $rules['sizes.*.size'] = ['required', 'string', 'max:50'];
+            $rules['sizes.*.cost'] = ['nullable', 'numeric', 'min:0'];
+            $rules['sizes.*.price'] = ['required', 'numeric', 'min:0'];
+            $rules['sizes.*.stock'] = ['required', 'integer', 'min:0', 'max:1000000'];
+        }
+
         return $rules;
+    }
+
+    // ------------------------------------------------------------ sizes
+
+    public function addSize(): void
+    {
+        $this->sizes[] = ['id' => null, 'size' => '', 'color' => null, 'cost' => (string) ($this->each_price ?: ''), 'price' => '', 'stock' => '0', 'stock_saved' => 0];
+    }
+
+    public function removeSize(int $index): void
+    {
+        unset($this->sizes[$index]);
+        $this->sizes = array_values($this->sizes);
+        $this->syncQuantityFromSizes();
+    }
+
+    public function updatedSizes(): void
+    {
+        $this->syncQuantityFromSizes();
+    }
+
+    private function syncQuantityFromSizes(): void
+    {
+        if ($this->sizes) {
+            $this->quantity = collect($this->sizes)->sum(fn ($s) => (int) $s['stock']) + $this->stockWithoutSize();
+            $this->calculateTotalCost();
+        }
+    }
+
+    /** Stock the item had before it was split into sizes (kept on its own line). */
+    private function stockWithoutSize(): int
+    {
+        if (! $this->editing) {
+            return 0;
+        }
+
+        return $this->editing->has_variants
+            ? (int) $this->editing->variants()->where('is_default', true)->value('left_stock')
+            : (int) $this->editing->left_stock;
+    }
+
+    /** The unit that size prices are for: the item's cheapest unit, else the shop's first unit. */
+    private function baseUnitId(?Item $item): int
+    {
+        $id = $item ? $item->unitPrices()->orderBy('price')->value('unit_id') : null;
+
+        return (int) ($id ?? \App\Models\Unit::orderBy('id')->value('id') ?? \App\Models\Unit::create(['name' => 'ထည်'])->id);
+    }
+
+    /** Problems with the size rows that rules cannot see: the same size twice, a removed size still in stock. */
+    private function checkSizes(): bool
+    {
+        $seen = [];
+        foreach ($this->sizes as $i => $row) {
+            $key = \App\Models\ItemVariant::key($row['size'], $row['color'] ?? null);
+            if (isset($seen[$key])) {
+                $this->addError("sizes.$i.size", __('This size is already in the list.'));
+                return false;
+            }
+            $seen[$key] = true;
+        }
+
+        if ($this->editing) {
+            $kept = array_filter(array_column($this->sizes, 'id'));
+            $removed = $this->editing->variants()->where('is_default', false)->where('active', true)->whereNotIn('id', $kept)->get();
+            foreach ($removed as $variant) {
+                if ($variant->left_stock != 0) {
+                    $this->addError('sizes', __(':size still has :n in stock. Set it to 0 before removing it.', ['size' => $variant->label, 'n' => $variant->left_stock]));
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /** Save the size rows of an item: create / update each, log stock changes, remove the ones taken off. */
+    private function saveSizes(Item $item): void
+    {
+        $unitId = $this->baseUnitId($item);
+
+        // First sizes for this item: stock it already has stays on its own "no size" line
+        if (! $item->has_variants) {
+            $item->defaultVariant()->update(['left_stock' => (int) $item->left_stock]);
+            $item->forceFill(['has_variants' => true])->save();
+        }
+
+        // Sizes are sold by this unit: make sure the item has a price for it
+        if (! \App\Models\ItemUnit::where('item_id', $item->id)->where('unit_id', $unitId)->exists()) {
+            \App\Models\ItemUnit::create(['item_id' => $item->id, 'unit_id' => $unitId, 'price' => collect($this->sizes)->min(fn ($s) => (float) $s['price'])]);
+        }
+
+        $kept = [];
+        $position = (int) $item->variants()->max('position');
+        foreach ($this->sizes as $row) {
+            $variant = $row['id'] ? \App\Models\ItemVariant::where('item_id', $item->id)->find($row['id']) : null;
+            $fields = [
+                'size' => trim($row['size']),
+                'color' => $row['color'] ?? null,
+                'cost_price' => $row['cost'] === '' || $row['cost'] === null ? null : round((float) $row['cost'], 2),
+                'active' => true,
+            ];
+            if ($variant) {
+                $variant->update($fields);
+            } else {
+                // a size added again after it was switched off comes back
+                $variant = \App\Models\ItemVariant::where('item_id', $item->id)->where('option_key', \App\Models\ItemVariant::key($fields['size'], $fields['color']))->first();
+                $variant ? $variant->update($fields) : $variant = \App\Models\ItemVariant::create($fields + ['item_id' => $item->id, 'left_stock' => 0, 'position' => ++$position]);
+            }
+            $kept[] = $variant->id;
+
+            \App\Models\ItemVariantPrice::updateOrCreate(['item_variant_id' => $variant->id, 'unit_id' => $unitId], ['price' => round((float) $row['price'], 2)]);
+
+            // Quantity typed here: the difference goes into the item's log as stock in / out
+            $diff = (int) $row['stock'] - (int) $variant->fresh()->left_stock;
+            if ($diff !== 0) {
+                ItemLog::create([
+                    'item_id' => $item->id,
+                    'item_variant_id' => $variant->id,
+                    'user_id' => auth()->id(),
+                    'type' => $diff > 0 ? 'in' : 'out',
+                    'quantity' => abs($diff),
+                    'each_price' => $variant->cost(),
+                    'total_cost_price' => round(abs($diff) * $variant->cost(), 2),
+                    'note' => __('Stock count: :label', ['label' => $variant->label]),
+                ]);
+                \App\Support\Stock::move($item->id, $variant->id, $diff);
+            }
+        }
+
+        // Sizes taken off the list (they have no stock, checked before saving)
+        foreach ($item->variants()->where('is_default', false)->whereNotIn('id', $kept)->get() as $gone) {
+            $used = \App\Models\InvoiceItem::where('item_variant_id', $gone->id)->exists()
+                || \App\Models\PurchaseItem::where('item_variant_id', $gone->id)->exists()
+                || ItemLog::where('item_variant_id', $gone->id)->exists();
+            $used ? $gone->update(['active' => false]) : $gone->delete();
+        }
+
+        \App\Support\Stock::syncItem($item->fresh());
     }
 
     public function save()
     {
         Permissions::authorize($this->editing ? 'items.edit' : 'items.create');
-        $this->validate($this->getValidationRules());
+        $this->syncQuantityFromSizes();
+        $this->validate($this->getValidationRules(), [], [
+            'sizes.*.size' => __('Size'),
+            'sizes.*.cost' => __('Buy price'),
+            'sizes.*.price' => __('Sell price'),
+            'sizes.*.stock' => __('Quantity'),
+        ]);
+        if ($this->sizes && ! $this->checkSizes()) {
+            return;
+        }
 
         $data = [
             'name' => $this->name,
@@ -206,28 +369,42 @@ class Items extends Component
 
             $quantityDifference = $this->quantity - $this->editing->quantity;
 
-            $this->editing->update($data);
-            if (! $this->editing->has_variants) {
-                \App\Support\Stock::move($this->editing->id, null, (int) $quantityDifference);
-            } // items with sizes / colours: stock is set per size on the Sizes / Colours page
+            DB::transaction(function () use ($data, $quantityDifference) {
+                $this->editing->update($data);
+                if ($this->sizes) {
+                    $this->saveSizes($this->editing->fresh());
+                } elseif (! $this->editing->has_variants) {
+                    \App\Support\Stock::move($this->editing->id, null, (int) $quantityDifference);
+                } // items whose sizes were all removed keep their stock per size line
+            });
 
             $this->dispatch('swal:message', [
                 'icon' => 'success',
                 'title' => __('Item updated successfully!'),
             ]);
         } else {
-            $data['left_stock'] = $this->quantity;
-            $item = Item::create($data);
+            DB::transaction(function () use ($data) {
+                if ($this->sizes) {
+                    // Stock comes in per size (logged there), the item itself starts at 0
+                    $data['left_stock'] = 0;
+                    $item = Item::create($data);
+                    $this->saveSizes($item);
+                    return;
+                }
 
-            ItemLog::create([
-                'item_id' => $item->id,
-                'user_id' => auth()->id(),
-                'type' => 'in',
-                'quantity' => $this->quantity,
-                'each_price' => $this->each_price,
-                'total_cost_price' => $this->total_cost_price,
-                'note' => 'Initial stock (item created)',
-            ]);
+                $data['left_stock'] = $this->quantity;
+                $item = Item::create($data);
+
+                ItemLog::create([
+                    'item_id' => $item->id,
+                    'user_id' => auth()->id(),
+                    'type' => 'in',
+                    'quantity' => $this->quantity,
+                    'each_price' => $this->each_price,
+                    'total_cost_price' => $this->total_cost_price,
+                    'note' => 'Initial stock (item created)',
+                ]);
+            });
 
             $this->dispatch('swal:message', [
                 'icon' => 'success',
@@ -256,6 +433,24 @@ class Items extends Component
         $this->each_price = $item->each_price;
         $this->total_cost_price = $item->total_cost_price;
         $this->image = null;
+
+        // Its sizes: buy price, sell price (for the sizes' unit) and stock of each
+        $this->sizes = [];
+        if ($item->has_variants) {
+            $unitId = $this->baseUnitId($item);
+            foreach ($item->variants()->with('prices')->where('is_default', false)->where('active', true)->orderBy('position')->get() as $v) {
+                $price = $v->prices->firstWhere('unit_id', $unitId)?->price ?? $item->unitPrices()->where('unit_id', $unitId)->value('price');
+                $this->sizes[] = [
+                    'id' => $v->id,
+                    'size' => (string) ($v->size ?? ''),
+                    'color' => $v->color,
+                    'cost' => $v->cost_price === null ? '' : (string) (float) $v->cost_price,
+                    'price' => $price === null ? '' : (string) (float) $price,
+                    'stock' => (string) (int) $v->left_stock,
+                    'stock_saved' => (int) $v->left_stock,
+                ];
+            }
+        }
     }
 
     public function delete($itemId)
@@ -318,7 +513,8 @@ class Items extends Component
             'owner_id_form',
             'each_price',
             'total_cost_price',
-            'image'
+            'image',
+            'sizes',
         ]);
 
         $this->input_date = now()->format('Y-m-d');

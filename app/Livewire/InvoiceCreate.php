@@ -197,6 +197,7 @@ class InvoiceCreate extends Component
             $this->invoiceItems[$index]['availableUnits'] = $availableUnits;
             $this->invoiceItems[$index]['total'] = 0;
 
+            $this->pickFirstUnit((int) $index);   // retail price by default
             $this->calculateTotals();
         }
     }
@@ -332,8 +333,10 @@ class InvoiceCreate extends Component
         $variantId = $item->has_variants ? ($scanned->is_default ? null : $scanned->id) : $scanned->id;
         $available = $variantId ? Stock::available($item->id, $variantId) : (int) $item->left_stock;
 
+        // A scan sells at the retail price (else the item's cheapest)
+        $retailId = \App\Support\ItemSizes::priceUnits()->firstWhere('level', 'retail')?->id;
         $unit = $item->unitPrices()->with('unit')->get()
-            ->sortBy(fn ($p) => [(float) $p->price, $p->id])->first();
+            ->sortBy(fn ($p) => [(int) $p->unit_id !== (int) $retailId, (float) $p->price, $p->id])->first();
         if (! $unit) {
             $this->addError('scanCode', __(':item has no unit price yet.', ['item' => $item->name]));
             return;

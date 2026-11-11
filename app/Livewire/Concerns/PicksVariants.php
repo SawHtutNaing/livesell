@@ -32,12 +32,24 @@ trait PicksVariants
     {
         $item->loadMissing('unitPrices.unit');
         $own = $variant ? $variant->prices()->pluck('price', 'unit_id') : collect();
+        $levels = \App\Support\ItemSizes::levelLabels();   // retail first, then wholesale
 
-        return $item->unitPrices->map(fn ($pivot) => [
-            'unit_id' => $pivot->unit_id,
-            'unit_name' => $pivot->unit->name ?? '',
-            'price' => (float) ($own[$pivot->unit_id] ?? $pivot->price),
-        ])->values()->all();
+        return $item->unitPrices
+            ->sortBy(fn ($pivot) => isset($levels[$pivot->unit_id]) ? array_search($pivot->unit_id, array_keys($levels)) : 10 + $pivot->unit_id)
+            ->map(fn ($pivot) => [
+                'unit_id' => $pivot->unit_id,
+                'unit_name' => $levels[$pivot->unit_id] ?? ($pivot->unit->name ?? ''),
+                'price' => (float) ($own[$pivot->unit_id] ?? $pivot->price),
+            ])->values()->all();
+    }
+
+    /** A line without a price level yet gets the first one (retail). */
+    protected function pickFirstUnit(int $index): void
+    {
+        $line = $this->invoiceItems[$index] ?? null;
+        if ($line && empty($line['unit_id']) && ! empty($line['availableUnits'])) {
+            $this->selectItemUnit($index, $line['availableUnits'][0]['unit_id']);
+        }
     }
 
     public function selectVariant($index, $variantId): void
@@ -59,13 +71,14 @@ trait PicksVariants
         $line['stock'] = $variant->stock();
         $line['availableUnits'] = $this->unitChoices($item, $variant);
 
-        // Keep the chosen unit, at this size's price
+        // Keep the chosen level (retail / wholesale), at this size's price
         if ($line['unit_id']) {
             $unit = collect($line['availableUnits'])->firstWhere('unit_id', (int) $line['unit_id']);
             $line['price'] = $unit['price'] ?? $line['price'];
             $line['total'] = (float) $line['quantity'] * (float) $line['price'];
         }
         unset($line);
+        $this->pickFirstUnit((int) $index);
         $this->calculateTotals();
     }
 }

@@ -190,9 +190,9 @@
                                 </div>
 
                                 <div>
-                                    <label for="mobile-unit-{{ $index }}" class="block text-xs font-medium text-gray-700 mb-1">{{ __('Unit / Price') }}</label>
+                                    <label for="mobile-unit-{{ $index }}" class="block text-xs font-medium text-gray-700 mb-1">{{ __('Price') }}</label>
                                     <select id="mobile-unit-{{ $index }}" wire:change="selectItemUnit({{ $index }}, $event.target.value)" class="block w-full rounded-md border-0 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                                        <option value="">{{ __('Select unit price') }}</option>
+                                        <option value="">{{ __('Select price') }}</option>
                                         @foreach($item['availableUnits'] as $unitOption)
                                             <option value="{{ $unitOption['unit_id'] }}" @selected($item['unit_id'] == $unitOption['unit_id'])>
                                                 {{ $unitOption['unit_name'] }} — {{ number_format($unitOption['price'], 2) }}
@@ -233,7 +233,7 @@
                                 <tr>
                                     <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">{{ __('Item') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Stock') }}</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Unit / Price') }}</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Price') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Quantity') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Total') }}</th>
                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
@@ -274,7 +274,7 @@
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                             @if($item['item_id'])
                                                 <select wire:change="selectItemUnit({{ $index }}, $event.target.value)" class="block w-44 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                                                    <option value="">{{ __('Select unit price') }}</option>
+                                                    <option value="">{{ __('Select price') }}</option>
                                                     @foreach($item['availableUnits'] as $unitOption)
                                                         <option value="{{ $unitOption['unit_id'] }}" @selected($item['unit_id'] == $unitOption['unit_id'])>
                                                             {{ $unitOption['unit_name'] }} — {{ number_format($unitOption['price'], 2) }}

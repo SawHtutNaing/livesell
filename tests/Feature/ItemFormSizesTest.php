@@ -153,7 +153,7 @@ test('retail and wholesale: each size has a price for each level, used when sell
         public function choices($item, $variant) { return $this->unitChoices($item, $variant); }
         public function render() { return ''; }
     })->choices($item, $m);
-    expect(collect($choices)->pluck('price', 'unit_name')->all())->toBe(['လက်လီ' => 15000.0, 'လက်ကား' => 12000.0]);
+    expect(collect($choices)->pluck('price', 'unit_name')->all())->toBe(['Retail price' => 15000.0, 'Wholesale price' => 12000.0]);
 
     // editing loads both
     $edit = Livewire::test(Items::class)->call('edit', $item->id);

@@ -236,6 +236,7 @@ class InvoiceEdit extends Component
             $this->invoiceItems[$index]['availableUnits'] = $availableUnits;
             $this->invoiceItems[$index]['total'] = 0;
 
+            $this->pickFirstUnit((int) $index);   // retail price by default
             $this->calculateTotals();
         }
     }

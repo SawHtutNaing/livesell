@@ -880,5 +880,7 @@
     "Each row has a retail price and a wholesale price. Wholesale can be left empty.": "အတန်းတိုင်းတွင် လက်လီဈေးနှင့် လက်ကားဈေး ရေးပါ။ လက်ကားဈေးကို ဗလာထားနိုင်သည်။",
     "Category and Code can be left empty: a code is made, and the category is General.": "Category နှင့် Code ကို ဗလာထားနိုင်သည် — ကုဒ်ကို အလိုအလျောက် ပြုလုပ်ပေးမည်၊ အမျိုးအစားကို General ဟု ထားမည်။",
     "The first row must be the headings: :headings.": "ပထမတန်းသည် ခေါင်းစဉ်ဖြစ်ရမည် — :headings။",
-    "Retail price is empty.": "လက်လီဈေး ဗလာဖြစ်နေသည်။"
+    "Retail price is empty.": "လက်လီဈေး ဗလာဖြစ်နေသည်။",
+    "Select price": "ဈေး ရွေးပါ",
+    "When selling, pick Retail or Wholesale.": "ရောင်းချိန်တွင် လက်လီဈေး သို့မဟုတ် လက်ကားဈေး ကို ရွေးပါ။"
 }

@@ -181,7 +181,8 @@ class ItemVariants extends Component
     public function save(): void
     {
         Permissions::authorize('items.edit');
-        $units = $this->item->unitPrices()->pluck('unit_id')->all();
+        // Retail and wholesale price of each size (the two price levels)
+        $units = \App\Support\ItemSizes::priceUnits(true)->pluck('id')->all();
 
         $rules = [];
         foreach ($this->rows as $id => $row) {
@@ -213,6 +214,14 @@ class ItemVariants extends Component
         }
 
         DB::transaction(function () use ($units) {
+            // A level a size has a price for: the item gets it too (so it can be picked when selling)
+            foreach ($units as $unitId) {
+                $prices = collect($this->rows)->map(fn ($r) => $r['prices'][$unitId] ?? '')->filter(fn ($p) => $p !== '' && $p !== null);
+                if ($prices->isNotEmpty()) {
+                    \App\Support\ItemSizes::ensureUnitPrice($this->item, (int) $unitId, (float) $prices->min());
+                }
+            }
+
             foreach ($this->rows as $id => $row) {
                 $variant = ItemVariant::where('item_id', $this->item->id)->findOrFail($id);
 
@@ -307,7 +316,12 @@ class ItemVariants extends Component
             'options' => $options,
             'showSize' => $hasSizes,
             'showColor' => $hasColors,
-            'units' => $this->item->unitPrices()->with('unit')->get(),
+            'units' => (function () {
+                $itemPrices = $this->item->unitPrices()->pluck('price', 'unit_id');
+                return collect(\App\Support\ItemSizes::levelLabels(true))->map(fn ($label, $unitId) => (object) [
+                    'unit_id' => $unitId, 'label' => $label, 'price' => $itemPrices[$unitId] ?? null,
+                ])->values();
+            })(),
             'total' => collect($this->rows)->sum(fn ($r) => (int) $r['stock']),
         ]);
     }

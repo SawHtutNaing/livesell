@@ -156,3 +156,27 @@ test('a size running low shows on the dashboard', function () {
     expect(Item::lowStock()->pluck('id')->all())->toBe([$this->item->id]);
     Livewire::test(\App\Livewire\Dashboard::class)->assertViewHas('lowStockCount', 1)->assertSee('Polo (XL)');
 });
+
+test('selling: retail price is picked by itself, wholesale can be chosen, per size', function () {
+    $wholesale = Unit::create(['name' => 'လက်ကား']);
+    $this->item->units()->attach($wholesale->id, ['price' => 12000, 'tenant_id' => $this->user->tenant_id]);
+    ItemVariantPrice::create(['item_variant_id' => $this->xl->id, 'unit_id' => $wholesale->id, 'price' => 14000]);
+
+    $page = invoiceForm()->call('selectItem', 0, $this->item->id)->call('selectVariant', 0, $this->xl->id);
+    expect($page->get('invoiceItems.0.unit_id'))->toBe($this->piece->id)          // retail (the shop's first unit)
+        ->and((float) $page->get('invoiceItems.0.price'))->toBe(17000.0)
+        ->and(collect($page->get('invoiceItems.0.availableUnits'))->pluck('price', 'unit_name')->all())
+        ->toBe(['Retail price' => 17000.0, 'Wholesale price' => 14000.0]);
+
+    $page->call('selectItemUnit', 0, $wholesale->id);
+    expect((float) $page->get('invoiceItems.0.price'))->toBe(14000.0);
+
+    // another size keeps wholesale, at that size's price (M has none: the item's wholesale)
+    $page->call('selectVariant', 0, $this->m->id);
+    expect((float) $page->get('invoiceItems.0.price'))->toBe(12000.0);
+});
+
+test('the sizes page shows retail and wholesale columns', function () {
+    Livewire::test(\App\Livewire\ItemVariants::class, ['item' => $this->item])
+        ->assertSee('Retail price')->assertSee('Wholesale price');
+});

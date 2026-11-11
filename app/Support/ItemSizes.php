@@ -45,6 +45,14 @@ class ItemSizes
             ->values();
     }
 
+    /** "Retail price" / "Wholesale price" for the two levels, keyed by unit id. */
+    public static function levelLabels(bool $create = false): array
+    {
+        return static::priceUnits($create)
+            ->mapWithKeys(fn ($u) => [$u->id => $u->level === 'wholesale' ? __('Wholesale price') : __('Retail price')])
+            ->all();
+    }
+
     /** Set the item's price for a unit (null = the item is not sold at that level). */
     public static function setUnitPrice(Item $item, int $unitId, ?float $price): void
     {

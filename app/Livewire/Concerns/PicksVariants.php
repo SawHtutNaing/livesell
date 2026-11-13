@@ -43,6 +43,37 @@ trait PicksVariants
             ])->values()->all();
     }
 
+    /**
+     * Rows where no item was picked (an extra "+ Add item", a search left empty) are left out
+     * when saving. False, with a message, when no item is left at all.
+     */
+    protected function dropEmptyLines(): bool
+    {
+        $lines = array_values(array_filter($this->invoiceItems, fn ($line) => ! empty($line['item_id'])));
+        if ($lines === []) {
+            $this->addError('invoiceItems', __('Add at least one item.'));
+            return false;
+        }
+        if (count($lines) !== count($this->invoiceItems)) {
+            $this->invoiceItems = $lines;
+            $this->calculateTotals();
+        }
+
+        return true;
+    }
+
+    /** Names for the invoice line fields in error messages (instead of "invoiceItems.1.item_id"). */
+    protected function lineAttributes(): array
+    {
+        return [
+            'invoiceItems.*.item_id' => __('Item'),
+            'invoiceItems.*.unit_id' => __('Price'),
+            'invoiceItems.*.quantity' => __('Quantity'),
+            'invoiceItems.*.price' => __('Price'),
+            'invoiceItems.*.item_variant_id' => __('Size'),
+        ];
+    }
+
     /** A line without a price level yet gets the first one (retail). */
     protected function pickFirstUnit(int $index): void
     {

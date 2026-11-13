@@ -137,11 +137,19 @@
                                 <h3 class="text-base font-semibold leading-7 text-gray-900 mb-4">{{ __('Invoice Items') }}</h3>
 
                                 <!-- Mobile Card View -->
+                                @error('invoiceItems') <div class="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-200">{{ $message }}</div> @enderror
                                 <div class="mt-4 lg:hidden space-y-4">
                                     @forelse ($invoiceItems as $index => $item)
                                         <div wire:key="mobile-item-{{ $index }}" class="border border-gray-200 rounded-lg p-4 space-y-3 bg-gray-50">
                                             <div>
-                                                <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('Search Item') }}</label>
+                                                <div class="mb-1 flex items-start justify-between gap-2">
+                                                    <label class="block text-sm font-medium text-gray-700">{{ __('Search Item') }}</label>
+                                                    @if (! $item['item_id'] && count($invoiceItems) > 1)
+                                                    <button type="button" wire:click="removeItem({{ $index }})" title="{{ __('Remove Item') }}" class="-mr-1 -mt-1 rounded p-1 text-gray-400 hover:bg-red-50 hover:text-red-600">
+                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                    </button>
+                                                    @endif
+                                                </div>
                                                 <div class="relative">
                                                     <input type="text" wire:model.live.debounce.500ms="invoiceItems.{{ $index }}.search" class="block w-full rounded-md border-0 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" placeholder="{{ __('Search by name or code') }}">
                                                     @if(!empty($item['searchResults']))

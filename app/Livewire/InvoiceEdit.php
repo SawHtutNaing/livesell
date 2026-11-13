@@ -408,6 +408,10 @@ class InvoiceEdit extends Component
 
     private function saveSellInvoice()
     {
+        $this->resetErrorBag();
+        if (! $this->dropEmptyLines()) {
+            return;
+        }
         $this->validate([
             'buyer_name' => 'required|string|max:255',
             'buyer_phone' => 'nullable|string|max:255',
@@ -428,7 +432,9 @@ class InvoiceEdit extends Component
             'invoiceItems.*.price' => 'required|numeric|min:0',
             'paid_now' => 'required|numeric|min:0|max:' . $this->net_total,
             'due_date' => 'nullable|date',
-        ]);
+        ], [
+            'paid_now.max' => __('Paid now cannot be more than the net total.'),
+        ], $this->lineAttributes());
 
         // Every line points to a variant: the picked size / colour, or the item's default one
         foreach ($this->invoiceItems as $index => $formItem) {

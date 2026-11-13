@@ -180,3 +180,25 @@ test('the sizes page shows retail and wholesale columns', function () {
     Livewire::test(\App\Livewire\ItemVariants::class, ['item' => $this->item])
         ->assertSee('Retail price')->assertSee('Wholesale price');
 });
+
+test('empty item rows are left out when saving; no item at all gives one clear message', function () {
+    // only empty rows
+    invoiceForm()->call('addItem')->call('addItem')->call('save')
+        ->assertHasErrors(['invoiceItems'])->assertHasNoErrors(['invoiceItems.1.item_id', 'invoiceItems.2.item_id']);
+    expect(\App\Models\Invoice::count())->toBe(0);
+
+    // an item in the middle row, empty rows around it
+    $page = invoiceForm()->call('addItem')->call('addItem')
+        ->call('selectItem', 1, $this->item->id)->call('selectVariant', 1, $this->xl->id)
+        ->call('save')->assertHasNoErrors();
+    $invoice = \App\Models\Invoice::with('items')->first();
+    expect($invoice->items)->toHaveCount(1)->and($invoice->items[0]->item_variant_id)->toBe($this->xl->id);
+});
+
+test('line errors name the field, not invoiceItems.0.item_variant_id', function () {
+    invoiceForm()->call('selectItem', 0, $this->item->id)->call('save')
+        ->assertHasErrors(['invoiceItems.0.item_variant_id']);
+    app()->setLocale('my');
+    $errors = invoiceForm()->call('selectItem', 0, $this->item->id)->set('invoiceItems.0.quantity', '')->call('save')->errors();
+    expect(implode(' ', $errors->all()))->not->toContain('invoiceItems');
+});

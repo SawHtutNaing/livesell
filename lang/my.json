@@ -889,5 +889,7 @@
     ":items items, :invoices invoices and :purchases purchases deleted.": "ပစ္စည်း :items ခု၊ ဘောက်ချာ :invoices စောင်၊ အဝယ် :purchases ခု ဖျက်ပြီး။",
     "Medium price": "လက်လတ်ဈေး",
     "When selling, pick Retail, Medium or Wholesale price.": "ရောင်းချိန်တွင် လက်လီဈေး၊ လက်လတ်ဈေး သို့မဟုတ် လက်ကားဈေး ကို ရွေးပါ။",
-    "Each row has a retail, medium and wholesale price. Medium and wholesale can be left empty.": "အတန်းတိုင်းတွင် လက်လီဈေး၊ လက်လတ်ဈေး၊ လက်ကားဈေး ရေးပါ။ လက်လတ်နှင့် လက်ကားဈေးကို ဗလာထားနိုင်သည်။"
+    "Each row has a retail, medium and wholesale price. Medium and wholesale can be left empty.": "အတန်းတိုင်းတွင် လက်လီဈေး၊ လက်လတ်ဈေး၊ လက်ကားဈေး ရေးပါ။ လက်လတ်နှင့် လက်ကားဈေးကို ဗလာထားနိုင်သည်။",
+    "Add at least one item.": "ပစ္စည်း အနည်းဆုံး တစ်ခု ထည့်ပါ။",
+    "Paid now cannot be more than the net total.": "ယခုပေးငွေသည် စုစုပေါင်း ကျသင့်ငွေထက် မများရပါ။"
 }

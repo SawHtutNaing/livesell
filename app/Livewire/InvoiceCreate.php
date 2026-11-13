@@ -387,6 +387,10 @@ class InvoiceCreate extends Component
     public function save()
     {
         Permissions::authorize('invoices.create');
+        $this->resetErrorBag();
+        if (! $this->dropEmptyLines()) {
+            return;
+        }
         $this->validate([
             'buyer_name' => 'required|string|max:255',
             'buyer_phone' => 'required|string|max:20',
@@ -410,8 +414,8 @@ class InvoiceCreate extends Component
             'paid_now' => 'required|numeric|min:0|max:' . round($this->net_total, 2),
             'due_date' => 'nullable|date',
         ], [
-            'paid_now.max' => 'Paid now cannot be more than the net total.',
-        ]);
+            'paid_now.max' => __('Paid now cannot be more than the net total.'),
+        ], $this->lineAttributes());
 
         // Stock + unit-price validation. Stock is in pieces, so a dozen needs 12
         // and the same item on several lines is added up.

@@ -28,7 +28,7 @@ Artisan::command('app:make-super-admin {email} {--name=Super Admin}', function (
         'name' => $user->name ?? $this->option('name'),
         'email' => $email,
         'password' => \Illuminate\Support\Facades\Hash::make($password),
-        'role_id' => $user->role_id ?? \App\Models\Role::where('name', 'admin')->value('id'),
+        'role_id' => $user->role_id ?? \App\Models\Role::firstOrCreate(['name' => 'admin'])->id,
         'tenant_id' => null,
         'is_super_admin' => true,
         'email_verified_at' => $user->email_verified_at ?? now(),

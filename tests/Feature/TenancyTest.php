@@ -185,3 +185,14 @@ test('there is no whole-database download any more', function () {
     expect(\Illuminate\Support\Facades\Route::has('database.download'))->toBeFalse();
     $this->get('/database/download')->assertNotFound();
 });
+
+test('a fresh database has the three roles, and the super admin command works on it', function () {
+    expect(\App\Models\Role::pluck('name')->sort()->values()->all())->toContain('admin', 'supervisor', 'staff');
+
+    \App\Models\User::query()->delete();
+    \App\Models\Role::query()->delete();   // even with no roles at all
+    $this->artisan('app:make-super-admin', ['email' => 'boss@example.com'])
+        ->expectsQuestion('Password (min 8 characters)', 'secret123')
+        ->assertSuccessful();
+    expect(\App\Models\User::where('email', 'boss@example.com')->value('is_super_admin'))->toBeTruthy();
+});

@@ -118,7 +118,7 @@ class Tenants extends Component
                     'name' => $this->admin_name,
                     'email' => $this->admin_email,
                     'password' => Hash::make($this->admin_password),
-                    'role_id' => Role::where('name', 'admin')->value('id'),
+                    'role_id' => Role::firstOrCreate(['name' => 'admin'])->id,
                     'tenant_id' => $tenant->id,
                 ]);
 

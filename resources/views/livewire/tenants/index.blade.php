@@ -3,7 +3,6 @@
         <div class="flex flex-wrap gap-3 justify-between items-center">
             <h2 class="text-2xl font-bold">{{ __('Shop Accounts') }}</h2>
             <div class="flex gap-2">
-                <a href="{{ route('database.download') }}" class="px-4 py-2 bg-gray-800 text-white rounded-md text-sm">{{ __('Download Database') }}</a>
                 <button wire:click="create()" class="px-4 py-2 bg-blue-500 text-white rounded-md text-sm">{{ __('New Shop Account') }}</button>
             </div>
         </div>

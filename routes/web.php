@@ -20,9 +20,6 @@ Route::view('profile', 'profile')
     ->name('profile');
 
     Route::middleware(['auth', 'verified'])->group(function () {
-        Route::get('database/download', [\App\Http\Controllers\DatabaseController::class, 'download'])
-            ->middleware('can:manage-tenants')
-            ->name('database.download');
         Route::post('database/reset', [\App\Http\Controllers\DatabaseController::class, 'resetData'])
             ->middleware('can:manage-users')
             ->name('database.reset');

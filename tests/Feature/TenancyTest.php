@@ -180,3 +180,8 @@ test('demo invoices get a payment type', function () {
     expect(\App\Models\Invoice::whereNull('payment_type_id')->count())->toBe(0)
         ->and(\App\Models\Invoice::whereHas('paymentType', fn ($q) => $q->where('name', 'COD'))->whereNotNull('transition_id')->count())->toBe(0);
 });
+
+test('there is no whole-database download any more', function () {
+    expect(\Illuminate\Support\Facades\Route::has('database.download'))->toBeFalse();
+    $this->get('/database/download')->assertNotFound();
+});

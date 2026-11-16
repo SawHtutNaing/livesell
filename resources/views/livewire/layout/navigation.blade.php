@@ -92,6 +92,9 @@ new class extends Component
                 {!! $menuItem['icon'] !!}
             </svg>
             <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __($menuItem['label']) }}</span>
+            @if ($badge = \App\Support\Menu::badge($menuItem))
+                <span class="ml-auto rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">{{ $badge }}</span>
+            @endif
         </x-nav-link>
     <br/>
         @endforeach

@@ -101,7 +101,10 @@ class RolePermissions extends Component
 
     public function render()
     {
-        $groups = collect(Permissions::pages())->groupBy('group', preserveKeys: true);
+        // Pages of extras the shop does not have (Telegram, AI) are not shown
+        $groups = collect(Permissions::pages())
+            ->filter(fn ($config) => empty($config['feature']) || \App\Support\Features::enabled($config['feature']))
+            ->groupBy('group', preserveKeys: true);
 
         return view('livewire.role-permissions', [
             'groups' => $groups,

@@ -164,6 +164,31 @@ class Tenants extends Component
         ]);
     }
 
+    /**
+     * Switch a paid extra on or off for a shop (Telegram bot, AI).
+     * AI needs Telegram: switching AI on also switches Telegram on; Telegram off also switches AI off.
+     */
+    public function toggleFeature(int $id, string $feature): void
+    {
+        abort_unless(in_array($feature, \App\Support\Features::ALL, true), 404);
+        $tenant = Tenant::findOrFail($id);
+
+        if ($feature === 'telegram') {
+            $on = ! $tenant->telegram_enabled;
+            $tenant->update(['telegram_enabled' => $on, 'ai_enabled' => $on && $tenant->ai_enabled]);
+        } else {
+            $on = ! $tenant->ai_enabled;
+            $tenant->update(['ai_enabled' => $on, 'telegram_enabled' => $on || $tenant->telegram_enabled]);
+        }
+        \App\Support\Features::flush();
+
+        $label = $feature === 'telegram' ? 'Telegram' : 'AI';
+        $this->dispatch('swal:message', [
+            'icon' => 'success',
+            'title' => $on ? __(':feature is on for :name.', ['feature' => $label, 'name' => $tenant->name]) : __(':feature is off for :name.', ['feature' => $label, 'name' => $tenant->name]),
+        ]);
+    }
+
     private function resetForm(): void
     {
         $this->reset(['tenantId', 'name', 'status', 'expires_at', 'admin_name', 'admin_email', 'admin_password', 'with_demo']);

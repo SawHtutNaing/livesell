@@ -71,3 +71,21 @@ Artisan::command('app:demo-data {tenant : Tenant (shop account) ID}', function (
     $this->info("Demo data added to {$shop->name}.");
 })->purpose('Fill a shop account with sample items, customers, invoices and expenses');
 
+
+// Customer photos sent to shop bots are kept 90 days (messages stay); every shop at once.
+Artisan::command('telegram:prune-photos {--days=90}', function () {
+    $before = now()->subDays((int) $this->option('days'));
+    $count = 0;
+    \App\Models\TelegramMessage::withoutGlobalScopes()
+        ->where('sender', 'customer')->whereNotNull('photo_path')->where('created_at', '<', $before)
+        ->chunkById(200, function ($messages) use (&$count) {
+            foreach ($messages as $m) {
+                \Illuminate\Support\Facades\Storage::disk('local')->delete($m->photo_path);
+                $m->forceFill(['photo_path' => null])->saveQuietly();
+                $count++;
+            }
+        });
+    $this->info("{$count} old customer photo(s) deleted.");
+})->purpose('Delete Telegram customer photos older than 90 days (the messages are kept)');
+
+\Illuminate\Support\Facades\Schedule::command('telegram:prune-photos')->dailyAt('03:10');

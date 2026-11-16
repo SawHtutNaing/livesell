@@ -64,6 +64,10 @@ class Permissions
             'refund_report' => ['label' => 'Refund Report', 'group' => 'Reports', 'actions' => ['list'], 'default' => [], 'route' => 'reports.refunds'],
             'profit_loss_report' => ['label' => 'Profit & Loss Report', 'group' => 'Reports', 'actions' => ['list'], 'default' => [], 'route' => 'reports.profit-loss'],
             'expense_report' => ['label' => 'Expenses Report', 'group' => 'Reports', 'actions' => ['list'], 'default' => [], 'route' => 'expense_report'],
+
+            // Only when the super admin switched Telegram on for the shop ('feature')
+            'telegram_chats' => ['label' => 'Telegram Chats (create = answer customers)', 'group' => 'Telegram', 'actions' => ['list', 'create'], 'default' => ['supervisor' => ['list', 'create'], 'staff' => ['list', 'create']], 'route' => 'telegram.chats', 'feature' => 'telegram'],
+            'telegram_bot' => ['label' => 'Telegram Bot (setup)', 'group' => 'Telegram', 'actions' => ['list', 'edit'], 'default' => [], 'route' => 'telegram.bot', 'feature' => 'telegram'],
         ];
     }
 
@@ -80,6 +84,13 @@ class Permissions
     public static function allows(?User $user, string $permission): bool
     {
         if (! $user || ! static::isPermission($permission)) {
+            return false;
+        }
+
+        // Pages of an extra the shop does not have (Telegram, AI) are closed for everyone, admins too
+        [$page] = explode('.', $permission, 2);
+        $feature = static::pages()[$page]['feature'] ?? null;
+        if ($feature && ! Features::enabled($feature)) {
             return false;
         }
 

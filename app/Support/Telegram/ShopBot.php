@@ -1,0 +1,396 @@
+<?php
+
+namespace App\Support\Telegram;
+
+use App\Models\Item;
+use App\Models\ItemUnit;
+use App\Models\Setting;
+use App\Models\TelegramBot;
+use App\Models\TelegramCustomer;
+use App\Models\TelegramMessage;
+use App\Support\ItemSizes;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+/**
+ * Answers one Telegram update for a shop's bot (run inside the shop: Tenancy::runAs).
+ *
+ * Prices and stock come from the shop's data and are put into fixed Burmese replies by code;
+ * nothing here makes up a price. Every message, both ways, is kept for the Chat page.
+ * When staff answer a customer (mode "staff") the bot stays quiet for that customer.
+ */
+class ShopBot
+{
+    public const PER_MINUTE = 10;
+
+    private TelegramApi $api;
+
+    public function __construct(private TelegramBot $bot, ?TelegramApi $api = null)
+    {
+        $this->api = $api ?? new TelegramApi($bot->token);
+    }
+
+    public function handle(array $update): void
+    {
+        if (isset($update['callback_query'])) {
+            $this->handleButton($update['callback_query']);
+        } elseif (isset($update['message'])) {
+            $this->handleMessage($update['message']);
+        }
+    }
+
+    // ------------------------------------------------------------ incoming
+
+    private function handleMessage(array $message): void
+    {
+        // Private chats only (not groups or channels)
+        if (($message['chat']['type'] ?? '') !== 'private') {
+            return;
+        }
+
+        $customer = $this->customer($message['chat'], $message['from'] ?? []);
+        $text = trim((string) ($message['text'] ?? $message['caption'] ?? ''));
+        $type = isset($message['photo']) ? 'photo' : (isset($message['text']) ? 'text' : 'other');
+
+        $this->logIncoming($customer, $type, $text, $message);
+
+        if ($customer->staffAnswers() || $this->tooMany($customer)) {
+            return;
+        }
+
+        if ($type === 'photo') {
+            $this->send($customer, "📷 ပုံရပါပြီ၊ ကျေးဇူးပါ။\nဝန်ထမ်းက ကြည့်ပြီး ပြန်ဖြေပေးပါမယ်။ ချက်ချင်းသိချင်ရင် ပစ္စည်းနာမည်ကို ရိုက်ပြီး မေးပေးပါ။", $this->contactRow(), ['reply' => 'photo']);
+            return;
+        }
+        if ($type !== 'text' || $text === '') {
+            $this->send($customer, 'ပစ္စည်းနာမည်ကို စာနဲ့ ရိုက်ပြီး မေးပေးပါ။ ဥပမာ — ' . $this->exampleName(), $this->contactRow(), ['reply' => 'other']);
+            return;
+        }
+
+        if (str_starts_with($text, '/start') || $this->isGreeting($text)) {
+            $this->send($customer, $this->welcome(), $this->contactRow(), ['reply' => 'welcome']);
+            return;
+        }
+
+        $this->answerQuestion($customer, $text);
+    }
+
+    private function handleButton(array $query): void
+    {
+        $this->api->answerCallbackQuery($query['id']);
+        $chat = $query['message']['chat'] ?? null;
+        if (! $chat || ($chat['type'] ?? '') !== 'private') {
+            return;
+        }
+
+        $customer = $this->customer($chat, $query['from'] ?? []);
+        $data = (string) ($query['data'] ?? '');
+        $this->logIncoming($customer, 'text', $this->buttonLabel($query), ['button' => $data]);
+
+        if ($customer->staffAnswers() || $this->tooMany($customer)) {
+            return;
+        }
+
+        if ($data === 'c') {
+            $this->send($customer, $this->contactText(), null, ['reply' => 'contact']);
+        } elseif (preg_match('/^i:(\d+)$/', $data, $m) && ($item = Item::find((int) $m[1]))) {
+            $this->send($customer, $this->itemReply($item), $this->contactRow(), ['reply' => 'item', 'item_ids' => [$item->id]]);
+        }
+    }
+
+    // ------------------------------------------------------------ answers
+
+    private function answerQuestion(TelegramCustomer $customer, string $text): void
+    {
+        // "Searching…" first; the answer then replaces it
+        $this->api->sendChatAction($customer->chat_id);
+        $searching = $this->sendRaw($customer, '🔍 ရှာနေပါတယ်… ခဏစောင့်ပေးပါ');
+
+        $found = ItemFinder::search($text);
+        $matches = $found['matches'];
+
+        if ($matches->count() === 1) {
+            $item = $matches->first();
+            $this->finish($customer, $searching, $this->itemReply($item), $this->contactRow(), ['reply' => 'item', 'resolved_by' => 'search', 'item_ids' => [$item->id]]);
+        } elseif ($matches->count() > 1) {
+            $buttons = $matches->map(fn ($i) => [['text' => Str::limit($i->name, 40), 'callback_data' => 'i:' . $i->id]])->all();
+            $this->finish($customer, $searching, '🔍 ဒီပစ္စည်းတွေ တွေ့ပါတယ်။ ဘယ်ဟာကို မေးတာလဲ?', [...$buttons, ...$this->contactRow()],
+                ['reply' => 'choose', 'resolved_by' => 'search', 'item_ids' => $matches->pluck('id')->all()]);
+        } elseif ($found['query'] === '') {
+            $this->finish($customer, $searching, 'ဘယ်ပစ္စည်းအကြောင်း မေးချင်တာလဲ? ပစ္စည်းနာမည် ရိုက်ပေးပါ။ ဥပမာ — ' . $this->exampleName(), $this->contactRow(), ['reply' => 'ask_name']);
+        } else {
+            $buttons = $found['suggestions']->map(fn ($i) => [['text' => 'ဒါလား — ' . Str::limit($i->name, 32), 'callback_data' => 'i:' . $i->id]])->all();
+            $this->finish($customer, $searching,
+                "😔 “{$found['query']}” ကို ဆိုင်စာရင်းထဲမှာ မတွေ့ပါ။\n" . ($buttons ? 'ဒီထဲမှာ ပါလား?' : 'ပစ္စည်းနာမည်ကို ပြန်ရိုက်ကြည့်ပါ၊ ဒါမှမဟုတ် ဆိုင်ကို ဆက်သွယ်ပါ။'),
+                [...$buttons, ...$this->contactRow()], ['reply' => 'not_found', 'resolved_by' => 'none', 'suggested' => $found['suggestions']->pluck('id')->all()]);
+        }
+    }
+
+    /**
+     * The fixed reply for one item: name, price at the shop's chosen level, and in / out of stock
+     * (per size for items with sizes). Numbers come from the database only.
+     */
+    public function itemReply(Item $item): string
+    {
+        $unitId = $this->priceUnitId();
+        $lines = ['🛍 ' . $item->name];
+
+        if (! $item->has_variants) {
+            $price = $this->itemPrice($item, $unitId);
+            $lines[] = '💰 ' . $this->money($price);
+            $lines[] = $this->stockText((int) $item->left_stock);
+
+            return implode("\n", $lines);
+        }
+
+        $sizes = $item->variants()->with('prices')->where('active', true)
+            ->where(fn ($q) => $q->where('is_default', false)->orWhere('left_stock', '>', 0))
+            ->get();
+        $rows = $sizes->map(fn ($v) => [
+            'label' => $v->is_default ? 'ဆိုဒ်မပါ' : $v->label,
+            'stock' => (int) $v->left_stock,
+            'price' => $unitId ? ($v->priceFor($unitId) ?? $this->itemPrice($item, $unitId)) : null,
+        ]);
+
+        $prices = $rows->pluck('price')->filter(fn ($p) => $p !== null)->unique();
+        $samePrice = $prices->count() <= 1;
+        $lines[] = '💰 ' . ($samePrice ? $this->money($prices->first()) : $this->money($prices->min()) . ' – ' . $this->money($prices->max()));
+        $lines[] = '';
+        $lines[] = 'ဆိုဒ်များ —';
+        foreach ($rows as $row) {
+            $stock = $row['stock'] > 0
+                ? '✅' . ($this->bot->show_quantity ? " ({$row['stock']})" : '')
+                : '❌ ကုန်နေပါတယ်';
+            $lines[] = "{$row['label']}  {$stock}" . (! $samePrice && $row['price'] !== null ? ' — ' . $this->money($row['price']) : '');
+        }
+        if ($rows->isEmpty()) {
+            $lines[] = '❌ လောလောဆယ် ကုန်နေပါတယ်';
+        }
+
+        return implode("\n", $lines);
+    }
+
+    private function stockText(int $stock): string
+    {
+        if ($stock <= 0) {
+            return '❌ လောလောဆယ် ကုန်နေပါတယ်';
+        }
+
+        return '✅ ရှိပါတယ်' . ($this->bot->show_quantity ? " ({$stock} ခု)" : '');
+    }
+
+    /** The unit of the price level the shop shows customers (retail by default). */
+    private function priceUnitId(): ?int
+    {
+        $levels = ItemSizes::priceUnits()->keyBy('level');
+
+        return ($levels[$this->bot->price_level] ?? $levels['retail'] ?? null)?->id;
+    }
+
+    private function itemPrice(Item $item, ?int $unitId): ?float
+    {
+        $price = $unitId ? ItemUnit::where('item_id', $item->id)->where('unit_id', $unitId)->value('price') : null;
+        if ($price === null) {
+            // not sold at that level: the retail price
+            $retail = ItemSizes::priceUnits()->firstWhere('level', 'retail')?->id;
+            $price = $retail ? ItemUnit::where('item_id', $item->id)->where('unit_id', $retail)->value('price') : null;
+        }
+
+        return $price === null ? null : (float) $price;
+    }
+
+    private function money(?float $amount): string
+    {
+        return $amount === null ? 'ဈေးနှုန်းကို ဆိုင်ကို မေးပါ' : number_format($amount) . ' ကျပ်';
+    }
+
+    private function welcome(): string
+    {
+        $shop = Setting::query()->value('shop_name_title_one') ?: 'ဆိုင်';
+        $text = trim((string) $this->bot->welcome_text);
+
+        return $text !== '' ? $text : "မင်္ဂလာပါ 🙏 {$shop} မှ ကြိုဆိုပါတယ်။\n\nပစ္စည်းနာမည်ကို ရိုက်ပြီး ဈေးနှုန်းနဲ့ ရှိ/မရှိ မေးနိုင်ပါတယ်။\nဥပမာ — " . $this->exampleName();
+    }
+
+    private function contactText(): string
+    {
+        $phone = trim((string) ($this->bot->contact_phone ?: Setting::query()->value('phone_number')));
+        $extra = trim((string) $this->bot->contact_text);
+        if ($phone === '' && $extra === '') {
+            return 'ဆိုင်ကို ဒီ chat ကနေပဲ စာရေးပြီး ဆက်သွယ်နိုင်ပါတယ်။';
+        }
+
+        return trim("📞 ဆက်သွယ်ရန်\n" . ($phone !== '' ? $phone . "\n" : '') . $extra);
+    }
+
+    private function contactRow(): array
+    {
+        return [[['text' => '📞 ဆက်သွယ်ရန်', 'callback_data' => 'c']]];
+    }
+
+    private function exampleName(): string
+    {
+        return Item::query()->orderBy('id')->value('name') ?? 'Polo Shirt';
+    }
+
+    private function isGreeting(string $text): bool
+    {
+        $t = mb_strtolower(trim(MyanmarText::normalize($text), " !?။"));
+
+        return in_array($t, ['hi', 'hello', 'hey', 'မင်္ဂလာပါ', 'မင်္ဂလာပါခင်ဗျာ', 'မင်္ဂလာပါရှင့်', 'ဟိုင်း', 'ဟယ်လို'], true);
+    }
+
+    // ------------------------------------------------------------ customers, logs, sending
+
+    private function customer(array $chat, array $from): TelegramCustomer
+    {
+        $customer = TelegramCustomer::firstOrNew(['chat_id' => $chat['id']]);
+        $customer->fill([
+            'first_name' => $from['first_name'] ?? $chat['first_name'] ?? $customer->first_name,
+            'last_name' => $from['last_name'] ?? $chat['last_name'] ?? $customer->last_name,
+            'username' => $from['username'] ?? $chat['username'] ?? $customer->username,
+            'blocked_at' => null,
+        ]);
+        $customer->mode ??= 'bot';
+        $customer->save();
+
+        $this->bot->forceFill(['last_update_at' => now(), 'last_from_name' => $customer->name])->save();
+
+        return $customer;
+    }
+
+    private function logIncoming(TelegramCustomer $customer, string $type, string $text, array $message): void
+    {
+        $path = null;
+        if ($type === 'photo') {
+            try {
+                $largest = collect($message['photo'])->sortByDesc(fn ($p) => $p['file_size'] ?? (($p['width'] ?? 0) * ($p['height'] ?? 0)))->first();
+                $path = 'telegram/' . $this->bot->tenant_id . '/' . Str::uuid() . '.jpg';
+                Storage::disk('local')->put($path, $this->api->download($largest['file_id']));
+            } catch (\Throwable $e) {
+                Log::warning('Telegram photo download failed', ['error' => $e->getMessage()]);
+                $path = null;
+            }
+        }
+
+        TelegramMessage::create([
+            'telegram_customer_id' => $customer->id,
+            'direction' => 'in',
+            'sender' => 'customer',
+            'type' => $type,
+            'text' => $type === 'other' && $text === '' ? '[' . $this->otherKind($message) . ']' : ($text ?: null),
+            'photo_path' => $path,
+            'telegram_message_id' => $message['message_id'] ?? null,
+            'meta' => isset($message['button']) ? ['button' => $message['button']] : null,
+        ]);
+
+        $customer->forceFill([
+            'unread_count' => $customer->unread_count + 1,
+            'last_message_at' => now(),
+            'last_message_preview' => Str::limit($type === 'photo' ? '📷 ' . $text : ($text ?: '…'), 80),
+        ])->save();
+    }
+
+    private function otherKind(array $message): string
+    {
+        foreach (['sticker', 'voice', 'video', 'document', 'audio', 'location', 'contact', 'animation', 'video_note'] as $kind) {
+            if (isset($message[$kind])) {
+                return $kind;
+            }
+        }
+
+        return 'message';
+    }
+
+    private function buttonLabel(array $query): string
+    {
+        $data = (string) ($query['data'] ?? '');
+        foreach ($query['message']['reply_markup']['inline_keyboard'] ?? [] as $row) {
+            foreach ($row as $button) {
+                if (($button['callback_data'] ?? null) === $data) {
+                    return '👆 ' . $button['text'];
+                }
+            }
+        }
+
+        return '👆 ' . $data;
+    }
+
+    private function tooMany(TelegramCustomer $customer): bool
+    {
+        $key = 'telegram:' . $this->bot->tenant_id . ':' . $customer->chat_id;
+        if (RateLimiter::tooManyAttempts($key, self::PER_MINUTE)) {
+            return true;
+        }
+        RateLimiter::hit($key, 60);
+
+        return false;
+    }
+
+    /** Send a bot reply and keep it in the conversation. */
+    private function send(TelegramCustomer $customer, string $text, ?array $buttons = null, array $meta = []): void
+    {
+        try {
+            $sent = $this->api->sendMessage($customer->chat_id, $text, $buttons);
+        } catch (TelegramError $e) {
+            $this->failed($customer, $e);
+            return;
+        }
+        $this->logOutgoing($customer, $text, $sent['message_id'] ?? null, $meta + ($buttons ? ['buttons' => $this->buttonTexts($buttons)] : []));
+    }
+
+    /** Send without logging (the "searching…" message, replaced by the answer). */
+    private function sendRaw(TelegramCustomer $customer, string $text): ?int
+    {
+        try {
+            return $this->api->sendMessage($customer->chat_id, $text)['message_id'] ?? null;
+        } catch (TelegramError $e) {
+            $this->failed($customer, $e);
+            return null;
+        }
+    }
+
+    /** Put the answer in place of "searching…" (or send it, if that message is gone). */
+    private function finish(TelegramCustomer $customer, ?int $searchingId, string $text, ?array $buttons, array $meta): void
+    {
+        if ($searchingId) {
+            try {
+                $this->api->editMessageText($customer->chat_id, $searchingId, $text, $buttons);
+                $this->logOutgoing($customer, $text, $searchingId, $meta + ($buttons ? ['buttons' => $this->buttonTexts($buttons)] : []));
+
+                return;
+            } catch (TelegramError) {
+                // fall through: send it as a new message
+            }
+        }
+        $this->send($customer, $text, $buttons, $meta);
+    }
+
+    private function logOutgoing(TelegramCustomer $customer, string $text, ?int $messageId, array $meta): void
+    {
+        TelegramMessage::create([
+            'telegram_customer_id' => $customer->id,
+            'direction' => 'out',
+            'sender' => 'bot',
+            'type' => 'text',
+            'text' => $text,
+            'telegram_message_id' => $messageId,
+            'meta' => $meta ?: null,
+        ]);
+    }
+
+    private function buttonTexts(array $buttons): array
+    {
+        return collect($buttons)->flatten(1)->pluck('text')->all();
+    }
+
+    private function failed(TelegramCustomer $customer, TelegramError $e): void
+    {
+        if ($e->isBlocked()) {
+            $customer->forceFill(['blocked_at' => now()])->save();
+        }
+        Log::warning('Telegram send failed', ['tenant' => $this->bot->tenant_id, 'chat' => $customer->chat_id, 'error' => $e->getMessage()]);
+    }
+}

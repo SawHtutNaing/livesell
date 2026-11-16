@@ -29,6 +29,10 @@ class Menu
             'icon' => '<path d="M4 6v12M7 6v12M10 6v12M14 6v12M17 6v12M20 6v12"></path>'],
         'categories.index' => ['label' => 'Categories', 'route' => 'categories.index', 'active' => 'categories.index', 'can' => 'categories.list', 'hidden' => false,
             'icon' => '<path d="M20.59 13.41 11 22.98a2 2 0 0 1-2.83 0L2 16.83a2 2 0 0 1 0-2.83L11.59 4.4a2 2 0 0 1 1.41-.58H20a2 2 0 0 1 2 2v6.59a2 2 0 0 1-.58 1.41z"></path> <line x1="7" y1="7.01" x2="7.01" y2="7"></line>'],
+        'telegram.chats' => ['label' => 'Telegram Chats', 'route' => 'telegram.chats', 'active' => 'telegram.chats', 'can' => 'telegram_chats.list', 'hidden' => false, 'badge' => 'telegram_unread',
+            'icon' => '<path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1.6.1 1.9l4.6 1.4 1.8 5.6c.3.8 1.3 1 1.9.4l2.6-2.5 4.8 3.5c.7.5 1.7.1 1.9-.7l3.2-15.2c.2-1.1-.8-2-1.9-1.6z"></path><path d="M7.5 15 18 7.5"></path>'],
+        'telegram.bot' => ['label' => 'Telegram Bot', 'route' => 'telegram.bot', 'active' => 'telegram.bot', 'can' => 'telegram_bot.list', 'hidden' => false,
+            'icon' => '<rect x="4" y="8" width="16" height="12" rx="2"></rect><path d="M12 8V4M8 4h8"></path><circle cx="9" cy="14" r="1"></circle><circle cx="15" cy="14" r="1"></circle>'],
         'invoices.list' => ['label' => 'Invoices', 'route' => 'invoices.list', 'active' => 'invoices.list', 'can' => 'invoices.list', 'hidden' => false,
             'icon' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path> <polyline points="14 2 14 8 20 8"></polyline> <line x1="16" y1="13" x2="8" y2="13"></line> <line x1="16" y1="17" x2="8" y2="17"></line> <polyline points="10 9 9 9 8 9"></polyline>'],
         'receivables.index' => ['label' => 'Receivables', 'route' => 'receivables.index', 'active' => 'receivables.*', 'can' => 'receivables.list', 'hidden' => false,
@@ -147,5 +151,26 @@ class Menu
         }
 
         return $items;
+    }
+
+    /** False for a link of an extra (Telegram, AI) the shop does not have. */
+    public static function featureOn(string $key): bool
+    {
+        [$page] = explode('.', self::ITEMS[$key]['can'] ?? '', 2);
+        $feature = Permissions::pages()[$page]['feature'] ?? null;
+
+        return ! $feature || Features::enabled($feature);
+    }
+
+    /** A number to show next to a link (e.g. unread Telegram chats), or null. */
+    public static function badge(array $item): ?int
+    {
+        if (($item['badge'] ?? null) === 'telegram_unread') {
+            $n = \App\Models\TelegramCustomer::where('unread_count', '>', 0)->count();
+
+            return $n ?: null;
+        }
+
+        return null;
     }
 }

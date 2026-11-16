@@ -142,3 +142,15 @@ Route::get('/items/{item}/logs', ItemLogs::class)
 Route::get('items/{item}/variants', \App\Livewire\ItemVariants::class)
     ->middleware(['auth', 'can:items.edit'])
     ->name('items.variants');
+
+// Telegram (only when the super admin switched it on for the shop: the permissions are closed otherwise)
+Route::middleware(['auth', 'verified'])->prefix('telegram')->name('telegram.')->group(function () {
+    Route::get('chats', \App\Livewire\TelegramChats::class)->middleware('can:telegram_chats.list')->name('chats');
+    Route::get('bot', \App\Livewire\TelegramBotSettings::class)->middleware('can:telegram_bot.list')->name('bot');
+    // Photos of a conversation, for staff only (kept out of the public folder)
+    Route::get('photos/{message}', function (\App\Models\TelegramMessage $message) {
+        abort_unless($message->photo_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($message->photo_path), 404);
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->response($message->photo_path, null, ['Cache-Control' => 'private, max-age=86400']);
+    })->middleware('can:telegram_chats.list')->name('photo');
+});

@@ -24,6 +24,9 @@ class SidebarMenu extends Component
     /** Rows for the editor: key, label, icon, shown or hidden. */
     private function rows(array $layout): array
     {
+        // Links of extras the shop does not have (Telegram) are left out of the editor
+        $layout = array_values(array_filter($layout, fn ($row) => Menu::featureOn($row['key'])));
+
         return array_map(fn ($row) => [
             'key' => $row['key'],
             'label' => __(Menu::ITEMS[$row['key']]['label']),

@@ -88,6 +88,7 @@
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Users') }}</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Status') }}</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Paid until') }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Extras') }}</th>
                         <th class="px-6 py-3"><span class="sr-only">{{ __('Actions') }}</span></th>
                     </tr>
                 </thead>
@@ -107,6 +108,19 @@
                                 @endif
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $tenant->expires_at?->toDateString() ?? __('No expiry') }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                <div class="flex flex-col gap-1.5">
+                                    @foreach (['telegram' => ['Telegram', $tenant->telegram_enabled], 'ai' => ['AI', $tenant->ai_enabled]] as $feature => [$label, $on])
+                                        <button type="button" wire:click="toggleFeature({{ $tenant->id }}, '{{ $feature }}')" role="switch" aria-checked="{{ $on ? 'true' : 'false' }}"
+                                                class="flex items-center gap-2 text-left" title="{{ $feature === 'ai' ? __('AI needs Telegram; switching AI on also switches Telegram on.') : '' }}">
+                                            <span class="relative inline-flex h-5 w-9 flex-none rounded-full transition {{ $on ? 'bg-indigo-600' : 'bg-gray-300' }}">
+                                                <span class="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition {{ $on ? 'left-[1.125rem]' : 'left-0.5' }}"></span>
+                                            </span>
+                                            <span class="text-xs {{ $on ? 'font-semibold text-gray-900' : 'text-gray-500' }}">{{ $label }}</span>
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </td>
                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-3">
                                 <button wire:click="extend({{ $tenant->id }})" class="text-green-700 hover:text-green-900">{{ __('+30 days') }}</button>
                                 <button wire:click="toggleStatus({{ $tenant->id }})" class="text-gray-700 hover:text-gray-900">{{ $tenant->status === 'active' ? __('Suspend') : __('Activate') }}</button>
@@ -115,7 +129,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-8 text-center text-sm text-gray-500">{{ __('No shop accounts yet. Create one with “New Shop Account”.') }}</td>
+                            <td colspan="7" class="px-6 py-8 text-center text-sm text-gray-500">{{ __('No shop accounts yet. Create one with “New Shop Account”.') }}</td>
                         </tr>
                     @endforelse
                 </tbody>

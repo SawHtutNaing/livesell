@@ -1,130 +1,131 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Eain Noonar (အိမ်ဦးနား) — POS
+
+**https://eainoonar.sawhtutnaing.com** — အထည်ဆိုင်အတွက် POS (အရောင်း၊ လက်ကျန်၊ အဝယ်၊ အကြွေး၊ report)။
+SmartWear POS ကို အခြေခံပြီး ဆိုင်တစ်ဆိုင်အတွက် သီးသန့် server folder၊ သီးသန့် database နဲ့ run ထားတာပါ။
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+> **နောက်ထပ် Claude Code session အတွက် handoff စာ** — အလုပ်မစခင် ဒီစာကို အရင်ဖတ်ပါ။
+> စကားပြောတာ **မြန်မာလို**၊ code / commit / comment တွေ **English**။
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## ၁။ Repo နဲ့ branch များ
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Repo: **`SawHtutNaing/livesell`** (Laravel app တစ်ခုတည်း၊ site တစ်ခုချင်းစီ branch ခွဲထား)
+
+| Branch | Site | Server folder | မှတ်ချက် |
+|---|---|---|---|
+| **`eainoonar`** | eainoonar.sawhtutnaing.com | `/var/www/eainoonar` | **ဒီ branch** — အစစ်ဆိုင် |
+| `claude/jolly-hamilton-fhcpi9` | smartwear.sawhtutnaing.com | `/var/www/smartwear` | SmartWear — **demo ပြဖို့**၊ feature အသစ်တွေ ဒီမှာ အရင်လုပ် |
+| `bookshop` | bookshop.sawhtutnaing.com | `/var/www/bookshop` | စာအုပ်ဆိုင် version (သီးခြား) |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**`eainoonar` = SmartWear `d8e8fba` အထိ** (ဆိုဒ်၊ လက်လီ/လက်လတ်/လက်ကား ဈေး၊ Excel import၊ ပစ္စည်းအားလုံးဖျက်၊ invoice ပြင်ဆင်ချက်များ ပါ)။
+SmartWear မှာ နောက်ထပ်ရှိတာ — **`d30a269` Telegram bot (အဆင့် ၁)** — eainoonar မှာ **မပါသေးပါ** (လိုမှ merge)။
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
-
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# livesell
-
-
-
-user management 
-
-will hve role_id 
-
-and 
-
-
-role -> admin , supervisor , staff 
-
-
-
-
-unit management 
-
-name , count 
-
-
-
-
-item management 
-
-name code input_date quantity  unit   Original Price  total_cose_price  sell_price left stock 
-
-
-
-
-invoice  generation
-
-
-two types of invoice -> sell or return
-
-sell invice 
-buyer name , phone ,  address , seller(invocie_genrate_auth_id)  ,  invoice number , invoice_type (sell , return ) ,  total_price , discount, net_total 
-
-and it's invocie_item
-
-invocie_id  ,  item_id , quantity , unit_id , 
-
-
-return invoice 
-
-original_invoice_id, received_date ,remark ,lost amount , receivered_id (auth_id) , invoice_type ( return ) 
-
-
-the sell adn return need to be in one invoice table 
-
-and the invocie item is the same 
-
-
-
-
-
-delivery crud 
-name .
-
-delivery fee will not be count 
-
-invocie edit log ,delete log 
-
-users 
-
-
-////////// 
-
-npm run dev -- --host 0.0.0.0
-
-php artisan serve --host=0.0.0.0 --port=8000
+### SmartWear က feature ကို Eain Noonar ထဲ ယူချင်ရင်
+```bash
+git checkout eainoonar
+git merge --ff-only claude/jolly-hamilton-fhcpi9   # မရရင် git merge claude/jolly-hamilton-fhcpi9
+git push origin eainoonar
+```
+ပြီးရင် server မှာ အပိုင်း ၃ ရဲ့ update command။
+
+---
+
+## ၂။ Server (AWS Lightsail)
+
+- Debian, user `admin`, **RAM 1GB (swap 2GB) — အရမ်းတင်းနေပြီ** (site ၃ ခု + MariaDB)။ အမြဲ run နေမယ့် process (queue worker, Python စသည်) **မထည့်ပါနဲ့**။
+- nginx (`/etc/nginx/conf.d/eainoonar.sawhtutnaing.com.conf`), PHP 8.3-FPM (`/run/php/php8.3-fpm.sock`), MariaDB
+- HTTPS: certbot ✅
+- Database: **`eainoonar`** (user `eainoonar`) — password က server `.env` ထဲမှာပဲ
+- Repo ကို `admin` user နဲ့ SSH clone ထားတာ (`git@github.com:SawHtutNaing/livesell.git`)
+- ⚠️ **`.env` ထဲက `APP_KEY` ကို ဘယ်တော့မှ မပြောင်းပါနဲ့** (စာဝှက်ထားတဲ့ data တွေ ပြန်ဖတ်မရတော့ပါ)
+
+### Setup အခြေအနေ
+- ✅ Clone, `.env`, `composer install`, `key:generate`, `migrate`, `storage:link`, `npm run build`
+- ✅ nginx + SSL
+- ✅ Super admin account (`php artisan app:make-super-admin` — email/password ကို ဆိုင်ပိုင်ရှင် သိပါတယ်)
+- ⏳ **Super admin → Shop Accounts → New Shop Account** နဲ့ "Eain Noonar" ဆိုင်အကောင့် ဆောက်ရန် (**sample data ပိတ်ထား**)
+- ⏳ ဆိုင်အကောင့်နဲ့ ဝင်ပြီး Settings (ဆိုင်နာမည်၊ ဖုန်း၊ ဆိုဒ်ဖွင့်)၊ ယူနစ် `လက်လီ` / `လက်လတ်` / `လက်ကား`၊ ပစ္စည်းများ (Excel import ရ)
+
+---
+
+## ၃။ Update command (server)
+
+> **စည်းကမ်း:** Claude က server ပေါ်မှာ `composer install` / `npm install` / `php artisan migrate` ကို **ကိုယ်တိုင် မ run ရ** — code ရေး၊ push၊ ပြီးရင် command ကို ဆိုင်ပိုင်ရှင်ကို ပေးရုံ။ Library အသစ်ဆို `composer.json` / `package.json` (+ lock) ထဲ ထည့်ပေး။
+
+```bash
+cd /var/www/eainoonar
+git checkout -- package-lock.json
+git pull origin eainoonar
+composer install --no-dev --optimize-autoloader     # composer.json/lock ပြောင်းမှ
+php artisan migrate --force                         # migration အသစ်ပါမှ
+npm run build                                       # css/js/blade ပြောင်းရင်
+php artisan optimize:clear && php artisan optimize
+```
+
+---
+
+## ၄။ App မှာ ဘာတွေပါလဲ
+
+- **ဆိုင်အများ (multi-tenant)** — database တစ်ခုထဲ၊ table တိုင်းမှာ `tenant_id`၊ login user ရဲ့ ဆိုင်ဒေတာပဲ မြင်ရ
+- **ပစ္စည်း + ဆိုဒ်** — ဆိုဒ်တစ်ခုချင်း ဝယ်ဈေး၊ **လက်လီ / လက်လတ် / လက်ကား** ဈေး၊ လက်ကျန်
+- **Excel import** (`Name, Size, Quantity, Buy price, Retail price, Medium price, Wholesale price, Category, Code`)၊ နမူနာဖိုင် ဒေါင်းလို့ရ
+- **ပစ္စည်းအမည် ဆိုင်တစ်ဆိုင်ထဲ မတူရ**
+- **ပစ္စည်းအားလုံး ဖျက်မည်** (admin, `DELETE` ရိုက်မှ) — ပစ္စည်း + ဘောက်ချာ + အဝယ် အကုန်
+- ဘောက်ချာ (ဆိုဒ်ရွေး၊ ဈေးအဆင့်ရွေး — လက်လီ default)၊ ငွေပြန်အမ်း၊ ရရန်ရှိငွေ (အကြွေး)၊ အဝယ် / ပေးရန်ရှိငွေ၊ အသုံးစရိတ်
+- Report — အရောင်းရဆုံး၊ လက်ကျန်၊ အမြတ်၊ မြို့နယ်၊ မရောင်းရသော ပစ္စည်း၊ ငွေပြန်အမ်း
+- ဘားကုဒ် ထုတ်/စတစ်ကာ print၊ Loyalty point
+- မြန်မာ / English ပြောင်း၊ Sidebar menu စီ/ဖုံး၊ ဝန်ထမ်း role အလိုက် permission
+- Super admin — ဆိုင်အကောင့်ဆောက်၊ သက်တမ်းတိုး၊ ဆိုင်းငံ့
+
+---
+
+## ၅။ Code အကြောင်း (developer)
+
+**Stack:** Laravel 12, Livewire 3 (+ Volt), Alpine, Tailwind (Material blue ကို `indigo` နေရာမှာ)၊ Vite၊ Pest (sqlite in-memory)၊ MariaDB။ ဖောင့် Padauk (ကွင်း `( )` က system font)။
+
+| အရာ | ဘယ်မှာ |
+|---|---|
+| ဆိုင်ခွဲခြား | `App\Models\Concerns\BelongsToTenant`, `TenantScope`, `App\Support\Tenancy` (`runAs()`), validation `TenantRule::unique/exists` |
+| လက်ကျန်ရွေ့ | **`App\Support\Stock::move(itemId, ?variantId, delta)` ကနေပဲ** — ဆိုဒ်ရှိရင် `item_variants.left_stock`၊ မရှိရင် `items.left_stock`၊ `syncItem()` |
+| ဆိုဒ် | `ItemVariant` (item တိုင်းမှာ default variant တစ်ခု)၊ ဈေး `item_variant_prices` |
+| ဈေးအဆင့် | `App\Support\ItemSizes::LEVELS` — unit `လက်လီ` / `လက်လတ်` / `လက်ကား` (unit မှာ အရေအတွက် မရှိတော့ — ဈေးနာမည်သက်သက်) |
+| Permission | `App\Support\Permissions` (`page.action`)၊ menu `App\Support\Menu::ITEMS` |
+| Excel | `App\Support\ItemImport`၊ `App\Exports\ItemImportSample` |
+| ဖျက်ခြင်း | `App\Support\ItemCleaner`, `App\Support\InvoiceCleaner` |
+| ဘာသာပြန် | `__()` + `lang/my.json` |
+| Alert | `swal:message`, `swal:confirm` (`requireText` ပါ) |
+
+**Test:** server မှာ မ run ပါ — developer စက်မှာ `php artisan test` (sqlite)။
+
+---
+
+## ၆။ Telegram Bot + AI ပုံရှာ (SmartWear မှာ လုပ်နေဆဲ)
+
+စီစဉ်ထားတဲ့ အဆင့်များ (SmartWear branch ပေါ်မှာ လုပ်ပြီးမှ Eain Noonar ကို merge):
+
+| အဆင့် | အခြေအနေ |
+|---|---|
+| ၁. Super admin က ဆိုင်အလိုက် Telegram/AI ဖွင့်ပိတ်၊ Bot ချိတ်ဆက်စာမျက်နှာ (BotFather လမ်းညွှန်)၊ AI မပါ bot (အမည်ရှာ၊ လက်လီဈေး + ဆိုဒ် ✅/❌)၊ Telegram Chat စာမျက်နှာ (ဝန်ထမ်း ဝင်ဖြေ/ပုံပို့) | ✅ SmartWear `d30a269` |
+| ၂. ပစ္စည်း အမည်ခွဲ (alias) | ⏳ |
+| ၃. AI စာသားနားလည် (Groq → Gemini, key ကို super admin ထည့်) + ဆိုင်ဘက် AI ခလုတ် | ⏳ |
+| ၄. ပစ္စည်းပုံအကွက် ၅ ကွက် (ရှေ့/ဘေး/လက်ကိုင်/စင်ပေါ်/label) — camera သို့ gallery | ⏳ |
+| ၅. AWS Lambda ပုံမှတ် + ဝယ်သူ ပုံနဲ့ရှာ (ခလုတ် ၃ ခု) | ⏳ Lambda code ✅ / SmartWear ဘက် ⏳ |
+| ၆. တိကျမှု တိုင်းတာ | ⏳ |
+
+- **ပုံမှတ် service:** repo **`SawHtutNaing/lambda`** (`main`) — CLIP (fastembed) on AWS Lambda, "သုံးမှ ပိုက်ဆံကုန်"။ AWS setup လမ်းညွှန်က အဲ့ repo ရဲ့ README (မြန်မာ)။ GitHub Actions test အားလုံး ✅။ AWS setup ကို ဆိုင်ပိုင်ရှင် ကိုယ်တိုင်လုပ်ရန် ⏳။
+- ဆုံးဖြတ်ပြီးသားများ: ဝယ်သူကို **လက်လီဈေး + ရှိ/ကုန်** ပဲ ပြ (ဆိုင်အလိုက် ပြောင်းရ)၊ ဈေး/အရေအတွက်ကို AI မပြောရ (code က ပုံသေစာနဲ့)၊ ပုံနဲ့ရှာရင် ခလုတ်နဲ့ ဝယ်သူကို အတည်ပြုခိုင်း၊ ဝယ်သူပုံ ရက် ၉၀ သိမ်း၊ ဝန်ထမ်းက ဝယ်သူတစ်ယောက်ချင်းကို "ဝန်ထမ်းဖြေမယ်" ခလုတ်နဲ့ bot ကို ရပ်ခိုင်းပြီးမှ စာရိုက်ရ။
+- Telegram ဖွင့်တဲ့ site မှာ cron လို: `* * * * * cd /var/www/<site> && php artisan schedule:run >> /dev/null 2>&1`
+
+---
+
+## ၇။ Claude Code အတွက် အလုပ်လုပ်ပုံ
+
+- Commit message အဆုံးမှာ —
+  ```
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  ```
+- ဆိုင်ပိုင်ရှင်က မခိုင်းရင် **Pull Request မဖွင့်ရ** — branch ကို တိုက်ရိုက် push
+- Token / password / API key တွေကို repo ထဲ၊ chat ထဲ **မထည့်ရ** — server `.env`၊ GitHub Secrets၊ app ထဲက setting (စာဝှက်) မှာပဲ
+- UI က Material ပုံစံ၊ CRUD တိုင်း SweetAlert၊ စာတိုင်း မြန်မာဘာသာပြန် (`lang/my.json`) ထည့်
+- Server RAM 1GB — အမြဲ run နေမယ့် process မထည့်၊ ကြာတဲ့အလုပ်ကို `defer()` / cron နဲ့

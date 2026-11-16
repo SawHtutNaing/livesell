@@ -9,7 +9,16 @@ Artisan::command('inspire', function () {
 
 // Create the platform owner account that manages shop accounts (tenants).
 // Usage: php artisan app:make-super-admin you@example.com --name="Your Name"
-Artisan::command('app:make-super-admin {email} {--name=Super Admin}', function (string $email) {
+Artisan::command('app:make-super-admin {email? : Login email (asked when left out)} {--name=Super Admin}', function (?string $email = null) {
+    // The email is the login: ask until it is a real address
+    $email = trim((string) $email);
+    while (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if ($email !== '') {
+            $this->error("\"{$email}\" is not an email address.");
+        }
+        $email = trim((string) $this->ask('Email (used to log in)'));
+    }
+
     $password = $this->secret('Password (min 8 characters)');
 
     if (strlen((string) $password) < 8) {

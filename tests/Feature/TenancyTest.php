@@ -196,3 +196,18 @@ test('a fresh database has the three roles, and the super admin command works on
         ->assertSuccessful();
     expect(\App\Models\User::where('email', 'boss@example.com')->value('is_super_admin'))->toBeTruthy();
 });
+
+test('the super admin command asks for the email when it is missing or not an email', function () {
+    $this->artisan('app:make-super-admin', ['email' => 'YOUR-REAL-EMAIL'])
+        ->expectsOutputToContain('is not an email address')
+        ->expectsQuestion('Email (used to log in)', 'owner@example.com')
+        ->expectsQuestion('Password (min 8 characters)', 'secret123')
+        ->assertSuccessful();
+    expect(\App\Models\User::where('email', 'owner@example.com')->value('is_super_admin'))->toBeTruthy()
+        ->and(\App\Models\User::where('email', 'YOUR-REAL-EMAIL')->exists())->toBeFalse();
+
+    $this->artisan('app:make-super-admin')
+        ->expectsQuestion('Email (used to log in)', 'second@example.com')
+        ->expectsQuestion('Password (min 8 characters)', 'secret123')
+        ->assertSuccessful();
+});

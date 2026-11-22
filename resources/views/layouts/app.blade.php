@@ -10,7 +10,7 @@
     @if ($settings->logo)
     <link rel="icon" href="{{ Storage::url($settings->logo) }}" type="image/png">
     @else
-    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <link rel="icon" href="/favicon.ico?v=polo" type="image/x-icon">
     @endif
 
     @include('partials.pwa')

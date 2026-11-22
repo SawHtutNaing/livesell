@@ -1,0 +1,33 @@
+name: Deploy Eain Noonar
+on:
+  push:
+    branches: [eainoonar]
+
+permissions: {}
+concurrency:
+  group: eainoonar-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy pushed commit over SSH
+        env:
+          HOST: ${{ secrets.EAINOONAR_HOST }}
+          SSH_KEY: ${{ secrets.EAINOONAR_SSH_KEY }}
+          HOST_KEY: ${{ secrets.EAINOONAR_HOST_KEY }}
+        run: |
+          set -euo pipefail
+          : "${HOST:?Missing EAINOONAR_HOST}" "${SSH_KEY:?Missing EAINOONAR_SSH_KEY}" "${HOST_KEY:?Missing EAINOONAR_HOST_KEY}"
+          umask 077
+          keys=$(mktemp -d)
+          trap 'rm -rf -- "$keys"' EXIT
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > "$keys/deploy"
+          printf 'eainoonar-production %s\n' "$HOST_KEY" > "$keys/known_hosts"
+          unset SSH_KEY
+          ssh -T -p 22 -i "$keys/deploy" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o HostKeyAlias=eainoonar-production \
+            -o UserKnownHostsFile="$keys/known_hosts" -o ConnectTimeout=15 \
+            "admin@$HOST" "$GITHUB_SHA"

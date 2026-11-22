@@ -49,14 +49,23 @@ new class extends Component
 >
     <!-- Logo -->
     <div class="h-16 flex items-center justify-center border-b px-4">
-        <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center justify-center w-full">
+        <a href="{{ route('dashboard') }}" wire:navigate aria-label="{{ __('Dashboard') }}" class="flex items-center justify-center w-full">
             @if ($settings->logo)
                 <img src="{{ Storage::url($settings->logo) }}" alt="{{ $settings->shop_name_title_one ?? 'Cloud POS' }}" class="h-9 w-auto object-contain transition-all duration-300" x-show="$store.sidebar.open" />
             @else
-                <x-application-logo
-                    class="h-9 w-auto fill-current text-gray-800 transition-all duration-300"
+                <svg
                     x-show="$store.sidebar.open"
-                />
+                    class="h-9 w-9 text-indigo-700 transition-all duration-300"
+                    viewBox="0 0 40 40"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"
+                          d="m13 5-5 2-6 8 6 4 3-4v19a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V15l3 4 6-4-6-8-5-2Z" />
+                    <path fill="#bfdbfe" d="m13 5 7 3-4 5-4-6Zm14 0-7 3 4 5 4-6Z" />
+                    <path fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"
+                          d="M20 10v5m3.5 2H27" />
+                </svg>
             @endif
             <svg
                 class="h-8 w-auto text-gray-800 transition-all duration-300"

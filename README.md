@@ -129,3 +129,5 @@ php artisan optimize:clear && php artisan optimize
 - Token / password / API key တွေကို repo ထဲ၊ chat ထဲ **မထည့်ရ** — server `.env`၊ GitHub Secrets၊ app ထဲက setting (စာဝှက်) မှာပဲ
 - UI က Material ပုံစံ၊ CRUD တိုင်း SweetAlert၊ စာတိုင်း မြန်မာဘာသာပြန် (`lang/my.json`) ထည့်
 - Server RAM 1GB — အမြဲ run နေမယ့် process မထည့်၊ ကြာတဲ့အလုပ်ကို `defer()` / cron နဲ့
+
+ok pr

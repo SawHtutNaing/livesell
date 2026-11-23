@@ -28,12 +28,12 @@ beforeEach(function () {
     $this->user = User::factory()->create(['tenant_id' => Tenant::factory()->create()->id]);
     $this->actingAs($this->user);
 
-    $this->piece = Unit::create(['name' => 'ထည်']);
+    $this->piece = Unit::firstOrCreate(['name' => 'Pcs']);
     $this->item = Item::create([
         'name' => 'Pajama Set', 'code' => 'PJ-1', 'barcode' => '8850001112223', 'input_date' => now(), 'quantity' => 20,
         'each_price' => 10000, 'total_cost_price' => 200000, 'left_stock' => 20,
     ]);
-    $this->item->units()->attach($this->piece->id, ['price' => 25000, 'tenant_id' => $this->user->tenant_id]);
+    $this->item->unitPrices()->where('unit_id', $this->piece->id)->update(['price' => 25000, 'tenant_id' => $this->user->tenant_id]);
     $this->shop = Shop::create(['name' => 'Main', 'phone' => '09', 'address' => 'Yangon']);
     $this->township = Township::create(['name' => 'Bago']);
 });
@@ -115,8 +115,8 @@ test('a purchase on credit adds stock and is owed to the supplier', function () 
     Livewire::test(PurchaseCreate::class)
         ->set('supplier_id', $supplier->id)
         ->set('scanCode', '8850001112223')->call('scan')
-        ->set('scanCode', 'PJ-1')->call('scan')
-        ->assertSet('lines.0.quantity', 2)
+        ->call('setLineUnit', 0, $this->piece->id)
+        ->set('lines.0.quantity', 2)
         ->set('lines.0.unit_cost', 9000)
         ->set('paid_now', 5000)
         ->call('save')
@@ -127,7 +127,7 @@ test('a purchase on credit adds stock and is owed to the supplier', function () 
         ->and((float) $purchase->total)->toBe(18000.0)
         ->and($purchase->balance())->toBe(13000.0)
         ->and($this->item->fresh()->left_stock)->toBe(22)
-        ->and((float) $this->item->fresh()->each_price)->toBe(9000.0)
+        ->and((float) $this->item->unitPrices()->where('unit_id', $this->piece->id)->value('cost_price'))->toBe(9000.0)
         ->and(Credit::totalPayable())->toBe(13000.0);
 
     Livewire::test(Payables::class)
@@ -140,7 +140,7 @@ test('stock from a purchase is changed on the purchase, and deleting it takes th
     $supplier = Supplier::create(['name' => 'Shwe Pyo']);
     $purchase = \App\Support\Purchasing::create(
         ['supplier_id' => $supplier->id, 'purchase_date' => now()->toDateString(), 'due_date' => null, 'note' => null],
-        [['item_id' => $this->item->id, 'quantity' => 5, 'unit_cost' => 9000]],
+        [['item_id' => $this->item->id, 'unit_id' => $this->item->unitPrices()->whereHas('unit', fn ($q) => $q->where('name', 'Pcs'))->value('unit_id'), 'quantity' => 5, 'unit_cost' => 9000]],
         0, null,
     );
     $log = ItemLog::latest('id')->first();

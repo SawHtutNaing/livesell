@@ -40,40 +40,17 @@ class InventoryReport extends Component
 
     public function render()
     {
-        // Global totals (before any filters are applied)
-        $globalTotalQuantity = Item::sum('left_stock');
-        $globalTotalAmount = Item::sum(DB::raw('left_stock * each_price'));
-
-        // Filtered query
-        $baseQuery = Item::query()
-            ->with('category', 'owner', 'invoiceItems')
-            ->where(function ($query) {
-                $query->where('left_stock', $this->filterQuantityOperator, $this->filterQuantity);
-
-                if (!empty($this->filterDate)) {
-                    $query->whereDate('input_date', '>=', $this->filterDate);
-                }
-
-                if (!empty($this->search)) {
-                    $query->where(function ($q) {
-                        $q->where('name', 'like', "%{$this->search}%")
-                          ->orWhere('code', 'like', "%{$this->search}%");
-                    });
-                }
-
-                if ($this->filterOwnerId) {
-                    $query->where('owner_id', $this->filterOwnerId);
-                }
-
-                if ($this->filterCategoryId) {
-                    $query->where('category_id', $this->filterCategoryId);
-                }
-            });
-
-        $totalQuantity = (clone $baseQuery)->sum('left_stock');
-        $totalAmount = (clone $baseQuery)->sum(DB::raw('left_stock * each_price'));
-
-        $items = $baseQuery->latest()->paginate(10);
+        $baseQuery = \App\Support\Inventory::query()->with('category', 'owner')
+            ->where('item_unit.left_stock', in_array($this->filterQuantityOperator, ['>', '>=', '=', '<', '<=']) ? $this->filterQuantityOperator : '>', (int) $this->filterQuantity)
+            ->when($this->filterDate, fn ($q) => $q->whereDate('items.input_date', '>=', $this->filterDate))
+            ->when($this->search !== '', fn ($q) => $q->where(fn ($q) => $q->where('items.name', 'like', "%{$this->search}%")->orWhere('items.code', 'like', "%{$this->search}%")))
+            ->when($this->filterOwnerId, fn ($q) => $q->where('items.owner_id', $this->filterOwnerId))
+            ->when($this->filterCategoryId, fn ($q) => $q->where('items.category_id', $this->filterCategoryId));
+        $totalQuantity = \App\Support\Inventory::totals($baseQuery);
+        $totalAmount = \App\Support\Inventory::value($baseQuery);
+        $globalTotalQuantity = \App\Support\Inventory::totals(\App\Support\Inventory::query());
+        $globalTotalAmount = \App\Support\Inventory::value(\App\Support\Inventory::query());
+        $items = $baseQuery->orderByDesc('items.id')->orderBy('item_unit.id')->paginate(20);
 
         $owners = Owner::all();
         $categories = Category::all();
@@ -102,6 +79,6 @@ class InventoryReport extends Component
 
     public function export()
     {
-        return Excel::download(new InventoryReportExport($this->filterDate, $this->filterQuantity, $this->filterQuantityOperator, $this->search), 'inventory_report.xlsx');
+        return Excel::download(new InventoryReportExport($this->filterDate, $this->filterQuantity, $this->filterQuantityOperator, $this->search, $this->filterOwnerId, $this->filterCategoryId), 'inventory_report.xlsx');
     }
 }

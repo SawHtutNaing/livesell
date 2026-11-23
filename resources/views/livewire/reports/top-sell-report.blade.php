@@ -50,7 +50,7 @@
                                 @forelse ($topSellingItems as $item)
                                     <tr>
                                         <td class="border px-4 py-2">{{ $item->item->code }}</td>
-                                        <td class="border px-4 py-2">{{ $item->item->name }}</td>
+                                        <td class="border px-4 py-2">{{ $item->item->name }} / {{ $item->unit?->name }}</td>
                                         <td class="border px-4 py-2 text-center">{{ $item->total_quantity_sold }}</td>
                                     </tr>
                                 @empty
@@ -63,7 +63,7 @@
     <tfoot>
         <tr class="bg-gray-100 font-bold">
             <td class="border px-4 py-2 text-right" colspan="2">{{ __('Grand Total') }}</td>
-            <td class="border px-4 py-2 text-center">{{ number_format($grandTotal) }}</td>
+            <td class="border px-4 py-2 text-center">@foreach ($grandTotal as $unitName => $qty)<span class="block">{{ number_format($qty) }} {{ $unitName }}</span>@endforeach</td>
         </tr>
     </tfoot>
     @endif

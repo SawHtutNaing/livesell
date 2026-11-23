@@ -65,7 +65,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <p class="text-sm text-gray-600">{{ __('Total Left Quantity (Filtered):') }}</p>
-                                <p class="text-xl font-bold text-gray-900">{{ number_format($totalQuantity) }}</p>
+                                <p class="text-xl font-bold text-gray-900">@foreach ($totalQuantity as $unitName => $unitQty)<span class="block">{{ number_format($unitQty) }} {{ $unitName }}</span>@endforeach</p>
                             </div>
                             <div>
                                 <p class="text-sm text-gray-600">{{ __('Total Value at Cost (Filtered):') }}</p>
@@ -95,13 +95,13 @@
                                 @foreach ($items as $item)
                                     <tr>
                                         <td class="border px-4 py-2">{{ $item->id }}</td>
-                                        <td class="border px-4 py-2">{{ $item->name }}</td>
+                                        <td class="border px-4 py-2">{{ $item->name }} / {{ $item->unit_name }}</td>
                                         <td class="border px-4 py-2">{{ $item->code }}</td>
                                         <td class="border px-4 py-2">{{ $item->category?->name }}</td>
                                         <td class="border px-4 py-2">{{ $item->owner?->name }}</td>
-                                        <td class="border px-4 py-2">{{ $item->input_date->format('Y-m-d') }}</td>
+                                        <td class="border px-4 py-2">{{ $item->input_date?->format('Y-m-d') }}</td>
                                         <td class="border px-4 py-2 text-center">{{ $item->quantity }}</td>
-                                        <td class="border px-4 py-2 text-center">{{ $item->total_sold_quantity }}</td>
+                                        <td class="border px-4 py-2 text-center">{{ $item->invoiceItems()->where('unit_id', $item->unit_id)->whereHas('invoice', fn ($q) => $q->where('invoice_type', 'sell'))->sum('quantity') }}</td>
                                         <td class="border px-4 py-2 text-center">{{ $item->left_stock }}</td>
                                         <td class="border px-4 py-2 text-center">{{ number_format($item->each_price, 2) }}</td>
                                         <td class="border px-4 py-2 text-center">{{ number_format($item->left_stock * $item->each_price, 2) }}</td>

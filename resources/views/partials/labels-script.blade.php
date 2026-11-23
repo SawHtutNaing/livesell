@@ -76,12 +76,10 @@ window.ShopLabels = window.ShopLabels || (() => {
         const bc = el('div', 'slbl-bc');
         bc.appendChild(barcodeSvg(l.barcode, !!s.fields.barcode_number));
         box.appendChild(bc);
-        const showVariant = !!l.variant;
-        const showCode = !showVariant && s.fields.code && l.code && l.code !== l.barcode;
+        const showCode = s.fields.code && l.code && l.code !== l.barcode;
         const showPrice = s.fields.price && l.price !== null && l.price !== undefined;
-        if (showVariant || showCode || showPrice) {
+        if (showCode || showPrice) {
             const foot = el('div', 'slbl-foot');
-            if (showVariant) foot.appendChild(el('span', 'slbl-var', l.variant));
             if (showCode) foot.appendChild(el('span', 'slbl-code', l.code));
             if (showPrice) {
                 const p = el('span', 'slbl-price', money(l.price) + ' ');

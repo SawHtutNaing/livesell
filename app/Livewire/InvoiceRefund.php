@@ -43,23 +43,23 @@ class InvoiceRefund extends Component
         Permissions::authorize('invoices.create');
         abort_unless($invoice->invoice_type === 'sell', 404);
 
-        $this->invoice = $invoice->load('items.item', 'items.unit', 'items.variant');
+        $this->invoice = $invoice->load('items.item', 'items.unit', 'items.unit');
         $this->refund_date = now()->toDateString();
         $this->payment_type_id = $invoice->payment_type_id;
 
         $alreadyRefunded = $this->refundedQuantities();
 
         foreach ($invoice->items as $line) {
-            $key = $line->item_id . '-' . (int) $line->item_variant_id . '-' . $line->unit_id;
+            $key = $line->item_id . '-' . $line->unit_id;
             $refunded = min((int) ($alreadyRefunded[$key] ?? 0), (int) $line->quantity);
             $alreadyRefunded[$key] = ($alreadyRefunded[$key] ?? 0) - $refunded;
 
             $this->lines[] = [
                 'invoice_item_id' => $line->id,
                 'item_id' => $line->item_id,
-                'item_variant_id' => $line->item_variant_id,
+                'price_level' => $line->price_level,
                 'unit_id' => $line->unit_id,
-                'name' => trim(($line->item->name ?? '—') . ' ' . ($line->variant?->label ?? '')),
+                'name' => $line->item->name ?? '—',
                 'unit' => $line->unit->name ?? '',
                 'price' => (float) $line->each_price,
                 'unit_cost' => $line->unit_cost,
@@ -78,7 +78,7 @@ class InvoiceRefund extends Component
         return InvoiceItem::query()
             ->whereIn('invoice_id', $this->invoice->refunds()->pluck('id'))
             ->get()
-            ->groupBy(fn ($line) => $line->item_id . '-' . (int) $line->item_variant_id . '-' . $line->unit_id)
+            ->groupBy(fn ($line) => $line->item_id . '-' . $line->unit_id)
             ->map(fn ($lines) => $lines->sum('quantity'))
             ->all();
     }
@@ -143,7 +143,28 @@ class InvoiceRefund extends Component
         }
 
         $refund = DB::transaction(function () use ($returned) {
-            $itemsValue = $this->itemsValue();
+            $this->invoice = Invoice::lockForUpdate()->findOrFail($this->invoice->id);
+            if ($this->refund_amount > $this->maxRefundAmount()) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['refund_amount' => __('The refund exceeds the remaining invoice amount.')]);
+            }
+            $sold = $this->invoice->items()->get()->keyBy('id');
+            $already = $this->refundedQuantities();
+            $used = [];
+            foreach ($returned as &$line) {
+                $source = $sold->get($line['invoice_item_id']);
+                if (! $source || isset($used[$source->id])) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['lines' => __('Invalid refund line.')]);
+                }
+                $used[$source->id] = true;
+                $key = $source->item_id . '-' . $source->unit_id;
+                if ($line['quantity'] > $source->quantity - ($already[$key] ?? 0)) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['lines' => __('The returned quantity exceeds the quantity sold.')]);
+                }
+                $line = ['quantity' => (int) $line['quantity'], 'item_id' => $source->item_id, 'unit_id' => $source->unit_id,
+                    'price' => (float) $source->each_price, 'unit_cost' => $source->unit_cost, 'price_level' => $source->price_level];
+            }
+            unset($line);
+            $itemsValue = collect($returned)->sum(fn ($l) => $l['quantity'] * $l['price']);
 
             $refund = Invoice::create([
                 'invoice_type' => 'return',
@@ -171,7 +192,7 @@ class InvoiceRefund extends Component
             foreach ($returned as $line) {
                 $refund->items()->create([
                     'item_id' => $line['item_id'],
-                    'item_variant_id' => $line['item_variant_id'] ?? null,
+                    'price_level' => $line['price_level'] ?? 'retail',
                     'unit_id' => $line['unit_id'],
                     'quantity' => (int) $line['quantity'],
                     'each_price' => $line['price'],
@@ -179,8 +200,8 @@ class InvoiceRefund extends Component
                 ]);
 
                 if ($this->restock) {
-                    // Back on the shelf: the same size / colour that was sold
-                    Stock::move((int) $line['item_id'], $line['item_variant_id'] ?? null, (int) $line['quantity']);
+                    // Restock the physical unit that was sold.
+                    Stock::move((int) $line['item_id'], $line['unit_id'], (int) $line['quantity']);
                 }
             }
 

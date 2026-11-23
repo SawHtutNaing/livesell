@@ -19,14 +19,14 @@ beforeEach(function () {
     $this->user = User::factory()->create(['tenant_id' => Tenant::factory()->create()->id]);
     $this->actingAs($this->user);
 
-    $piece = Unit::create(['name' => 'ထည်']);
-    $dozen = Unit::create(['name' => 'ဒါဇင်']);
+    $piece = Unit::firstOrCreate(['name' => 'Pcs']);
+    $dozen = Unit::firstOrCreate(['name' => 'Dozen']);
     $this->item = Item::create([
         'name' => 'Cotton Tee', 'code' => 'CT-1', 'input_date' => now(), 'quantity' => 5,
         'each_price' => 3000, 'total_cost_price' => 15000, 'left_stock' => 5,
     ]);
-    $this->item->units()->attach($dozen->id, ['price' => 50000, 'tenant_id' => $this->user->tenant_id]);
-    $this->item->units()->attach($piece->id, ['price' => 5000, 'tenant_id' => $this->user->tenant_id]);
+    $this->item->unitPrices()->where('unit_id', $dozen->id)->update(['price' => 50000, 'tenant_id' => $this->user->tenant_id]);
+    $this->item->unitPrices()->where('unit_id', $piece->id)->update(['price' => 5000, 'tenant_id' => $this->user->tenant_id]);
 });
 
 test('generated barcodes are valid in-store EAN-13 numbers and never repeat', function () {
@@ -85,7 +85,7 @@ test('a purchase opens with one sticker per piece bought', function () {
     $supplier = Supplier::create(['name' => 'Mandalay Textiles']);
     $purchase = Purchasing::create(
         ['supplier_id' => $supplier->id, 'purchase_date' => now()->toDateString(), 'due_date' => null, 'note' => null],
-        [['item_id' => $this->item->id, 'quantity' => 24, 'unit_cost' => 3000]],
+        [['item_id' => $this->item->id, 'unit_id' => $this->item->unitPrices()->whereHas('unit', fn ($q) => $q->where('name', 'Pcs'))->value('unit_id'), 'quantity' => 24, 'unit_cost' => 3000]],
         0, null,
     );
 

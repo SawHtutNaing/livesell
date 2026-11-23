@@ -23,7 +23,7 @@ class ItemLogs extends Component
     public $logIdToDelete;
 
     public $type = 'in';
-    public $item_variant_id = null; // size / colour, for items that have them
+    public $unit_id = null; // Selected physical stock unit.
     public $quantity = 1;
     public $each_price = 0;
     public $total_cost_price = 0;
@@ -32,15 +32,22 @@ class ItemLogs extends Component
     public function mount(Item $item)
     {
         $this->item = $item;
-        $this->each_price = $item->each_price;
+        $this->unit_id = $item->unitPrices()->whereHas('unit', fn ($q) => $q->where('name', 'Pcs'))->value('unit_id');
+        $this->updatedUnitId();
         $this->calculateTotal();
     }
 
     public function render()
     {
         return view('livewire.item-logs', [
-            'logs' => $this->item->logs()->with('user', 'variant')->paginate(10),
+            'logs' => $this->item->logs()->with('user', 'unit')->paginate(10),
         ]);
+    }
+
+    public function updatedUnitId(): void
+    {
+        $this->each_price = (float) $this->item->unitPrices()->where('unit_id', $this->unit_id)->value('cost_price');
+        $this->calculateTotal();
     }
 
     public function updatedQuantity() { $this->calculateTotal(); }
@@ -66,15 +73,13 @@ class ItemLogs extends Component
         Permissions::authorize($this->editing ? 'items.edit' : 'items.create');
         $this->validate();
 
-        if ($this->item->has_variants) {
-            $this->validate(['item_variant_id' => ['required', \Illuminate\Validation\Rule::exists('item_variants', 'id')->where('item_id', $this->item->id)]]);
-        }
-        $variantId = $this->item->has_variants ? (int) $this->item_variant_id : null;
+        $this->validate(['unit_id' => ['required', \Illuminate\Validation\Rule::exists('item_unit', 'unit_id')->where('item_id', $this->item->id)]]);
+        $unitId = (int) $this->unit_id;
 
         // What stock would be if the log being edited never existed
-        $baseline = Stock::available($this->item->id, $variantId);
-        $sameVariant = ! $this->editing || ! $variantId || (int) $this->editing->item_variant_id === $variantId;
-        if ($this->editing && $sameVariant) {
+        $baseline = Stock::available($this->item->id, $unitId);
+        $sameUnit = ! $this->editing || ! $unitId || (int) $this->editing->unit_id === $unitId;
+        if ($this->editing && $sameUnit) {
             $baseline = $this->editing->type === 'in'
                 ? $baseline - $this->editing->quantity
                 : $baseline + $this->editing->quantity;
@@ -87,7 +92,7 @@ class ItemLogs extends Component
 
         $data = [
             'item_id' => $this->item->id,
-            'item_variant_id' => $variantId ?? $this->item->defaultVariant()->id,
+            'unit_id' => $unitId,
             'user_id' => auth()->id(),
             'type' => $this->type,
             'quantity' => $this->quantity,
@@ -96,14 +101,15 @@ class ItemLogs extends Component
             'note' => $this->note,
         ];
 
-        if ($this->editing) {
-            $this->reverseStockEffect($this->editing);
-            $this->editing->update($data);
-            $this->applyStockEffect($this->editing->fresh());
-        } else {
-            $log = ItemLog::create($data);
-            $this->applyStockEffect($log);
-        }
+        \Illuminate\Support\Facades\DB::transaction(function () use ($data) {
+            if ($this->editing) {
+                $this->reverseStockEffect($this->editing);
+                $this->editing->update($data);
+                $this->applyStockEffect($this->editing->fresh());
+            } else {
+                $this->applyStockEffect(ItemLog::create($data));
+            }
+        });
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
@@ -116,16 +122,16 @@ class ItemLogs extends Component
 
     private function applyStockEffect(ItemLog $log)
     {
-        Stock::move($this->item->id, $log->item_variant_id, $log->type === 'in' ? $log->quantity : -$log->quantity);
+        Stock::move($this->item->id, $log->unit_id, $log->type === 'in' ? $log->quantity : -$log->quantity);
         if ($log->type === 'in') {
-            Stock::setCost($this->item->id, $log->item_variant_id, (float) $log->each_price); // in-logs set the cost price
+            Stock::setCost($this->item->id, $log->unit_id, (float) $log->each_price); // in-logs set the cost price
         }
         $this->item->refresh();
     }
 
     private function reverseStockEffect(ItemLog $log)
     {
-        Stock::move($this->item->id, $log->item_variant_id, $log->type === 'in' ? -$log->quantity : $log->quantity);
+        Stock::move($this->item->id, $log->unit_id, $log->type === 'in' ? -$log->quantity : $log->quantity);
         $this->item->refresh();
     }
 
@@ -157,7 +163,7 @@ class ItemLogs extends Component
         $log = ItemLog::where('item_id', $this->item->id)->findOrFail($logId);
         $this->editing = $log;
         $this->type = $log->type;
-        $this->item_variant_id = $log->item_variant_id;
+        $this->unit_id = $log->unit_id;
         $this->quantity = $log->quantity;
         $this->each_price = $log->each_price;
         $this->note = $log->note;
@@ -188,8 +194,10 @@ class ItemLogs extends Component
             return;
         }
         $log = ItemLog::where('item_id', $this->item->id)->findOrFail($this->logIdToDelete);
-        $this->reverseStockEffect($log);
-        $log->delete();
+        \Illuminate\Support\Facades\DB::transaction(function () use ($log) {
+            $this->reverseStockEffect($log);
+            $log->delete();
+        });
 
         $this->dispatch('swal:message', [
             'icon' => 'success',

@@ -22,12 +22,12 @@ beforeEach(function () {
     $this->user = User::factory()->create(['tenant_id' => Tenant::factory()->create()->id]);
     $this->actingAs($this->user);
 
-    $this->unit = Unit::create(['name' => 'ထည်']);
+    $this->unit = Unit::firstOrCreate(['name' => 'Pcs']);
     $this->item = Item::create([
         'name' => 'Pajama Set', 'code' => 'PJ-1', 'input_date' => now(), 'quantity' => 20,
         'each_price' => 10000, 'total_cost_price' => 200000, 'left_stock' => 20,
     ]);
-    $this->item->units()->attach($this->unit->id, ['price' => 24000, 'tenant_id' => $this->user->tenant_id]);
+    $this->item->unitPrices()->where('unit_id', $this->unit->id)->update(['price' => 24000, 'tenant_id' => $this->user->tenant_id]);
     $this->shop = Shop::create(['name' => 'Main', 'phone' => '09', 'address' => 'Yangon']);
     $this->township = Township::create(['name' => 'Kamaryut']);
     $this->buyer = Buyer::create(['name' => 'Wilson', 'phone' => '0986946849', 'points' => 30]);

@@ -47,7 +47,7 @@
                 </div>
                 <div class="bg-white shadow-sm sm:rounded-lg p-5">
                     <p class="text-sm text-gray-500">{{ __('Pieces returned') }}</p>
-                    <p class="mt-1 text-2xl font-semibold tabular-nums text-gray-900">{{ number_format($piecesReturned) }}</p>
+                    <p class="mt-1 text-2xl font-semibold tabular-nums text-gray-900">@foreach ($piecesReturned as $unitName => $qty)<span class="block">{{ number_format($qty) }} {{ $unitName }}</span>@endforeach</p>
                 </div>
                 <div class="bg-white shadow-sm sm:rounded-lg p-5">
                     <p class="text-sm text-gray-500">{{ __('Refunds vs sales') }}</p>
@@ -70,7 +70,7 @@
                             <tbody class="divide-y divide-gray-100">
                                 @foreach ($topItems as $row)
                                     <tr>
-                                        <td class="px-3 py-2 text-gray-900">{{ $row->item->name ?? '—' }} <span class="text-gray-500">{{ $row->item->code ?? '' }}</span></td>
+                                        <td class="px-3 py-2 text-gray-900">{{ $row->item->name ?? '—' }} / {{ $row->unit?->name }} <span class="text-gray-500">{{ $row->item->code ?? '' }}</span></td>
                                         <td class="px-3 py-2 text-right tabular-nums">{{ number_format($row->pieces) }}</td>
                                         <td class="px-3 py-2 text-right tabular-nums">{{ number_format($row->value) }}</td>
                                     </tr>

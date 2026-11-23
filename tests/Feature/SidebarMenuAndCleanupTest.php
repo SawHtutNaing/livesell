@@ -53,15 +53,15 @@ test('unknown or repeated keys from the editor are ignored and new links still a
 });
 
 test('menu settings belong to one shop only', function () {
-    Setting::firstOrCreate([])->update(['sidebar_menu' => [['key' => 'units', 'visible' => false]]]);
+    Setting::firstOrCreate([])->update(['sidebar_menu' => [['key' => 'items', 'visible' => false]]]);
 
     $other = User::factory()->create(['tenant_id' => Tenant::factory()->create()->id]);
     $this->actingAs($other);
-    expect(collect(Menu::visibleItems())->pluck('route'))->toContain('units');
+    expect(collect(Menu::visibleItems())->pluck('route'))->toContain('items');
 });
 
 test('clean all invoices removes invoices and what belongs to them, and puts stock back', function () {
-    $unit = Unit::create(['name' => 'ထည်']);
+    $unit = Unit::firstOrCreate(['name' => 'Pcs']);
     $item = Item::create(['name' => 'Tee', 'code' => 'T1', 'input_date' => now(), 'quantity' => 10,
         'each_price' => 1000, 'total_cost_price' => 10000, 'left_stock' => 5]);
     $buyer = Buyer::create(['name' => 'Ma Hla', 'phone' => '0911', 'points' => 0]);
@@ -76,7 +76,8 @@ test('clean all invoices removes invoices and what belongs to them, and puts sto
         'seller_id' => $this->user->id, 'received_date' => now()->toDateString(), 'total_price' => 2000, 'discount' => 0,
         'net_total' => 2000, 'order_status' => 'completed', 'restocked' => true]);
     $refund->items()->create(['item_id' => $item->id, 'unit_id' => $unit->id, 'quantity' => 2, 'each_price' => 1000]);
-    $item->update(['left_stock' => 7]);
+    $item->unitPrices()->where('unit_id', $unit->id)->update(['left_stock' => 7]);
+    \App\Support\Stock::syncItem($item);
 
     BuyerPointLog::create(['buyer_id' => $buyer->id, 'invoice_id' => $sale->id, 'type' => 'earn', 'change' => 5, 'balance_after' => 5]);
     BuyerPointLog::create(['buyer_id' => $buyer->id, 'type' => 'adjust', 'change' => 10, 'balance_after' => 15, 'note' => 'Gift']);

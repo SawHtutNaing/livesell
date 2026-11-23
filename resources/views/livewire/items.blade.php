@@ -69,7 +69,7 @@
 
                         <ol class="mt-4 list-decimal space-y-1 pl-5 text-sm text-gray-700">
                             <li>{{ __('Download the sample Excel file and fill it in. Keep the first row as it is.') }}</li>
-                            <li>{{ __('One row per size. Rows with the same name are one item. Leave Size empty for an item without sizes.') }}</li>
+                            <li>{{ __('One row per item and unit. Use Pcs or Dozen in the Unit column.') }}</li>
                             <li>{{ __('A name already in the shop: its quantity is added to stock, and prices you write replace the old ones.') }}</li>
                             <li>{{ __('Each row has a retail, medium and wholesale price. Medium and wholesale can be left empty.') }}</li>
                             <li>{{ __('Category and Code can be left empty: a code is made, and the category is General.') }}</li>
@@ -210,13 +210,7 @@
                         </div>
                     </div>
 
-                    <div class="sm:col-span-3">
-                        <label for="quantity" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Quantity') }}</label>
-                        <div class="mt-2">
-                            <input type="number" wire:model.live="quantity" id="quantity" @readonly($sizes) title="{{ $sizes ? __('Total of the sizes') : '' }}" class="block w-full rounded-md border-0 py-1.5 {{ $sizes ? 'bg-gray-100' : '' }} text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                            @error('quantity') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
-                        </div>
-                    </div>
+
 
                     <div class="sm:col-span-3">
                         <label for="category_id" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Category') }}</label>
@@ -244,24 +238,7 @@
                         </div>
                     </div>
 
-                    <div class="sm:col-span-3">
-                        <label for="each_price" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Original Price') }}</label>
-                        <div class="mt-2">
-                            <input type="number" step="0.01" wire:model.live="each_price" id="each_price" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                            @error('each_price') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
-                        </div>
-                    </div>
-
-                    <div class="sm:col-span-3">
-                        <label for="total_cost_price" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Total Cost Price') }}</label>
-                        <div class="mt-2">
-                            <input type="number" step="0.01" wire:model.live="total_cost_price" id="total_cost_price" readonly class="block w-full rounded-md border-0 py-1.5 bg-gray-100 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                        </div>
-                    </div>
-
-                    @include('livewire.partials.item-prices', ['prefix' => ''])
-
-                    @include('livewire.partials.item-sizes')
+                    @include('livewire.partials.item-stock-units')
 
                     <div class="sm:col-span-6">
                         <label for="image" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Item Image') }}</label>
@@ -373,13 +350,7 @@
                                     </div>
                                 </div>
 
-                                <div class="sm:col-span-3">
-                                    <label for="edit_quantity" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Quantity') }}</label>
-                                    <div class="mt-2">
-                                        <input type="number" wire:model.live="quantity" id="edit_quantity" @readonly($sizes) title="{{ $sizes ? __('Total of the sizes') : '' }}" class="block w-full rounded-md border-0 py-1.5 {{ $sizes ? 'bg-gray-100' : '' }} text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                                        @error('quantity') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
-                                    </div>
-                                </div>
+
 
                                 <div class="sm:col-span-3">
                                     <label for="edit_category_id" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Category') }}</label>
@@ -407,24 +378,7 @@
                                     </div>
                                 </div>
 
-                                <div class="sm:col-span-3">
-                                    <label for="edit_each_price" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Original Price') }}</label>
-                                    <div class="mt-2">
-                                        <input type="number" step="0.01" wire:model.live="each_price" id="edit_each_price" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                                        @error('each_price') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
-                                    </div>
-                                </div>
-
-                                <div class="sm:col-span-3">
-                                    <label for="edit_total_cost_price" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Total Cost Price') }}</label>
-                                    <div class="mt-2">
-                                        <input type="number" step="0.01" wire:model.live="total_cost_price" id="edit_total_cost_price" readonly class="block w-full rounded-md border-0 py-1.5 bg-gray-100 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
-                                    </div>
-                                </div>
-
-                                @include('livewire.partials.item-prices', ['prefix' => 'edit_'])
-
-                                @include('livewire.partials.item-sizes')
+                                @include('livewire.partials.item-stock-units')
 
                                 <div class="sm:col-span-6">
                                     <label for="edit_image" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Item Image') }}</label>
@@ -529,22 +483,20 @@
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->owner?->name }}</td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->code }}</td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->input_date->format('d/m/Y') }}</td>
-                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->quantity }}</td>
-                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->left_stock }}
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">@foreach ($item->unitPrices as $stockUnit)<div>{{ $stockUnit->unit->name }} {{ $stockUnit->quantity }}</div>@endforeach</td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">@foreach ($item->unitPrices as $stockUnit)<div>{{ $stockUnit->unit->name }} {{ $stockUnit->left_stock }}</div>@endforeach
                                         @if ($item->low_stock_alert !== null && $item->left_stock <= $item->low_stock_alert)
                                             <span class="ml-1 inline-flex items-center rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/20" title="Alert at {{ $item->low_stock_alert }}">{{ __('Low') }}</span>
                                         @endif
                                     </td>
-                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($item->each_price, 2) }}</td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">@foreach ($item->unitPrices as $stockUnit)<div>{{ $stockUnit->unit->name }} {{ number_format($stockUnit->cost_price, 2) }}</div>@endforeach</td>
                                     <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                         @can('items.list')
                                         @can('labels.list')
                                         <a href="{{ route('labels.index', ['items' => $item->id]) }}" wire:navigate class="mr-4 text-gray-700 hover:text-gray-900">{{ __('Sticker') }}</a>
                                         @endcan
                                         @can('items.edit')
-                                        @if ($variantsOn || $item->has_variants)
-                                        <a href="{{ route('items.variants', $item) }}" wire:navigate class="mr-4 text-indigo-700 hover:text-indigo-900">{{ __('Sizes / Colours') }}</a>
-                                        @endif
+
                                         <button wire:click="edit({{ $item->id }})" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</button>
                                         @endcan
                                         @can('items.delete')
@@ -583,9 +535,9 @@
                         </div>
                     </div>
                     <dl class="mt-3 grid grid-cols-3 gap-2 text-sm">
-                        <div><dt class="text-gray-500 text-xs">{{ __('Qty') }}</dt><dd class="font-medium">{{ $item->quantity }}</dd></div>
-                        <div><dt class="text-gray-500 text-xs">{{ __('Left') }}</dt><dd class="font-medium">{{ $item->left_stock }}@if ($item->low_stock_alert !== null && $item->left_stock <= $item->low_stock_alert) <span class="text-xs font-semibold text-red-600">{{ __('Low') }}</span>@endif</dd></div>
-                        <div><dt class="text-gray-500 text-xs">{{ __('Price') }}</dt><dd class="font-medium">{{ number_format($item->each_price, 2) }}</dd></div>
+                        <div><dt class="text-gray-500 text-xs">{{ __('Qty') }}</dt><dd class="font-medium">@foreach ($item->unitPrices as $stockUnit)<div>{{ $stockUnit->unit->name }} {{ $stockUnit->quantity }}</div>@endforeach</dd></div>
+                        <div><dt class="text-gray-500 text-xs">{{ __('Left') }}</dt><dd class="font-medium">@foreach ($item->unitPrices as $stockUnit)<div>{{ $stockUnit->unit->name }} {{ $stockUnit->left_stock }}</div>@endforeach@if ($item->low_stock_alert !== null && $item->left_stock <= $item->low_stock_alert) <span class="text-xs font-semibold text-red-600">{{ __('Low') }}</span>@endif</dd></div>
+                        <div><dt class="text-gray-500 text-xs">{{ __('Price') }}</dt><dd class="font-medium">@foreach ($item->unitPrices as $stockUnit)<div>{{ $stockUnit->unit->name }} {{ number_format($stockUnit->cost_price, 2) }}</div>@endforeach</dd></div>
                     </dl>
                     @can('items.list')
                     <div class="mt-3 flex justify-end gap-x-4 text-sm font-medium">
@@ -594,9 +546,7 @@
                         <a href="{{ route('labels.index', ['items' => $item->id]) }}" wire:navigate class="text-gray-700">{{ __('Sticker') }}</a>
                         @endcan
                         @can('items.edit')
-                        @if ($variantsOn || $item->has_variants)
-                        <a href="{{ route('items.variants', $item) }}" wire:navigate class="text-indigo-700">{{ __('Sizes / Colours') }}</a>
-                        @endif
+
                         <button wire:click="edit({{ $item->id }})" class="text-indigo-600">{{ __('Edit') }}</button>
                         @endcan
                         @can('items.delete')

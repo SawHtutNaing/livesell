@@ -59,15 +59,14 @@
                         @forelse ($lines as $i => $line)
                             <tr wire:key="pl-{{ $line['item_id'] }}">
                                 <td class="py-2 pr-3"><span class="font-medium text-gray-900">{{ $line['name'] }}</span> <span class="text-xs text-gray-500">{{ $line['code'] }}</span>
-                                    @if (! empty($line['variants']))
-                                        <select wire:change="setLineVariant({{ $i }}, $event.target.value)" class="mt-1 block w-40 rounded-md border-0 py-1 text-sm ring-1 ring-inset {{ ($line['item_variant_id'] ?? null) ? 'ring-gray-300' : 'ring-amber-400' }}">
-                                            <option value="">{{ __('Size / Colour') }}…</option>
-                                            @foreach ($line['variants'] as $v)
-                                                <option value="{{ $v['id'] }}" @selected((int) ($line['item_variant_id'] ?? 0) === $v['id'])>{{ $v['label'] }}</option>
-                                            @endforeach
-                                        </select>
-                                        @error("lines.$i.item_variant_id") <span class="block text-xs text-red-600">{{ $message }}</span> @enderror
-                                    @endif
+                                    <select wire:change="setLineUnit({{ $i }}, $event.target.value)" class="mt-1 rounded-md border-gray-300 text-sm">
+                                        <option value="">{{ __('Choose a unit.') }}</option>
+                                        @foreach ($line['units'] as $u)
+                                            <option value="{{ $u['id'] }}" @selected((int) ($line['unit_id'] ?? 0) === (int) $u['id'])>{{ $u['name'] }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error("lines.$i.unit_id") <span class="block text-xs text-red-600">{{ $message }}</span> @enderror
+
                                 </td>
                                 <td class="py-2 pr-3 text-gray-600">{{ $line['stock'] }}</td>
                                 <td class="py-2 pr-3"><input type="number" min="1" wire:model.blur="lines.{{ $i }}.quantity" class="w-20 rounded-md border-0 py-1 text-gray-900 ring-1 ring-inset ring-gray-300 sm:text-sm"></td>

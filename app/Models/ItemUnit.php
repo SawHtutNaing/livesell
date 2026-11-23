@@ -11,11 +11,25 @@ class ItemUnit extends Model
 
     protected $table = 'item_unit';
 
-    protected $fillable = ['item_id', 'unit_id', 'price'];
+    protected $fillable = ['item_id', 'unit_id', 'price', 'medium_price', 'wholesale_price', 'cost_price', 'quantity', 'left_stock'];
 
     protected $casts = [
         'price' => 'decimal:2',
+        'cost_price' => 'decimal:2',
+        'medium_price' => 'decimal:2',
+        'wholesale_price' => 'decimal:2',
+        'left_stock' => 'integer',
+        'quantity' => 'integer',
     ];
+
+    public function priceFor(string $level): ?float
+    {
+        $field = match ($level) {
+            'retail' => 'price', 'medium' => 'medium_price', 'wholesale' => 'wholesale_price',
+            default => throw new \InvalidArgumentException('Unknown price level'),
+        };
+        return $this->$field === null ? null : (float) $this->$field;
+    }
 
     public function item()
     {

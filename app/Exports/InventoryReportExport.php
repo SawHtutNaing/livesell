@@ -1,77 +1,28 @@
 <?php
-
 namespace App\Exports;
 
-use App\Models\Item;
+use App\Support\Inventory;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 
 class InventoryReportExport implements FromCollection, WithHeadings
 {
-    protected $filterDate;
-    protected $filterQuantity;
-    protected $filterQuantityOperator;
-    protected $search;
+    public function __construct(private $date = null, private $quantity = 0, private $operator = '>', private $search = '', private $owner = null, private $category = null) {}
 
-    public function __construct($filterDate, $filterQuantity, $filterQuantityOperator, $search)
-    {
-        $this->filterDate = $filterDate;
-        $this->filterQuantity = $filterQuantity;
-        $this->filterQuantityOperator = $filterQuantityOperator;
-        $this->search = $search;
-    }
-
-    /**
-    * @return \Illuminate\Support\Collection
-    */
     public function collection()
     {
-        return Item::query()
-            ->where(function ($query) {
-                $query->where('left_stock', $this->filterQuantityOperator, $this->filterQuantity)
-                      ->whereDate('input_date', '<=', $this->filterDate);
-                if (!empty($this->search)) {
-                    $query->where(function ($q) {
-                        $q->where('name', 'like', "%{$this->search}%")
-                          ->orWhere('code', 'like', "%{$this->search}%");
-                    });
-                }
-            })
-            ->get()
-            ->map(function ($item) {
-                return [
-                    'ID' => $item->id,
-                    'Name' => $item->name,
-                    'Code' => $item->code,
-                    'Input Date' => $item->input_date ? $item->input_date->format('Y-m-d') : '',
-                    'Quantity' => $item->quantity,
-                    'Left Stock' => $item->left_stock,
-                    'Original Price' => $item->each_price,
-                    'Total Cost Price' => $item->total_cost_price,
-                    'Sell Price' => $item->sell_price,
-                    'Created At' => $item->created_at->format('Y-m-d H:i:s'),
-                    'Updated At' => $item->updated_at->format('Y-m-d H:i:s'),
-                ];
-            });
+        return Inventory::query()
+            ->where('item_unit.left_stock', in_array($this->operator, ['>', '>=', '=', '<', '<=']) ? $this->operator : '>', (int) $this->quantity)
+            ->when($this->date, fn ($q) => $q->whereDate('items.input_date', '>=', $this->date))
+            ->when($this->search !== '', fn ($q) => $q->where(fn ($q) => $q->where('items.name', 'like', "%{$this->search}%")->orWhere('items.code', 'like', "%{$this->search}%")))
+            ->when($this->owner, fn ($q) => $q->where('items.owner_id', $this->owner))
+            ->when($this->category, fn ($q) => $q->where('items.category_id', $this->category))
+            ->get()->map(fn ($r) => [$r->name, $r->code, $r->unit_name, $r->quantity, $r->left_stock,
+                $r->each_price, round($r->left_stock * $r->each_price, 2), $r->retail_price, $r->medium_price, $r->wholesale_price]);
     }
 
-    /**
-     * @return array
-     */
     public function headings(): array
     {
-        return [
-            'ID',
-            'Name',
-            'Code',
-            'Input Date',
-            'Quantity',
-            'Left Stock',
-            'Original Price',
-            'Total Cost Price',
-            'Sell Price',
-            'Created At',
-            'Updated At',
-        ];
+        return ['Name', 'Code', 'Unit', 'Quantity', 'Left Stock', 'Buy price', 'Stock value', 'Retail price', 'Medium price', 'Wholesale price'];
     }
 }

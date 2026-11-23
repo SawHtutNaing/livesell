@@ -55,41 +55,26 @@ class DeadStockReport extends Component
         $days = in_array($this->days, self::PERIODS, true) ? $this->days : 60;
         $cutoff = now()->subDays($days)->startOfDay();
 
-        $lastSold = DB::table('invoice_items')
-            ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
-            ->whereColumn('invoice_items.item_id', 'items.id')
-            ->where('invoices.invoice_type', 'sell')
-            ->selectRaw('MAX(invoices.received_date)');
-
-        $since = 'COALESCE(last_sold_at, items.input_date, items.created_at)';
-
-        return Item::query()
-            ->from(fn ($q) => $q->from('items')->select('items.*')->selectSub($lastSold, 'last_sold_at'), 'items')
-            ->with('category')
-            ->where('items.left_stock', '>', 0)
-            ->whereRaw("$since < ?", [$cutoff])
+        return \App\Support\Inventory::query()->with('category')
+            ->where('item_unit.left_stock', '>', 0)
+            ->whereRaw("COALESCE((SELECT MAX(invoices.received_date) FROM invoice_items JOIN invoices ON invoices.id = invoice_items.invoice_id WHERE invoice_items.item_id = items.id AND invoice_items.unit_id = item_unit.unit_id AND invoices.invoice_type = 'sell'), items.input_date, items.created_at) < ?", [$cutoff])
             ->when($this->categoryId, fn ($q) => $q->where('items.category_id', $this->categoryId))
-            ->when($this->search !== '', fn ($q) => $q->where(fn ($q) => $q
-                ->where('items.name', 'like', "%{$this->search}%")
-                ->orWhere('items.code', 'like', "%{$this->search}%")));
+            ->when($this->search !== '', fn ($q) => $q->where(fn ($q) => $q->where('items.name', 'like', "%{$this->search}%")->orWhere('items.code', 'like', "%{$this->search}%")));
     }
 
     public function render()
     {
         $base = $this->query();
 
-        $totals = DB::query()->fromSub((clone $base)->select('items.left_stock', 'items.each_price', 'last_sold_at'), 'd')
-            ->selectRaw('COUNT(*) AS items, COALESCE(SUM(left_stock), 0) AS pieces, COALESCE(SUM(left_stock * each_price), 0) AS value, SUM(CASE WHEN last_sold_at IS NULL THEN 1 ELSE 0 END) AS never')
-            ->first();
-
-        $since = 'COALESCE(last_sold_at, items.input_date, items.created_at)';
+        $all = (clone $base)->get();
+        $totals = (object) ['items' => $all->count(), 'pieces' => \App\Support\Inventory::totals($base),
+            'value' => \App\Support\Inventory::value($base), 'never' => $all->whereNull('last_sold_at')->count()];
         $rows = match ($this->sort) {
-            'days' => $base->orderByRaw("$since asc"),
-            'stock' => $base->orderByDesc('items.left_stock'),
-            default => $base->orderByRaw('items.left_stock * items.each_price desc'),
+            'days' => $base->orderByRaw('COALESCE(last_sold_at, items.input_date, items.created_at) asc'),
+            'stock' => $base->orderByDesc('item_unit.left_stock'),
+            default => $base->orderByRaw('item_unit.left_stock * item_unit.cost_price desc'),
         };
-
-        $items = $rows->orderBy('items.id')->paginate(25);
+        $items = $rows->orderBy('items.id')->orderBy('item_unit.id')->paginate(25);
         $today = now()->startOfDay();
         $items->getCollection()->transform(function ($item) use ($today) {
             $since = $item->last_sold_at ? Carbon::parse($item->last_sold_at) : ($item->input_date ?? $item->created_at);

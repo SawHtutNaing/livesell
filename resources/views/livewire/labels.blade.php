@@ -109,8 +109,8 @@
                             </thead>
                             <tbody class="divide-y divide-gray-100">
                                 @forelse ($lines as $i => $line)
-                                    <tr wire:key="label-line-{{ $line['item_id'] }}-{{ $line['item_variant_id'] ?? 0 }}">
-                                        <td class="px-3 py-2 text-gray-900">{{ $line['name'] }}@if (! empty($line['variant'])) <span class="ml-1 rounded bg-indigo-50 px-1.5 py-0.5 text-xs font-semibold text-indigo-700">{{ $line['variant'] }}</span>@endif <span class="block text-xs text-gray-500">{{ $line['code'] }}</span></td>
+                                    <tr wire:key="label-line-{{ $line['item_id'] }}">
+                                        <td class="px-3 py-2 text-gray-900">{{ $line['name'] }} <span class="block text-xs text-gray-500">{{ $line['code'] }}</span></td>
                                         <td class="px-3 py-2 font-mono text-xs {{ $line['barcode'] ? 'text-gray-700' : 'text-amber-700' }}">{{ $line['barcode'] ?: 'none' }}</td>
                                         <td class="px-3 py-2 text-right">
                                             <input type="number" min="0" step="1" wire:model.blur="lines.{{ $i }}.price" class="w-28 rounded-md border-0 py-1 text-right text-sm shadow-sm ring-1 ring-inset ring-gray-300">

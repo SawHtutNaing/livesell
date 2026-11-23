@@ -19,7 +19,7 @@ class Item extends Model
         'each_price',
         'total_cost_price',
         'left_stock',
-        'has_variants',
+        'unit_stock_migrated',
         'low_stock_alert',
         'image',
         'owner_id',
@@ -27,107 +27,43 @@ class Item extends Model
 
     protected $casts = [
         'input_date' => 'date',
-        'has_variants' => 'boolean',
+        'unit_stock_migrated' => 'boolean',
     ];
 
     protected static function booted(): void
     {
-        // Every item has a default variant (the item itself), so every sale line can point to a variant
         static::created(function (Item $item) {
-            $item->variants()->firstOrCreate(['option_key' => ''], ['is_default' => true, 'left_stock' => (int) $item->left_stock]);
+            $item->forceFill(['unit_stock_migrated' => true])->save();
+            foreach (['Pcs', 'Dozen'] as $name) {
+                $unit = Unit::firstOrCreate(['name' => $name]);
+                $item->unitPrices()->create(['unit_id' => $unit->id, 'price' => 0,
+                    'cost_price' => $name === 'Pcs' ? $item->each_price : 0,
+                    'left_stock' => $name === 'Pcs' ? (int) $item->left_stock : 0,
+                    'quantity' => $name === 'Pcs' ? (int) $item->quantity : 0]);
+            }
         });
     }
 
-    public function variants()
-    {
-        return $this->hasMany(ItemVariant::class)->orderByDesc('is_default')->orderBy('position')->orderBy('id');
-    }
-
-    /** Sizes / colours that can be sold (the item's default one when it has none). */
-    public function sellableVariants()
-    {
-        return $this->has_variants
-            ? $this->variants()->where('active', true)->where(fn ($q) => $q->where('is_default', false)->orWhere('left_stock', '>', 0))
-            : $this->variants()->where('is_default', true);
-    }
-
-    public function defaultVariant(): ItemVariant
-    {
-        return $this->variants()->where('is_default', true)->first()
-            ?? $this->variants()->create(['is_default' => true, 'left_stock' => (int) $this->left_stock]);
-    }
-
-    /**
-     * What a scanned code points to: a variant's barcode first, then the item's barcode or code
-     * (giving its default variant; for an item with sizes the seller then picks one).
-     */
-    public static function findVariantByScan(string $code): ?ItemVariant
-    {
-        $code = trim($code);
-        if ($code === '') {
-            return null;
-        }
-
-        $variant = ItemVariant::with('item')->where('barcode', $code)->where('active', true)->first();
-        if ($variant) {
-            return $variant;
-        }
-
-        $item = static::findByScan($code);
-
-        return $item?->defaultVariant()->setRelation('item', $item);
-    }
-
-    /**
-     * Items whose stock (pieces) is at or below the minimum set for them.
-     */
     public function scopeLowStock($query)
     {
-        // Items without sizes: their own alert. Items with sizes: any size at or below its alert.
-        return $query->where(fn ($q) => $q
-            ->where(fn ($plain) => $plain->where('has_variants', false)
-                ->whereNotNull('low_stock_alert')->whereColumn('left_stock', '<=', 'low_stock_alert'))
-            ->orWhere(fn ($sized) => $sized->where('has_variants', true)
-                ->whereHas('variants', fn ($v) => $v->where('active', true)->where('is_default', false)
-                    ->whereNotNull('low_stock_alert')->whereColumn('left_stock', '<=', 'low_stock_alert'))));
+        return $query->whereNotNull('low_stock_alert')->whereHas('unitPrices',
+            fn ($q) => $q->whereColumn('item_unit.left_stock', '<=', 'items.low_stock_alert'));
     }
 
-    /**
-     * Everything running low, one row per item or per size: name, code, left_stock, low_stock_alert.
-     */
     public static function lowStockRows(int $limit = 9): array
     {
-        $plain = static::query()->where('has_variants', false)
-            ->whereNotNull('low_stock_alert')->whereColumn('left_stock', '<=', 'low_stock_alert')
-            ->get(['id', 'name', 'code', 'left_stock', 'low_stock_alert'])
-            ->map(fn ($i) => (object) ['name' => $i->name, 'code' => $i->code, 'left_stock' => (int) $i->left_stock, 'low_stock_alert' => (int) $i->low_stock_alert]);
-
-        $sizes = ItemVariant::query()->with('item:id,name,code')
-            ->where('active', true)->where('is_default', false)
-            ->whereNotNull('low_stock_alert')->whereColumn('left_stock', '<=', 'low_stock_alert')
-            ->whereHas('item', fn ($q) => $q->where('has_variants', true))
-            ->get()
-            ->map(fn ($v) => (object) ['name' => $v->item->name . ' (' . $v->label . ')', 'code' => $v->item->code, 'left_stock' => (int) $v->left_stock, 'low_stock_alert' => (int) $v->low_stock_alert]);
-
-        $rows = $plain->concat($sizes)
-            ->sortBy([['left_stock', 'asc'], [fn ($a, $b) => ($b->low_stock_alert - $b->left_stock) <=> ($a->low_stock_alert - $a->left_stock)]])
-            ->values();
-
+        $rows = ItemUnit::with('item', 'unit')->whereHas('item', fn ($q) => $q->whereNotNull('low_stock_alert'))
+            ->get()->filter(fn ($r) => $r->left_stock <= $r->item->low_stock_alert)
+            ->map(fn ($r) => (object) ['name' => $r->item->name . ' / ' . $r->unit->name,
+                'code' => $r->item->code, 'left_stock' => $r->left_stock, 'low_stock_alert' => $r->item->low_stock_alert])
+            ->sortBy('left_stock')->values();
         return ['count' => $rows->count(), 'rows' => $rows->take($limit)->all()];
     }
 
-    /**
-     * The item with this barcode (or, if none, this shop code). Used by barcode scanners,
-     * which type the code and press Enter.
-     */
     public static function findByScan(string $code): ?self
     {
         $code = trim($code);
-        if ($code === '') {
-            return null;
-        }
-
-        return static::where('barcode', $code)->first() ?? static::where('code', $code)->first();
+        return $code === '' ? null : (static::where('barcode', $code)->first() ?? static::where('code', $code)->first());
     }
 
     public function category()

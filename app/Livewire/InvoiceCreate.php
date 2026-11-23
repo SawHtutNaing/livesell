@@ -25,7 +25,7 @@ use App\Support\LoyaltyPoints;
 #[Layout('layouts.app')]
 class InvoiceCreate extends Component
 {
-    use \App\Livewire\Concerns\PicksVariants;
+    use \App\Livewire\Concerns\PicksUnits;
 
     // Invoice header
     public string $invoice_number = '';
@@ -160,9 +160,7 @@ class InvoiceCreate extends Component
             'search' => '',
             'searchResults' => [],
             'availableUnits' => [],
-            'item_variant_id' => null,
-            'variant_label' => '',
-            'variants' => [],
+            'price_level' => 'retail',
         ];
     }
 
@@ -173,61 +171,20 @@ class InvoiceCreate extends Component
         $this->calculateTotals();
     }
 
-    public function selectItem($index, $itemId, $variantId = null)
+    public function selectItem($index, $itemId)
     {
-        $item = Item::with('unitPrices.unit')->find($itemId);
-
-        if ($item) {
-            // Items with sizes / colours: the seller picks one (a scanned size barcode picks it already)
-            $variant = $item->has_variants
-                ? ($variantId ? $item->variants()->find($variantId) : null)
-                : $item->defaultVariant();
-            $availableUnits = $this->unitChoices($item, $variant);
-
-            $this->invoiceItems[$index]['item_variant_id'] = $variant?->id;
-            $this->invoiceItems[$index]['variant_label'] = $variant?->label ?? '';
-            $this->invoiceItems[$index]['variants'] = $this->variantChoices($item);
-            $this->invoiceItems[$index]['item_id'] = $item->id;
-            $this->invoiceItems[$index]['unit_id'] = null;
-            $this->invoiceItems[$index]['unit_name'] = '';
-            $this->invoiceItems[$index]['price'] = 0;
-            $this->invoiceItems[$index]['stock'] = $variant ? $variant->stock() : $item->left_stock;
-            $this->invoiceItems[$index]['search'] = $item->name . ' (' . $item->code . ')';
-            $this->invoiceItems[$index]['searchResults'] = [];
-            $this->invoiceItems[$index]['availableUnits'] = $availableUnits;
-            $this->invoiceItems[$index]['total'] = 0;
-
-            $this->pickFirstUnit((int) $index);   // retail price by default
-            $this->calculateTotals();
-        }
-    }
-
-    public function selectItemUnit($index, $unitId)
-    {
-        if (!isset($this->invoiceItems[$index])) {
-            return;
-        }
-
-        $itemData = &$this->invoiceItems[$index];
-
-        $unit = collect($itemData['availableUnits'])->firstWhere('unit_id', (int) $unitId);
-
-        if ($unit) {
-            $itemData['unit_id'] = $unit['unit_id'];
-            $itemData['unit_name'] = $unit['unit_name'];
-            $itemData['price'] = $unit['price'];
-
-            $quantity = isset($itemData['quantity']) ? (float) $itemData['quantity'] : 0;
-            $itemData['total'] = $quantity * (float) $unit['price'];
-        } else {
-            $itemData['unit_id'] = null;
-            $itemData['unit_name'] = '';
-            $itemData['price'] = 0;
-            $itemData['total'] = 0;
-        }
-
+        $item = Item::find($itemId);
+        if (! $item) { return; }
+        $this->invoiceItems[$index] = array_replace($this->invoiceItems[$index], [
+            'item_id' => $item->id, 'unit_id' => null, 'unit_name' => '', 'price_level' => 'retail',
+            'price' => 0, 'stock' => 0, 'quantity' => 1, 'total' => 0,
+            'search' => $item->name . ' (' . $item->code . ')', 'searchResults' => [],
+            'availableUnits' => $this->unitChoices($item),
+        ]);
         $this->calculateTotals();
     }
+
+
 
     public function updatedInvoiceItems($value, $key)
     {
@@ -250,7 +207,7 @@ class InvoiceCreate extends Component
                     $query->where('name', 'like', '%' . $searchTerm . '%')
                         ->orWhere('code', 'like', '%' . $searchTerm . '%')
                         ->orWhere('barcode', $searchTerm)
-                        ->orWhereHas('variants', fn ($v) => $v->where('barcode', $searchTerm));
+                        ;
                 })
                     ->where('left_stock', '>', 0)
                     ->limit(5)
@@ -318,69 +275,16 @@ class InvoiceCreate extends Component
         $code = trim($this->scanCode);
         $this->scanCode = '';
         $this->resetErrorBag('scanCode');
-
-        if ($code === '') {
-            return;
-        }
-
-        $scanned = Item::findVariantByScan($code);
-        $item = $scanned?->item;
+        if ($code === '') { return; }
+        $item = Item::findByScan($code);
         if (! $item) {
             $this->addError('scanCode', __('No item with barcode or code ":code".', ['code' => $code]));
             return;
         }
-        // A size / colour barcode picks that one; the item's own code leaves the choice to the seller
-        $variantId = $item->has_variants ? ($scanned->is_default ? null : $scanned->id) : $scanned->id;
-        $available = $variantId ? Stock::available($item->id, $variantId) : (int) $item->left_stock;
-
-        // A scan sells at the retail price (else the item's cheapest)
-        $retailId = \App\Support\ItemSizes::priceUnits()->firstWhere('level', 'retail')?->id;
-        $unit = $item->unitPrices()->with('unit')->get()
-            ->sortBy(fn ($p) => [(int) $p->unit_id !== (int) $retailId, (float) $p->price, $p->id])->first();
-        if (! $unit) {
-            $this->addError('scanCode', __(':item has no unit price yet.', ['item' => $item->name]));
-            return;
-        }
-
-        // Same item and unit already on the invoice: one more
-        foreach ($this->invoiceItems as $i => $line) {
-            if ((int) $line['item_id'] === $item->id && (int) $line['unit_id'] === (int) $unit->unit_id
-                && (int) ($line['item_variant_id'] ?? 0) === (int) $variantId && $variantId) {
-                // Everything of this size already on the invoice, plus one more
-                $lines = $this->invoiceItems;
-                $lines[$i]['quantity'] = (int) $line['quantity'] + 1;
-                if ((Stock::piecesByVariant($lines)[$item->id . ':' . $variantId] ?? 0) > $available) {
-                    $this->addError('scanCode', __('Only :n pcs of :item in stock.', ['n' => $available, 'item' => trim($item->name . ' ' . $scanned->label)]));
-                    return;
-                }
-                $this->invoiceItems[$i]['quantity'] = (int) $line['quantity'] + 1;
-                $this->invoiceItems[$i]['total'] = $this->invoiceItems[$i]['quantity'] * (float) $line['price'];
-                $this->calculateTotals();
-                $this->dispatch('scanned');
-                return;
-            }
-        }
-
-        $alreadyOnInvoice = $variantId
-            ? (Stock::piecesByVariant($this->invoiceItems)[$item->id . ':' . $variantId] ?? 0)
-            : (Stock::piecesByItem($this->invoiceItems)[$item->id] ?? 0);
-        if ($available < $alreadyOnInvoice + 1) {
-            $this->addError('scanCode', $available < 1
-                ? __(':item is out of stock.', ['item' => trim($item->name . ' ' . ($variantId ? $scanned->label : ''))])
-                : __('Only :n pcs of :item in stock.', ['n' => $available, 'item' => $item->name]));
-            return;
-        }
-
-        // Fill the empty line if there is one, otherwise add a line
+        // Each scan opens a line so the employee can choose Pcs or Dozen independently.
         $index = collect($this->invoiceItems)->search(fn ($line) => empty($line['item_id']));
-        if ($index === false) {
-            $this->addItem();
-            $index = count($this->invoiceItems) - 1;
-        }
-
-        $this->selectItem($index, $item->id, $variantId);
-        $this->invoiceItems[$index]['quantity'] = 1;
-        $this->selectItemUnit($index, $unit->unit_id);
+        if ($index === false) { $this->addItem(); $index = count($this->invoiceItems) - 1; }
+        $this->selectItem($index, $item->id);
         $this->dispatch('scanned');
     }
 
@@ -407,8 +311,9 @@ class InvoiceCreate extends Component
             'invoiceItems' => 'required|array|min:1',
             'invoiceItems.*.item_id' => ['required', TenantRule::exists('items')],
             'invoiceItems.*.unit_id' => ['required', TenantRule::exists('units')],
-            'invoiceItems.*.quantity' => 'required|numeric|min:1',
+            'invoiceItems.*.quantity' => 'required|integer|min:1',
             'invoiceItems.*.price' => 'required|numeric|min:0',
+            'invoiceItems.*.price_level' => 'required|in:retail,medium,wholesale',
             'points_earned' => 'required|integer|min:0',
             'points_used' => 'required|integer|min:0',
             'paid_now' => 'required|numeric|min:0|max:' . round($this->net_total, 2),
@@ -417,37 +322,15 @@ class InvoiceCreate extends Component
             'paid_now.max' => __('Paid now cannot be more than the net total.'),
         ], $this->lineAttributes());
 
-        // Stock + unit-price validation. Stock is in pieces, so a dozen needs 12
-        // and the same item on several lines is added up.
-        $needed = Stock::piecesByItem($this->invoiceItems);
-        $neededPerSize = Stock::piecesByVariant($this->invoiceItems);
-        foreach ($this->invoiceItems as $index => $formItem) {
-            $item = Item::find($formItem['item_id']);
-
-            // Items with sizes / colours: one must be picked, and its own stock counts
-            if ($item && $item->has_variants) {
-                $variantId = (int) ($formItem['item_variant_id'] ?? 0);
-                if (! $variantId || ! $item->variants()->whereKey($variantId)->exists()) {
-                    $this->addError('invoiceItems.' . $index . '.item_variant_id', __('Choose a size / colour.'));
-                    return;
-                }
-                $have = Stock::available($item->id, $variantId);
-                $need = $neededPerSize[$item->id . ':' . $variantId] ?? 0;
-                if ($have < $need) {
-                    $this->addError('invoiceItems.' . $index . '.quantity', __('Not enough stock. Needed: :need pcs, available: :have pcs.', ['need' => $need, 'have' => $have]));
-                    return;
-                }
-            } elseif (!$item || $item->left_stock < ($needed[$item->id] ?? 0)) {
-                $this->addError('invoiceItems.' . $index . '.quantity', __('Not enough stock. Needed: :need pcs, available: :have pcs.', ['need' => $needed[$formItem['item_id']] ?? 0, 'have' => $item ? $item->left_stock : 0]));
+        $needed = Stock::piecesByUnit($this->invoiceItems);
+        foreach ($this->invoiceItems as $index => $line) {
+            $row = ItemUnit::where('item_id', $line['item_id'])->where('unit_id', $line['unit_id'])->first();
+            if (! $row || $row->priceFor($line['price_level']) === null) {
+                $this->addError("invoiceItems.$index.unit_id", __('Set a price for the selected unit and price level.'));
                 return;
             }
-
-            $pivotExists = ItemUnit::where('item_id', $formItem['item_id'])
-                ->where('unit_id', $formItem['unit_id'])
-                ->exists();
-
-            if (!$pivotExists) {
-                $this->addError('invoiceItems.' . $index . '.unit_id', __('Selected unit price is no longer valid for this item.'));
+            if ($row->left_stock < $needed[$line['item_id'] . ':' . $line['unit_id']]) {
+                $this->addError("invoiceItems.$index.quantity", __('Not enough stock for the selected unit.'));
                 return;
             }
         }
@@ -505,20 +388,13 @@ class InvoiceCreate extends Component
             foreach ($this->invoiceItems as $formItem) {
                 $item = Item::find($formItem['item_id']);
 
-                $variant = $item->has_variants
-                    ? $item->variants()->find($formItem['item_variant_id'] ?? 0)
-                    : $item->defaultVariant();
-
+                $stockUnit = ItemUnit::where('item_id', $item->id)->where('unit_id', $formItem['unit_id'])->firstOrFail();
                 $invoice->items()->create([
-                    'item_id' => $formItem['item_id'],
-                    'item_variant_id' => $variant?->id,
-                    'quantity' => $formItem['quantity'],
-                    'unit_id' => $formItem['unit_id'],
-                    'each_price' => $formItem['price'],
-                    'unit_cost' => $variant ? $variant->cost() : $item->each_price, // cost today, for profit
+                    'item_id' => $item->id, 'unit_id' => $formItem['unit_id'],
+                    'price_level' => $formItem['price_level'], 'quantity' => $formItem['quantity'],
+                    'each_price' => $formItem['price'], 'unit_cost' => $stockUnit->cost_price,
                 ]);
-
-                Stock::move($item->id, $variant?->id, -Stock::pieces(null, $formItem['quantity']));
+                Stock::move($item->id, $formItem['unit_id'], -(int) $formItem['quantity']);
             }
         });
 

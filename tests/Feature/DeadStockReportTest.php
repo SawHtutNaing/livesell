@@ -14,7 +14,7 @@ beforeEach(function () {
     Role::firstOrCreate(['name' => 'admin']);
     $this->user = User::factory()->create(['tenant_id' => Tenant::factory()->create()->id]);
     $this->actingAs($this->user);
-    $this->piece = Unit::create(['name' => 'ထည်']);
+    $this->piece = Unit::firstOrCreate(['name' => 'Pcs']);
 });
 
 function stockItem(string $code, int $stock, string $inputDate, float $cost = 1000): Item
@@ -46,7 +46,7 @@ test('lists items in stock that have not sold for the chosen days', function () 
     Livewire::test(DeadStockReport::class)
         ->assertSee('OLD')->assertSee('NEVER')
         ->assertDontSee('FRESH')->assertDontSee('Item NEW')->assertDontSee('EMPTY')
-        ->assertViewHas('totals', fn ($t) => (int) $t->items === 2 && (int) $t->pieces === 8
+        ->assertViewHas('totals', fn ($t) => (int) $t->items === 2 && ($t->pieces['Pcs'] ?? 0) === 8
             && (float) $t->value === 25000.0 && (int) $t->never === 1)
         ->set('days', 180)
         ->assertDontSee('OLD')

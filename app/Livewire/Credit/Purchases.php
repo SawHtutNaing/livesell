@@ -74,7 +74,7 @@ class Purchases extends Component
     public function render()
     {
         $purchases = Purchase::query()
-            ->with('supplier', 'items.item', 'user')
+            ->with('supplier', 'items.item', 'items.unit', 'user')
             ->when($this->supplier_id, fn ($q) => $q->where('supplier_id', $this->supplier_id))
             ->when($this->status === 'unpaid', fn ($q) => $q->unpaid())
             ->when($this->status === 'paid', fn ($q) => $q->whereColumn('paid_amount', '>=', 'total'))

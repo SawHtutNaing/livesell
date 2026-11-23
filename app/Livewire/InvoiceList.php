@@ -38,7 +38,7 @@ class InvoiceList extends Component
     #[On('printInvoice')]
     public function prepareInvoicePrint($invoiceId)
     {
-        $invoice = Invoice::with(['seller', 'items.item', 'items.variant', 'items.unit', 'delivery', 'shop', 'township', 'paymentType', 'originalInvoice'])->findOrFail($invoiceId); // Eager load delivery
+        $invoice = Invoice::with(['seller', 'items.item', 'items.unit', 'delivery', 'shop', 'township', 'paymentType', 'originalInvoice'])->findOrFail($invoiceId); // Eager load delivery
         $settings = Setting::firstOrCreate([]); // Retrieve settings
 
         $invoiceData = [
@@ -53,7 +53,7 @@ class InvoiceList extends Component
             'items' => $invoice->items->map(function ($item) {
 
                 return [
-                    'name' => trim($item->item->name . ($item->variant?->label ? ' (' . $item->variant->label . ')' : '')),
+                    'name' => $item->item->name,
                     'unit' => $item->unit->name ?? null,
                     'qty' => $item->quantity,
                     'price' => $item->each_price, // Use invoice item's each_price
@@ -215,13 +215,18 @@ class InvoiceList extends Component
         }
 
         DB::transaction(function () use ($invoice) {
+            $invoice = Invoice::lockForUpdate()->find($invoice->id);
+            if (! $invoice) { return; }
+            if ($invoice->invoice_type === 'sell' && $invoice->refunds()->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['invoice' => __('This invoice has refunds. Delete its refunds first.')]);
+            }
             foreach ($invoice->items as $invoiceItem) {
                 if ($invoice->invoice_type === 'sell') {
                     // Undo the sale: the items go back into stock
-                    Stock::move($invoiceItem->item_id, $invoiceItem->item_variant_id, (int) $invoiceItem->quantity);
+                    Stock::move($invoiceItem->item_id, $invoiceItem->unit_id, (int) $invoiceItem->quantity);
                 } elseif ($invoice->restocked) {
                     // Undo a refund that had put the items back into stock
-                    Stock::move($invoiceItem->item_id, $invoiceItem->item_variant_id, -(int) $invoiceItem->quantity);
+                    Stock::move($invoiceItem->item_id, $invoiceItem->unit_id, -(int) $invoiceItem->quantity);
                 }
             }
 

@@ -24,31 +24,12 @@ class ItemsExport implements FromCollection, WithHeadings
     */
     public function collection()
     {
-        return Item::with('unit')
-            ->where(function ($query) {
-                $query->where('name', 'like', "%{$this->search}%")
-                      ->orWhere('code', 'like', "%{$this->search}%");
-            })
-            ->when($this->startDate && $this->endDate, function ($query) {
-                $query->whereBetween('input_date', [$this->startDate, $this->endDate]);
-            })
-            ->get()
-            ->map(function ($item) {
-                return [
-                    'ID' => $item->id,
-                    'Name' => $item->name,
-                    'Code' => $item->code,
-                    'Input Date' => $item->input_date ? $item->input_date->format('Y-m-d') : '',
-                    'Quantity' => $item->quantity,
-                    'Left Stock' => $item->left_stock,
-                    'Unit' => $item->unit->name,
-                    'Original Price' => $item->each_price,
-                    'Total Cost Price' => $item->total_cost_price,
-                    'Sell Price' => $item->sell_price,
-                    'Created At' => $item->created_at->format('Y-m-d H:i:s'),
-                    'Updated At' => $item->updated_at->format('Y-m-d H:i:s'),
-                ];
-            });
+        return \App\Support\Inventory::query()
+            ->where(fn ($q) => $q->where('items.name', 'like', "%{$this->search}%")->orWhere('items.code', 'like', "%{$this->search}%"))
+            ->when($this->startDate && $this->endDate, fn ($q) => $q->whereBetween('items.input_date', [$this->startDate, $this->endDate]))
+            ->get()->map(fn ($r) => [$r->id, $r->name, $r->code, $r->input_date?->format('Y-m-d'),
+                $r->quantity, $r->left_stock, $r->unit_name, $r->each_price, $r->left_stock * $r->each_price,
+                $r->retail_price, $r->medium_price, $r->wholesale_price]);
     }
 
     /**
@@ -56,19 +37,6 @@ class ItemsExport implements FromCollection, WithHeadings
      */
     public function headings(): array
     {
-        return [
-            'ID',
-            'Name',
-            'Code',
-            'Input Date',
-            'Quantity',
-            'Left Stock',
-            'Unit',
-            'Original Price',
-            'Total Cost Price',
-            'Sell Price',
-            'Created At',
-            'Updated At',
-        ];
+        return ['ID', 'Name', 'Code', 'Input Date', 'Quantity', 'Left Stock', 'Unit', 'Buy price', 'Stock value', 'Retail price', 'Medium price', 'Wholesale price'];
     }
 }

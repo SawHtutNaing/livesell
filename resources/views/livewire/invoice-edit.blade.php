@@ -171,8 +171,8 @@
                                                 <div class="flex justify-between items-start pt-2 border-t">
                                                     <div>
                                                         <div class="font-semibold text-gray-900">{{ $item['search'] }}</div>
-                                                        <div class="text-xs text-gray-500 mt-1">{{ __('Available stock: :n pcs', ['n' => $item['stock']]) }}</div>
-                                                        @include('partials.variant-chips')
+                                                        <div class="text-xs text-gray-500 mt-1">{{ __('Available stock') }} {{ $item['stock'] }} {{ $item['unit_name'] }}</div>
+                                                        @include('partials.invoice-unit-picker')
                                                     </div>
                                                     <button type="button" wire:click="removeItem({{ $index }})" class="text-red-600 hover:text-red-800 p-1">
                                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -183,13 +183,11 @@
 
                                                 <div>
                                                     <label for="mobile-unit-{{ $index }}" class="block text-xs font-medium text-gray-700 mb-1">{{ __('Price') }}</label>
-                                                    <select id="mobile-unit-{{ $index }}" wire:change="selectItemUnit({{ $index }}, $event.target.value)" class="block w-full rounded-md border-0 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                                                    <select id="mobile-unit-{{ $index }}" wire:change="selectPriceLevel({{ $index }}, $event.target.value)" class="block w-full rounded-md border-0 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                                                         <option value="">{{ __('Select price') }}</option>
-                                                        @foreach($item['availableUnits'] as $unitOption)
-                                                            <option value="{{ $unitOption['unit_id'] }}" @selected($item['unit_id'] == $unitOption['unit_id'])>
-                                                                {{ $unitOption['unit_name'] }} — {{ number_format($unitOption['price'], 2) }}
-                                                            </option>
-                                                        @endforeach
+                                                        @foreach (\App\Support\ItemSizes::LEVELS as $level => $label)
+                <option value="{{ $level }}" @selected(($item['price_level'] ?? 'retail') === $level)>{{ \App\Support\ItemSizes::label($level) }}</option>
+            @endforeach
                                                     </select>
                                                     @error('invoiceItems.'.$index.'.unit_id') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
                                                 </div>
@@ -247,27 +245,25 @@
 
                                                             @if($item['item_id'])
                                                                 <div class="mt-1 text-xs text-gray-500">{{ $item['search'] }}</div>
-                                                                @include('partials.variant-chips')
+                                                                @include('partials.invoice-unit-picker')
                                                             @endif
 
                                                             @error('invoiceItems.'.$index.'.item_id') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
                                                         </td>
                                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                                             @if($item['item_id'])
-                                                                <span class="font-medium">{{ __(':n pcs', ['n' => $item['stock']]) }}</span>
+                                                                <span class="font-medium">{{ $item['stock'] }} {{ $item['unit_name'] }}</span>
                                                             @else
                                                                 <span class="text-gray-400">-</span>
                                                             @endif
                                                         </td>
                                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                                             @if($item['item_id'])
-                                                                <select wire:change="selectItemUnit({{ $index }}, $event.target.value)" class="block w-44 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                                                                <select wire:change="selectPriceLevel({{ $index }}, $event.target.value)" class="block w-44 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                                                                     <option value="">{{ __('Select price') }}</option>
-                                                                    @foreach($item['availableUnits'] as $unitOption)
-                                                                        <option value="{{ $unitOption['unit_id'] }}" @selected($item['unit_id'] == $unitOption['unit_id'])>
-                                                                            {{ $unitOption['unit_name'] }} — {{ number_format($unitOption['price'], 2) }}
-                                                                        </option>
-                                                                    @endforeach
+                                                                    @foreach (\App\Support\ItemSizes::LEVELS as $level => $label)
+                <option value="{{ $level }}" @selected(($item['price_level'] ?? 'retail') === $level)>{{ \App\Support\ItemSizes::label($level) }}</option>
+            @endforeach
                                                                 </select>
                                                                 @error('invoiceItems.'.$index.'.unit_id') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
                                                             @else

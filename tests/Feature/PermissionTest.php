@@ -35,7 +35,7 @@ test('defaults keep the old access: staff sell, supervisor manages stock', funct
     $this->get(route('units'))->assertForbidden();
 
     $this->actingAs($this->supervisor);
-    $this->get(route('units'))->assertOk();
+    $this->get(route('units'))->assertRedirect('/items');
     $this->get(route('invoices.list'))->assertForbidden();
     $this->get(route('reports.inventory'))->assertForbidden();
 
@@ -51,11 +51,11 @@ test('admin can give a role list only, and the role then cannot create, edit or 
         ->call('save');
 
     $this->actingAs($this->staff);
-    $this->get(route('units'))->assertOk()->assertDontSee('Create Unit');
+    $this->get(route('units'))->assertRedirect('/items');
 
-    $unit = Unit::create(['name' => 'ထည်']);
-    Livewire::test(Units::class)->call('delete', $unit->id)->assertForbidden();
-    Livewire::test(Units::class)->set('name', 'ဒါဇင်')->call('save')->assertForbidden();
+    $unit = Unit::firstOrCreate(['name' => 'Pcs']);
+    Livewire::test(\App\Livewire\Items::class)->set('name', 'New')->call('save')->assertForbidden();
+
     expect(Unit::count())->toBe(1);
 });
 
@@ -89,7 +89,6 @@ test('a user without dashboard access is sent to a page they can open', function
 test('receipt lines can be shown or hidden in settings', function () {
     $this->actingAs($this->admin);
     Livewire::test(Settings::class)
-        ->set('this_month_target', 100)
         ->set('receipt_fields.seller', true)
         ->set('receipt_fields.customer_phone', false)
         ->set('logo_print_mode', 'line')

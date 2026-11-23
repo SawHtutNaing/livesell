@@ -891,5 +891,22 @@
     "When selling, pick Retail, Medium or Wholesale price.": "ရောင်းချိန်တွင် လက်လီဈေး၊ လက်လတ်ဈေး သို့မဟုတ် လက်ကားဈေး ကို ရွေးပါ။",
     "Each row has a retail, medium and wholesale price. Medium and wholesale can be left empty.": "အတန်းတိုင်းတွင် လက်လီဈေး၊ လက်လတ်ဈေး၊ လက်ကားဈေး ရေးပါ။ လက်လတ်နှင့် လက်ကားဈေးကို ဗလာထားနိုင်သည်။",
     "Add at least one item.": "ပစ္စည်း အနည်းဆုံး တစ်ခု ထည့်ပါ။",
-    "Paid now cannot be more than the net total.": "ယခုပေးငွေသည် စုစုပေါင်း ကျသင့်ငွေထက် မများရပါ။"
+    "Paid now cannot be more than the net total.": "ယခုပေးငွေသည် စုစုပေါင်း ကျသင့်ငွေထက် မများရပါ။",
+    "Price level": "ဈေးအဆင့်",
+    "Available stock": "ရောင်းနိုင်သောလက်ကျန်",
+    "Choose a unit.": "ယူနစ် ရွေးပါ။",
+    "Not enough stock for the selected unit.": "ရွေးထားသောယူနစ်၏ လက်ကျန် မလုံလောက်ပါ။",
+    "Set a price for the selected unit and price level.": "ရွေးထားသောယူနစ်နှင့် ဈေးအဆင့်အတွက် ဈေးသတ်မှတ်ပါ။",
+    "Item saved successfully!": "ပစ္စည်းကို သိမ်းပြီးပါပြီ။",
+    "One row per item and unit. Use Pcs or Dozen in the Unit column.": "ပစ္စည်းနှင့် ယူနစ်အတွဲတစ်ခုစီကို တစ်ကြောင်းစီထည့်ပါ။ Unit တွင် Pcs သို့မဟုတ် Dozen ထည့်ပါ။",
+    ":created new item(s), :updated updated, :qty added to stock.": "ပစ္စည်းအသစ် :created ခု၊ ပြင်ဆင်ပြီး :updated ခု၊ လက်ကျန်ထပ်ထည့်ပြီး :qty။",
+    "The file must include Name, Unit, Quantity, Buy price and Retail price.": "ဖိုင်တွင် Name, Unit, Quantity, Buy price နှင့် Retail price ကော်လံများ ပါရမည်။",
+    "Too many rows.": "အတန်းအရေအတွက် များလွန်းပါသည်။",
+    "Enter an item name and Pcs or Dozen.": "ပစ္စည်းအမည်နှင့် Pcs သို့မဟုတ် Dozen ထည့်ပါ။",
+    "The same item and unit appear twice.": "ပစ္စည်းနှင့် ယူနစ်အတွဲ တူနေပါသည်။",
+    "Enter valid quantities and prices.": "အရေအတွက်နှင့် ဈေးနှုန်းများ မှန်ကန်စွာ ထည့်ပါ။",
+    "This item code is already used or inconsistent.": "ပစ္စည်းကုဒ်ကို အသုံးပြုပြီးဖြစ်နေသည် သို့မဟုတ် အမည်နှင့် မကိုက်ညီပါ။",
+    "The refund exceeds the remaining invoice amount.": "ငွေပြန်အမ်းပမာဏသည် ဘောင်ချာကျန်ငွေထက် များနေပါသည်။",
+    "Invalid refund line.": "ပြန်အမ်းမည့်ပစ္စည်းတန်း မမှန်ကန်ပါ။",
+    "The returned quantity exceeds the quantity sold.": "ပြန်အမ်းအရေအတွက်သည် ရောင်းခဲ့သောအရေအတွက်ထက် များနေပါသည်။"
 }

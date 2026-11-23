@@ -74,14 +74,14 @@ class RefundReport extends Component
         $end = Carbon::parse($this->endDate ?: now()->endOfMonth())->endOfDay();
         $sales = (float) Invoice::where('invoice_type', 'sell')->whereBetween('received_date', [$start, $end])->sum('net_total');
 
-        $piecesReturned = (int) InvoiceItem::whereIn('invoice_items.invoice_id', $refundIds)
-            ->sum(DB::raw('invoice_items.quantity'));
+        $piecesReturned = InvoiceItem::whereIn('invoice_id', $refundIds)->with('unit')->get()
+            ->groupBy(fn ($line) => $line->unit?->name)->map(fn ($rows) => $rows->sum('quantity'))->all();
 
         $topItems = InvoiceItem::whereIn('invoice_items.invoice_id', $refundIds)
-            ->selectRaw('invoice_items.item_id, sum(invoice_items.quantity) as pieces, sum(invoice_items.quantity * invoice_items.each_price) as value')
-            ->groupBy('invoice_items.item_id')
+            ->selectRaw('invoice_items.item_id, invoice_items.unit_id, sum(invoice_items.quantity) as pieces, sum(invoice_items.quantity * invoice_items.each_price) as value')
+            ->groupBy('invoice_items.item_id', 'invoice_items.unit_id')
             ->orderByDesc('pieces')
-            ->with('item')
+            ->with('item', 'unit')
             ->limit(5)
             ->get();
 

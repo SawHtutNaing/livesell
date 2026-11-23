@@ -58,55 +58,26 @@ class PurchaseCreate extends Component
     {
         $term = trim($this->search);
         $this->searchResults = strlen($term) < 2 ? [] : Item::query()
-            ->where(fn ($q) => $q->where('name', 'like', "%{$term}%")->orWhere('code', 'like', "%{$term}%")->orWhere('barcode', $term)
-                ->orWhereHas('variants', fn ($v) => $v->where('barcode', $term)))
+            ->where(fn ($q) => $q->where('name', 'like', "%{$term}%")->orWhere('code', 'like', "%{$term}%")->orWhere('barcode', $term))
             ->limit(8)->get(['id', 'name', 'code'])->toArray();
     }
 
-    public function addItem(int $itemId, bool $fromScan = false, ?int $variantId = null): void
+    public function addItem(int $itemId, bool $fromScan = false): void
     {
-        $item = Item::findOrFail($itemId);
-        // Items with sizes / colours: which one is picked on the line (a size barcode picks it)
-        $variant = $item->has_variants
-            ? ($variantId ? $item->variants()->find($variantId) : null)
-            : $item->defaultVariant();
-
-        foreach ($this->lines as $i => $line) {
-            if ($line['item_id'] === $item->id && (int) ($line['item_variant_id'] ?? 0) === (int) $variant?->id && $variant) {
-                $this->lines[$i]['quantity']++;
-                $this->afterChange($fromScan);
-                return;
-            }
-        }
-
-        $this->lines[] = [
-            'item_id' => $item->id,
-            'item_variant_id' => $variant?->id,
-            'variants' => $item->has_variants
-                ? $item->variants()->where(fn ($q) => $q->where('is_default', false)->where('active', true))->get()
-                    ->map(fn ($v) => ['id' => $v->id, 'label' => $v->label])->all()
-                : [],
-            'name' => $item->name,
-            'code' => (string) $item->code,
-            'stock' => $variant ? $variant->stock() : (int) $item->left_stock,
-            'quantity' => 1,
-            'unit_cost' => $variant ? $variant->cost() : (float) $item->each_price, // last cost price
-        ];
+        $item = Item::with('unitPrices.unit')->findOrFail($itemId);
+        $this->lines[] = ['item_id' => $item->id, 'unit_id' => null,
+            'units' => $item->unitPrices->map(fn ($r) => ['id' => $r->unit_id, 'name' => $r->unit->name])->all(),
+            'name' => $item->name, 'code' => $item->code, 'stock' => 0, 'quantity' => 1, 'unit_cost' => 0];
         $this->afterChange($fromScan);
     }
 
     /** A size / colour picked on a line: its stock and last cost price. */
-    public function setLineVariant(int $index, $variantId): void
+    public function setLineUnit(int $index, $unitId): void
     {
-        if (! isset($this->lines[$index])) {
-            return;
-        }
-        $variant = \App\Models\ItemVariant::where('item_id', $this->lines[$index]['item_id'])->find((int) $variantId);
-        $this->lines[$index]['item_variant_id'] = $variant?->id;
-        if ($variant) {
-            $this->lines[$index]['stock'] = $variant->stock();
-            $this->lines[$index]['unit_cost'] = $variant->cost();
-        }
+        $row = \App\Models\ItemUnit::where('item_id', $this->lines[$index]['item_id'] ?? 0)->where('unit_id', $unitId)->first();
+        $this->lines[$index]['unit_id'] = $row?->unit_id;
+        $this->lines[$index]['stock'] = $row?->left_stock ?? 0;
+        $this->lines[$index]['unit_cost'] = (float) ($row?->cost_price ?? 0);
         $this->syncPaid();
     }
 
@@ -129,12 +100,12 @@ class PurchaseCreate extends Component
             return;
         }
 
-        $scanned = Item::findVariantByScan($code);
-        if (! $scanned?->item) {
+        $scanned = Item::findByScan($code);
+        if (! $scanned) {
             $this->addError('scanCode', __('No item with barcode or code ":code". Add it on the Items page first.', ['code' => $code]));
             return;
         }
-        $this->addItem($scanned->item->id, true, $scanned->is_default ? null : $scanned->id);
+        $this->addItem($scanned->id, true);
     }
 
     public function removeLine(int $index): void
@@ -185,8 +156,8 @@ class PurchaseCreate extends Component
         ]);
 
         foreach ($this->lines as $i => $line) {
-            if (Item::find($line['item_id'])?->has_variants && ! ($line['item_variant_id'] ?? null)) {
-                $this->addError("lines.$i.item_variant_id", __('Choose a size / colour.'));
+            if (! \App\Models\ItemUnit::where('item_id', $line['item_id'])->where('unit_id', $line['unit_id'] ?? 0)->exists()) {
+                $this->addError("lines.$i.unit_id", __('Choose a unit.'));
                 return;
             }
         }

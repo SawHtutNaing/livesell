@@ -28,7 +28,7 @@ Route::view('profile', 'profile')
         Route::get('tenants', \App\Livewire\Tenants::class)
             ->middleware('can:manage-tenants')
             ->name('tenants.index');
-        Route::get('units', \App\Livewire\Units::class)
+        Route::redirect('units', '/items')
             ->middleware('can:units.list')
             ->name('units');
     Route::get('items', \App\Livewire\Items::class)
@@ -129,16 +129,13 @@ Route::get('/expenses/report', \App\Livewire\ExpenseReport::class)->middleware([
 require __DIR__.'/auth.php';
 Route::get('/pos', App\Livewire\CloudPos::class)->middleware('auth');
 
-use App\Livewire\ItemUnitPrices;
 
-Route::get('/item-unit-prices', ItemUnitPrices::class)->middleware(['auth', 'can:item_unit_prices.list'])->name('item-unit-prices.index');
+Route::redirect('/item-unit-prices', '/items')->middleware(['auth', 'can:item_unit_prices.list'])->name('item-unit-prices.index');
 use App\Livewire\ItemLogs;
 
 Route::get('/items/{item}/logs', ItemLogs::class)
     ->middleware(['auth', 'can:items.list'])
     ->name('items.logs');
 
-// An item's sizes / colours (stock, barcode, cost, price for each)
-Route::get('items/{item}/variants', \App\Livewire\ItemVariants::class)
-    ->middleware(['auth', 'can:items.edit'])
-    ->name('items.variants');
+// Old management bookmarks open the item/unit editor.
+Route::redirect('items/{item}/variants', '/items')->middleware('auth')->name('items.variants');

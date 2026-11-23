@@ -15,9 +15,6 @@ use Illuminate\Support\Facades\DB;
 
 class Dashboard extends Component
 {
-    public $thisMonthTarget;
-    public $thisMonthTotalSellQuantity;
-    public $targetLeft;
 
     // New properties for chart data
     public $chartLabels = [];
@@ -36,7 +33,7 @@ class Dashboard extends Component
             return;
         }
 
-        $this->loadDashboardData();
+
         $this->loadChartData();
     }
 
@@ -51,26 +48,7 @@ class Dashboard extends Component
         ]);
     }
 
-    private function loadDashboardData()
-    {
-        // Get this month's target from settings
-        $settings = Setting::first();
-        $this->thisMonthTarget = $settings->this_month_target ?? 0;
 
-        // Calculate this month's total sell quantity
-        $startOfMonth = Carbon::now()->startOfMonth();
-        $endOfMonth = Carbon::now()->endOfMonth();
-// Pieces sold this month, minus pieces refunded this month
-$this->thisMonthTotalSellQuantity = DB::table('invoice_items')
-    ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
-    ->where('invoices.tenant_id', Tenancy::id())
-    ->whereIn('invoices.invoice_type', ['sell', 'return'])
-    ->whereBetween('invoices.received_date', [$startOfMonth, $endOfMonth])
-    ->sum(DB::raw("CASE WHEN invoices.invoice_type = 'return' THEN -1 ELSE 1 END * invoice_items.quantity"));
-
-        // Calculate Target Left
-        $this->targetLeft = $this->thisMonthTarget - $this->thisMonthTotalSellQuantity;
-    }
 
     private function loadChartData()
     {

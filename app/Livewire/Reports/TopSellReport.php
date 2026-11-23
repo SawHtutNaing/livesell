@@ -38,7 +38,7 @@ class TopSellReport extends Component
         $topSellingItems = InvoiceItem::query()
     ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
     // Refunded pieces count as minus, so the total is what customers kept
-    ->selectRaw("invoice_items.item_id, sum(CASE WHEN invoices.invoice_type = 'return' THEN -1 ELSE 1 END * invoice_items.quantity) as total_quantity_sold")
+    ->selectRaw("invoice_items.item_id, invoice_items.unit_id, sum(CASE WHEN invoices.invoice_type = 'return' THEN -1 ELSE 1 END * invoice_items.quantity) as total_quantity_sold")
     ->when($this->startDate, function ($query) {
         $query->whereHas('invoice', function ($subQuery) {
             $subQuery->whereDate('received_date', '>=', $this->startDate) // ← fix column
@@ -59,12 +59,12 @@ class TopSellReport extends Component
                              ->orWhere('code', 'like', "%{$this->search}%");
                 });
             })
-            ->groupBy('invoice_items.item_id')
+            ->groupBy('invoice_items.item_id', 'invoice_items.unit_id')
             ->orderByDesc('total_quantity_sold')
-            ->with('item') // Eager load the item relationship
+            ->with('item', 'unit') // Eager load the item relationship
             ->limit($this->limit)
             ->get();
-             $grandTotal = $topSellingItems->sum('total_quantity_sold');
+             $grandTotal = $topSellingItems->groupBy(fn ($r) => $r->unit?->name)->map(fn ($rows) => $rows->sum('total_quantity_sold'));
 
         return view('livewire.reports.top-sell-report', [
             'topSellingItems' => $topSellingItems,

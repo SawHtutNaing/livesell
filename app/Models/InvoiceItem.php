@@ -17,6 +17,7 @@ class InvoiceItem extends Model
     'unit_id',
     'each_price',
     'unit_cost',
+    'price_level',
 ];
 
 

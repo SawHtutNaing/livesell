@@ -53,7 +53,7 @@
                 </div>
                 <div class="bg-white shadow-sm sm:rounded-lg p-5">
                     <p class="text-sm text-gray-500">{{ __('Pieces on the shelf') }}</p>
-                    <p class="mt-1 text-2xl font-semibold tabular-nums text-gray-900">{{ number_format($totals->pieces) }}</p>
+                    <p class="mt-1 text-2xl font-semibold tabular-nums text-gray-900">@foreach ($totals->pieces as $unitName => $unitQty)<span class="block">{{ number_format($unitQty) }} {{ $unitName }}</span>@endforeach</p>
                 </div>
                 <div class="bg-red-50 shadow-sm sm:rounded-lg p-5 ring-1 ring-red-100">
                     <p class="text-sm text-red-800">{{ __('Money tied up (at cost)') }}</p>
@@ -87,12 +87,12 @@
                         </thead>
                         <tbody class="divide-y divide-gray-100">
                             @forelse ($items as $item)
-                                <tr wire:key="dead-{{ $item->id }}">
+                                <tr wire:key="dead-{{ $item->stock_row_id }}">
                                     <td class="px-3 py-2 text-gray-900">
                                         @can('items.list')
-                                            <a href="{{ route('items.logs', $item->id) }}" wire:navigate class="font-medium hover:text-indigo-700">{{ $item->name }}</a>
+                                            <a href="{{ route('items.logs', $item->id) }}" wire:navigate class="font-medium hover:text-indigo-700">{{ $item->name }} / {{ $item->unit_name }}</a>
                                         @else
-                                            <span class="font-medium">{{ $item->name }}</span>
+                                            <span class="font-medium">{{ $item->name }} / {{ $item->unit_name }}</span>
                                         @endcan
                                         <span class="block text-xs text-gray-500">{{ $item->code }}</span>
                                     </td>
@@ -122,10 +122,10 @@
                 {{-- Phone --}}
                 <ul class="mt-3 sm:hidden divide-y divide-gray-100">
                     @forelse ($items as $item)
-                        <li wire:key="dead-m-{{ $item->id }}" class="py-3">
+                        <li wire:key="dead-m-{{ $item->stock_row_id }}" class="py-3">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
-                                    <p class="truncate font-medium text-gray-900">{{ $item->name }}</p>
+                                    <p class="truncate font-medium text-gray-900">{{ $item->name }} / {{ $item->unit_name }}</p>
                                     <p class="text-xs text-gray-500">{{ $item->code }} · {{ $item->category->name ?? '—' }}</p>
                                     <p class="text-xs text-gray-600 mt-1">
                                         {{ $item->last_sold_at ? __('Last sold :date', ['date' => \Illuminate\Support\Carbon::parse($item->last_sold_at)->format('d M Y')]) : __('Never sold') }}
@@ -134,7 +134,7 @@
                                 </div>
                                 <div class="shrink-0 text-right">
                                     <p class="font-semibold text-red-700 tabular-nums">{{ number_format($item->stock_value) }}</p>
-                                    <p class="text-xs text-gray-500">{{ __(':n pcs', ['n' => number_format($item->left_stock)]) }}</p>
+                                    <p class="text-xs text-gray-500">{{ number_format($item->left_stock) }} {{ $item->unit_name }}</p>
                                 </div>
                             </div>
                         </li>

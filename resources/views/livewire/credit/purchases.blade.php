@@ -48,7 +48,7 @@
                         <tr class="bg-gray-50"><td colspan="6" class="px-4 py-3">
                             <ul class="space-y-1">
                                 @foreach ($p->items as $line)
-                                    <li class="flex justify-between text-gray-700"><span>{{ $line->item->name ?? '—' }} × {{ $line->quantity }} @ {{ number_format($line->unit_cost) }}</span><span>{{ number_format($line->quantity * $line->unit_cost) }}</span></li>
+                                    <li class="flex justify-between text-gray-700"><span>{{ $line->item->name ?? '—' }} × {{ $line->quantity }} {{ $line->unit?->name }} @ {{ number_format($line->unit_cost) }}</span><span>{{ number_format($line->quantity * $line->unit_cost) }}</span></li>
                                 @endforeach
                             </ul>
                             @if ($p->note)<p class="mt-2 text-xs text-gray-500">{{ $p->note }}</p>@endif

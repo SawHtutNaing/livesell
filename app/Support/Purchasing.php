@@ -38,12 +38,12 @@ class Purchasing
                 $qty = (int) $line['quantity'];
                 $cost = round((float) $line['unit_cost'], 2);
 
-                $variantId = $item->has_variants ? (int) ($line['item_variant_id'] ?? 0) ?: null : null;
-                $variantId ??= $item->defaultVariant()->id;
+                $unitId = (int) ($line['unit_id'] ?? 0);
+                $stockUnit = $item->unitPrices()->where('unit_id', $unitId)->firstOrFail();
 
                 $log = ItemLog::create([
                     'item_id' => $item->id,
-                    'item_variant_id' => $variantId,
+                    'unit_id' => $unitId,
                     'user_id' => Auth::id(),
                     'type' => 'in',
                     'quantity' => $qty,
@@ -53,13 +53,15 @@ class Purchasing
                 ]);
 
                 // Same effect as a stock-in on the item's log page: stock up, latest cost price
-                Stock::move($item->id, $variantId, $qty);
-                Stock::setCost($item->id, $variantId, $cost);
+                Stock::move($item->id, $unitId, $qty);
+                Stock::setCost($item->id, $unitId, $cost);
+                $stockUnit->increment('quantity', $qty);
+                Stock::syncItem($item);
 
                 PurchaseItem::create([
                     'purchase_id' => $purchase->id,
                     'item_id' => $item->id,
-                    'item_variant_id' => $variantId,
+                    'unit_id' => $unitId,
                     'quantity' => $qty,
                     'unit_cost' => $cost,
                     'item_log_id' => $log->id,
@@ -83,7 +85,7 @@ class Purchasing
         DB::transaction(function () use ($purchase) {
             foreach ($purchase->items()->with('item')->get() as $line) {
                 $item = Item::lockForUpdate()->find($line->item_id);
-                $left = $item ? Stock::available($item->id, $line->item_variant_id) : 0;
+                $left = $item ? Stock::available($item->id, $line->unit_id) : 0;
                 if ($item && $left < $line->quantity) {
                     throw ValidationException::withMessages([
                         'purchase' => __(':item: only :left left in stock, so :qty cannot be taken back out.', ['item' => $item->name, 'left' => $left, 'qty' => $line->quantity]),
@@ -92,7 +94,7 @@ class Purchasing
             }
 
             foreach ($purchase->items as $line) {
-                Stock::move($line->item_id, $line->item_variant_id, -(int) $line->quantity);
+                Stock::move($line->item_id, $line->unit_id, -(int) $line->quantity);
                 if ($line->item_log_id) {
                     ItemLog::whereKey($line->item_log_id)->delete();
                 }

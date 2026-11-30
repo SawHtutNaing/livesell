@@ -63,12 +63,14 @@ class ItemPhotos extends Component
         $this->dispatch('swal:message', ['icon' => 'success', 'title' => __('Photos queued for indexing')]);
     }
 
-    public function saveCaptured(ItemPhotoStore $store): void
+    public function saveCaptured(ItemPhotoStore $store): int
     {
         $this->ready();
         $this->validate(['cameraPhoto' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png', 'max:4096']]);
-        $store->add($this->item, $this->cameraPhoto);
+        $photo = $store->add($this->item, $this->cameraPhoto);
         $this->reset('cameraPhoto');
+
+        return (int) $photo->id;
     }
 
     public function importCover(ItemPhotoStore $store): void

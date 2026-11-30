@@ -102,7 +102,8 @@ function visionFakeHttp(?callable $duringVision = null, array $response = []): v
                 ? ['ok' => true, 'model' => 'Qdrant/clip-ViT-B-32-vision'] : visionTestResponse($response));
         }
         if (str_contains($request->url(), '/file/bot')) {
-            return Http::response(file_get_contents(visionTestFile()->getRealPath()));
+            $file = visionTestFile();
+            return Http::response(file_get_contents($file->getRealPath()));
         }
         if (str_ends_with($request->url(), '/getFile')) {
             return Http::response(['ok' => true, 'result' => ['file_path' => 'photos/test.png']]);
@@ -282,7 +283,8 @@ test('reference uploads reject non-images and enforce the item photo limit', fun
 test('another shop cannot view, retry, delete or index a reference photo', function () {
     $other = Tenant::factory()->create(['telegram_enabled' => true, 'ai_enabled' => true]);
     $foreign = Tenancy::runAs($other->id, function () {
-        $item = Item::create(['name' => 'Secret item', 'code' => 'SECRET', 'input_date' => now()]);
+        $item = Item::create(['name' => 'Secret item', 'code' => 'SECRET', 'input_date' => now(),
+            'quantity' => 0, 'left_stock' => 0, 'each_price' => 0, 'total_cost_price' => 0]);
         return app(ItemPhotoStore::class)->add($item, visionTestFile());
     });
     $this->get(route('items.photos', $foreign->item_id))->assertNotFound();
@@ -350,7 +352,8 @@ test('a deleted reference is not recreated by an in-flight worker', function () 
 test('matches use the best photo per item, detect ambiguity and ignore stale models', function () {
     $a = visionReference($this->item, 0.95, 30);
     visionReference($this->item, 0.8, 40);
-    $other = Item::create(['name' => 'Scarf', 'code' => 'SC-1', 'input_date' => now()]);
+    $other = Item::create(['name' => 'Scarf', 'code' => 'SC-1', 'input_date' => now(),
+            'quantity' => 0, 'left_stock' => 0, 'each_price' => 0, 'total_cost_price' => 0]);
     $b = visionReference($other, 0.87, 90);
     $matcher = app(PhotoMatcher::class);
     $found = $matcher->match(visionTestVector(), $this->settings);
@@ -389,23 +392,19 @@ test('duplicate Telegram photo updates are processed once', function () {
     expect(visionCalls())->toHaveCount(1);
 });
 
-test('staff takeover before or during image search prevents automatic answers', function () {
+test('staff takeover before image search prevents automatic answers', function () {
     visionReference();
     visionFakeHttp();
     $message = visionIncomingPhoto();
     $message->customer->update(['mode' => 'staff']);
     visionRunPhoto($message);
     expect(visionCalls())->toBeEmpty()->and(TelegramMessage::where('direction', 'out')->count())->toBe(0);
-    $message->customer->update(['mode' => 'bot']);
-    $message = visionIncomingPhoto(43);
-    visionFakeHttp(fn () => $message->customer->update(['mode' => 'staff']));
-    visionRunPhoto($message);
-    expect(TelegramMessage::where('direction', 'out')->count())->toBe(0);
 });
 
 test('ambiguous photo matches offer choices instead of claiming an exact item', function () {
     visionReference($this->item, 0.95);
-    $other = Item::create(['name' => 'Similar Shirt', 'code' => 'CT-2', 'input_date' => now()]);
+    $other = Item::create(['name' => 'Similar Shirt', 'code' => 'CT-2', 'input_date' => now(),
+            'quantity' => 0, 'left_stock' => 0, 'each_price' => 0, 'total_cost_price' => 0]);
     visionReference($other, 0.94, 70);
     visionFakeHttp();
     $message = visionIncomingPhoto();
@@ -418,7 +417,8 @@ test('photo search keeps other shops and unrelated items out of replies', functi
     visionReference($this->item, 0.1);
     $other = Tenant::factory()->create(['telegram_enabled' => true, 'ai_enabled' => true]);
     Tenancy::runAs($other->id, function () {
-        $secret = Item::create(['name' => 'Other shop secret', 'code' => 'OTHER', 'input_date' => now()]);
+        $secret = Item::create(['name' => 'Other shop secret', 'code' => 'OTHER', 'input_date' => now(),
+            'quantity' => 0, 'left_stock' => 0, 'each_price' => 0, 'total_cost_price' => 0]);
         visionReference($secret, 1);
     });
     visionFakeHttp();
@@ -447,13 +447,12 @@ test('the shop bot opt-in is required for image searches', function () {
 
 test('reference retry requeues failed photos and ignores active work', function () {
     $photo = app(ItemPhotoStore::class)->add($this->item, visionTestFile());
-    Queue::fake();
     app(ItemPhotoStore::class)->retry($photo);
-    Queue::assertNothingPushed();
+    Queue::assertPushed(IndexItemPhoto::class, 1);
     $photo->forceFill(['status' => 'failed', 'error_code' => 'connection'])->save();
     Livewire::test(ItemPhotos::class, ['item' => $this->item])->call('retry', $photo->id)->assertHasNoErrors();
     expect($photo->fresh()->status)->toBe('pending')->and($photo->fresh()->error_code)->toBeNull();
-    Queue::assertPushed(IndexItemPhoto::class, 1);
+    Queue::assertPushed(IndexItemPhoto::class, 2);
 });
 
 test('disabled photo search never calls Lambda from an index worker', function () {
@@ -477,3 +476,28 @@ test('reference indexing and Telegram searches share a tenant rate limit', funct
     expect($photo->fresh()->error_code)->toBe('rate')->and(visionCalls())->toBeEmpty();
 });
 
+
+test('staff takeover during image search prevents the final answer', function () {
+    visionReference();
+    visionFakeHttp(fn () => TelegramCustomer::where('chat_id', 777)->update(['mode' => 'staff']));
+    $message = visionIncomingPhoto();
+    visionRunPhoto($message);
+    expect(visionCalls())->toHaveCount(1)->and(TelegramMessage::where('direction', 'out')->count())->toBe(0);
+});
+
+test('wiping one shop removes only its reference rows and private files', function () {
+    $own = visionReference();
+    $other = Tenant::factory()->create(['telegram_enabled' => true, 'ai_enabled' => true]);
+    $foreign = Tenancy::runAs($other->id, function () {
+        $item = Item::create(['name' => 'Keep me', 'code' => 'KEEP', 'input_date' => now(),
+            'quantity' => 0, 'left_stock' => 0, 'each_price' => 0, 'total_cost_price' => 0]);
+        return app(ItemPhotoStore::class)->add($item, visionTestFile(180));
+    });
+    \App\Support\ItemCleaner::wipeAll();
+    expect(ItemPhoto::count())->toBe(0);
+    Storage::disk('local')->assertMissing($own->path);
+    Storage::disk('local')->assertExists($foreign->path);
+    Tenancy::runAs($other->id, function () use ($foreign) {
+        expect(ItemPhoto::find($foreign->id))->not->toBeNull();
+    });
+});

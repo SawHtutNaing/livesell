@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 /**
  * Telegram calls this for every message to a shop's bot. The URL carries the bot's secret and
  * Telegram sends it again in a header; both must match. We answer Telegram at once and reply to
- * the customer right after (same PHP process, no queue worker needed).
+ * text replies right after; photo matching runs on the dedicated vision queue.
  */
 class TelegramWebhookController extends Controller
 {

@@ -37,7 +37,13 @@ class ShopBot
         if (isset($update['callback_query'])) {
             $this->handleButton($update['callback_query']);
         } elseif (isset($update['message'])) {
-            $this->handleMessage($update['message']);
+            $message = $update['message'];
+            if (isset($message['photo'], $message['message_id'], $message['chat']['id'])) {
+                $key = 'vision-incoming:'.$this->bot->tenant_id.':'.$this->bot->id.':'.$message['chat']['id'].':'.$message['message_id'];
+                \Illuminate\Support\Facades\Cache::lock($key, 90)->get(fn () => $this->handleMessage($message));
+            } else {
+                $this->handleMessage($message);
+            }
         }
     }
 
@@ -72,7 +78,13 @@ class ShopBot
                 $incoming->update(['meta' => array_merge($incoming->meta ?? [], [
                     'photo_search' => 'queued', 'searching_id' => $searchingId,
                 ])]);
-                \App\Jobs\SearchTelegramPhoto::dispatch((int) $this->bot->tenant_id, (int) $this->bot->id, (int) $incoming->id);
+                try {
+                    \App\Jobs\SearchTelegramPhoto::dispatch((int) $this->bot->tenant_id, (int) $this->bot->id, (int) $incoming->id);
+                } catch (\Throwable) {
+                    $incoming->update(['meta' => array_merge($incoming->meta ?? [], ['photo_search' => 'failed'])]);
+                    $this->finish($customer, $searchingId, 'လောလောဆယ် ပုံနဲ့ရှာမပေးနိုင်သေးပါ။ ပစ္စည်းနာမည်ကို ရိုက်ပြီး မေးပေးပါ။',
+                        $this->contactRow(), ['reply' => 'photo_unavailable', 'resolved_by' => 'none']);
+                }
             } else {
                 $this->send($customer, "📷 ပုံရပါပြီ၊ ကျေးဇူးပါ။\nဝန်ထမ်းက ကြည့်ပြီး ပြန်ဖြေပေးပါမယ်။ ချက်ချင်းသိချင်ရင် ပစ္စည်းနာမည်ကို ရိုက်ပြီး မေးပေးပါ။", $this->contactRow(), ['reply' => 'photo']);
             }

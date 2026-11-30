@@ -89,7 +89,7 @@ export function itemVisionCamera(labels) {
                 const file = new File([blob], 'camera-' + Date.now() + '.jpg', { type: 'image/jpeg' });
                 this.$wire.upload('cameraPhoto', file, () => {
                     this.$wire.saveCaptured()
-                        .then(() => { this.message = this.labels.saved; })
+                        .then(photoId => { this.message = Number.isInteger(photoId) && photoId > 0 ? this.labels.saved : this.labels.failed; })
                         .catch(() => { this.message = this.labels.failed; })
                         .finally(() => { this.busy = false; });
                 }, () => {

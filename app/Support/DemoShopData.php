@@ -101,6 +101,7 @@ class DemoShopData
     {
         Tenancy::runAs($tenant->id, function () use ($tenant, $admin) {
             DB::transaction(fn () => (new static)->fill($tenant, $admin));
+            $tenant->forceFill(['demo_profile' => 'clothing'])->save();
         });
     }
 

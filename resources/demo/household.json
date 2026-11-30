@@ -1,0 +1,72 @@
+[
+    {
+        "code": "HH-001",
+        "name": "လျှပ်စစ်ရေနွေးအိုး",
+        "category": "မီးဖိုချောင်သုံးပစ္စည်း",
+        "cost": 18000,
+        "price": 25000,
+        "stock": 20,
+        "aliases": ["ရေနွေးအိုး", "ရေနွေးတည်အိုး", "လျှပ်စစ်ရေနွေးတည်အိုး", "kettle", "electric kettle"],
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Electric_kettle_phillips_white.JPG",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Electric_kettle_phillips_white.JPG",
+        "author": "Rafa (Cidfadon)",
+        "license": "Public domain",
+        "license_url": "https://commons.wikimedia.org/wiki/File:Electric_kettle_phillips_white.JPG#Licensing"
+    },
+    {
+        "code": "HH-002",
+        "name": "ထမင်းပေါင်းအိုး",
+        "category": "မီးဖိုချောင်သုံးပစ္စည်း",
+        "cost": 55000,
+        "price": 75000,
+        "stock": 12,
+        "aliases": ["ထမင်းအိုး", "ထမင်းပေါင်းအိုး", "လျှပ်စစ်ထမင်းပေါင်းအိုး", "rice cooker", "ricecooker"],
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/9/96/Rice-cooker.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Rice-cooker.jpg",
+        "author": "Aarchiba; Rama; Hohum",
+        "license": "Public domain",
+        "license_url": "https://commons.wikimedia.org/wiki/File:Rice-cooker.jpg#Licensing"
+    },
+    {
+        "code": "HH-003",
+        "name": "စားပွဲတင်ပန်ကာ",
+        "category": "လျှပ်စစ်ပစ္စည်း",
+        "cost": 35000,
+        "price": 48000,
+        "stock": 15,
+        "aliases": ["ပန်ကာ", "စားပွဲတင်ပန်ကာ", "fan", "table fan", "desk fan"],
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Table_fan.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Table_fan.jpg",
+        "author": "DIVYALAKSHWIN",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+        "code": "HH-004",
+        "name": "လက်ကိုင်ဒယ်အိုး",
+        "category": "မီးဖိုချောင်သုံးပစ္စည်း",
+        "cost": 16000,
+        "price": 22000,
+        "stock": 25,
+        "aliases": ["ဒယ်အိုး", "ဒယ်ပြား", "လက်ကိုင်ဒယ်အိုး", "pan", "frying pan"],
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Cooking_frying_pan.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Cooking_frying_pan.jpg",
+        "author": "Hans Herrington",
+        "license": "CC0 1.0",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+        "code": "HH-005",
+        "name": "လက်ကိုင်ခွက်",
+        "category": "စားပွဲသုံးပစ္စည်း",
+        "cost": 3500,
+        "price": 5000,
+        "stock": 40,
+        "aliases": ["ခွက်", "ကော်ဖီခွက်", "လက်ကိုင်ခွက်", "mug", "cup", "coffee mug"],
+        "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Mug_image.jpg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Mug_image.jpg",
+        "author": "Mohanraj55",
+        "license": "CC0 1.0",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+]

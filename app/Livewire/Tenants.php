@@ -8,12 +8,15 @@ use App\Models\Setting;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\DemoShopData;
+use App\Support\HouseholdDemoData;
 use App\Support\Tenancy;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Authorize;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -42,6 +45,12 @@ class Tenants extends Component
 
     // Fill the new shop with sample items, customers and a year of sales
     public bool $with_demo = true;
+    public string $demo_catalog = 'clothing';
+
+    #[Locked]
+    public ?int $demoTenantId = null;
+    public bool $demoOpen = false;
+    public bool $demoConfirmed = false;
 
     public function updatingSearch(): void
     {
@@ -50,13 +59,18 @@ class Tenants extends Component
 
     public function render()
     {
+        Gate::authorize('manage-tenants');
         $tenants = Tenant::withCount('users')
             ->with(['users' => fn ($q) => $q->whereHas('role', fn ($r) => $r->where('name', 'admin'))->oldest()])
             ->where('name', 'like', "%{$this->search}%")
             ->latest()
             ->paginate(15);
 
-        return view('livewire.tenants.index', ['tenants' => $tenants]);
+        return view('livewire.tenants.index', [
+            'tenants' => $tenants,
+            'householdCatalog' => HouseholdDemoData::catalog(),
+            'demoTenant' => $this->demoTenantId ? Tenant::find($this->demoTenantId) : null,
+        ]);
     }
 
     public function create(): void
@@ -96,6 +110,7 @@ class Tenants extends Component
                 'admin_name' => 'required|string|max:255',
                 'admin_email' => 'required|string|email|max:255|unique:users,email',
                 'admin_password' => 'required|string|min:8',
+                'demo_catalog' => 'required|in:clothing,household',
             ];
         }
 
@@ -130,7 +145,9 @@ class Tenants extends Component
                 });
 
                 if ($this->with_demo) {
-                    DemoShopData::seed($tenant, $admin);
+                    $this->demo_catalog === 'household'
+                        ? HouseholdDemoData::seed($tenant, $admin)
+                        : DemoShopData::seed($tenant, $admin);
                 }
             });
             $message = 'Shop account created.';
@@ -191,7 +208,42 @@ class Tenants extends Component
 
     private function resetForm(): void
     {
-        $this->reset(['tenantId', 'name', 'status', 'expires_at', 'admin_name', 'admin_email', 'admin_password', 'with_demo']);
+        $this->reset(['tenantId', 'name', 'status', 'expires_at', 'admin_name', 'admin_email', 'admin_password', 'with_demo', 'demo_catalog']);
         $this->resetErrorBag();
+    }
+
+    public function openDemo(int $id): void
+    {
+        Gate::authorize('manage-tenants');
+        Tenant::findOrFail($id);
+        $this->isOpen = false;
+        $this->demoTenantId = $id;
+        $this->demoConfirmed = false;
+        $this->resetErrorBag();
+        $this->demoOpen = true;
+    }
+
+    public function closeDemo(): void
+    {
+        Gate::authorize('manage-tenants');
+        $this->reset(['demoTenantId', 'demoOpen', 'demoConfirmed']);
+        $this->resetErrorBag();
+    }
+
+    public function changeDemo(): void
+    {
+        Gate::authorize('manage-tenants');
+        abort_unless($this->demoOpen && $this->demoTenantId, 404);
+        $this->validate(['demoConfirmed' => 'accepted']);
+        $tenant = Tenant::findOrFail($this->demoTenantId);
+        $admin = $tenant->users()->whereHas('role', fn ($q) => $q->where('name', 'admin'))->oldest()->first();
+        if (! $admin) {
+            $this->addError('demo', __('This shop needs an admin user before loading demo data.'));
+            return;
+        }
+        HouseholdDemoData::replace($tenant, $admin);
+        $this->closeDemo();
+        $this->dispatch('swal:message', ['icon' => 'success', 'title' => __('Household demo ready'),
+            'text' => __('Five items and their aliases are ready. Download the demo photos next.')]);
     }
 }

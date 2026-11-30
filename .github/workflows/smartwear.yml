@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - codex/smartwear-vision
+      - codex/household-demo
       - claude/jolly-hamilton-fhcpi9
   pull_request:
     branches:
@@ -47,3 +48,6 @@ jobs:
         run: node --test tests/Js/vision-camera.test.mjs
       - name: Test application
         run: php vendor/bin/pest --compact
+      - name: Verify public household photo sources
+        if: github.ref_name == 'codex/household-demo'
+        run: php tests/check-household-images.php

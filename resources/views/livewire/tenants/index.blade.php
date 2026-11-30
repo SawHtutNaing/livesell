@@ -61,11 +61,19 @@
                                         @error('admin_password') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                                     </div>
                                     <label for="with-demo" class="flex items-start gap-2 pt-1">
-                                        <input id="with-demo" wire:model="with_demo" type="checkbox" class="mt-1 rounded border-gray-300">
+                                        <input id="with-demo" wire:model.live="with_demo" type="checkbox" class="mt-1 rounded border-gray-300">
                                         <span class="text-sm text-gray-700">{{ __('Fill with demo data') }}
-                                            <span class="block text-xs text-gray-500">{{ __('Sample clothing items, customers, a year of invoices and expenses. Use it for demos; leave it off for a real customer.') }}</span>
+                                            <span class="block text-xs text-gray-500">{{ __('Choose a sample catalog, or leave this off for a real customer.') }}</span>
                                         </span>
                                     </label>
+                                    @if ($with_demo)
+                                        <label for="demo-catalog" class="block text-sm text-gray-700">{{ __('Demo catalog') }}</label>
+                                        <select id="demo-catalog" wire:model="demo_catalog" class="w-full rounded-md border-gray-300">
+                                            <option value="clothing">{{ __('Clothing demo (24 items and sales history)') }}</option>
+                                            <option value="household">{{ __('Household demo (5 items with aliases)') }}</option>
+                                        </select>
+                                        @error('demo_catalog') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+                                    @endif
                                 </div>
                             </div>
                         @endunless
@@ -95,7 +103,13 @@
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($tenants as $tenant)
                         <tr wire:key="tenant-{{ $tenant->id }}">
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $tenant->name }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                {{ $tenant->name }}
+                                <span class="block text-xs font-normal text-gray-500">{{ __('Shop ID') }}: {{ $tenant->id }}</span>
+                                @if ($tenant->demo_profile === 'household')
+                                    <span class="mt-1 inline-block rounded bg-green-50 px-2 py-1 text-xs text-green-700">{{ __('Household demo') }}</span>
+                                @endif
+                            </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $tenant->users->first()?->email ?? '—' }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $tenant->users_count }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm">
@@ -125,6 +139,7 @@
                                 <button wire:click="extend({{ $tenant->id }})" class="text-green-700 hover:text-green-900">{{ __('+30 days') }}</button>
                                 <button wire:click="toggleStatus({{ $tenant->id }})" class="text-gray-700 hover:text-gray-900">{{ $tenant->status === 'active' ? __('Suspend') : __('Activate') }}</button>
                                 <button wire:click="edit({{ $tenant->id }})" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</button>
+                                <button type="button" wire:click="openDemo({{ $tenant->id }})" class="text-amber-700 hover:text-amber-900">{{ __('Change demo database') }}</button>
                             </td>
                         </tr>
                     @empty
@@ -137,5 +152,60 @@
         </div>
 
         <div class="mt-4">{{ $tenants->links() }}</div>
+        @if ($demoOpen && $demoTenant)
+            <div class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-gray-950/50 p-4" role="dialog" aria-modal="true" aria-labelledby="household-demo-title">
+                <section class="max-h-[90vh] w-full max-w-4xl space-y-5 overflow-y-auto rounded-xl bg-white p-5 sm:p-7">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h2 id="household-demo-title" class="cc-section-title">{{ __('Change demo database') }}</h2>
+                            <p class="mt-1 text-sm text-gray-600">{{ $demoTenant->name }} · {{ __('Shop ID') }} {{ $demoTenant->id }}</p>
+                        </div>
+                        <button type="button" wire:click="closeDemo" class="cc-button cc-button-ghost">{{ __('Close') }}</button>
+                    </div>
+                    <p class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{{ __('This replaces this shop’s items, sales, purchases, customers and expenses with a five-item household demo. User accounts, shop settings and Telegram connections are kept. Other shops are unaffected.') }}</p>
+                    <p class="text-sm text-gray-600">{{ __('Prices and stock below are made-up demo values. Photos are downloaded separately; this action does not call Lambda.') }}</p>
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        @foreach ($householdCatalog as $sample)
+                            <article class="overflow-hidden rounded-lg border border-gray-200">
+                                <a href="{{ $sample['image_url'] }}" target="_blank" rel="noopener noreferrer">
+                                    <img src="{{ $sample['image_url'] }}" alt="{{ $sample['name'] }}" loading="lazy" referrerpolicy="no-referrer" class="h-36 w-full bg-gray-50 object-contain">
+                                </a>
+                                <div class="space-y-2 p-3">
+                                    <p class="text-xs text-gray-500">{{ $sample['code'] }}</p>
+                                    <h3 class="text-sm font-semibold text-gray-900">{{ $sample['name'] }}</h3>
+                                    <p class="text-sm text-gray-600">{{ number_format($sample['price']) }} Ks · {{ __('Stock') }} {{ $sample['stock'] }}</p>
+                                    <div class="flex flex-wrap gap-1" aria-label="{{ __('Aliases') }}">
+                                        @foreach ($sample['aliases'] as $alias)
+                                            <span class="rounded bg-gray-100 px-2 py-1 text-xs text-gray-600">{{ $alias }}</span>
+                                        @endforeach
+                                    </div>
+                                    <p class="text-xs text-gray-500">
+                                        <a href="{{ $sample['source_url'] }}" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline">{{ __('Photo source') }}</a>
+                                        · {{ $sample['author'] }} · <a href="{{ $sample['license_url'] }}" target="_blank" rel="noopener noreferrer" class="underline">{{ $sample['license'] }}</a>
+                                    </p>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                    <div class="space-y-2 rounded-lg bg-gray-50 p-4">
+                        <p class="text-sm font-medium">{{ __('After applying, run this command on the server to download the five photos and queue their vectors:') }}</p>
+                        <code class="block overflow-x-auto text-xs sm:text-sm">php artisan app:demo-photos {{ $demoTenant->id }} --index</code>
+                        <p class="text-xs text-gray-500">{{ __('Enable Telegram and AI for this shop, configure Lambda in AI Settings, and keep the vision worker running.') }}</p>
+                    </div>
+                    <form wire:submit="changeDemo" class="space-y-3">
+                        <label class="flex items-start gap-2 text-sm text-gray-700">
+                            <input type="checkbox" wire:model="demoConfirmed" class="mt-1 rounded border-gray-300">
+                            {{ __('I want to replace this shop’s business data with the household demo.') }}
+                        </label>
+                        @error('demoConfirmed') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
+                        @error('demo') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
+                        <div class="flex justify-end gap-3">
+                            <button type="button" wire:click="closeDemo" class="cc-button cc-button-ghost">{{ __('Cancel') }}</button>
+                            <button type="submit" wire:loading.attr="disabled" wire:target="changeDemo" class="cc-button cc-button-primary">{{ __('Apply household demo') }}</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        @endif
     </div>
 </div>

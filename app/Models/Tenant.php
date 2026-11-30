@@ -12,7 +12,7 @@ class Tenant extends Model
 
     public const TRIAL_DAYS = 14;
 
-    protected $fillable = ['name', 'status', 'expires_at', 'telegram_enabled', 'ai_enabled'];
+    protected $fillable = ['name', 'status', 'expires_at', 'telegram_enabled', 'ai_enabled', 'demo_profile'];
 
     protected function casts(): array
     {

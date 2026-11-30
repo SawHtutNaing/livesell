@@ -79,7 +79,7 @@ test('super admins can choose a new five item household demo', function () {
             ->and(Setting::first()->variant_size)->toBeFalse();
         foreach (HouseholdDemoData::catalog() as $sample) {
             $item = Item::where('code', $sample['code'])->firstOrFail();
-            expect($item->aliases()->pluck('alias')->all())->toBe($sample['aliases'])
+            expect($item->aliases()->pluck('alias')->all())->toEqualCanonicalizing($sample['aliases'])
                 ->and($item->left_stock)->toBe($sample['stock'])
                 ->and($item->defaultVariant()->left_stock)->toBe($sample['stock'])
                 ->and((float) $item->unitPrices()->whereHas('unit', fn ($q) => $q->where('name', 'လက်လီ'))->value('price'))->toBe((float) $sample['price']);

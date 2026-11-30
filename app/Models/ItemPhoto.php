@@ -15,6 +15,8 @@ class ItemPhoto extends Model
 
     protected $hidden = ['vector'];
 
+    protected $attributes = ['status' => 'pending'];
+
     protected function casts(): array
     {
         return ['vector' => 'array', 'quality' => 'array', 'indexed_at' => 'datetime'];

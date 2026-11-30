@@ -289,8 +289,10 @@ test('another shop cannot view, retry, delete or index a reference photo', funct
     });
     $this->get(route('items.photos', $foreign->item_id))->assertNotFound();
     $this->get(route('items.photos.image', $foreign))->assertNotFound();
-    Livewire::test(ItemPhotos::class, ['item' => $this->item])->call('deletePhoto', $foreign->id)->assertNotFound();
-    Livewire::test(ItemPhotos::class, ['item' => $this->item])->call('retry', $foreign->id)->assertNotFound();
+    expect(fn () => Livewire::test(ItemPhotos::class, ['item' => $this->item])->call('deletePhoto', $foreign->id))
+        ->toThrow(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+    expect(fn () => Livewire::test(ItemPhotos::class, ['item' => $this->item])->call('retry', $foreign->id))
+        ->toThrow(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
     (new IndexItemPhoto($this->tenant->id, $foreign->id))->handle(app(VisionClient::class));
     Http::assertNothingSent();
 });

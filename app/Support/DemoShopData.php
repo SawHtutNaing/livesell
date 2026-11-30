@@ -13,7 +13,6 @@ use App\Models\ItemLog;
 use App\Models\ItemUnit;
 use App\Models\ItemVariantPrice;
 use App\Models\ItemVariant;
-use App\Models\Owner;
 use App\Models\PaymentType;
 use App\Models\Setting;
 use App\Models\Shop;
@@ -130,9 +129,6 @@ class DemoShopData
 
         $categories = collect(self::CATEGORIES)->mapWithKeys(fn ($name) => [$name => Category::create(['name' => $name])->id]);
 
-        $owners = collect(['ဆိုင်ပိုင်', 'အမရပူရ ယက်ကန်းစက်ရုံ', 'ရွှေပိုး အထည်ကုန်သည်'])
-            ->map(fn ($name) => Owner::create(['name' => $name])->id);
-
         $shops = collect([
             Shop::create([
                 'name' => $tenant->name . ' (ပင်မဆိုင်)',
@@ -173,7 +169,6 @@ class DemoShopData
                 'total_cost_price' => $cost * $stock,
                 'left_stock' => $stock,
                 'low_stock_alert' => $stock >= 60 ? 12 : 6,
-                'owner_id' => $owners[mt_rand(0, $owners->count() - 1)],
             ]);
             ItemUnit::create(['item_id' => $item->id, 'unit_id' => $retail->id, 'price' => $price]);
             ItemUnit::create(['item_id' => $item->id, 'unit_id' => $medium->id, 'price' => self::medium($price)]);

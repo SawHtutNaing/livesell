@@ -34,6 +34,7 @@ class DatabaseController extends Controller
             'suppliers',
             'item_logs',
             'item_unit',
+            'item_aliases',
             'items',
             'expense_details',
             'expense_groups',
@@ -41,7 +42,6 @@ class DatabaseController extends Controller
             'deliveries',
             'townships',
             'shops',
-            'owners',
             'categories',
             'units',
         ];

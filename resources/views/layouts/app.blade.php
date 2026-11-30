@@ -16,15 +16,15 @@
     @include('partials.pwa')
 
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=roboto:400,500,700,900&display=swap" rel="stylesheet" />
+    @include('partials.fonts')
 
     <!-- Styles & Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @stack('styles')
 </head>
-<body class="font-sans antialiased bg-gray-100">
+<body class="font-sans antialiased bg-gray-50">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:shadow-md">{{ __('Skip to content') }}</a>
     <div
         x-data="{ sidebarOpen: window.innerWidth >= 768 }"
         x-init="
@@ -50,11 +50,12 @@
             }"
         >
 
-            <header class="h-16 bg-indigo-600 text-white shadow-md flex items-center justify-between px-4 md:px-6 sticky top-0 z-30">
+            <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between gap-4 px-4 md:px-6 sticky top-0 z-30">
 
                 <button
                     @click="$store.sidebar.open = !$store.sidebar.open"
-                    class="text-white focus:outline-none inline-flex items-center justify-center p-2 rounded-full hover:bg-white/10 transition duration-150 ease-in-out"
+                    type="button" aria-label="{{ __('Toggle navigation') }}" :aria-expanded="$store.sidebar.open.toString()" aria-controls="app-sidebar"
+                    class="text-gray-600 focus:outline-none inline-flex items-center justify-center p-2 rounded-md hover:bg-gray-100 transition duration-150 ease-in-out"
                 >
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path
@@ -74,7 +75,7 @@
                     </svg>
                 </button>
 
-                <!-- Logo (visible on mobile when sidebar is closed) -->
+                <span class="truncate text-sm font-semibold text-gray-900">{{ $settings->shop_name_title_one ?: 'SmartWear' }}</span>
 
 
                 <!-- Spacer -->
@@ -82,13 +83,13 @@
 
                 <!-- Optional: Add quick actions, notifications, esidebartc. here -->
                 <div class="flex items-center space-x-4">
-                    @include('partials.locale-switch', ['onDark' => true])
+                    @include('partials.locale-switch')
                 </div>
             </header>
 
             <!-- Page Header (Optional) -->
             @if (isset($header))
-                <div class="bg-white shadow">
+                <div class="border-b border-gray-200 bg-white">
                     <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
                         {{ $header }}
                     </div>
@@ -96,7 +97,7 @@
             @endif
 
             <!-- Main Content Area -->
-            <main class="p-4 md:p-6">
+            <main id="main-content" class="cc-content p-4 md:p-6 lg:p-8">
                 {{ $slot }}
             </main>
         </div>
@@ -157,8 +158,8 @@
                     showCancelButton: true,
                     reverseButtons: true,
                     focusCancel: danger,
-                    confirmButtonColor: o.confirmButtonColor || (danger ? '#d32f2f' : '#1976d2'),
-                    cancelButtonColor: o.cancelButtonColor || '#757575',
+                    confirmButtonColor: o.confirmButtonColor || (danger ? '#ef4444' : '#22c55e'),
+                    cancelButtonColor: o.cancelButtonColor || '#6b7280',
                     confirmButtonText: o.confirmButtonText || window.swalText.yesDelete,
                     cancelButtonText: o.cancelButtonText || window.swalText.cancel,
                     // Dangerous actions: the person must type a word (e.g. DELETE) first

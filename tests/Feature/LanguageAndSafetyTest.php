@@ -2,14 +2,12 @@
 
 use App\Livewire\Buyers;
 use App\Livewire\ExpenseGroups\ExpenseGroupCreate;
-use App\Livewire\Owners;
 use App\Livewire\Shops;
 use App\Livewire\Townships;
 use App\Livewire\Units;
 use App\Livewire\Users\UserList;
 use App\Models\Invoice;
 use App\Models\Item;
-use App\Models\Owner;
 use App\Models\Role;
 use App\Models\Shop;
 use App\Models\Tenant;
@@ -76,12 +74,6 @@ test('records still in use cannot be deleted', function () {
     Livewire::test(Shops::class)->set('shopIdToDelete', $shop->id)->call('deleteConfirmed')->assertDispatched('swal:message');
     Livewire::test(Townships::class)->set('townshipIdToDelete', $township->id)->call('deleteConfirmed');
     expect(Shop::count())->toBe(1)->and(Township::count())->toBe(1)->and(Invoice::count())->toBe(1);
-
-    $owner = Owner::create(['name' => 'Ko Ko']);
-    Item::create(['name' => 'Tee', 'code' => 'T1', 'input_date' => now(), 'quantity' => 1, 'each_price' => 1,
-        'total_cost_price' => 1, 'left_stock' => 1, 'owner_id' => $owner->id]);
-    Livewire::test(Owners::class)->set('ownerIdToDelete', $owner->id)->call('deleteConfirmed');
-    expect(Owner::count())->toBe(1)->and(Item::count())->toBe(1);
 
     // A user cannot delete themself, nor someone who made invoices
     Livewire::test(UserList::class)->set('userIdToDelete', $this->user->id)->call('deleteConfirmed');

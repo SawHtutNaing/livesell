@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Storage;
  * - every sale and refund invoice (they are made of items), with payments and loyalty points
  * - every purchase (stock-in from suppliers) with its supplier payments
  *
- * Customers, suppliers, categories, owners, units, expenses and settings are kept.
+ * Customers, suppliers, categories, units, expenses and settings are kept.
  */
 class ItemCleaner
 {
@@ -50,6 +50,7 @@ class ItemCleaner
             ItemLog::query()->whereIn('item_id', $itemIds)->delete();
             ItemVariant::query()->whereKey($variantIds)->delete();
             ItemUnit::query()->whereIn('item_id', $itemIds)->delete();
+            \App\Models\ItemAlias::query()->whereIn('item_id', $itemIds)->delete();
             Log::query()->whereIn('loggable_type', [Item::class, ItemVariant::class])->delete();
             Item::query()->whereKey($itemIds)->delete();
 

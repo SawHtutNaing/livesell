@@ -33,15 +33,7 @@
                                 <x-input-label for="search" :value="__('Search Name/Code')" />
                                 <x-text-input wire:model.live.debounce.300ms="search" id="search" class="block mt-1 w-full" type="text" placeholder="{{ __('Search by name or code...') }}" />
                             </div>
-                            <div>
-                                <x-input-label for="filterOwnerId" :value="__('Owner')" />
-                                <select wire:model.live="filterOwnerId" id="filterOwnerId" class="block mt-1 w-full rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm">
-                                    <option value="">{{ __('All Owners') }}</option>
-                                    @foreach($owners as $owner)
-                                        <option value="{{ $owner->id }}">{{ $owner->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
+
                             <div>
                                 <x-input-label for="filterCategoryId" :value="__('Category')" />
                                 <select wire:model.live="filterCategoryId" id="filterCategoryId" class="block mt-1 w-full rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm">
@@ -82,7 +74,6 @@
                                     <th class="px-4 py-2">{{ __('Name') }}</th>
                                     <th class="px-4 py-2">{{ __('Code') }}</th>
                                     <th class="px-4 py-2">{{ __('Category') }}</th>
-                                    <th class="px-4 py-2">{{ __('Owner') }}</th>
                                     <th class="px-4 py-2">{{ __('Input Date') }}</th>
                                     <th class="px-4 py-2">{{ __('Original Quantity') }}</th>
                                     <th class="px-4 py-2">{{ __('Sold Quantity') }}</th>
@@ -98,7 +89,6 @@
                                         <td class="border px-4 py-2">{{ $item->name }}</td>
                                         <td class="border px-4 py-2">{{ $item->code }}</td>
                                         <td class="border px-4 py-2">{{ $item->category?->name }}</td>
-                                        <td class="border px-4 py-2">{{ $item->owner?->name }}</td>
                                         <td class="border px-4 py-2">{{ $item->input_date->format('Y-m-d') }}</td>
                                         <td class="border px-4 py-2 text-center">{{ $item->quantity }}</td>
                                         <td class="border px-4 py-2 text-center">{{ $item->total_sold_quantity }}</td>

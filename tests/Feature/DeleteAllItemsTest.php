@@ -15,8 +15,13 @@ use App\Models\Supplier;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\DemoShopData;
+use App\Support\Permissions;
 use App\Support\Tenancy;
 use Livewire\Livewire;
+
+afterEach(function () {
+    Permissions::flush();
+});
 
 beforeEach(function () {
     $this->withoutVite();
@@ -55,6 +60,11 @@ test('delete all items removes the items and everything made of them, only in th
 
 test('only shop admins can delete all items', function () {
     $staff = User::factory()->create(['tenant_id' => $this->user->tenant_id, 'role_id' => Role::firstOrCreate(['name' => 'staff'])->id]);
+    $this->actingAs($staff);
+
+    Livewire::test(Items::class)->assertForbidden();
+    $this->actingAs($this->user);
+    Permissions::save(['staff' => ['items.list', 'items.delete']]);
     $this->actingAs($staff);
 
     Livewire::test(Items::class)->call('deleteAll')->assertForbidden();

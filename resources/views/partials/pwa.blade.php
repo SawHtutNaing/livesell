@@ -1,6 +1,6 @@
 {{-- Installable app (PWA): manifest, icons and service worker --}}
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#2A1433">
+<meta name="theme-color" content="#F9FAFB">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SmartWear">

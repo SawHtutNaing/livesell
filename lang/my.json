@@ -1006,5 +1006,22 @@
     "Please wait a minute before testing again.": "တစ်မိနစ်ခန့် စောင့်ပြီးမှ ပြန်စမ်းပါ။",
     "AI must first be allowed by the super admin.": "Super admin က AI အသုံးပြုခွင့်ကို အရင်ဖွင့်ပေးရပါမည်။",
     "Use AI to understand customer messages": "ဝယ်သူမေးခွန်းများကို နားလည်ရန် AI သုံးမည်",
-    "When name search cannot answer, AI helps find the item. Prices and stock still come from your shop. Photo search is not included yet.": "နာမည်ဖြင့်ရှာမတွေ့မှ AI က ကူညီရှာပါမည်။ ဈေးနှင့်လက်ကျန်ကို ဆိုင်စာရင်းမှသာ ယူပါမည်။ ပုံဖြင့်ရှာခြင်း မပါသေးပါ။"
+    "When name search cannot answer, AI helps find the item. Prices and stock still come from your shop. Photo search is not included yet.": "နာမည်ဖြင့်ရှာမတွေ့မှ AI က ကူညီရှာပါမည်။ ဈေးနှင့်လက်ကျန်ကို ဆိုင်စာရင်းမှသာ ယူပါမည်။ ပုံဖြင့်ရှာခြင်း မပါသေးပါ။",
+    "Back to items": "ပစ္စည်းစာရင်းသို့ ပြန်သွားမည်",
+    "Item aliases": "ပစ္စည်း အမည်ခွဲများ",
+    "Add one name at a time. Customers can use these names to find this item without AI.": "အမည်တစ်ခုစီ ထည့်ပါ။ ဝယ်သူက ဤအမည်များဖြင့် မေးလျှင် AI မသုံးဘဲ ပစ္စည်းရှာတွေ့နိုင်ပါသည်။",
+    "Type one alias": "အမည်ခွဲတစ်ခု ရိုက်ထည့်ပါ",
+    "Add alias": "အမည်ခွဲ ထည့်မည်",
+    "Aliases are saved when you save the item. Up to 30 aliases per item.": "ပစ္စည်းကို သိမ်းသည့်အခါ အမည်ခွဲများကိုလည်း သိမ်းပါမည်။ တစ်မျိုးလျှင် အမည်ခွဲ ၃၀ အထိ ထည့်နိုင်ပါသည်။",
+    "This alias is already in the list.": "ဤအမည်ခွဲကို စာရင်းထဲ ထည့်ထားပြီးပါပြီ။",
+    "You can add up to 30 aliases per item.": "ပစ္စည်းတစ်မျိုးလျှင် အမည်ခွဲ ၃၀ အထိ ထည့်နိုင်ပါသည်။",
+    "Each alias must contain 1 to 120 characters.": "အမည်ခွဲတစ်ခုလျှင် စာလုံးရေ ၁ မှ ၁၂၀ အတွင်း ထည့်ပါ။",
+    "Add aliases as individual list entries.": "အမည်ခွဲများကို စာရင်းထဲ တစ်ခုချင်းစီ ထည့်ပါ။",
+    "Alias": "အမည်ခွဲ",
+    "Toggle navigation": "မီနူး ဖွင့်/ပိတ်",
+    "Main navigation": "ပင်မ မီနူး",
+    "Skip to content": "အကြောင်းအရာသို့ သွားရန်",
+    "Search by name, code or alias": "အမည်၊ ကုဒ် သို့မဟုတ် အမည်ကွဲဖြင့် ရှာရန်",
+    "Add item details, prices and the names your customers use.": "ပစ္စည်းအချက်အလက်၊ ဈေးနှုန်းနှင့် ဝယ်သူများ ခေါ်သည့်အမည်များ ထည့်ပါ။",
+    "Item details": "ပစ္စည်း အချက်အလက်"
 }

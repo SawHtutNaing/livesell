@@ -170,7 +170,6 @@ test('items at or below their alert show on the dashboard', function () {
 test('the low stock alert is saved from the item form', function () {
     $this->item->update([
         'category_id' => \App\Models\Category::create(['name' => 'Tops'])->id,
-        'owner_id' => \App\Models\Owner::create(['name' => 'Shop'])->id,
     ]);
 
     Livewire::test(Items::class)

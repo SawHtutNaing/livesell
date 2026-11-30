@@ -94,10 +94,11 @@ class ItemFinder
             return $none;
         }
 
-        $items = Item::query()->get(['id', 'name', 'code']);
+        $items = Item::with('aliases:id,item_id,normalized')->get(['id', 'name', 'code']);
 
         // 1. exact code or name
-        $exact = $items->filter(fn ($i) => mb_strtolower((string) $i->code) === $q || mb_strtolower($i->name) === $q);
+        $exact = $items->filter(fn ($i) => mb_strtolower((string) $i->code) === $q || mb_strtolower($i->name) === $q
+            || $i->aliases->contains('normalized', $q));
         if ($exact->isNotEmpty()) {
             return ['query' => $q, 'matches' => $exact->take($limit)->values(), 'suggestions' => collect()];
         }
@@ -105,12 +106,19 @@ class ItemFinder
         // 2. the name contains every word typed (or the whole text)
         $words = array_values(array_filter(explode(' ', $q), fn ($w) => mb_strlen($w) >= 2));
         $contains = $items->filter(function ($i) use ($q, $words) {
-            $name = mb_strtolower($i->name . ' ' . $i->code);
-            if (str_contains($name, $q)) {
-                return true;
+            foreach ($i->aliases as $alias) {
+                if (static::mentionsAlias($q, $alias->normalized)) {
+                    return true;
+                }
+            }
+            $names = [mb_strtolower($i->name.' '.$i->code), ...$i->aliases->pluck('normalized')->all()];
+            foreach ($names as $name) {
+                if (str_contains($name, $q) || ($words && collect($words)->every(fn ($w) => str_contains($name, $w)))) {
+                    return true;
+                }
             }
 
-            return $words && collect($words)->every(fn ($w) => str_contains($name, $w));
+            return false;
         });
         if ($contains->isNotEmpty()) {
             return ['query' => $q, 'matches' => $contains->sortBy(fn ($i) => mb_strlen($i->name))->take($limit)->values(), 'suggestions' => collect()];
@@ -118,7 +126,11 @@ class ItemFinder
 
         // 3. close spelling: one clear winner is a match, otherwise suggestions
         $scored = $items->map(function ($i) use ($q) {
-            similar_text($q, mb_strtolower($i->name), $percent);
+            $percent = 0;
+            foreach ([mb_strtolower($i->name), ...$i->aliases->pluck('normalized')->all()] as $name) {
+                similar_text($q, $name, $score);
+                $percent = max($percent, $score);
+            }
 
             return ['item' => $i, 'score' => $percent];
         })->sortByDesc('score')->values();
@@ -129,5 +141,17 @@ class ItemFinder
         }
 
         return ['query' => $q, 'matches' => collect(), 'suggestions' => $scored->where('score', '>=', 45)->take(3)->pluck('item')->values()];
+    }
+
+    private static function mentionsAlias(string $query, string $alias): bool
+    {
+        if ($alias === '') {
+            return false;
+        }
+        if (preg_match('/[\x{1000}-\x{109F}]/u', $alias)) {
+            return str_contains($query, $alias);
+        }
+
+        return (bool) preg_match('/(?<![\p{Latin}\pN])'.preg_quote($alias, '/').'(?![\p{Latin}\pN])/u', $query);
     }
 }

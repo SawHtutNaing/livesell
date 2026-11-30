@@ -4,7 +4,6 @@ namespace App\Livewire\Reports;
 
 use App\Models\Item;
 use App\Models\Category;
-use App\Models\Owner;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
@@ -21,7 +20,6 @@ class InventoryReport extends Component
     public $filterQuantity = 0;
     public $filterQuantityOperator = '>';
     public string $search = '';
-    public $filterOwnerId = null;
     public $filterCategoryId = null;
 
     protected $queryString = [
@@ -29,7 +27,6 @@ class InventoryReport extends Component
         'filterQuantity' => ['except' => 0],
         'filterQuantityOperator' => ['except' => '>'],
         'search' => ['except' => ''],
-        'filterOwnerId' => ['except' => null],
         'filterCategoryId' => ['except' => null],
     ];
 
@@ -46,7 +43,7 @@ class InventoryReport extends Component
 
         // Filtered query
         $baseQuery = Item::query()
-            ->with('category', 'owner', 'invoiceItems')
+            ->with('category', 'invoiceItems')
             ->where(function ($query) {
                 $query->where('left_stock', $this->filterQuantityOperator, $this->filterQuantity);
 
@@ -61,10 +58,6 @@ class InventoryReport extends Component
                     });
                 }
 
-                if ($this->filterOwnerId) {
-                    $query->where('owner_id', $this->filterOwnerId);
-                }
-
                 if ($this->filterCategoryId) {
                     $query->where('category_id', $this->filterCategoryId);
                 }
@@ -75,7 +68,6 @@ class InventoryReport extends Component
 
         $items = $baseQuery->latest()->paginate(10);
 
-        $owners = Owner::all();
         $categories = Category::all();
 
         return view('livewire.reports.inventory-report', [
@@ -84,7 +76,6 @@ class InventoryReport extends Component
             'totalAmount' => $totalAmount,
             'globalTotalQuantity' => $globalTotalQuantity,
             'globalTotalAmount' => $globalTotalAmount,
-            'owners' => $owners,
             'categories' => $categories,
         ]);
     }
@@ -95,7 +86,6 @@ class InventoryReport extends Component
         $this->filterQuantity = 0;
         $this->filterQuantityOperator = '>';
         $this->search = '';
-        $this->filterOwnerId = null;
         $this->filterCategoryId = null;
         $this->resetPage();
     }

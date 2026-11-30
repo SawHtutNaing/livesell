@@ -19,13 +19,12 @@ beforeEach(function () {
     $this->actingAs($this->user);
     $this->piece = Unit::create(['name' => 'ထည်']);
     $this->category = \App\Models\Category::create(['name' => 'Pants']);
-    $this->owner = \App\Models\Owner::create(['name' => 'Shop']);
 });
 
 function itemForm(array $fields = [])
 {
     $page = Livewire::test(Items::class);
-    foreach (array_merge(['category_id' => test()->category->id, 'owner_id_form' => test()->owner->id, 'name' => 'Jeans', 'code' => 'J-1', 'quantity' => 1, 'each_price' => 10000, 'retail_price' => 15000], $fields) as $k => $v) {
+    foreach (array_merge(['category_id' => test()->category->id, 'name' => 'Jeans', 'code' => 'J-1', 'quantity' => 1, 'each_price' => 10000, 'retail_price' => 15000], $fields) as $k => $v) {
         $page->set($k, $v);
     }
 
@@ -36,7 +35,7 @@ test('item name must be unique in the shop, on create and on edit', function () 
     itemForm()->call('save')->assertHasNoErrors();
     itemForm(['code' => 'J-2'])->call('save')->assertHasErrors(['name' => 'unique']);
 
-    $other = Item::create(['name' => 'Shirt', 'code' => 'S-1', 'input_date' => now(), 'quantity' => 1, 'each_price' => 1, 'total_cost_price' => 1, 'left_stock' => 1, 'category_id' => $this->category->id, 'owner_id' => $this->owner->id]);
+    $other = Item::create(['name' => 'Shirt', 'code' => 'S-1', 'input_date' => now(), 'quantity' => 1, 'each_price' => 1, 'total_cost_price' => 1, 'left_stock' => 1, 'category_id' => $this->category->id]);
     Livewire::test(Items::class)->call('edit', $other->id)->set('name', 'Jeans')->call('save')->assertHasErrors(['name' => 'unique']);
     // keeping its own name is fine
     Livewire::test(Items::class)->call('edit', $other->id)->set('each_price', 2)->set('retail_price', 5)->call('save')->assertHasNoErrors();

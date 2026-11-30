@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Owner;
+use App\Models\Category;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
@@ -15,34 +15,34 @@ beforeEach(function () {
     $this->userA = User::factory()->create(['tenant_id' => $this->shopA->id]);
     $this->userB = User::factory()->create(['tenant_id' => $this->shopB->id]);
 
-    Tenancy::runAs($this->shopA->id, fn () => Owner::create(['name' => 'Owner of A']));
-    Tenancy::runAs($this->shopB->id, fn () => Owner::create(['name' => 'Owner of B']));
+    Tenancy::runAs($this->shopA->id, fn () => Category::create(['name' => 'Category of A']));
+    Tenancy::runAs($this->shopB->id, fn () => Category::create(['name' => 'Category of B']));
 });
 
 test('a user only sees their own shop data', function () {
     $this->actingAs($this->userA);
 
-    expect(Owner::pluck('name')->all())->toBe(['Owner of A']);
+    expect(Category::pluck('name')->all())->toBe(['Category of A']);
 });
 
 test('records from another shop cannot be loaded by id', function () {
-    $ownerOfB = Tenancy::runAs($this->shopB->id, fn () => Owner::first());
+    $categoryOfB = Tenancy::runAs($this->shopB->id, fn () => Category::first());
 
     $this->actingAs($this->userA);
 
-    expect(Owner::find($ownerOfB->id))->toBeNull();
+    expect(Category::find($categoryOfB->id))->toBeNull();
 });
 
 test('new records are stamped with the current shop', function () {
     $this->actingAs($this->userB);
 
-    $owner = Owner::create(['name' => 'Second owner of B']);
+    $category = Category::create(['name' => 'Second category of B']);
 
-    expect($owner->tenant_id)->toBe($this->shopB->id);
+    expect($category->tenant_id)->toBe($this->shopB->id);
 });
 
 test('guests and console code are not scoped', function () {
-    expect(Owner::count())->toBe(2);
+    expect(Category::count())->toBe(2);
 });
 
 test('a shop admin cannot open another shop user', function () {
@@ -85,7 +85,7 @@ test('the super admin sees no shop data and is sent to shop accounts', function 
         ->assertSee('Shop A')
         ->assertSee('Shop B');
 
-    expect(Owner::count())->toBe(0);
+    expect(Category::count())->toBe(0);
 });
 
 test('shop users cannot open shop accounts', function () {

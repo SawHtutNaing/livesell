@@ -54,7 +54,6 @@ class Permissions
             'expenses' => ['label' => 'Expenses', 'group' => 'Money', 'actions' => self::CRUD, 'default' => [], 'route' => 'expense-groups.list'],
 
             'shops' => ['label' => 'Shops', 'group' => 'Shop', 'actions' => self::CRUD, 'default' => [], 'route' => 'shops.index'],
-            'owners' => ['label' => 'Owners', 'group' => 'Shop', 'actions' => self::CRUD, 'default' => [], 'route' => 'owners.index'],
             'settings' => ['label' => 'Settings', 'group' => 'Shop', 'actions' => ['list', 'edit'], 'default' => ['staff' => ['list', 'edit']], 'route' => 'settings'],
 
             'top_sell_report' => ['label' => 'Top Sell Report', 'group' => 'Reports', 'actions' => ['list'], 'default' => ['staff' => ['list']], 'route' => 'reports.top-sell'],

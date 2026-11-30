@@ -27,11 +27,6 @@ class DatabaseSeeder extends Seeder
         // SettingSeeder::class,
     ]);
         $now = Carbon::now();
-  DB::table('owners')->insert([
-            ['name' => 'U Kyaw Thu', 'created_at' => $now, 'updated_at' => $now],
-            ['name' => 'Daw Su Su',  'created_at' => $now, 'updated_at' => $now],
-            ['name' => 'Ko Myo Win', 'created_at' => $now, 'updated_at' => $now],
-        ]);
 
                 DB::table('shops')->insert([
             [
@@ -121,54 +116,54 @@ class DatabaseSeeder extends Seeder
         // each_price = cost price per unit, sell_price = selling price
         // -------------------------------------------------------
         $items = [
-            // [name, code, input_date, qty, unit_id, each_price, sell_price, owner_id]
+            // [name, code, input_date, qty, unit_id, each_price, sell_price]
             // Rice & Staples
-            ['Jasmine Rice 50kg (ဆန်ဖြူ)', 'ITM-001', '2026-06-01', 200, 9, 85000.00,  90000.00,  1],
-            ['Broken Rice 50kg (ကြမ်းဆန်)', 'ITM-002', '2026-06-01', 150, 9, 65000.00,  70000.00,  1],
-            ['Glutinous Rice 25kg (ကောက်ညှင်းဆန်)', 'ITM-003', '2026-06-02', 80, 9, 55000.00, 60000.00, 1],
+            ['Jasmine Rice 50kg (ဆန်ဖြူ)', 'ITM-001', '2026-06-01', 200, 9, 85000.00,  90000.00],
+            ['Broken Rice 50kg (ကြမ်းဆန်)', 'ITM-002', '2026-06-01', 150, 9, 65000.00,  70000.00],
+            ['Glutinous Rice 25kg (ကောက်ညှင်းဆန်)', 'ITM-003', '2026-06-02', 80, 9, 55000.00, 60000.00],
 
             // Cooking Oil
-            ['Sunflower Oil 1L (နေကြာဆီ)', 'ITM-004', '2026-06-01', 500, 10, 3200.00,  3800.00,  2],
-            ['Groundnut Oil 1L (မြေပဲဆီ)', 'ITM-005', '2026-06-01', 300, 10, 4000.00,  4700.00,  2],
-            ['Palm Oil 5L (ဆီကုလားပဲ)', 'ITM-006', '2026-06-02', 200, 10, 14000.00, 16500.00, 2],
+            ['Sunflower Oil 1L (နေကြာဆီ)', 'ITM-004', '2026-06-01', 500, 10, 3200.00,  3800.00],
+            ['Groundnut Oil 1L (မြေပဲဆီ)', 'ITM-005', '2026-06-01', 300, 10, 4000.00,  4700.00],
+            ['Palm Oil 5L (ဆီကုလားပဲ)', 'ITM-006', '2026-06-02', 200, 10, 14000.00, 16500.00],
 
             // Condiments & Sauces
-            ['Ngapi Fish Paste 500g (ငါးပိ)', 'ITM-007', '2026-06-02', 240, 1, 2800.00,  3500.00,  1],
-            ['Fish Sauce 700ml (ငါးငံပြာရည်)', 'ITM-008', '2026-06-02', 300, 10, 1800.00, 2200.00, 1],
-            ['Soy Sauce 700ml (ပဲငံပြာရည်)', 'ITM-009', '2026-06-03', 300, 10, 1500.00, 1900.00, 2],
-            ['Oyster Sauce 300ml (ကမာငံပြာရည်)', 'ITM-010', '2026-06-03', 200, 10, 2500.00, 3000.00, 2],
-            ['Shrimp Paste 250g (ပုဇွန်ငပိ)', 'ITM-011', '2026-06-03', 180, 4, 1200.00, 1600.00, 1],
+            ['Ngapi Fish Paste 500g (ငါးပိ)', 'ITM-007', '2026-06-02', 240, 1, 2800.00,  3500.00],
+            ['Fish Sauce 700ml (ငါးငံပြာရည်)', 'ITM-008', '2026-06-02', 300, 10, 1800.00, 2200.00],
+            ['Soy Sauce 700ml (ပဲငံပြာရည်)', 'ITM-009', '2026-06-03', 300, 10, 1500.00, 1900.00],
+            ['Oyster Sauce 300ml (ကမာငံပြာရည်)', 'ITM-010', '2026-06-03', 200, 10, 2500.00, 3000.00],
+            ['Shrimp Paste 250g (ပုဇွန်ငပိ)', 'ITM-011', '2026-06-03', 180, 4, 1200.00, 1600.00],
 
             // Noodles & Pasta
-            ['Shan Noodles Dry 400g (ရှမ်းခေါက်ဆွဲ)', 'ITM-012', '2026-06-03', 360, 1, 1800.00, 2300.00, 3],
-            ['Instant Noodles (မြန်မာမုန့်ဆိုင်)', 'ITM-013', '2026-06-04', 720, 1, 600.00,  800.00,  3],
-            ['Glass Noodles 200g (ကြာဆံ)', 'ITM-014', '2026-06-04', 480, 8, 900.00,  1200.00, 3],
+            ['Shan Noodles Dry 400g (ရှမ်းခေါက်ဆွဲ)', 'ITM-012', '2026-06-03', 360, 1, 1800.00, 2300.00],
+            ['Instant Noodles (မြန်မာမုန့်ဆိုင်)', 'ITM-013', '2026-06-04', 720, 1, 600.00,  800.00],
+            ['Glass Noodles 200g (ကြာဆံ)', 'ITM-014', '2026-06-04', 480, 8, 900.00,  1200.00],
 
             // Canned & Packaged Food
-            ['Canned Fish (ငါးဘူး)', 'ITM-015', '2026-06-04', 480, 2, 1500.00, 1900.00, 2],
-            ['Condensed Milk 397g (နွားနို့ဘူး)', 'ITM-016', '2026-06-05', 288, 2, 2200.00, 2700.00, 2],
-            ['Evaporated Milk 380g (နွားနို့ဘူးပြာ)', 'ITM-017', '2026-06-05', 240, 2, 2000.00, 2500.00, 2],
+            ['Canned Fish (ငါးဘူး)', 'ITM-015', '2026-06-04', 480, 2, 1500.00, 1900.00],
+            ['Condensed Milk 397g (နွားနို့ဘူး)', 'ITM-016', '2026-06-05', 288, 2, 2200.00, 2700.00],
+            ['Evaporated Milk 380g (နွားနို့ဘူးပြာ)', 'ITM-017', '2026-06-05', 240, 2, 2000.00, 2500.00],
 
             // Sugar & Salt
-            ['White Sugar 50kg (သကြားဖြူ)', 'ITM-018', '2026-06-05', 100, 9, 95000.00, 102000.00, 1],
-            ['Salt 1kg (ဆား)', 'ITM-019', '2026-06-05', 600, 5, 450.00,   600.00,   1],
+            ['White Sugar 50kg (သကြားဖြူ)', 'ITM-018', '2026-06-05', 100, 9, 95000.00, 102000.00],
+            ['Salt 1kg (ဆား)', 'ITM-019', '2026-06-05', 600, 5, 450.00,   600.00],
 
             // Spices
-            ['Turmeric Powder 200g (နဂါးရွှေဖြူ)', 'ITM-020', '2026-06-06', 360, 8, 900.00,  1200.00, 3],
-            ['Chilli Powder 200g (င်ရုပ်ဆီ)', 'ITM-021', '2026-06-06', 300, 8, 1200.00, 1600.00, 3],
-            ['Coriander Powder 100g (နံနံပင်မှုန့်)', 'ITM-022', '2026-06-06', 240, 8, 800.00,  1100.00, 3],
+            ['Turmeric Powder 200g (နဂါးရွှေဖြူ)', 'ITM-020', '2026-06-06', 360, 8, 900.00,  1200.00],
+            ['Chilli Powder 200g (င်ရုပ်ဆီ)', 'ITM-021', '2026-06-06', 300, 8, 1200.00, 1600.00],
+            ['Coriander Powder 100g (နံနံပင်မှုန့်)', 'ITM-022', '2026-06-06', 240, 8, 800.00,  1100.00],
 
             // Beverages
-            ['Green Tea 100 bags (လက်ဖက်ရည်အိတ်)', 'ITM-023', '2026-06-07', 240, 1, 2500.00, 3200.00, 2],
-            ['Coffee Mix 30 sachets (ကော်ဖီ)', 'ITM-024', '2026-06-07', 360, 1, 2800.00, 3500.00, 2],
-            ['Energy Drink 250ml (ဆာကာဘူး)', 'ITM-025', '2026-06-07', 600, 2, 700.00,  900.00,  2],
+            ['Green Tea 100 bags (လက်ဖက်ရည်အိတ်)', 'ITM-023', '2026-06-07', 240, 1, 2500.00, 3200.00],
+            ['Coffee Mix 30 sachets (ကော်ဖီ)', 'ITM-024', '2026-06-07', 360, 1, 2800.00, 3500.00],
+            ['Energy Drink 250ml (ဆာကာဘူး)', 'ITM-025', '2026-06-07', 600, 2, 700.00,  900.00],
 
             // Soap & Household
-            ['Bathing Soap bar (ရေချိုးဆပ်ပြာ)', 'ITM-026', '2026-06-08', 720, 3, 400.00,  550.00,  3],
-            ['Laundry Detergent 1kg (အဝတ်လျှော်ဆပ်ပြာ)', 'ITM-027', '2026-06-08', 300, 5, 2200.00, 2800.00, 3],
-            ['Dish Wash Liquid 500ml (ဖန်ခွက်သန့်ဆပ်ပြာ)', 'ITM-028', '2026-06-08', 360, 10, 1500.00, 1900.00, 3],
-            ['Shampoo 200ml (ဆံပင်ရှမ်ပူး)', 'ITM-029', '2026-06-09', 300, 10, 2800.00, 3500.00, 2],
-            ['Toothpaste 150g (သွားတိုက်ဆေး)', 'ITM-030', '2026-06-09', 360, 4, 1800.00, 2300.00, 2],
+            ['Bathing Soap bar (ရေချိုးဆပ်ပြာ)', 'ITM-026', '2026-06-08', 720, 3, 400.00,  550.00],
+            ['Laundry Detergent 1kg (အဝတ်လျှော်ဆပ်ပြာ)', 'ITM-027', '2026-06-08', 300, 5, 2200.00, 2800.00],
+            ['Dish Wash Liquid 500ml (ဖန်ခွက်သန့်ဆပ်ပြာ)', 'ITM-028', '2026-06-08', 360, 10, 1500.00, 1900.00],
+            ['Shampoo 200ml (ဆံပင်ရှမ်ပူး)', 'ITM-029', '2026-06-09', 300, 10, 2800.00, 3500.00],
+            ['Toothpaste 150g (သွားတိုက်ဆေး)', 'ITM-030', '2026-06-09', 360, 4, 1800.00, 2300.00],
         ];
 
         foreach ($items as $item) {
@@ -183,7 +178,6 @@ class DatabaseSeeder extends Seeder
                 'total_cost_price' => $totalCost,
                 'sell_price'       => $item[6],
                 'left_stock'       => $item[3], // starts full
-                'owner_id'         => $item[7],
                 'created_at'       => $now,
                 'updated_at'       => $now,
             ]);
@@ -489,7 +483,7 @@ class DatabaseSeeder extends Seeder
         // The demo data above is inserted without a tenant; give it to the demo shop.
         $tenantId = DB::table('tenants')->where('name', 'Demo Shop')->value('id');
         foreach ([
-            'units', 'categories', 'owners', 'shops', 'townships', 'deliveries', 'buyers', 'settings',
+            'units', 'categories', 'shops', 'townships', 'deliveries', 'buyers', 'settings',
             'items', 'item_unit', 'item_logs', 'invoices', 'invoice_items', 'expense_groups', 'expense_details', 'logs',
         ] as $table) {
             DB::table($table)->whereNull('tenant_id')->update(['tenant_id' => $tenantId]);

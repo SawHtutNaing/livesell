@@ -8,7 +8,6 @@ use App\Models\ItemLog;
 use App\Models\ItemUnit;
 use App\Models\ItemVariant;
 use App\Models\ItemVariantPrice;
-use App\Models\Owner;
 use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
@@ -229,7 +228,6 @@ class ItemImport
         $summary = ['created' => 0, 'updated' => 0, 'sizes' => 0, 'quantity' => 0];
 
         DB::transaction(function () use (&$summary) {
-            $ownerId = Owner::orderBy('id')->value('id') ?? Owner::create(['name' => __('Shop')])->id;
             $categories = [];
             $categoryFor = function (?string $name) use (&$categories) {
                 $name = $name ?: __('General');
@@ -249,7 +247,6 @@ class ItemImport
                         'input_date' => now()->toDateString(),
                         'quantity' => 0,
                         'category_id' => $categoryFor($group['category']),
-                        'owner_id' => $ownerId,
                         'each_price' => round($buy, 2),
                         'total_cost_price' => 0,
                         'left_stock' => 0,

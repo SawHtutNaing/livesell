@@ -6,6 +6,7 @@
     src: url('/fonts/myanmar/Padauk-Regular.ttf') format('truetype');
     font-weight: 400;
     font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
@@ -13,6 +14,7 @@
     src: url('/fonts/myanmar/Padauk-Bold.ttf') format('truetype');
     font-weight: 700;
     font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
@@ -20,6 +22,7 @@
     src: url('/fonts/myanmar/Pyidaungsu-Regular.ttf') format('truetype');
     font-weight: 400;
     font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
@@ -27,6 +30,7 @@
     src: url('/fonts/myanmar/Myanmar3.ttf') format('truetype');
     font-weight: 400;
     font-style: normal;
+    font-display: swap;
 }
 
 /* Brackets only: Padauk draws ( ) [ ] tall and slanted, so they come from a plain system font */
@@ -44,9 +48,7 @@
     unicode-range: U+0028-0029, U+005B, U+005D;
 }
 
-* {
-    font-family: 'Brackets', 'Padauk', 'Pyidaungsu', 'Myanmar3', 'Myanmar Text', sans-serif;
-}
+
 
 [x-cloak] { display: none !important; }
 
@@ -56,54 +58,217 @@
     src: url('/fonts/myanmar/Padauk-Bold.ttf') format('truetype');
     font-weight: 500 900;
     font-style: normal;
+    font-display: swap;
 }
 
 
-/* ------------------------------------------------------------------
-   Material look (MUI): bold Roboto text, 4px corners, Material elevation
-   ------------------------------------------------------------------ */
+@layer base {
+    :root {
+        --cc-primary: #22c55e;
+        --cc-primary-hover: #16a34a;
+        --cc-secondary: #3b82f6;
+        --cc-tertiary: #fb923c;
+        --cc-background: #f9fafb;
+        --cc-surface: #ffffff;
+        --cc-border: #e5e7eb;
+    }
 
-/* All text bold; the boldest weight is kept for headings and big numbers */
-body { font-weight: 700; color: rgba(0, 0, 0, 0.87); background-color: #f5f5f5; }
-.font-thin, .font-light, .font-normal, .font-medium, .font-semibold { font-weight: 700 !important; }
-.font-bold, .font-extrabold, .font-black { font-weight: 900 !important; }
+    body {
+        @apply bg-gray-50 font-sans text-gray-900 antialiased;
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 1.6;
+    }
 
-/* Shape: Material corners */
-.rounded, .rounded-md, .rounded-lg, .sm\:rounded-lg { border-radius: 4px !important; }
-.rounded-xl { border-radius: 8px !important; }
+    h1, h2, h3, h4 {
+        @apply font-display;
+        text-wrap: balance;
+    }
 
-/* Elevation: Material shadows (the Tailwind ring stays, it draws input and outline borders) */
-.shadow-sm { box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), 0 2px 1px -1px rgba(0,0,0,.2), 0 1px 1px 0 rgba(0,0,0,.14), 0 1px 3px 0 rgba(0,0,0,.12) !important; }
-.shadow, .shadow-inner { box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), 0 3px 1px -2px rgba(0,0,0,.2), 0 2px 2px 0 rgba(0,0,0,.14), 0 1px 5px 0 rgba(0,0,0,.12) !important; }
-.shadow-md { box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), 0 2px 4px -1px rgba(0,0,0,.2), 0 4px 5px 0 rgba(0,0,0,.14), 0 1px 10px 0 rgba(0,0,0,.12) !important; }
-.shadow-lg, .shadow-xl { box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), 0 5px 5px -3px rgba(0,0,0,.2), 0 8px 10px 1px rgba(0,0,0,.14), 0 3px 14px 2px rgba(0,0,0,.12) !important; }
-/* Form fields are flat, outlined like Material text fields */
-input.shadow-sm, select.shadow-sm, textarea.shadow-sm, input.shadow, select.shadow, textarea.shadow { box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000) !important; }
+    button, input, optgroup, select, textarea {
+        font-family: inherit;
+    }
 
-/* Sidebar: Material list, no extra gaps */
-aside nav br { display: none; }
-aside nav > a { margin-bottom: 2px; }
+    button, a, input, select, textarea {
+        -webkit-tap-highlight-color: transparent;
+    }
 
-/* Contained buttons (blue / red / green): Material capitals, spacing, lift on hover */
-button.bg-indigo-600, a.bg-indigo-600, button.bg-red-600, a.bg-red-600, button.bg-green-600, a.bg-green-600 {
-    text-transform: uppercase;
-    letter-spacing: .03em;
-    box-shadow: 0 3px 1px -2px rgba(0,0,0,.2), 0 2px 2px 0 rgba(0,0,0,.14), 0 1px 5px 0 rgba(0,0,0,.12);
-    transition: box-shadow .2s, background-color .2s;
+    button:disabled, input:disabled, select:disabled, textarea:disabled {
+        cursor: not-allowed;
+    }
+
+    button:disabled {
+        opacity: .4;
+    }
+
+    code, kbd, samp, pre {
+        @apply font-mono;
+    }
+
+    :focus-visible {
+        outline: 2px solid #16a34a;
+        outline-offset: 3px;
+    }
 }
-button.bg-indigo-600:hover, a.bg-indigo-600:hover, button.bg-red-600:hover, a.bg-red-600:hover, button.bg-green-600:hover, a.bg-green-600:hover {
-    box-shadow: 0 2px 4px -1px rgba(0,0,0,.2), 0 4px 5px 0 rgba(0,0,0,.14), 0 1px 10px 0 rgba(0,0,0,.12);
+
+@layer components {
+    .cc-button {
+        @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-5 py-2 text-sm font-semibold;
+        line-height: 1.4;
+        text-transform: none;
+        letter-spacing: normal;
+        transition: background-color 150ms, border-color 150ms, box-shadow 150ms;
+    }
+
+    .cc-button-primary {
+        @apply border border-transparent bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700;
+    }
+
+    .cc-button-secondary {
+        @apply border border-blue-500 bg-white text-blue-600 hover:bg-blue-50;
+    }
+
+    .cc-button-ghost {
+        @apply border border-gray-300 bg-white text-gray-700 hover:bg-gray-50;
+    }
+
+    .cc-button-danger {
+        @apply border border-transparent bg-red-500 text-white hover:bg-red-600;
+    }
+
+    .cc-card {
+        @apply rounded-lg border border-gray-200 bg-white shadow-sm;
+    }
+
+    .cc-page-title {
+        @apply text-3xl font-bold tracking-wide sm:text-4xl;
+        line-height: 1.2;
+    }
+
+    .cc-page-header {
+        @apply flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between;
+    }
+
+    .cc-page-description {
+        @apply mt-2 max-w-2xl text-sm leading-6 text-gray-500;
+    }
+
+    .cc-section-title {
+        @apply text-xl font-semibold sm:text-2xl;
+        line-height: 1.3;
+    }
+
+    .cc-toolbar {
+        @apply flex flex-wrap items-center gap-2;
+    }
+
+    .cc-alias {
+        @apply inline-flex items-center rounded border border-gray-200 bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600;
+    }
 }
-button.bg-indigo-600:hover, a.bg-indigo-600:hover { background-color: #1565c0 !important; }
 
-/* Material ripple on buttons */
-.ripple-host { position: relative; overflow: hidden; }
-.ripple { position: absolute; border-radius: 50%; transform: scale(0); background: currentColor; opacity: .25; animation: ripple .55s ease-out; pointer-events: none; }
-@keyframes ripple { to { transform: scale(2.6); opacity: 0; } }
+@layer utilities {
+    .cc-content :where(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]):not([type=range]):not([type=color]), select, textarea),
+    .cc-auth :where(input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select, textarea) {
+        min-height: 40px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background-color: white;
+        color: #111827;
+        font-size: 15px;
+        box-shadow: none;
+        padding-inline: 14px;
+    }
 
-/* Table headers: Material style */
-thead th { color: rgba(0, 0, 0, 0.6) !important; }
+    .cc-content :where(select), .cc-auth :where(select) {
+        padding-right: 36px;
+    }
 
-/* SweetAlert dialogs in the same style */
-.swal2-popup { border-radius: 4px !important; font-family: inherit !important; }
-.swal2-styled { border-radius: 4px !important; text-transform: uppercase; letter-spacing: .03em; font-weight: 700 !important; }
+    .cc-content :where(input, select, textarea):focus,
+    .cc-auth :where(input, select, textarea):focus {
+        border-color: var(--cc-primary);
+        --tw-ring-color: rgb(34 197 94 / 15%);
+        --tw-ring-shadow: 0 0 0 3px var(--tw-ring-color);
+        box-shadow: var(--tw-ring-shadow);
+    }
+
+    .cc-content :where(input[type=checkbox], input[type=radio]),
+    .cc-auth :where(input[type=checkbox], input[type=radio]) {
+        width: 18px;
+        height: 18px;
+        border-color: #d1d5db;
+        color: var(--cc-primary);
+    }
+
+    .cc-content :where(input, select, textarea):disabled,
+    .cc-auth :where(input, select, textarea):disabled {
+        background-color: #f3f4f6;
+        opacity: .5;
+    }
+
+    .cc-content :where(input, select, textarea)[aria-invalid=true] {
+        border-color: #ef4444;
+        --tw-ring-color: rgb(239 68 68 / 12%);
+    }
+
+    .cc-content :where(button, a).bg-indigo-600,
+    .cc-content :where(button, a).bg-green-600 {
+        min-height: 40px;
+        border-radius: 8px;
+        text-transform: none;
+        letter-spacing: normal;
+        background-color: var(--cc-primary);
+    }
+
+    .cc-content :where(button, a).bg-indigo-600:hover,
+    .cc-content :where(button, a).bg-green-600:hover {
+        background-color: var(--cc-primary-hover);
+    }
+
+    .cc-content .cc-filter-chip {
+        min-height: 32px;
+    }
+
+    .cc-content :where(thead) {
+        background-color: #f9fafb;
+    }
+
+    .cc-content :where(thead th) {
+        color: #4b5563;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .01em;
+        vertical-align: middle;
+    }
+
+    .cc-content :where(tbody tr) {
+        transition: background-color 150ms;
+    }
+
+    .cc-content :where(tbody tr):hover {
+        background-color: #f9fafb;
+    }
+
+    .cc-content :where([role=dialog] > .bg-white, [role=dialog] .bg-white.shadow-xl) {
+        border-radius: 12px;
+    }
+}
+
+.swal2-popup {
+    border: 1px solid #e5e7eb !important;
+    border-radius: 12px !important;
+    font-family: inherit !important;
+    box-shadow: 0 16px 40px rgb(0 0 0 / 12%) !important;
+}
+
+.swal2-title { font-family: 'Manrope', 'Padauk', sans-serif !important; }
+.swal2-styled { border-radius: 8px !important; font-weight: 600 !important; }
+.swal2-confirm { background-color: #22c55e; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+}

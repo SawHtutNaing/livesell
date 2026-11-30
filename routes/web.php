@@ -37,6 +37,9 @@ Route::view('profile', 'profile')
     Route::get('items', \App\Livewire\Items::class)
         ->middleware('can:items.list')
         ->name('items');
+    Route::get('items/create', \App\Livewire\ItemCreate::class)
+        ->middleware('can:items.create')
+        ->name('items.create');
 
     // Invoice Routes
     Route::middleware('can:invoices.list')->group(function () {
@@ -92,11 +95,6 @@ Route::view('profile', 'profile')
     Route::get('invoice-logs', \App\Livewire\Logs\InvoiceLogs::class)
         ->middleware('can:invoice_logs.list')
         ->name('invoice-logs');
-
-    // Owner Management
-    Route::get('owners', \App\Livewire\Owners::class)
-        ->middleware('can:owners.list')
-        ->name('owners.index');
 
     // Shop Management
     Route::get('shops', \App\Livewire\Shops::class)

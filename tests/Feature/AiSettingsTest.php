@@ -188,6 +188,14 @@ test('direct item matches and ordinary greetings use no AI requests', function (
     expect(smartwearAiCalls())->toHaveCount(0);
 });
 
+test('saved item aliases answer Telegram questions without using AI', function () {
+    Tenancy::runAs($this->tenant->id, fn () => $this->item->replaceAliases(['ပိုလို', 'polo tee']));
+    smartwearFakeAi();
+    smartwearAskAi('ပိုလိုရှိလား');
+    expect(smartwearAiAnswer())->toContain('Polo Shirt', '13,000');
+    expect(smartwearAiCalls())->toHaveCount(0);
+});
+
 test('AI extracts names while all product details come from this shop database', function () {
     smartwearFakeAi();
     smartwearAskAi();

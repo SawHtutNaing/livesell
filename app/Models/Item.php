@@ -22,7 +22,6 @@ class Item extends Model
         'has_variants',
         'low_stock_alert',
         'image',
-        'owner_id',
     ];
 
     protected $casts = [
@@ -107,7 +106,7 @@ class Item extends Model
             ->whereNotNull('low_stock_alert')->whereColumn('left_stock', '<=', 'low_stock_alert')
             ->whereHas('item', fn ($q) => $q->where('has_variants', true))
             ->get()
-            ->map(fn ($v) => (object) ['name' => $v->item->name . ' (' . $v->label . ')', 'code' => $v->item->code, 'left_stock' => (int) $v->left_stock, 'low_stock_alert' => (int) $v->low_stock_alert]);
+            ->map(fn ($v) => (object) ['name' => $v->item->name.' ('.$v->label.')', 'code' => $v->item->code, 'left_stock' => (int) $v->left_stock, 'low_stock_alert' => (int) $v->low_stock_alert]);
 
         $rows = $plain->concat($sizes)
             ->sortBy([['left_stock', 'asc'], [fn ($a, $b) => ($b->low_stock_alert - $b->left_stock) <=> ($a->low_stock_alert - $a->left_stock)]])
@@ -135,9 +134,19 @@ class Item extends Model
         return $this->belongsTo(Category::class);
     }
 
-    public function owner()
+    public function aliases()
     {
-        return $this->belongsTo(Owner::class);
+        return $this->hasMany(ItemAlias::class);
+    }
+
+    public function replaceAliases(array $aliases): void
+    {
+        \Illuminate\Support\Facades\DB::transaction(function () use ($aliases) {
+            $this->aliases()->delete();
+            foreach ($aliases as $alias) {
+                $this->aliases()->create(['alias' => $alias]);
+            }
+        });
     }
 
     public function invoiceItems()
@@ -152,19 +161,19 @@ class Item extends Model
     }
 
     public function unitPrices()
-{
-    return $this->hasMany(ItemUnit::class);
-}
+    {
+        return $this->hasMany(ItemUnit::class);
+    }
 
-public function units()
-{
-    return $this->belongsToMany(Unit::class, 'item_unit')
-        ->withPivot('id', 'price')
-        ->withTimestamps();
-}
+    public function units()
+    {
+        return $this->belongsToMany(Unit::class, 'item_unit')
+            ->withPivot('id', 'price')
+            ->withTimestamps();
+    }
 
-public function logs()
-{
-    return $this->hasMany(ItemLog::class)->latest();
-}
+    public function logs()
+    {
+        return $this->hasMany(ItemLog::class)->latest();
+    }
 }

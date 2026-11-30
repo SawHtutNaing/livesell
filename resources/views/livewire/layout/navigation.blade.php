@@ -39,7 +39,7 @@ new class extends Component
 
 <!-- Sidebar -->
 <aside
-    class="fixed top-0 left-0 z-50 h-screen bg-white border-r border-gray-200 transition-all duration-300 ease-in-out"
+    id="app-sidebar" class="fixed top-0 left-0 z-50 flex h-screen flex-col bg-white border-r border-gray-200 transition-all duration-300 ease-in-out"
     :class="{
         'w-64': $store.sidebar.open,
         'w-20': !$store.sidebar.open && window.innerWidth >= 768,
@@ -48,15 +48,16 @@ new class extends Component
     }"
 >
     <!-- Logo -->
-    <div class="h-16 flex items-center justify-center border-b px-4">
-        <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center justify-center w-full">
+    <div class="h-16 flex shrink-0 items-center justify-center border-b border-gray-200 px-4">
+        <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center justify-center gap-3 w-full">
             @if ($settings->logo)
                 <img src="{{ Storage::url($settings->logo) }}" alt="{{ $settings->shop_name_title_one ?? 'Cloud POS' }}" class="h-9 w-auto object-contain transition-all duration-300" x-show="$store.sidebar.open" />
             @else
                 <x-application-logo
-                    class="h-9 w-auto fill-current text-gray-800 transition-all duration-300"
+                    class="h-9 w-9 shrink-0 text-gray-900 transition-all duration-300"
                     x-show="$store.sidebar.open"
                 />
+                <span x-show="$store.sidebar.open" class="truncate font-display text-lg font-bold text-gray-900">{{ $settings->shop_name_title_one ?: 'SmartWear' }}</span>
             @endif
             <svg
                 class="h-8 w-auto text-gray-800 transition-all duration-300"
@@ -72,7 +73,7 @@ new class extends Component
     </div>
 
     <!-- Navigation -->
-    <nav class="mt-4 px-3 space-y-1 overflow-y-auto pb-4" style="max-height: calc(100vh - 5rem);">
+    <nav aria-label="{{ __('Main navigation') }}" class="flex-1 space-y-1 overflow-y-auto p-3">
         @can('manage-tenants')
         <x-nav-link :href="route('tenants.index')" :active="request()->routeIs('tenants.*')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -88,7 +89,7 @@ new class extends Component
             </svg>
             <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('AI Settings') }}</span>
         </x-nav-link>
-        <br/>
+
         @endcan
 
         {{-- The shop's own order and shown links: Settings → Sidebar Menu --}}
@@ -102,11 +103,13 @@ new class extends Component
                 <span class="ml-auto rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">{{ $badge }}</span>
             @endif
         </x-nav-link>
-    <br/>
+
         @endforeach
 
+    </nav>
+
     <!-- User Section at Bottom -->
-    <div class="absolute bottom-0 left-0 right-0 border-t border-gray-200 bg-white">
+    <div class="shrink-0 border-t border-gray-200 bg-white">
         <div class="p-3">
             <div x-data="{ open: false }" @click.away="open = false" class="relative">
                 <button @click="open = !open" class="flex items-center w-full px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-md transition duration-150 ease-in-out">

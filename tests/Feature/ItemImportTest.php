@@ -4,7 +4,6 @@ use App\Livewire\Items;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\ItemLog;
-use App\Models\Owner;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\Unit;
@@ -19,7 +18,6 @@ beforeEach(function () {
     $this->user = User::factory()->create(['tenant_id' => Tenant::factory()->create()->id]);
     $this->actingAs($this->user);
     $this->piece = Unit::create(['name' => 'ထည်']);
-    Owner::create(['name' => 'Shop']);
 });
 
 const HEAD = ['Name', 'Size', 'Quantity', 'Sell price', 'Buy price', 'Category', 'Code'];

@@ -1,7 +1,7 @@
 # SmartWear Telegram text AI
 
 Branch: `claude/jolly-hamilton-fhcpi9`. This feature adds text intent extraction;
-the Lambda image service and photo search are separate work.
+photo search and its queue worker are documented in [VISION_SETUP.md](VISION_SETUP.md).
 
 ## Server update
 
@@ -16,7 +16,8 @@ php artisan optimize:clear
 php artisan optimize
 ```
 
-No new Composer or npm packages, Python process, or queue worker are required.
+Text AI needs no new Composer/npm packages or worker. Photo search needs the dedicated
+worker described in VISION_SETUP.md.
 Keep the existing `APP_KEY`: provider keys, like Telegram tokens, use Laravel's
 encrypted casts and depend on that key.
 
@@ -55,7 +56,7 @@ Provider error bodies are not shown or logged.
 - Invalid results, network errors, quota exhaustion, or missing credentials fall
   back to the existing search/not-found behavior.
 - Staff takeover pauses automated answers, including a takeover while an AI
-  request is running. AI does not process photos in this change.
+  request is running. Photo search uses the separate Lambda integration.
 - Existing customer rate limits remain. Unresolved AI requests are additionally
   limited to 30 per minute per tenant, shared across customers. Super-admin
   connection tests are limited to five per minute per user.

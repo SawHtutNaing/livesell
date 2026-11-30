@@ -155,3 +155,14 @@ Route::middleware(['auth', 'verified'])->prefix('telegram')->name('telegram.')->
         return \Illuminate\Support\Facades\Storage::disk('local')->response($message->photo_path, null, ['Cache-Control' => 'private, max-age=86400']);
     })->middleware('can:telegram_chats.list')->name('photo');
 });
+
+
+Route::get('items/{item}/photos', \App\Livewire\ItemPhotos::class)
+    ->middleware(['auth', 'can:items.edit'])->name('items.photos');
+
+Route::get('item-photos/{photo}', function (\App\Models\ItemPhoto $photo) {
+    abort_unless(\App\Support\Tenancy::owns($photo) && \Illuminate\Support\Facades\Storage::disk('local')->exists($photo->path), 404);
+    return \Illuminate\Support\Facades\Storage::disk('local')->response($photo->path, null, [
+        'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff',
+    ]);
+})->middleware(['auth', 'can:items.list'])->name('items.photos.image');

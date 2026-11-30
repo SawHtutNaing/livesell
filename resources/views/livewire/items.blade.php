@@ -373,6 +373,9 @@
                                         @if ($variantsOn || $item->has_variants)
                                         <a href="{{ route('items.variants', $item) }}" wire:navigate class="mr-4 text-indigo-700 hover:text-indigo-900">{{ __('Sizes / Colours') }}</a>
                                         @endif
+                                        @if (\App\Support\Features::enabled('ai'))
+                                        <a href="{{ route('items.photos', $item) }}" wire:navigate class="mr-3 text-blue-600 hover:underline">{{ __('Photos / AI') }}</a>
+                                        @endif
                                         <button wire:click="edit({{ $item->id }})" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</button>
                                         @endcan
                                         @can('items.delete')
@@ -426,7 +429,10 @@
                         @if ($variantsOn || $item->has_variants)
                         <a href="{{ route('items.variants', $item) }}" wire:navigate class="text-indigo-700">{{ __('Sizes / Colours') }}</a>
                         @endif
-                        <button wire:click="edit({{ $item->id }})" class="text-indigo-600">{{ __('Edit') }}</button>
+                        @if (\App\Support\Features::enabled('ai'))
+                                        <a href="{{ route('items.photos', $item) }}" wire:navigate class="mr-3 text-blue-600 hover:underline">{{ __('Photos / AI') }}</a>
+                                        @endif
+                                        <button wire:click="edit({{ $item->id }})" class="text-indigo-600">{{ __('Edit') }}</button>
                         @endcan
                         @can('items.delete')
                         <button wire:click="delete({{ $item->id }})" class="text-red-600">{{ __('Delete') }}</button>

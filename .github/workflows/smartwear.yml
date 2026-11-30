@@ -1,0 +1,49 @@
+name: SmartWear checks
+
+on:
+  push:
+    branches:
+      - codex/smartwear-vision
+      - claude/jolly-hamilton-fhcpi9
+  pull_request:
+    branches:
+      - claude/jolly-hamilton-fhcpi9
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smartwear-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: gd, mbstring, pdo_sqlite, sqlite3, dom, xml, curl, zip, pcntl
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install locked PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Prepare test environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+      - name: Install locked frontend dependencies
+        run: npm ci
+      - name: Build frontend assets
+        run: npm run build
+      - name: Test camera quality estimates
+        run: node --test tests/Js/vision-camera.test.mjs
+      - name: Test application
+        run: php vendor/bin/pest --compact

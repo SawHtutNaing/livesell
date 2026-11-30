@@ -50,3 +50,6 @@ window.sidebarMenuEditor = function (rows) {
         },
     };
 };
+
+import { itemVisionCamera } from './vision-camera';
+window.itemVisionCamera = itemVisionCamera;

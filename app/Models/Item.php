@@ -9,6 +9,8 @@ class Item extends Model
 {
     use BelongsToTenant;
 
+    protected array $visionPhotoPaths = [];
+
     protected $fillable = [
         'name',
         'code',
@@ -31,6 +33,13 @@ class Item extends Model
 
     protected static function booted(): void
     {
+        static::deleting(function (Item $item) {
+            $item->visionPhotoPaths = $item->photos()->pluck('path')->all();
+        });
+        static::deleted(function (Item $item) {
+            $paths = $item->visionPhotoPaths;
+            \Illuminate\Support\Facades\DB::afterCommit(fn () => \Illuminate\Support\Facades\Storage::disk('local')->delete($paths));
+        });
         // Every item has a default variant (the item itself), so every sale line can point to a variant
         static::created(function (Item $item) {
             $item->variants()->firstOrCreate(['option_key' => ''], ['is_default' => true, 'left_stock' => (int) $item->left_stock]);
@@ -132,6 +141,11 @@ class Item extends Model
     public function category()
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function photos()
+    {
+        return $this->hasMany(ItemPhoto::class);
     }
 
     public function aliases()

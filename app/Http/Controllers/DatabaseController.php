@@ -21,6 +21,8 @@ class DatabaseController extends Controller
         $tenantId = Tenancy::id();
         abort_if($tenantId === null, 403);
 
+        $visionImages = \App\Models\ItemPhoto::query()->pluck('path')->all();
+
         // Children before parents, so foreign keys never block a delete.
         $tables = [
             'logs',
@@ -35,6 +37,7 @@ class DatabaseController extends Controller
             'item_logs',
             'item_unit',
             'item_aliases',
+            'item_photos',
             'items',
             'expense_details',
             'expense_groups',
@@ -51,6 +54,8 @@ class DatabaseController extends Controller
                 DB::table($table)->where('tenant_id', $tenantId)->delete();
             }
         });
+
+        Storage::disk('local')->delete($visionImages);
 
         return redirect()->route('dashboard')->with('status', 'Shop data has been reset.');
     }

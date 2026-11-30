@@ -54,14 +54,28 @@ class ShopBot
         $text = trim((string) ($message['text'] ?? $message['caption'] ?? ''));
         $type = isset($message['photo']) ? 'photo' : (isset($message['text']) ? 'text' : 'other');
 
-        $this->logIncoming($customer, $type, $text, $message);
+        if ($type === 'photo' && isset($message['message_id']) && TelegramMessage::where('telegram_customer_id', $customer->id)
+            ->where('direction', 'in')->where('type', 'photo')->where('telegram_message_id', $message['message_id'])->exists()) {
+            return;
+        }
+        $incoming = $this->logIncoming($customer, $type, $text, $message);
 
         if ($customer->staffAnswers() || $this->tooMany($customer)) {
             return;
         }
 
         if ($type === 'photo') {
-            $this->send($customer, "📷 ပုံရပါပြီ၊ ကျေးဇူးပါ။\nဝန်ထမ်းက ကြည့်ပြီး ပြန်ဖြေပေးပါမယ်။ ချက်ချင်းသိချင်ရင် ပစ္စည်းနာမည်ကို ရိုက်ပြီး မေးပေးပါ။", $this->contactRow(), ['reply' => 'photo']);
+            $settings = \App\Models\PlatformAiSetting::current();
+            if ($incoming->photo_path && $this->photoAllowed()
+                && app(\App\Support\Vision\PhotoMatcher::class)->hasReferences($settings->vision_model)) {
+                $searchingId = $this->sendRaw($customer, '📷 ပုံနဲ့ရှာနေပါတယ်… ခဏစောင့်ပေးပါ။');
+                $incoming->update(['meta' => array_merge($incoming->meta ?? [], [
+                    'photo_search' => 'queued', 'searching_id' => $searchingId,
+                ])]);
+                \App\Jobs\SearchTelegramPhoto::dispatch((int) $this->bot->tenant_id, (int) $this->bot->id, (int) $incoming->id);
+            } else {
+                $this->send($customer, "📷 ပုံရပါပြီ၊ ကျေးဇူးပါ။\nဝန်ထမ်းက ကြည့်ပြီး ပြန်ဖြေပေးပါမယ်။ ချက်ချင်းသိချင်ရင် ပစ္စည်းနာမည်ကို ရိုက်ပြီး မေးပေးပါ။", $this->contactRow(), ['reply' => 'photo']);
+            }
             return;
         }
         if ($type !== 'text' || $text === '') {
@@ -75,6 +89,86 @@ class ShopBot
         }
 
         $this->answerQuestion($customer, $text);
+    }
+
+    private function photoAllowed(): bool
+    {
+        $bot = $this->bot->fresh();
+        return $bot && $bot->isConnected() && $bot->ai_enabled
+            && \App\Support\Vision\VisionClient::available((int) $bot->tenant_id);
+    }
+
+    public function answerPhoto(TelegramMessage $message, \App\Support\Vision\VisionClient $client, \App\Support\Vision\PhotoMatcher $matcher): void
+    {
+        if ((int) $message->tenant_id !== (int) $this->bot->tenant_id
+            || \App\Support\Tenancy::id() !== (int) $this->bot->tenant_id
+            || $message->direction !== 'in' || $message->type !== 'photo'
+            || ($message->meta['photo_search'] ?? null) !== 'queued') {
+            return;
+        }
+        $customer = $message->customer;
+        $update = function (string $status) use ($message) {
+            $message->fresh()?->update(['meta' => array_merge($message->meta ?? [], ['photo_search' => $status])]);
+        };
+        if (! $customer || $customer->staffAnswers() || $customer->blocked_at || ! $this->photoAllowed()) {
+            $update('skipped');
+            return;
+        }
+        $update('processing');
+        $searchingId = $message->meta['searching_id'] ?? null;
+        $settings = \App\Models\PlatformAiSetting::current();
+        $limit = 'vision-embed:'.$this->bot->tenant_id;
+        try {
+            if (RateLimiter::tooManyAttempts($limit, 30)) {
+                throw new \App\Support\Vision\VisionException;
+            }
+            RateLimiter::hit($limit, 60);
+            if (! $message->photo_path || ! Storage::disk('local')->exists($message->photo_path)) {
+                throw new \App\Support\Vision\VisionException;
+            }
+            $bytes = Storage::disk('local')->get($message->photo_path);
+            $mime = is_string($bytes) ? (@getimagesizefromstring($bytes)['mime'] ?? '') : '';
+            $result = $client->embed((string) $bytes, $mime, $settings);
+            $freshCustomer = $customer->fresh();
+            if (! $freshCustomer || $freshCustomer->staffAnswers() || ! $this->photoAllowed()
+                || \App\Models\PlatformAiSetting::current()->vision_model !== $result['model']) {
+                $update('skipped');
+                return;
+            }
+            if ($result['quality']['too_dark'] || $result['quality']['blurry']) {
+                $this->finish($freshCustomer, $searchingId,
+                    'ပုံက မှောင်နေတာ သို့မဟုတ် ဝါးနေတာကြောင့် သေချာမရှာနိုင်သေးပါ။ အလင်းကောင်းကောင်းမှာ ပစ္စည်းကို ငြိမ်ငြိမ်ထားပြီး ပြန်ရိုက်ပို့ပေးပါ။',
+                    $this->contactRow(), ['reply' => 'photo_quality', 'resolved_by' => 'vision']);
+                $update('done');
+                return;
+            }
+            $found = $matcher->match($result['vector'], \App\Models\PlatformAiSetting::current());
+            $matches = $found['matches'];
+            $meta = ['resolved_by' => 'vision', 'image_model' => $result['model'], 'similarity' => $found['score'],
+                'item_ids' => $matches->pluck('id')->all()];
+            if ($found['certain'] && $matches->count() === 1) {
+                $this->finish($freshCustomer, $searchingId,
+                    "ပုံနဲ့ အနီးစပ်ဆုံး တွေ့တဲ့ပစ္စည်းပါ။\n\n".$this->itemReply($matches->first()),
+                    $this->contactRow(), ['reply' => 'item'] + $meta);
+            } elseif ($matches->isNotEmpty()) {
+                $buttons = $matches->map(fn ($item) => [['text' => Str::limit($item->name, 40), 'callback_data' => 'i:'.$item->id]])->all();
+                $this->finish($freshCustomer, $searchingId, 'ပုံနဲ့ ဆင်တူတဲ့ပစ္စည်းတွေ တွေ့ပါတယ်။ ဘယ်ပစ္စည်းလဲ ရွေးပေးပါ။',
+                    [...$buttons, ...$this->contactRow()], ['reply' => 'choose'] + $meta);
+            } else {
+                $this->finish($freshCustomer, $searchingId,
+                    'ဒီပုံနဲ့ ကိုက်ညီတဲ့ပစ္စည်းကို မတွေ့သေးပါ။ ပစ္စည်းနာမည်နဲ့ မေးကြည့်ပါ၊ ဒါမှမဟုတ် ပုံတစ်ပုံ ထပ်ပို့ပေးပါ။',
+                    $this->contactRow(), ['reply' => 'photo_not_found'] + $meta);
+            }
+            $update('done');
+        } catch (\Throwable) {
+            $freshCustomer = $customer->fresh();
+            if ($freshCustomer && ! $freshCustomer->staffAnswers() && $this->photoAllowed()) {
+                $this->finish($freshCustomer, $searchingId,
+                    'လောလောဆယ် ပုံနဲ့ရှာမပေးနိုင်သေးပါ။ ပစ္စည်းနာမည်ကို ရိုက်ပြီး မေးပေးပါ၊ ဒါမှမဟုတ် ဆိုင်ကို ဆက်သွယ်ပါ။',
+                    $this->contactRow(), ['reply' => 'photo_unavailable', 'resolved_by' => 'none']);
+            }
+            $update('failed');
+        }
     }
 
     private function handleButton(array $query): void
@@ -282,7 +376,7 @@ class ShopBot
         return $customer;
     }
 
-    private function logIncoming(TelegramCustomer $customer, string $type, string $text, array $message): void
+    private function logIncoming(TelegramCustomer $customer, string $type, string $text, array $message): TelegramMessage
     {
         $path = null;
         if ($type === 'photo') {
@@ -291,12 +385,12 @@ class ShopBot
                 $path = 'telegram/' . $this->bot->tenant_id . '/' . Str::uuid() . '.jpg';
                 Storage::disk('local')->put($path, $this->api->download($largest['file_id']));
             } catch (\Throwable $e) {
-                Log::warning('Telegram photo download failed', ['error' => $e->getMessage()]);
+                Log::warning('Telegram photo download failed', ['tenant' => $this->bot->tenant_id]);
                 $path = null;
             }
         }
 
-        TelegramMessage::create([
+        $incoming = TelegramMessage::create([
             'telegram_customer_id' => $customer->id,
             'direction' => 'in',
             'sender' => 'customer',
@@ -312,6 +406,8 @@ class ShopBot
             'last_message_at' => now(),
             'last_message_preview' => Str::limit($type === 'photo' ? '📷 ' . $text : ($text ?: '…'), 80),
         ])->save();
+
+        return $incoming;
     }
 
     private function otherKind(array $message): string

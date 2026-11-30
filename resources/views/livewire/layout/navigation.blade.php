@@ -82,6 +82,12 @@ new class extends Component
             </svg>
             <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Shop Accounts') }}</span>
         </x-nav-link>
+        <x-nav-link :href="route('ai-settings')" :active="request()->routeIs('ai-settings')" wire:navigate class="flex items-center px-3 py-2">
+            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="8" width="16" height="12" rx="2"></rect><path d="M12 8V4M8 4h8"></path><circle cx="9" cy="14" r="1"></circle><circle cx="15" cy="14" r="1"></circle>
+            </svg>
+            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('AI Settings') }}</span>
+        </x-nav-link>
         <br/>
         @endcan
 

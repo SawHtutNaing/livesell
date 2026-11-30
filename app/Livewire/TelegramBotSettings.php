@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\TelegramBot;
 use App\Support\ItemSizes;
+use App\Support\Features;
 use App\Support\Permissions;
 use App\Support\Telegram\BotSetup;
 use App\Support\Telegram\TelegramError;
@@ -22,6 +23,7 @@ class TelegramBotSettings extends Component
     public string $welcome_text = '';
     public string $contact_phone = '';
     public string $contact_text = '';
+    public bool $ai_enabled = false;
 
     public function mount(): void
     {
@@ -32,6 +34,7 @@ class TelegramBotSettings extends Component
         $this->welcome_text = (string) $bot->welcome_text;
         $this->contact_phone = (string) $bot->contact_phone;
         $this->contact_text = (string) $bot->contact_text;
+        $this->ai_enabled = Features::enabled('ai') && (bool) $bot->ai_enabled;
     }
 
     public function connect(): void
@@ -87,7 +90,13 @@ class TelegramBotSettings extends Component
             'welcome_text' => ['nullable', 'string', 'max:1000'],
             'contact_phone' => ['nullable', 'string', 'max:100'],
             'contact_text' => ['nullable', 'string', 'max:500'],
+            'ai_enabled' => ['boolean'],
         ]);
+
+        if ($this->ai_enabled && ! Features::enabled('ai')) {
+            $this->addError('ai_enabled', __('AI must first be allowed by the super admin.'));
+            return;
+        }
 
         TelegramBot::current()->update([
             'price_level' => $this->price_level,
@@ -95,6 +104,7 @@ class TelegramBotSettings extends Component
             'welcome_text' => trim($this->welcome_text) ?: null,
             'contact_phone' => trim($this->contact_phone) ?: null,
             'contact_text' => trim($this->contact_text) ?: null,
+            'ai_enabled' => $this->ai_enabled,
         ]);
         $this->dispatch('swal:message', ['icon' => 'success', 'title' => __('Saved')]);
     }
@@ -110,6 +120,7 @@ class TelegramBotSettings extends Component
             'tested' => $bot->isConnected() && $bot->last_update_at && $bot->last_update_at->gte($bot->connected_at),
             'levels' => collect(array_keys(ItemSizes::LEVELS))->mapWithKeys(fn ($l) => [$l => ItemSizes::label($l)]),
             'canEdit' => Permissions::allows(auth()->user(), 'telegram_bot.edit'),
+            'aiAllowed' => Features::enabled('ai'),
         ]);
     }
 }

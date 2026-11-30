@@ -94,6 +94,17 @@
                 <p class="mt-1 text-xs text-gray-500">{{ __('Prices and stock always come from your items. The cost price is never shown.') }}</p>
 
                 <form wire:submit.prevent="saveSettings" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    @if ($aiAllowed)
+                        <div class="sm:col-span-2 rounded-md bg-indigo-50 p-4">
+                            <label class="flex items-start gap-2 text-sm text-gray-900">
+                                <input type="checkbox" wire:model="ai_enabled" @disabled(! $canEdit) class="mt-1 rounded border-gray-300 text-indigo-600">
+                                <span>{{ __('Use AI to understand customer messages') }}
+                                    <span class="block mt-1 text-xs text-gray-600">{{ __('When name search cannot answer, AI helps find the item. Prices and stock still come from your shop. Photo search is not included yet.') }}</span>
+                                </span>
+                            </label>
+                        </div>
+                    @endif
+                    @error('ai_enabled') <p class="sm:col-span-2 text-sm text-red-600">{{ $message }}</p> @enderror
                     <div>
                         <label for="price-level" class="block text-sm font-medium text-gray-900">{{ __('Price shown') }}</label>
                         <select id="price-level" wire:model="price_level" @disabled(! $canEdit) class="mt-1 block w-full rounded-md border-0 py-2 text-sm text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300">

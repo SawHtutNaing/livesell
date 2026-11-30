@@ -24,7 +24,7 @@ class EnsureTenantIsActive
         }
 
         if ($user->isSuperAdmin()) {
-            if ($request->isMethod('GET') && ! $request->routeIs('tenants.*', 'profile', 'logout')
+            if ($request->isMethod('GET') && ! $request->routeIs('tenants.*', 'ai-settings', 'profile', 'logout')
                 && ! $request->is('livewire/*')) {
                 return redirect()->route('tenants.index');
             }

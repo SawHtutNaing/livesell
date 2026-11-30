@@ -110,14 +110,35 @@ class ShopBot
 
         $found = ItemFinder::search($text);
         $matches = $found['matches'];
+        $resolvedBy = 'search';
+        $aiMeta = [];
+
+        if ($matches->isEmpty() && ($intent = app(\App\Support\Ai\TelegramIntent::class)->extract($this->bot, $text))) {
+            if ($customer->fresh()?->staffAnswers()) {
+                return;
+            }
+            $aiMeta = ['ai_provider' => $intent['provider']];
+            if (in_array($intent['intent'], ['greeting', 'contact'], true)) {
+                $reply = $intent['intent'] === 'greeting' ? $this->welcome() : $this->contactText();
+                $this->finish($customer, $searching, $reply, $this->contactRow(), ['reply' => $intent['intent'], 'resolved_by' => 'ai'] + $aiMeta);
+                return;
+            }
+            if (in_array($intent['intent'], ['price', 'availability'], true)) {
+                foreach ($intent['items'] as $name) {
+                    $matches = $matches->merge(ItemFinder::search($name)['matches']);
+                }
+                $matches = $matches->unique('id')->take(5)->values();
+                $resolvedBy = 'ai';
+            }
+        }
 
         if ($matches->count() === 1) {
             $item = $matches->first();
-            $this->finish($customer, $searching, $this->itemReply($item), $this->contactRow(), ['reply' => 'item', 'resolved_by' => 'search', 'item_ids' => [$item->id]]);
+            $this->finish($customer, $searching, $this->itemReply($item), $this->contactRow(), ['reply' => 'item', 'resolved_by' => $resolvedBy, 'item_ids' => [$item->id]] + $aiMeta);
         } elseif ($matches->count() > 1) {
             $buttons = $matches->map(fn ($i) => [['text' => Str::limit($i->name, 40), 'callback_data' => 'i:' . $i->id]])->all();
             $this->finish($customer, $searching, '🔍 ဒီပစ္စည်းတွေ တွေ့ပါတယ်။ ဘယ်ဟာကို မေးတာလဲ?', [...$buttons, ...$this->contactRow()],
-                ['reply' => 'choose', 'resolved_by' => 'search', 'item_ids' => $matches->pluck('id')->all()]);
+                ['reply' => 'choose', 'resolved_by' => $resolvedBy, 'item_ids' => $matches->pluck('id')->all()] + $aiMeta);
         } elseif ($found['query'] === '') {
             $this->finish($customer, $searching, 'ဘယ်ပစ္စည်းအကြောင်း မေးချင်တာလဲ? ပစ္စည်းနာမည် ရိုက်ပေးပါ။ ဥပမာ — ' . $this->exampleName(), $this->contactRow(), ['reply' => 'ask_name']);
         } else {
@@ -355,6 +376,9 @@ class ShopBot
     /** Put the answer in place of "searching…" (or send it, if that message is gone). */
     private function finish(TelegramCustomer $customer, ?int $searchingId, string $text, ?array $buttons, array $meta): void
     {
+        if ($customer->fresh()?->staffAnswers()) {
+            return;
+        }
         if ($searchingId) {
             try {
                 $this->api->editMessageText($customer->chat_id, $searchingId, $text, $buttons);

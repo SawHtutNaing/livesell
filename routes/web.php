@@ -28,6 +28,9 @@ Route::view('profile', 'profile')
         Route::get('tenants', \App\Livewire\Tenants::class)
             ->middleware('can:manage-tenants')
             ->name('tenants.index');
+        Route::get('ai-settings', \App\Livewire\AiSettings::class)
+            ->middleware('can:manage-tenants')
+            ->name('ai-settings');
         Route::get('units', \App\Livewire\Units::class)
             ->middleware('can:units.list')
             ->name('units');

@@ -12,7 +12,7 @@ class TelegramBot extends Model
 
     protected $fillable = [
         'token', 'username', 'bot_name', 'webhook_secret', 'connected_at', 'last_update_at', 'last_from_name',
-        'price_level', 'show_quantity', 'welcome_text', 'contact_phone', 'contact_text',
+        'price_level', 'show_quantity', 'welcome_text', 'contact_phone', 'contact_text', 'ai_enabled',
     ];
 
     protected $hidden = ['token', 'webhook_secret'];
@@ -24,6 +24,7 @@ class TelegramBot extends Model
             'connected_at' => 'datetime',
             'last_update_at' => 'datetime',
             'show_quantity' => 'boolean',
+            'ai_enabled' => 'boolean',
         ];
     }
 

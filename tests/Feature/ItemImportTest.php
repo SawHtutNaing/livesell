@@ -8,12 +8,12 @@ beforeEach(function () {
     $this->actingAs(User::factory()->create(['tenant_id' => Tenant::factory()->create()->id]));
 });
 
-test('the sample creates one item with separate Pcs and Dozen records', function () {
+test('the sample creates one item with separate Pcs and Dz records', function () {
     $import = new ItemImport(ItemImport::sample()); expect($import->check())->toBeTrue();
     $done = $import->save(); expect($done['created'])->toBe(1)->and(Item::count())->toBe(1);
     $rows = Item::first()->unitPrices()->with('unit')->get()->keyBy(fn ($r) => $r->unit->name);
-    expect($rows['Pcs']->left_stock)->toBe(4)->and($rows['Dozen']->left_stock)->toBe(12)
-        ->and((float) $rows['Pcs']->cost_price)->toBe(1000.0)->and((float) $rows['Dozen']->cost_price)->toBe(12000.0);
+    expect($rows['Pcs']->left_stock)->toBe(4)->and($rows['Dz']->left_stock)->toBe(12)
+        ->and((float) $rows['Pcs']->cost_price)->toBe(1000.0)->and((float) $rows['Dz']->cost_price)->toBe(12000.0);
 });
 
 test('reimport adds each unit quantity without creating extra items', function () {
@@ -22,7 +22,7 @@ test('reimport adds each unit quantity without creating extra items', function (
 });
 
 test('invalid units, negative and fractional quantities are rejected before saving', function () {
-    foreach ([['Box', 1], ['Pcs', -1], ['Dozen', 1.5]] as [$unit, $qty]) {
+    foreach ([['Box', 1], ['Pcs', -1], ['Dz', 1.5]] as [$unit, $qty]) {
         $i = new ItemImport([ItemImport::HEADINGS, ['A', $unit, $qty, 100, 200]]);
         expect($i->check())->toBeFalse();
     }

@@ -6,7 +6,7 @@
             @endforeach
         </tr></thead>
         <tbody>
-            @foreach (['Pcs', 'Dozen'] as $unitName)
+            @foreach (['Pcs', 'Dz'] as $unitName)
                 <tr wire:key="stock-form-{{ $editing?->id ?? 'new' }}-{{ $unitName }}">
                     <th class="p-2 text-left">{{ $unitName }}</th>
                     @foreach (['stock', 'cost', 'retail', 'medium', 'wholesale'] as $field)

@@ -24,7 +24,7 @@ class ItemImport
     public static function sample(): array
     {
         return [self::HEADINGS,
-            ['Book', 'Dozen', 12, 12000, 18000, 17000, 16000, 'General', 'BOOK-1'],
+            ['Book', 'Dz', 12, 12000, 18000, 17000, 16000, 'General', 'BOOK-1'],
             ['Book', 'Pcs', 4, 1000, 1800, 1700, 1600, 'General', 'BOOK-1']];
     }
 
@@ -42,10 +42,10 @@ class ItemImport
             if (! array_filter($cells, fn ($c) => trim((string) $c) !== '')) { continue; }
             $get = fn ($name) => trim((string) ($cells[$cols[$name] ?? -1] ?? ''));
             $name = $get('name');
-            $unit = match (mb_strtolower($get('unit'))) { 'pcs' => 'Pcs', 'dozen' => 'Dozen', default => null };
+            $unit = match (mb_strtolower($get('unit'))) { 'pcs' => 'Pcs', 'dz', 'dozen' => 'Dz', default => null };
             $row = ['name' => $name, 'unit' => $unit, 'code' => $get('code'), 'category' => $get('category')];
             $error = fn ($msg) => $this->errors[] = __('Row :row', ['row' => $index + 2]) . ' — ' . $msg;
-            if ($name === '' || mb_strlen($name) > 255 || ! $unit) { $error(__('Enter an item name and Pcs or Dozen.')); continue; }
+            if ($name === '' || mb_strlen($name) > 255 || ! $unit) { $error(__('Enter an item name and Pcs or Dz.')); continue; }
             $key = mb_strtolower($name) . ':' . $unit;
             if (isset($seen[$key])) { $error(__('The same item and unit appear twice.')); continue; }
             $seen[$key] = true;

@@ -9,10 +9,8 @@ class UnitSeeder extends Seeder
 {
     public function run(): void
     {
-        Unit::insert([
-            ['name' => 'Piece'],
-            ['name' => 'Box'],
-            ['name' => 'Carton'],
-        ]);
+        foreach (['Pcs', 'Dz'] as $name) {
+            Unit::firstOrCreate(['name' => $name]);
+        }
     }
 }

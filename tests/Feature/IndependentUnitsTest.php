@@ -15,7 +15,7 @@ beforeEach(function () {
     $this->item = Item::create(['name' => 'Book', 'code' => 'B1', 'barcode' => '1234567', 'input_date' => now()->subDays(100),
         'quantity' => 0, 'left_stock' => 0, 'each_price' => 0, 'total_cost_price' => 0]);
     $this->pcs = $this->item->unitPrices()->whereHas('unit', fn ($q) => $q->where('name', 'Pcs'))->first();
-    $this->dozen = $this->item->unitPrices()->whereHas('unit', fn ($q) => $q->where('name', 'Dozen'))->first();
+    $this->dozen = $this->item->unitPrices()->whereHas('unit', fn ($q) => $q->where('name', 'Dz'))->first();
     $this->pcs->update(['left_stock' => 4, 'quantity' => 4, 'price' => 2000, 'medium_price' => 1800, 'wholesale_price' => 1600, 'cost_price' => 1000]);
     $this->dozen->update(['left_stock' => 12, 'quantity' => 12, 'price' => 22000, 'medium_price' => 21000, 'wholesale_price' => 20000, 'cost_price' => 12000]);
     Stock::syncItem($this->item);
@@ -75,11 +75,11 @@ test('refund returns only the chosen unit and keeps its original cost', function
 });
 
 test('inventory and dead stock show separate unit rows and separate quantities', function () {
-    Livewire::test(InventoryReport::class)->assertSee('Book / Pcs')->assertSee('Book / Dozen')
-        ->assertViewHas('totalAmount', 148000.0)->assertViewHas('totalQuantity', ['Pcs' => 4, 'Dozen' => 12]);
-    Livewire::test(DeadStockReport::class)->assertSee('Book / Pcs')->assertSee('Book / Dozen');
+    Livewire::test(InventoryReport::class)->assertSee('Book / Pcs')->assertSee('Book / Dz')
+        ->assertViewHas('totalAmount', 148000.0)->assertViewHas('totalQuantity', ['Pcs' => 4, 'Dz' => 12]);
+    Livewire::test(DeadStockReport::class)->assertSee('Book / Pcs')->assertSee('Book / Dz');
     unitSale([[$this->pcs, 1, 'retail']]);
-    Livewire::test(DeadStockReport::class)->assertDontSee('Book / Pcs')->assertSee('Book / Dozen');
+    Livewire::test(DeadStockReport::class)->assertDontSee('Book / Pcs')->assertSee('Book / Dz');
 });
 
 test('purchases and stock log edits only change their own physical unit', function () {
@@ -97,7 +97,7 @@ test('purchases and stock log edits only change their own physical unit', functi
 test('the item form edits separate unit prices and quantities', function () {
     $category = Category::create(['name' => 'Books']); $owner = Owner::create(['name' => 'Shop']);
     Livewire::test(Items::class)->call('edit', $this->item->id)->set('category_id', $category->id)->set('owner_id_form', $owner->id)
-        ->set('stockUnits.Pcs.stock', 9)->set('stockUnits.Dozen.cost', 11000)->set('stockUnits.Dozen.wholesale', 19000)
+        ->set('stockUnits.Pcs.stock', 9)->set('stockUnits.Dz.cost', 11000)->set('stockUnits.Dz.wholesale', 19000)
         ->call('save')->assertHasNoErrors();
     expect($this->pcs->fresh()->left_stock)->toBe(9)->and($this->dozen->fresh()->left_stock)->toBe(12)
         ->and((float) $this->dozen->fresh()->wholesale_price)->toBe(19000.0);
@@ -173,6 +173,6 @@ test('deleting an invoice reverses each units own quantity', function () {
 
 test('sales rankings retain each unit instead of mixing dozens with pieces', function () {
     unitSale([[$this->dozen, 2, 'retail'], [$this->pcs, 3, 'retail']]);
-    Livewire::test(\App\Livewire\Reports\TopSellReport::class)->assertSee('Book / Pcs')->assertSee('Book / Dozen')
+    Livewire::test(\App\Livewire\Reports\TopSellReport::class)->assertSee('Book / Pcs')->assertSee('Book / Dz')
         ->assertViewHas('topSellingItems', fn ($rows) => $rows->count() === 2);
 });

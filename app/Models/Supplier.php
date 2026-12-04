@@ -12,6 +12,11 @@ class Supplier extends Model
 
     protected $fillable = ['name', 'phone', 'address', 'note'];
 
+    public function items(): HasMany
+    {
+        return $this->hasMany(Item::class);
+    }
+
     public function purchases(): HasMany
     {
         return $this->hasMany(Purchase::class);

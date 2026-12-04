@@ -281,7 +281,7 @@ class InvoiceCreate extends Component
             $this->addError('scanCode', __('No item with barcode or code ":code".', ['code' => $code]));
             return;
         }
-        // Each scan opens a line so the employee can choose Pcs or Dozen independently.
+        // Each scan opens a line so the employee can choose Pcs or Dz independently.
         $index = collect($this->invoiceItems)->search(fn ($line) => empty($line['item_id']));
         if ($index === false) { $this->addItem(); $index = count($this->invoiceItems) - 1; }
         $this->selectItem($index, $item->id);

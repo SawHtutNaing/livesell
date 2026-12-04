@@ -58,6 +58,7 @@ class Items extends Component
     public $input_date = '';
     public $category_id = null;
     public $owner_id_form = null;
+    public $supplier_id = null;
     public $image = null;
 
     public function mount()
@@ -68,7 +69,7 @@ class Items extends Component
 
     public function render()
     {
-        $items = Item::with('category', 'owner', 'unitPrices.unit')
+        $items = Item::with('category', 'owner', 'supplier', 'unitPrices.unit')
             ->where(function ($query) {
                 $query->where('name', 'like', "%{$this->search}%")
                     ->orWhere('code', 'like', "%{$this->search}%")
@@ -82,6 +83,7 @@ class Items extends Component
             })
             ->when($this->lowStockOnly, fn ($query) => $query->lowStock())
             ->latest()
+            ->orderByDesc('id')
             ->paginate(10);
 
         $categories = Category::all();
@@ -91,6 +93,7 @@ class Items extends Component
             'items' => $items,
             'categories' => $categories,
             'owners' => $owners,
+            'suppliers' => \App\Models\Supplier::orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -248,7 +251,7 @@ class Items extends Component
     {
         $this->stockUnits = [];
         $this->savedStocks = [];
-        foreach (['Pcs', 'Dozen'] as $name) {
+        foreach (['Pcs', 'Dz'] as $name) {
             $this->stockUnits[$name] = ['stock' => 0, 'cost' => 0, 'retail' => 0, 'medium' => '', 'wholesale' => ''];
         }
     }
@@ -263,10 +266,11 @@ class Items extends Component
             'barcode' => ['nullable', 'string', 'max:64', TenantRule::unique('items', 'barcode')->ignore($id)],
             'category_id' => ['required', TenantRule::exists('categories')],
             'owner_id_form' => ['required', TenantRule::exists('owners')],
+            'supplier_id' => ['nullable', TenantRule::exists('suppliers')],
             'input_date' => 'required|date', 'image' => 'nullable|image|max:4096',
             'low_stock_alert' => 'nullable|integer|min:0',
-            'stockUnits' => 'required|array:Pcs,Dozen|size:2',
-            'stockUnits.Pcs' => 'required|array', 'stockUnits.Dozen' => 'required|array',
+            'stockUnits' => 'required|array:Pcs,Dz|size:2',
+            'stockUnits.Pcs' => 'required|array', 'stockUnits.Dz' => 'required|array',
             'stockUnits.*.stock' => 'required|integer|min:0|max:1000000',
             'stockUnits.*.cost' => 'required|numeric|min:0',
             'stockUnits.*.retail' => 'required|numeric|min:0',
@@ -275,13 +279,13 @@ class Items extends Component
         ]);
         $data = ['name' => trim($this->name), 'code' => trim($this->code),
             'barcode' => trim((string) $this->barcode) ?: null, 'category_id' => $this->category_id,
-            'owner_id' => $this->owner_id_form, 'input_date' => $this->input_date,
+            'owner_id' => $this->owner_id_form, 'supplier_id' => $this->supplier_id ?: null, 'input_date' => $this->input_date,
             'low_stock_alert' => $this->low_stock_alert === '' ? null : $this->low_stock_alert];
         if (is_object($this->image)) { $data['image'] = $this->image->store('items', 'public'); }
         DB::transaction(function () use ($id, $data) {
             $item = $id ? Item::lockForUpdate()->findOrFail($id) : Item::create($data + ['quantity' => 0, 'left_stock' => 0, 'each_price' => 0, 'total_cost_price' => 0]);
             if ($id) { $item->update($data); }
-            foreach (['Pcs', 'Dozen'] as $name) {
+            foreach (['Pcs', 'Dz'] as $name) {
                 $unit = \App\Models\Unit::firstOrCreate(['name' => $name]);
                 $row = $item->unitPrices()->where('unit_id', $unit->id)->lockForUpdate()->firstOrFail();
                 $form = $this->stockUnits[$name];
@@ -311,6 +315,7 @@ class Items extends Component
         $this->editing = Item::with('unitPrices.unit')->findOrFail($itemId);
         foreach (['name', 'code', 'barcode', 'category_id', 'low_stock_alert'] as $field) { $this->$field = $this->editing->$field; }
         $this->owner_id_form = $this->editing->owner_id;
+        $this->supplier_id = $this->editing->supplier_id;
         $this->input_date = $this->editing->input_date?->format('Y-m-d') ?? now()->toDateString();
         $this->image = null;
         $this->resetUnits();
@@ -378,6 +383,7 @@ class Items extends Component
             'input_date',
             'category_id',
             'owner_id_form',
+            'supplier_id',
             'image',
             'stockUnits',
         ]);

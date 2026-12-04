@@ -23,6 +23,7 @@ class Item extends Model
         'low_stock_alert',
         'image',
         'owner_id',
+        'supplier_id',
     ];
 
     protected $casts = [
@@ -34,7 +35,7 @@ class Item extends Model
     {
         static::created(function (Item $item) {
             $item->forceFill(['unit_stock_migrated' => true])->save();
-            foreach (['Pcs', 'Dozen'] as $name) {
+            foreach (['Pcs', 'Dz'] as $name) {
                 $unit = Unit::firstOrCreate(['name' => $name]);
                 $item->unitPrices()->create(['unit_id' => $unit->id, 'price' => 0,
                     'cost_price' => $name === 'Pcs' ? $item->each_price : 0,
@@ -74,6 +75,11 @@ class Item extends Model
     public function owner()
     {
         return $this->belongsTo(Owner::class);
+    }
+
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class);
     }
 
     public function invoiceItems()

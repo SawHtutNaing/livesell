@@ -69,7 +69,7 @@
 
                         <ol class="mt-4 list-decimal space-y-1 pl-5 text-sm text-gray-700">
                             <li>{{ __('Download the sample Excel file and fill it in. Keep the first row as it is.') }}</li>
-                            <li>{{ __('One row per item and unit. Use Pcs or Dozen in the Unit column.') }}</li>
+                            <li>{{ __('One row per item and unit. Use Pcs or Dz in the Unit column.') }}</li>
                             <li>{{ __('A name already in the shop: its quantity is added to stock, and prices you write replace the old ones.') }}</li>
                             <li>{{ __('Each row has a retail, medium and wholesale price. Medium and wholesale can be left empty.') }}</li>
                             <li>{{ __('Category and Code can be left empty: a code is made, and the category is General.') }}</li>
@@ -238,6 +238,16 @@
                         </div>
                     </div>
 
+                    <div class="sm:col-span-3">
+                        <label for="new_supplier_id" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Supplier') }}</label>
+                        <select id="new_supplier_id" wire:model="supplier_id" class="mt-2 block w-full rounded-lg border-gray-300 text-sm focus:border-brand-500 focus:ring-brand-500">
+                            <option value="">—</option>
+                            @foreach ($suppliers as $supplier)
+                                <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('supplier_id') <span class="block text-sm text-red-600">{{ $message }}</span> @enderror
+                    </div>
                     @include('livewire.partials.item-stock-units')
 
                     <div class="sm:col-span-6">
@@ -378,7 +388,17 @@
                                     </div>
                                 </div>
 
-                                @include('livewire.partials.item-stock-units')
+                                <div class="sm:col-span-3">
+                        <label for="edit_supplier_id" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Supplier') }}</label>
+                        <select id="edit_supplier_id" wire:model="supplier_id" class="mt-2 block w-full rounded-lg border-gray-300 text-sm focus:border-brand-500 focus:ring-brand-500">
+                            <option value="">—</option>
+                            @foreach ($suppliers as $supplier)
+                                <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('supplier_id') <span class="block text-sm text-red-600">{{ $message }}</span> @enderror
+                    </div>
+                    @include('livewire.partials.item-stock-units')
 
                                 <div class="sm:col-span-6">
                                     <label for="edit_image" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Item Image') }}</label>
@@ -444,6 +464,7 @@
                                 @endcan
                                 <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900">{{ __('Image') }}</th>
                                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Name') }}</th>
+                                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Supplier') }}</th>
                                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Category') }}</th>
                                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Owner') }}</th>
                                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Code') }}</th>
@@ -479,6 +500,7 @@
                                         @endif
                                     </td>
                                     <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900">{{ $item->name }}</td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->supplier?->name ?? '—' }}</td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->category?->name }}</td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->owner?->name }}</td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->code }}</td>
@@ -506,7 +528,7 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="10" class="px-3 py-4 text-sm text-gray-500 text-center">{{ __('No items found.') }}</td></tr>
+                                <tr><td colspan="13" class="px-3 py-4 text-sm text-gray-500 text-center">{{ __('No items found.') }}</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -530,6 +552,7 @@
                         @endif
                         <div class="min-w-0">
                             <p class="text-sm font-medium text-gray-900 truncate">{{ $item->name }}</p>
+                            <p class="text-xs text-gray-500">{{ __('Supplier') }}: {{ $item->supplier?->name ?? '—' }}</p>
                             <p class="text-xs text-gray-500">{{ $item->code }} &middot; {{ $item->category?->name }}</p>
                             <p class="text-xs text-gray-500">{{ $item->owner?->name }} &middot; {{ $item->input_date->format('d/m/Y') }}</p>
                         </div>

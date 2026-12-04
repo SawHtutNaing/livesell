@@ -131,3 +131,22 @@ php artisan optimize:clear && php artisan optimize
 - Server RAM 1GB — အမြဲ run နေမယ့် process မထည့်၊ ကြာတဲ့အလုပ်ကို `defer()` / cron နဲ့
 
 ok pr
+
+## Eain Noonar opening stock (21 November 2026)
+
+The reviewed catalog has 242 item codes and 52 suppliers from `database/data/eainoonar-stock-2026-11-21.json`. Page and No. are excluded. Each item has Pcs and Dz records; the PDF quantity goes directly into the listed unit (60 Dz means 60 Dz). Opening totals are 2,954 Dz and 3,755 Pcs. Buy/retail prices start at zero; medium/wholesale prices are empty and editable. No purchases, supplier debt or transaction logs are created.
+
+After deployment, preview without changing data:
+
+```bash
+php artisan migrate --force
+php artisan app:eainoonar-stock
+```
+
+Apply the requested reset and import:
+
+```bash
+php artisan app:eainoonar-stock --reset --yes
+```
+
+The command automatically chooses the shop account only when there is exactly one. With multiple accounts, it lists their IDs and requires `--tenant=ID`; this includes every branch/location belonging to that account. It preserves login accounts, permissions and settings. All other business tables are backed up to a private compressed JSON file before being cleared. Basic shop, township, category, owner and payment options are recreated so forms remain usable. The application is temporarily put into maintenance mode during the transaction and restored afterward. A failed import rolls back the reset. Re-running the same successful import leaves subsequent sales, stock edits and customers untouched. Uploaded item image files are retained for backup recovery.

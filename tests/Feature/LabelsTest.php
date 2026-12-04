@@ -20,7 +20,7 @@ beforeEach(function () {
     $this->actingAs($this->user);
 
     $piece = Unit::firstOrCreate(['name' => 'Pcs']);
-    $dozen = Unit::firstOrCreate(['name' => 'Dozen']);
+    $dozen = Unit::firstOrCreate(['name' => 'Dz']);
     $this->item = Item::create([
         'name' => 'Cotton Tee', 'code' => 'CT-1', 'input_date' => now(), 'quantity' => 5,
         'each_price' => 3000, 'total_cost_price' => 15000, 'left_stock' => 5,

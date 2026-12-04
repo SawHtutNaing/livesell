@@ -116,7 +116,7 @@ class DemoShopData
         PaymentType::createDefaults();
 
         $pcs = Unit::firstOrCreate(['name' => 'Pcs']);
-        Unit::firstOrCreate(['name' => 'Dozen']);
+        Unit::firstOrCreate(['name' => 'Dz']);
 
         $categories = collect(self::CATEGORIES)->mapWithKeys(fn ($name) => [$name => Category::create(['name' => $name])->id]);
 

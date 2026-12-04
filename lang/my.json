@@ -918,5 +918,7 @@
     "See all": "အားလုံးကြည့်ရန်",
     "Data management": "ဒေတာ စီမံခန့်ခွဲခြင်း",
     "Sign in to manage your shop.": "သင့်ဆိုင်ကို စီမံရန် အကောင့်ဝင်ပါ။",
-    "Delete all of this shop's items, invoices and records? This cannot be undone.": "ဤဆိုင်၏ ပစ္စည်း၊ ဘောင်ချာနှင့် မှတ်တမ်းအားလုံးကို ဖျက်မည်လား။ ပြန်လည်ရယူ၍ မရနိုင်ပါ။"
+    "Delete all of this shop's items, invoices and records? This cannot be undone.": "ဤဆိုင်၏ ပစ္စည်း၊ ဘောင်ချာနှင့် မှတ်တမ်းအားလုံးကို ဖျက်မည်လား။ ပြန်လည်ရယူ၍ မရနိုင်ပါ။",
+    "Enter an item name and Pcs or Dz.": "ပစ္စည်းအမည်နှင့် Pcs သို့မဟုတ် Dz ထည့်ပါ။",
+    "One row per item and unit. Use Pcs or Dz in the Unit column.": "ပစ္စည်းနှင့် ယူနစ်အတွဲတစ်ခုစီကို တစ်ကြောင်းစီထည့်ပါ။ Unit တွင် Pcs သို့မဟုတ် Dz ထည့်ပါ။"
 }

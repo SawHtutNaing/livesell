@@ -37,7 +37,7 @@
                                 {{-- Show / hide switch --}}
                                 <button type="button" role="switch" :aria-checked="row.visible" @click="row.visible = !row.visible; dirty = true"
                                         class="relative ml-2 inline-flex h-6 w-11 shrink-0 rounded-full transition-colors"
-                                        :class="row.visible ? 'bg-indigo-600' : 'bg-gray-300'">
+                                        :class="row.visible ? 'bg-brand-500' : 'bg-gray-300'">
                                     <span class="inline-block h-5 w-5 translate-y-0.5 rounded-full bg-white shadow transition-transform"
                                           :class="row.visible ? 'translate-x-5' : 'translate-x-0.5'"></span>
                                 </button>
@@ -52,7 +52,7 @@
                         {{ __('Reset to default') }}
                     </button>
                     <button type="button" @click="save()" :disabled="saving"
-                            class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:opacity-60">
+                            class="rounded-md bg-brand-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-600 disabled:opacity-60">
                         <span x-text="saving ? @js(__('Saving…')) : @js(__('Save menu'))"></span>
                     </button>
                 </div>

@@ -1,8 +1,8 @@
 <div>
-    <div class="p-4 sm:p-6 lg:p-8">
+    <div>
         <div class="sm:flex sm:items-center">
             <div class="sm:flex-auto">
-                <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Invoices') }}</h1>
+                <x-slot name="header"><h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Invoices') }}</h1></x-slot>
                 <p class="mt-2 text-sm text-gray-700">{{ __('A list of all the invoices.') }}</p>
             </div>
             <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none flex flex-wrap gap-2">
@@ -15,7 +15,7 @@
                 @endcan
                 @endcan
                 @can('invoices.create')
-                <a href="{{ route('invoices.create') }}" class="inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                <a href="{{ route('invoices.create') }}" class="inline-flex items-center rounded-md bg-brand-500 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                     </svg>
@@ -43,29 +43,29 @@
 
         <div class="mt-8 flow-root">
             <div class="my-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
-                <input type="text" wire:model.live.debounce.300ms="itemCode" placeholder="{{ __('Search by item code...') }}" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                <input type="text" wire:model.live.debounce.300ms="search" placeholder="{{ __('Search by invoice number or buyer...') }}" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                <input type="date" wire:model.live="startDate" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" title="{{ __('Start Date') }}">
-                <input type="date" wire:model.live="endDate" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" title="{{ __('End Date') }}">
+                <input type="text" wire:model.live.debounce.300ms="itemCode" placeholder="{{ __('Search by item code...') }}" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
+                <input type="text" wire:model.live.debounce.300ms="search" placeholder="{{ __('Search by invoice number or buyer...') }}" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
+                <input type="date" wire:model.live="startDate" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm" title="{{ __('Start Date') }}">
+                <input type="date" wire:model.live="endDate" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm" title="{{ __('End Date') }}">
 
-                <select wire:model.live="shop_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                <select wire:model.live="shop_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
                     <option value="">{{ __('All Shops') }}</option>
                     @foreach($shops as $shop)
                         <option value="{{ $shop->id }}">{{ $shop->name }}</option>
                     @endforeach
                 </select>
 
-                <select wire:model.live="order_status" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                <select wire:model.live="order_status" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
                     <option value="">{{ __('All Statuses') }}</option>
                     <option value="pending">{{ __('Pending') }}</option>
                     <option value="completed">{{ __('Completed') }}</option>
                 </select>
-                <select wire:model.live="paymentStatus" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                <select wire:model.live="paymentStatus" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
                     <option value="">{{ __('Paid and credit') }}</option>
                     <option value="credit">{{ __('Credit (still owed)') }}</option>
                 </select>
 
-                <select wire:model.live="township_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                <select wire:model.live="township_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
                     <option value="">{{ __('All Townships') }}</option>
                     @foreach($townships as $township)
                         <option value="{{ $township->id }}">{{ $township->name }}</option>
@@ -144,7 +144,7 @@
                                         <td data-label="{{ __('Actions') }}" class="block sm:table-cell px-3 py-4 text-sm before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">
                                             <div class="flex flex-wrap gap-2">
                                                 @can('invoices.create')
-                                                <button wire:click="copyInvoice({{ $invoice->id }})" class="inline-flex items-center rounded-md bg-indigo-600 px-2 py-1 text-white text-xs font-semibold hover:bg-indigo-700 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                                                <button wire:click="copyInvoice({{ $invoice->id }})" class="inline-flex items-center rounded-md bg-brand-500 px-2 py-1 text-white text-xs font-semibold hover:bg-brand-600 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                                                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
                                                     </svg>
@@ -153,7 +153,7 @@
                                                 @endcan
                                                 <button
                                                     onclick="connectAndPrint({{ $invoice->id }})"
-                                                    class="inline-flex items-center rounded-md bg-indigo-600 px-2 py-1 text-white text-xs font-semibold hover:bg-indigo-700 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                                                    class="inline-flex items-center rounded-md bg-brand-500 px-2 py-1 text-white text-xs font-semibold hover:bg-brand-600 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                                                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
                                                     </svg>

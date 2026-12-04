@@ -46,7 +46,7 @@
                     Complete stock management solution with voucher tracking, real-time inventory updates, and powerful reporting tools.
                 </p>
                 {{-- <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                    <a href="/register" class="bg-indigo-600 text-white px-8 py-4 rounded-lg hover:bg-indigo-700 transition text-lg font-medium shadow-lg">
+                    <a href="/register" class="bg-brand-500 text-white px-8 py-4 rounded-lg hover:bg-brand-600 transition text-lg font-medium shadow-lg">
                         Start Free Trial
                     </a>
                     <a href="#demo" class="bg-white border-2 border-gray-300 text-gray-900 px-8 py-4 rounded-lg hover:border-indigo-600 hover:text-indigo-600 transition text-lg font-medium">
@@ -148,21 +148,21 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
                 <div class="text-center">
-                    <div class="bg-indigo-600 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 text-2xl font-bold">
+                    <div class="bg-brand-500 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 text-2xl font-bold">
                         1
                     </div>
                     <h4 class="text-xl font-semibold text-gray-900 mb-3">Create Your Account</h4>
                     <p class="text-gray-600">Sign up in seconds. Add your business details and you're ready to go.</p>
                 </div>
                 <div class="text-center">
-                    <div class="bg-indigo-600 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 text-2xl font-bold">
+                    <div class="bg-brand-500 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 text-2xl font-bold">
                         2
                     </div>
                     <h4 class="text-xl font-semibold text-gray-900 mb-3">Add Your Inventory</h4>
                     <p class="text-gray-600">Import your products, set stock levels, and configure your categories.</p>
                 </div>
                 <div class="text-center">
-                    <div class="bg-indigo-600 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 text-2xl font-bold">
+                    <div class="bg-brand-500 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 text-2xl font-bold">
                         3
                     </div>
                     <h4 class="text-xl font-semibold text-gray-900 mb-3">Start Managing</h4>
@@ -243,7 +243,7 @@
     </section> --}}
 
     <!-- Stats Section -->
-    {{-- <section class="py-20 bg-indigo-600">
+    {{-- <section class="py-20 bg-brand-500">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
                 <div>
@@ -313,7 +313,7 @@
                 </div>
 
                 <!-- Business Plan (Popular) -->
-                <div class="bg-indigo-600 rounded-2xl shadow-xl p-8 border-4 border-indigo-700 relative">
+                <div class="bg-brand-500 rounded-2xl shadow-xl p-8 border-4 border-indigo-700 relative">
                     <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-yellow-400 text-gray-900 px-4 py-1 rounded-full text-sm font-semibold">
                         Most Popular
                     </div>

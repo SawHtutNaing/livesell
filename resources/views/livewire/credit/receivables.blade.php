@@ -1,10 +1,10 @@
 <div class="p-4 sm:p-6 lg:p-8">
     <div class="sm:flex sm:items-end sm:justify-between gap-4">
         <div>
-            <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Receivables') }}</h1>
+            <x-slot name="header"><h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Receivables') }}</h1></x-slot>
             <p class="mt-1 text-sm text-gray-600">{{ __('Customers who bought on credit and what they still owe.') }}</p>
         </div>
-        <input wire:model.live.debounce.300ms="search" type="text" placeholder="{{ __('Search name or phone') }}" class="mt-3 sm:mt-0 w-full sm:w-64 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+        <input wire:model.live.debounce.300ms="search" type="text" placeholder="{{ __('Search name or phone') }}" class="mt-3 sm:mt-0 w-full sm:w-64 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
     </div>
 
     <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -49,7 +49,7 @@
                             @endif
                         </td>
                         <td class="px-4 py-3 text-right">
-                            <button wire:click="open({{ $row->buyer->id }})" class="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500">
+                            <button wire:click="open({{ $row->buyer->id }})" class="rounded-md bg-brand-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-600">
                                 @can('receivables.create') {{ __('Receive') }} @else {{ __('View') }} @endcan
                             </button>
                         </td>
@@ -99,7 +99,7 @@
                                                                wire:key="due-{{ $inv->id }}-{{ optional($inv->due_date)->format('Ymd') }}"
                                                                wire:change="updateDueDate({{ $inv->id }}, $event.target.value)"
                                                                title="{{ __('Change due date') }}"
-                                                               class="w-36 rounded-md border-0 py-1 text-sm shadow-sm ring-1 ring-inset {{ $late ? 'text-red-600 ring-red-300 bg-red-50' : 'text-gray-700 ring-gray-300' }} focus:ring-2 focus:ring-inset focus:ring-indigo-600">
+                                                               class="w-36 rounded-md border-0 py-1 text-sm shadow-sm ring-1 ring-inset {{ $late ? 'text-red-600 ring-red-300 bg-red-50' : 'text-gray-700 ring-gray-300' }} focus:ring-2 focus:ring-inset focus:ring-brand-500">
                                                         @error('due_date.' . $inv->id) <span class="block text-xs text-red-600">{{ $message }}</span> @enderror
                                                     @else
                                                         {{ optional($inv->due_date)->format('d M Y') ?? '—' }}
@@ -123,7 +123,7 @@
                                     <h4 class="sm:col-span-2 text-sm font-semibold text-gray-900">{{ __('Receive payment') }}</h4>
                                     <div>
                                         <label class="block text-xs font-medium text-gray-700">{{ __('Amount') }}</label>
-                                        <input type="number" step="0.01" min="0" wire:model="amount" class="mt-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                                        <input type="number" step="0.01" min="0" wire:model="amount" class="mt-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
                                         @error('amount') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
                                     </div>
                                     <div>

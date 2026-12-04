@@ -21,13 +21,13 @@
                 <label class="block text-xs font-medium text-gray-600 mb-1">{{ __('Month From') }}</label>
                 <input type="month"
                        wire:model="monthFrom"
-                       class="border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500" />
+                       class="border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-brand-500 focus:border-brand-500" />
             </div>
             <div>
                 <label class="block text-xs font-medium text-gray-600 mb-1">{{ __('Month To') }}</label>
                 <input type="month"
                        wire:model="monthTo"
-                       class="border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-indigo-500 focus:border-indigo-500" />
+                       class="border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-brand-500 focus:border-brand-500" />
             </div>
             <button wire:click="compare"
                     class="px-6 py-2 bg-blue-600 text-white text-sm font-semibold rounded-md hover:bg-blue-700 transition">

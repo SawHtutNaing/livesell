@@ -15,88 +15,43 @@
 
     @include('partials.pwa')
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=roboto:400,500,700,900&display=swap" rel="stylesheet" />
+    @include('partials.fonts')
 
     <!-- Styles & Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @stack('styles')
 </head>
-<body class="font-sans antialiased bg-gray-100">
+<body class="cc-app">
+    <a href="#main-content" class="cc-skip-link sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-blue-700">{{ __('Skip to content') }}</a>
     <div
-        x-data="{ sidebarOpen: window.innerWidth >= 768 }"
-        x-init="
-            Alpine.store('sidebar', { open: window.innerWidth >= 768 });
-            window.addEventListener('resize', () => {
-                if (window.innerWidth >= 768) {
-                    Alpine.store('sidebar', { open: true });
-                }
-            });
-        "
+        x-data="{ desktop: window.innerWidth >= 768 }"
+        x-init="if (!$store.sidebar) Alpine.store('sidebar', { open: desktop })"
+        @resize.window.debounce.150ms="const next = window.innerWidth >= 768; if (next !== desktop) { desktop = next; $store.sidebar.open = next; }"
+        x-effect="document.body.classList.toggle('overflow-hidden', !desktop && $store.sidebar.open)"
         class="min-h-screen"
     >
-        <!-- Sidebar Navigation -->
         <livewire:layout.navigation />
-
-        <!-- Main Content -->
-        <div
-            class="transition-all duration-300 ease-in-out min-h-screen"
-            :class="{
-                'ml-64': $store.sidebar.open && window.innerWidth >= 768,
-                'ml-20': !$store.sidebar.open && window.innerWidth >= 768,
-                'ml-0': window.innerWidth < 768
-            }"
-        >
-
-            <header class="h-16 bg-indigo-600 text-white shadow-md flex items-center justify-between px-4 md:px-6 sticky top-0 z-30">
-
-                <button
-                    @click="$store.sidebar.open = !$store.sidebar.open"
-                    class="text-white focus:outline-none inline-flex items-center justify-center p-2 rounded-full hover:bg-white/10 transition duration-150 ease-in-out"
-                >
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path
-                            :class="{'hidden': $store.sidebar.open, 'inline-flex': !$store.sidebar.open }"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M4 6h16M4 12h16M4 18h16"
-                        />
-                        <path
-                            :class="{'hidden': !$store.sidebar.open, 'inline-flex': $store.sidebar.open }"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M6 18L18 6M6 6l12 12"
-                        />
+        <div class="cc-main min-h-screen min-w-0 transition-[margin] duration-200"
+             :class="{ 'md:ml-64': $store.sidebar.open, 'md:ml-20': !$store.sidebar.open }">
+            <header class="cc-topbar sticky top-0 z-30 flex min-h-[72px] items-center gap-3 border-b border-gray-200 bg-white px-4 py-3 sm:px-6 lg:px-8">
+                <button id="sidebar-toggle" type="button" class="cc-icon-button" aria-controls="app-sidebar"
+                        aria-label="{{ __('Toggle navigation') }}" :aria-expanded="$store.sidebar.open.toString()"
+                        @click="$store.sidebar.open = !$store.sidebar.open; if (!desktop && $store.sidebar.open) $nextTick(() => document.querySelector('#sidebar-navigation a')?.focus())">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m4-10h4m-4 4h4"/>
                     </svg>
                 </button>
-
-                <!-- Logo (visible on mobile when sidebar is closed) -->
-
-
-                <!-- Spacer -->
-                <div class="flex-grow"></div>
-
-                <!-- Optional: Add quick actions, notifications, esidebartc. here -->
-                <div class="flex items-center space-x-4">
-                    @include('partials.locale-switch', ['onDark' => true])
-                </div>
-            </header>
-
-            <!-- Page Header (Optional) -->
-            @if (isset($header))
-                <div class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                <div class="cc-page-heading min-w-0 flex-1">
+                    @if (isset($header))
                         {{ $header }}
-                    </div>
+                    @else
+                        <p class="truncate font-display text-lg font-semibold text-gray-900">{{ $settings->shop_name_title_one ?: 'Eain Noonar' }}</p>
+                    @endif
                 </div>
-            @endif
-
-            <!-- Main Content Area -->
-            <main class="p-4 md:p-6">
+                @include('partials.locale-switch')
+            </header>
+            <main id="main-content" tabindex="-1" class="cc-workspace mx-auto w-full max-w-[1600px] min-w-0 p-4 outline-none sm:p-6 lg:p-8">
                 {{ $slot }}
             </main>
         </div>
@@ -157,8 +112,8 @@
                     showCancelButton: true,
                     reverseButtons: true,
                     focusCancel: danger,
-                    confirmButtonColor: o.confirmButtonColor || (danger ? '#d32f2f' : '#1976d2'),
-                    cancelButtonColor: o.cancelButtonColor || '#757575',
+                    confirmButtonColor: o.confirmButtonColor || (danger ? '#ef4444' : '#22c55e'),
+                    cancelButtonColor: o.cancelButtonColor || '#6b7280',
                     confirmButtonText: o.confirmButtonText || window.swalText.yesDelete,
                     cancelButtonText: o.cancelButtonText || window.swalText.cancel,
                     // Dangerous actions: the person must type a word (e.g. DELETE) first

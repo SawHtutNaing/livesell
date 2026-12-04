@@ -5,29 +5,28 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ $settings->shop_name_title_one ?: 'Eain Noonar' }}</title>
 
+        <link rel="icon" href="/favicon.ico?v=polo" type="image/x-icon">
         @include('partials.pwa')
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=roboto:400,500,700,900&display=swap" rel="stylesheet" />
+        @include('partials.fonts')
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans text-gray-900 antialiased">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
-            <div class="w-full sm:max-w-md flex justify-end px-6 sm:px-0">
+    <body class="cc-app">
+        <main class="flex min-h-screen flex-col items-center justify-center px-4 py-8 sm:py-12">
+            <div class="mb-6 flex w-full max-w-md items-center justify-between gap-4">
+                <a href="/" class="flex min-w-0 items-center gap-3">
+                    <x-application-logo class="h-10 w-10 shrink-0 text-blue-600" />
+                    <span class="truncate font-display text-xl font-bold text-gray-900">{{ $settings->shop_name_title_one ?: 'Eain Noonar' }}</span>
+                </a>
                 @include('partials.locale-switch')
             </div>
-            <div>
-
-            </div>
-
-            <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
+            <div class="cc-panel w-full max-w-md p-6 sm:p-8">
                 {{ $slot }}
             </div>
-        </div>
+        </main>
     </body>
 </html>

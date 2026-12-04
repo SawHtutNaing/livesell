@@ -12,7 +12,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div>
                         <x-input-label for="deadDays" :value="__('Not sold for')" />
-                        <select wire:model.live="days" id="deadDays" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <select wire:model.live="days" id="deadDays" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
                             @foreach (\App\Livewire\Reports\DeadStockReport::PERIODS as $p)
                                 <option value="{{ $p }}">{{ __(':n days or more', ['n' => $p]) }}</option>
                             @endforeach
@@ -20,7 +20,7 @@
                     </div>
                     <div>
                         <x-input-label for="deadCategory" :value="__('Category')" />
-                        <select wire:model.live="categoryId" id="deadCategory" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <select wire:model.live="categoryId" id="deadCategory" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
                             <option value="">{{ __('All') }}</option>
                             @foreach ($categories as $category)
                                 <option value="{{ $category->id }}">{{ $category->name }}</option>
@@ -29,7 +29,7 @@
                     </div>
                     <div>
                         <x-input-label for="deadSort" :value="__('Sort by')" />
-                        <select wire:model.live="sort" id="deadSort" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <select wire:model.live="sort" id="deadSort" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
                             <option value="value">{{ __('Most money tied up') }}</option>
                             <option value="days">{{ __('Longest not sold') }}</option>
                             <option value="stock">{{ __('Most pieces') }}</option>

@@ -15,7 +15,7 @@
                     <div class="space-y-2">
                         @foreach ($formats as $key => [$label])
                             <label class="flex items-start gap-2 rounded-md p-2 ring-1 ring-inset {{ $format === $key ? 'ring-indigo-500 bg-indigo-50' : 'ring-gray-200' }} cursor-pointer">
-                                <input type="radio" wire:model.live="format" value="{{ $key }}" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                                <input type="radio" wire:model.live="format" value="{{ $key }}" class="mt-0.5 text-indigo-600 focus:ring-brand-500">
                                 <span class="text-sm text-gray-800">{{ __($label) }}</span>
                             </label>
                         @endforeach
@@ -50,7 +50,7 @@
                     <div class="mt-3 space-y-2">
                         @foreach ($fieldLabels as $key => [$label])
                             <label class="flex items-center gap-2 text-sm text-gray-800">
-                                <input type="checkbox" wire:model.live="fields.{{ $key }}" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                <input type="checkbox" wire:model.live="fields.{{ $key }}" class="rounded border-gray-300 text-indigo-600 focus:ring-brand-500">
                                 {{ __($label) }}
                             </label>
                         @endforeach
@@ -71,7 +71,7 @@
                         <div class="relative">
                             <label for="labelSearch" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Or search') }}</label>
                             <input id="labelSearch" type="text" wire:model.live.debounce.300ms="search" placeholder="{{ __('Item name or code') }}" autocomplete="off"
-                                   class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                                   class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
                             @if ($results)
                                 <ul class="absolute z-20 mt-1 w-full rounded-md bg-white shadow-lg ring-1 ring-black/5 max-h-72 overflow-y-auto">
                                     @foreach ($results as $r)
@@ -150,7 +150,7 @@
                         </div>
                         <button type="button" :disabled="busy || {{ $total }} === 0"
                                 x-on:click="busy = true; window.ShopLabels.print(sheet).finally(() => busy = false)"
-                                class="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:opacity-50">
+                                class="inline-flex items-center gap-2 rounded-md bg-brand-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-600 disabled:opacity-50">
                             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 2.75C5 1.784 5.784 1 6.75 1h6.5c.966 0 1.75.784 1.75 1.75v3.552c.377.046.752.097 1.126.153A2.212 2.212 0 0118 8.653v4.097A2.25 2.25 0 0115.75 15h-.241l.305 1.984A1.75 1.75 0 0114.084 19H5.915a1.75 1.75 0 01-1.73-2.016L4.492 15H4.25A2.25 2.25 0 012 12.75V8.653c0-1.082.775-2.034 1.874-2.198.374-.056.75-.107 1.127-.153L5 6.25v-3.5zm8.5 3.397a41.533 41.533 0 00-7 0V2.75a.25.25 0 01.25-.25h6.5a.25.25 0 01.25.25v3.397zM6.608 12.5a.25.25 0 00-.247.212l-.693 4.5a.25.25 0 00.247.288h8.17a.25.25 0 00.246-.288l-.692-4.5a.25.25 0 00-.247-.212H6.608z" clip-rule="evenodd" /></svg>
                             <span x-text="busy ? {{ \Illuminate\Support\Js::from(__('Preparing…')) }} : {{ \Illuminate\Support\Js::from(__('Print stickers')) }}"></span>
                         </button>

@@ -1,8 +1,8 @@
 <div>
-    <div class="p-4 sm:p-6 lg:p-8">
+    <div>
         <div class="sm:flex sm:items-center">
             <div class="sm:flex-auto">
-                <h1 class="text-base font-semibold leading-6 text-gray-900">Refund — {{ $invoice->invoice_number }}</h1>
+                <x-slot name="header"><h1 class="text-base font-semibold leading-6 text-gray-900">Refund — {{ $invoice->invoice_number }}</h1></x-slot>
                 <p class="mt-2 text-sm text-gray-700">
                     {{ $invoice->buyer_name }} · {{ $invoice->buyer_phone }} ·
                     {{ $invoice->received_date?->format('M d, Y') }} ·
@@ -57,7 +57,7 @@
                                         @if ($left > 0)
                                             <input type="number" min="0" max="{{ $left }}" wire:model.live.debounce.300ms="lines.{{ $i }}.quantity"
                                                    id="qty-{{ $line['invoice_item_id'] }}" aria-label="Quantity returned"
-                                                   class="w-20 rounded-md border-0 py-1 text-right text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm">
+                                                   class="w-20 rounded-md border-0 py-1 text-right text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-brand-500 sm:text-sm">
                                             <span class="text-xs text-gray-500">/ {{ $left }}</span>
                                         @else
                                             <span class="text-xs text-gray-500">{{ __('Fully refunded') }}</span>
@@ -85,20 +85,20 @@
                     <div class="sm:col-span-2">
                         <label for="refund_amount" class="block text-sm font-medium text-gray-900">{{ __('Refund amount') }}</label>
                         <input id="refund_amount" type="number" step="any" min="0" wire:model.live.debounce.400ms="refund_amount"
-                               class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm">
+                               class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-brand-500 sm:text-sm">
                         <p class="mt-1 text-xs text-gray-500">Items value {{ number_format($this->itemsValue()) }} · max {{ number_format($this->maxRefundAmount()) }}</p>
                         @error('refund_amount') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div class="sm:col-span-2">
                         <label for="refund_date" class="block text-sm font-medium text-gray-900">{{ __('Refund date') }}</label>
                         <input id="refund_date" type="date" wire:model="refund_date"
-                               class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm">
+                               class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-brand-500 sm:text-sm">
                         @error('refund_date') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div class="sm:col-span-2">
                         <label for="refund_payment_type" class="block text-sm font-medium text-gray-900">{{ __('Refunded by') }}</label>
                         <select id="refund_payment_type" wire:model="payment_type_id"
-                                class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm">
+                                class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-brand-500 sm:text-sm">
                             <option value="">{{ __('Select a payment type') }}</option>
                             @foreach ($paymentTypes as $paymentType)
                                 <option value="{{ $paymentType->id }}">{{ $paymentType->name }}</option>
@@ -109,7 +109,7 @@
                     <div class="sm:col-span-6">
                         <label for="refund_reason" class="block text-sm font-medium text-gray-900">{{ __('Reason') }}</label>
                         <input id="refund_reason" type="text" wire:model="reason" placeholder="{{ __('e.g. Wrong size, damaged item') }}"
-                               class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm">
+                               class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-brand-500 sm:text-sm">
                         @error('reason') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
                     </div>
                 </div>

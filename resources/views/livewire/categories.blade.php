@@ -1,8 +1,8 @@
 <div>
-    <div class="p-4 sm:p-6 lg:p-8">
+    <div>
         <div class="sm:flex sm:items-center">
             <div class="sm:flex-auto">
-                <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Categories') }}</h1>
+                <x-slot name="header"><h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Categories') }}</h1></x-slot>
                 <p class="mt-2 text-sm text-gray-700">{{ __('A list of all the categories in your business.') }}</p>
             </div>
         </div>
@@ -30,7 +30,7 @@
                     <div class="sm:col-span-4">
                         <label for="name" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Category Name') }}</label>
                         <div class="mt-2">
-                            <input type="text" wire:model.live="name" id="name" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                            <input type="text" wire:model.live="name" id="name" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm sm:leading-6">
                             @error('name') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                         </div>
                     </div>
@@ -40,7 +40,7 @@
                     @if($editing)
                     <button type="button" wire:click="cancel" class="text-sm font-semibold leading-6 text-gray-900">{{ __('Cancel') }}</button>
                     @endif
-                    <button type="submit" class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                    <button type="submit" class="rounded-md bg-brand-500 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                         {{ $editing ? __('Update Category') : __('Save Category') }}
                     </button>
                 </div>

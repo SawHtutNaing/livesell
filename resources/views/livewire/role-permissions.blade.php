@@ -1,8 +1,8 @@
 <div>
-    <div class="p-4 sm:p-6 lg:p-8">
+    <div>
         <div class="sm:flex sm:items-center">
             <div class="sm:flex-auto">
-                <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Permissions') }}</h1>
+                <x-slot name="header"><h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Permissions') }}</h1></x-slot>
                 <p class="mt-2 text-sm text-gray-700">{{ __('Choose which pages supervisors and staff can open, and what they can do there. Admins can always do everything.') }}</p>
             </div>
         </div>
@@ -10,7 +10,7 @@
         <div class="mt-6 flex flex-wrap items-center gap-2">
             @foreach (\App\Support\Permissions::ROLES as $r)
                 <button type="button" wire:click="$set('role', '{{ $r }}')"
-                        class="rounded-md px-4 py-2 text-sm font-semibold shadow-sm {{ $role === $r ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50' }}">
+                        class="rounded-md px-4 py-2 text-sm font-semibold shadow-sm {{ $role === $r ? 'bg-brand-500 text-white' : 'bg-white text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50' }}">
                     {{ __(ucfirst($r)) }}
                 </button>
             @endforeach
@@ -44,7 +44,7 @@
                                         @if (in_array($action, $config['actions'], true))
                                             <input type="checkbox"
                                                    wire:model.live="grid.{{ $role }}.{{ $page }}.{{ $action }}"
-                                                   class="h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                                                   class="h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-brand-500"
                                                    aria-label="{{ $config['label'] }} {{ $action }}">
                                         @else
                                             <span class="text-gray-300">—</span>
@@ -68,7 +68,7 @@
                 {{ __('Reset to default') }}
             </button>
             <button type="button" wire:click="save"
-                    class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
+                    class="rounded-md bg-brand-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-600">
                 {{ __('Save permissions') }}
             </button>
         </div>

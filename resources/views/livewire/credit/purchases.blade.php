@@ -1,11 +1,11 @@
 <div class="p-4 sm:p-6 lg:p-8">
     <div class="sm:flex sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Purchases') }}</h1>
+            <x-slot name="header"><h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Purchases') }}</h1></x-slot>
             <p class="mt-1 text-sm text-gray-600">{{ __('Stock bought from suppliers, paid or on credit.') }}</p>
         </div>
         @can('purchases.create')
-            <a href="{{ route('purchases.create') }}" wire:navigate class="mt-3 sm:mt-0 inline-flex rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500">{{ __('+ New purchase') }}</a>
+            <a href="{{ route('purchases.create') }}" wire:navigate class="mt-3 sm:mt-0 inline-flex rounded-md bg-brand-500 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-600">{{ __('+ New purchase') }}</a>
         @endcan
     </div>
 

@@ -1,15 +1,15 @@
 <div>
-    <div class="p-4 sm:p-6 lg:p-8">
+    <div>
         <div class="sm:flex sm:items-center">
             <div class="sm:flex-auto">
-                <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Invoice Logs') }}</h1>
+                <x-slot name="header"><h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Invoice Logs') }}</h1></x-slot>
                 <p class="mt-2 text-sm text-gray-700">{{ __('A list of all activities performed on invoices.') }}</p>
             </div>
         </div>
 
         <div class="mt-8 flow-root">
              <div class="my-4">
-                <input type="text" wire:model.live.debounce.300ms="search" placeholder="{{ __('Search by action or user name...') }}" class="block w-full sm:w-1/3 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                <input type="text" wire:model.live.debounce.300ms="search" placeholder="{{ __('Search by action or user name...') }}" class="block w-full sm:w-1/3 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
             </div>
             <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
                 <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">

@@ -1,11 +1,11 @@
 <div>
-    <div class="p-4 sm:p-6 lg:p-8">
+    <div>
         <div class="sm:flex sm:items-center sm:justify-between">
             <div>
                 <a href="{{ route('items') }}" wire:navigate class="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-900">
                     &larr; {{ __('Back to Items') }}
                 </a>
-                <h1 class="mt-2 text-base font-semibold leading-6 text-gray-900">Stock Log — {{ $item->name }}</h1>
+                <x-slot name="header"><h1 class="mt-2 text-base font-semibold leading-6 text-gray-900">Stock Log — {{ $item->name }}</h1></x-slot>
                 <p class="mt-1 text-sm text-gray-700">
                     Current price: {{ number_format($item->each_price, 2) }} &middot; Left stock: {{ $item->left_stock }}
                 </p>
@@ -63,7 +63,7 @@
                     @if ($editing)
                         <button type="button" wire:click="cancel" class="text-sm font-semibold text-gray-900">{{ __('Cancel') }}</button>
                     @endif
-                    <button type="submit" class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
+                    <button type="submit" class="rounded-md bg-brand-500 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-600">
                         {{ $editing ? __('Update log') : __('Add log') }}
                     </button>
                 </div>

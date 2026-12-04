@@ -14,7 +14,7 @@
                             <input type="number" min="0" step="{{ $field === 'stock' ? '1' : '0.01' }}"
                                 aria-label="{{ $unitName }} {{ __(['stock' => 'Quantity', 'cost' => 'Buy price', 'retail' => 'Retail price', 'medium' => 'Medium price', 'wholesale' => 'Wholesale price'][$field]) }}"
                                 wire:model="stockUnits.{{ $unitName }}.{{ $field }}"
-                                class="w-28 rounded-md border-gray-300 text-sm focus:border-indigo-600 focus:ring-indigo-600">
+                                class="w-28 rounded-md border-gray-300 text-sm focus:border-brand-500 focus:ring-brand-500">
                             @error('stockUnits.'.$unitName.'.'.$field) <span class="block text-xs text-red-600">{{ $message }}</span> @enderror
                         </td>
                     @endforeach

@@ -16,138 +16,60 @@ new class extends Component
     }
 }; ?>
 
-<!-- Overlay (mobile only) -->
-<div x-data="{}" x-init="
-    if (!$store.sidebar) {
-        Alpine.store('sidebar', {
-            open: window.innerWidth >= 768
-        });
-    }
-">
-    <div
-    x-show="$store.sidebar.open && window.innerWidth < 768"
-    @click="$store.sidebar.open = false"
-    class="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"
-    style="display: none;"
-    x-transition:enter="transition-opacity ease-linear duration-300"
-    x-transition:enter-start="opacity-0"
-    x-transition:enter-end="opacity-100"
-    x-transition:leave="transition-opacity ease-linear duration-300"
-    x-transition:leave-start="opacity-100"
-    x-transition:leave-end="opacity-0"
-></div>
-
-<!-- Sidebar -->
-<aside
-    class="fixed top-0 left-0 z-50 h-screen bg-white border-r border-gray-200 transition-all duration-300 ease-in-out"
-    :class="{
-        'w-64': $store.sidebar.open,
-        'w-20': !$store.sidebar.open && window.innerWidth >= 768,
-        '-translate-x-full md:translate-x-0': !$store.sidebar.open && window.innerWidth < 768,
-        'translate-x-0': $store.sidebar.open
-    }"
->
-    <!-- Logo -->
-    <div class="h-16 flex items-center justify-center border-b px-4">
-        <a href="{{ route('dashboard') }}" wire:navigate aria-label="{{ __('Dashboard') }}" class="flex items-center justify-center w-full">
-            @if ($settings->logo)
-                <img src="{{ Storage::url($settings->logo) }}" alt="{{ $settings->shop_name_title_one ?? 'Cloud POS' }}" class="h-9 w-auto object-contain transition-all duration-300" x-show="$store.sidebar.open" />
-            @else
-                <svg
-                    x-show="$store.sidebar.open"
-                    class="h-9 w-9 text-indigo-700 transition-all duration-300"
-                    viewBox="0 0 40 40"
-                    aria-hidden="true"
-                    xmlns="http://www.w3.org/2000/svg"
-                >
-                    <path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"
-                          d="m13 5-5 2-6 8 6 4 3-4v19a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V15l3 4 6-4-6-8-5-2Z" />
-                    <path fill="#bfdbfe" d="m13 5 7 3-4 5-4-6Zm14 0-7 3 4 5 4-6Z" />
-                    <path fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"
-                          d="M20 10v5m3.5 2H27" />
-                </svg>
-            @endif
-            <svg
-                class="h-8 w-auto text-gray-800 transition-all duration-300"
-                x-show="!$store.sidebar.open"
-                style="display: none;"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-            >
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-            </svg>
-        </a>
-    </div>
-
-    <!-- Navigation -->
-    <nav class="mt-4 px-3 space-y-1 overflow-y-auto pb-4" style="max-height: calc(100vh - 5rem);">
-        @can('manage-tenants')
-        <x-nav-link :href="route('tenants.index')" :active="request()->routeIs('tenants.*')" wire:navigate class="flex items-center px-3 py-2">
-            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M3 21h18"></path>
-                <path d="M5 21V7l7-4 7 4v14"></path>
-                <path d="M9 21v-6h6v6"></path>
-            </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __('Shop Accounts') }}</span>
-        </x-nav-link>
-        <br/>
-        @endcan
-
-        {{-- The shop's own order and shown links: Settings → Sidebar Menu --}}
-        @foreach (\App\Support\Menu::visibleItems() as $menuItem)
-        <x-nav-link :href="route($menuItem['route'])" :active="request()->routeIs($menuItem['active'])" wire:navigate class="flex items-center px-3 py-2">
-            <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                {!! $menuItem['icon'] !!}
-            </svg>
-            <span x-show="$store.sidebar.open" class="whitespace-nowrap transition-all duration-300">{{ __($menuItem['label']) }}</span>
-        </x-nav-link>
-    <br/>
-        @endforeach
-
-    <!-- User Section at Bottom -->
-    <div class="absolute bottom-0 left-0 right-0 border-t border-gray-200 bg-white">
-        <div class="p-3">
-            <div x-data="{ open: false }" @click.away="open = false" class="relative">
-                <button @click="open = !open" class="flex items-center w-full px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-md transition duration-150 ease-in-out">
-                    <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="12" cy="7" r="4"></circle>
-                    </svg>
-                    <div x-show="$store.sidebar.open" class="flex items-center justify-between w-full">
-                        <span x-data="{{ json_encode(['name' => auth()->user()->name]) }}" x-text="name" x-on:profile-updated.window="name = $event.detail.name" class="truncate"></span>
-                        <svg class="ml-2 h-4 w-4 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                        </svg>
-                    </div>
+<div x-data="{}" @keydown.escape.window="if (!desktop && $store.sidebar.open) { $store.sidebar.open = false; document.getElementById('sidebar-toggle')?.focus(); }">
+    <button type="button" x-cloak x-show="$store.sidebar.open && !desktop" x-transition.opacity
+            @click="$store.sidebar.open = false; document.getElementById('sidebar-toggle')?.focus()"
+            aria-label="{{ __('Close navigation') }}" tabindex="-1"
+            class="fixed inset-0 z-40 bg-gray-900/40 backdrop-blur-sm md:hidden"></button>
+    <aside id="app-sidebar" aria-label="{{ __('Main navigation') }}"
+           :inert="!desktop && !$store.sidebar.open"
+           x-trap.inert="!desktop && $store.sidebar.open"
+           class="cc-sidebar fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-gray-200 bg-white transition-[width,transform] duration-200"
+           :class="{ 'md:w-64': $store.sidebar.open, 'md:w-20': !$store.sidebar.open, '-translate-x-full md:translate-x-0': !$store.sidebar.open }">
+        <div class="flex h-[72px] shrink-0 items-center border-b border-gray-100 px-5">
+            <a href="{{ route('dashboard') }}" wire:navigate aria-label="{{ __('Dashboard') }}" class="flex min-w-0 items-center gap-3">
+                @if ($settings->logo)
+                    <img src="{{ Storage::url($settings->logo) }}" alt="{{ $settings->shop_name_title_one ?: 'Eain Noonar' }}" class="h-9 w-9 shrink-0 object-contain">
+                @else
+                    <x-application-logo class="h-9 w-9 shrink-0 text-blue-600" />
+                @endif
+                <span x-show="$store.sidebar.open" class="truncate font-display text-[17px] font-bold text-gray-900">{{ $settings->shop_name_title_one ?: 'Eain Noonar' }}</span>
+            </a>
+        </div>
+        <nav id="sidebar-navigation" class="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-5"
+             @click="if (!desktop && $event.target.closest('a')) $store.sidebar.open = false">
+            @can('manage-tenants')
+                <x-nav-link :href="route('tenants.index')" :active="request()->routeIs('tenants.*')" wire:navigate
+                            :title="__('Shop Accounts')" :aria-label="__('Shop Accounts')">
+                    <svg class="h-5 w-5 shrink-0" :class="{ 'mr-3': $store.sidebar.open }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+                    <span x-show="$store.sidebar.open" class="truncate">{{ __('Shop Accounts') }}</span>
+                </x-nav-link>
+            @endcan
+            @foreach (\App\Support\Menu::visibleItems() as $menuItem)
+                <x-nav-link :href="route($menuItem['route'])" :active="request()->routeIs($menuItem['active'])" wire:navigate
+                            :title="__($menuItem['label'])" :aria-label="__($menuItem['label'])">
+                    <svg class="h-5 w-5 shrink-0" :class="{ 'mr-3': $store.sidebar.open }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $menuItem['icon'] !!}</svg>
+                    <span x-show="$store.sidebar.open" class="truncate">{{ __($menuItem['label']) }}</span>
+                </x-nav-link>
+            @endforeach
+        </nav>
+        <div class="shrink-0 border-t border-gray-200 p-3" x-data="{ accountOpen: false }" @click.outside="accountOpen = false" @keydown.escape.stop="accountOpen = false">
+            <div class="relative">
+                <button type="button" @click="accountOpen = !accountOpen" :aria-expanded="accountOpen.toString()" aria-controls="account-menu"
+                        aria-label="{{ __('Account') }}" class="flex min-h-12 w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-gray-50">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-sm font-semibold text-blue-700" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
+                    <span x-show="$store.sidebar.open" class="min-w-0 flex-1">
+                        <span x-data="{{ json_encode(['name' => auth()->user()->name]) }}" x-text="name" @profile-updated.window="name = $event.detail.name" class="block truncate text-sm font-semibold text-gray-900"></span>
+                        <span class="block truncate text-xs text-gray-500">{{ auth()->user()->email }}</span>
+                    </span>
+                    <svg x-show="$store.sidebar.open" class="h-4 w-4 shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 0 1 1.414 0L10 10.586l3.293-3.293a1 1 0 0 1 1.414 1.414l-4 4a1 1 0 0 1-1.414 0l-4-4a1 1 0 0 1 0-1.414Z" clip-rule="evenodd"/></svg>
                 </button>
-
-                <!-- Dropdown Menu -->
-                <div x-show="open"
-                     x-transition:enter="transition ease-out duration-200"
-                     x-transition:enter-start="opacity-0 scale-95"
-                     x-transition:enter-end="opacity-100 scale-100"
-                     x-transition:leave="transition ease-in duration-75"
-                     x-transition:leave-start="opacity-100 scale-100"
-                     x-transition:leave-end="opacity-0 scale-95"
-                     class="absolute bottom-full left-0 mb-2 w-48 rounded-md shadow-lg z-50"
-                     style="display: none;"
-                     @click="open = false">
-                    <div class="rounded-md ring-1 ring-black ring-opacity-5 py-1 bg-white">
-                        <div class="px-4 py-2 text-xs text-gray-500 border-b">
-                            {{ auth()->user()->email }}
-                        </div>
-                        <a href="{{ route('profile') }}" wire:navigate class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                            {{ __('Profile') }}
-                        </a>
-                        <button wire:click="logout" class="w-full text-left block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                            {{ __('Log Out') }}
-                        </button>
-                    </div>
+                <div id="account-menu" x-cloak x-show="accountOpen" x-transition.origin.bottom.left
+                     class="absolute bottom-full left-0 mb-2 w-56 rounded-xl border border-gray-200 bg-white p-1 shadow-lg">
+                    <a href="{{ route('profile') }}" wire:navigate class="block rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">{{ __('Profile') }}</a>
+                    <button type="button" wire:click="logout" class="block w-full rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">{{ __('Log Out') }}</button>
                 </div>
             </div>
         </div>
-    </div>
-</aside>
-
+    </aside>
 </div>

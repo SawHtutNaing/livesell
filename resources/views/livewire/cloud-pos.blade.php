@@ -31,13 +31,13 @@
             <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
-                        <div class="bg-indigo-600 p-3 rounded-lg">
+                        <div class="bg-brand-500 p-3 rounded-lg">
                             <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
                             </svg>
                         </div>
                         <div>
-                            <h1 class="text-3xl font-bold text-gray-800">Cloud POS System</h1>
+                            <x-slot name="header"><h1 class="text-3xl font-bold text-gray-800">Cloud POS System</h1></x-slot>
                             <p class="text-gray-600">Canvas-Based Myanmar Printing</p>
                         </div>
                     </div>
@@ -121,7 +121,7 @@
                     <!-- Action Buttons -->
                     <div class="space-y-3">
                         <button onclick="connectPrinter()" id="connectBtn"
-                            class="w-full py-3 px-4 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 flex items-center justify-center gap-2 transition">
+                            class="w-full py-3 px-4 bg-brand-500 text-white rounded-lg font-semibold hover:bg-brand-600 flex items-center justify-center gap-2 transition">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path>
                             </svg>
@@ -418,7 +418,7 @@
 
                 document.getElementById('connectBtn').disabled = true;
                 document.getElementById('connectBtn').classList.add('bg-gray-300', 'cursor-not-allowed');
-                document.getElementById('connectBtn').classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                document.getElementById('connectBtn').classList.remove('bg-brand-500', 'hover:bg-brand-600');
                 document.getElementById('printBtn').disabled = false;
 
                 document.getElementById('statusIcon').classList.remove('text-gray-400');

@@ -19,7 +19,7 @@
                     </div>
                     <div>
                         <x-input-label for="refundPayment" :value="__('Refunded by')" />
-                        <select wire:model.live="paymentTypeId" id="refundPayment" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <select wire:model.live="paymentTypeId" id="refundPayment" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
                             <option value="">{{ __('All') }}</option>
                             @foreach ($paymentTypes as $paymentType)
                                 <option value="{{ $paymentType->id }}">{{ $paymentType->name }}</option>

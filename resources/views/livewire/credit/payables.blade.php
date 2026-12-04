@@ -1,10 +1,10 @@
 <div class="p-4 sm:p-6 lg:p-8">
     <div class="sm:flex sm:items-end sm:justify-between gap-4">
         <div>
-            <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Payables') }}</h1>
+            <x-slot name="header"><h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Payables') }}</h1></x-slot>
             <p class="mt-1 text-sm text-gray-600">{{ __('What the shop still owes its suppliers.') }}</p>
         </div>
-        <input wire:model.live.debounce.300ms="search" type="text" placeholder="{{ __('Search name or phone') }}" class="mt-3 sm:mt-0 w-full sm:w-64 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+        <input wire:model.live.debounce.300ms="search" type="text" placeholder="{{ __('Search name or phone') }}" class="mt-3 sm:mt-0 w-full sm:w-64 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
     </div>
 
     <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -49,7 +49,7 @@
                             @endif
                         </td>
                         <td class="px-4 py-3 text-right">
-                            <button wire:click="open({{ $row->supplier->id }})" class="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500">
+                            <button wire:click="open({{ $row->supplier->id }})" class="rounded-md bg-brand-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-600">
                                 @can('payables.create') {{ __('Pay') }} @else {{ __('View') }} @endcan
                             </button>
                         </td>
@@ -110,7 +110,7 @@
                                     <h4 class="sm:col-span-2 text-sm font-semibold text-gray-900">{{ __('Pay supplier') }}</h4>
                                     <div>
                                         <label class="block text-xs font-medium text-gray-700">{{ __('Amount') }}</label>
-                                        <input type="number" step="0.01" min="0" wire:model="amount" class="mt-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                                        <input type="number" step="0.01" min="0" wire:model="amount" class="mt-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
                                         @error('amount') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
                                     </div>
                                     <div>

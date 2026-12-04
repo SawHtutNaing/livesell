@@ -1,10 +1,10 @@
 <div class="p-4 sm:p-6 lg:p-8">
     <div class="sm:flex sm:items-end sm:justify-between gap-4">
         <div>
-            <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Suppliers') }}</h1>
+            <x-slot name="header"><h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Suppliers') }}</h1></x-slot>
             <p class="mt-1 text-sm text-gray-600">{{ __('People and companies you buy stock from.') }}</p>
         </div>
-        <input wire:model.live.debounce.300ms="search" type="text" placeholder="{{ __('Search name or phone') }}" class="mt-3 sm:mt-0 w-full sm:w-64 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+        <input wire:model.live.debounce.300ms="search" type="text" placeholder="{{ __('Search name or phone') }}" class="mt-3 sm:mt-0 w-full sm:w-64 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
     </div>
 
     @can($editingId ? 'suppliers.edit' : 'suppliers.create')
@@ -34,7 +34,7 @@
             @if ($editingId)
                 <button type="button" wire:click="cancel" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-700 ring-1 ring-inset ring-gray-300">{{ __('Cancel') }}</button>
             @endif
-            <button type="submit" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">{{ $editingId ? __('Update') : __('Add') }}</button>
+            <button type="submit" class="rounded-md bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600">{{ $editingId ? __('Update') : __('Add') }}</button>
         </div>
     </form>
     @endcan

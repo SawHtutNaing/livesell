@@ -1,7 +1,7 @@
 <div class="p-4 sm:p-6 lg:p-8">
     <div class="sm:flex sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('New purchase') }}</h1>
+            <x-slot name="header"><h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('New purchase') }}</h1></x-slot>
             <p class="mt-1 text-sm text-gray-600">{{ __('Stock goes up when you save. What you don\'t pay now is owed to the supplier.') }}</p>
         </div>
         <a href="{{ route('purchases.index') }}" wire:navigate class="mt-3 sm:mt-0 inline-block text-sm text-gray-600 hover:text-gray-900">{{ __('← Purchases') }}</a>
@@ -43,7 +43,7 @@
                 @if ($searchResults)
                     <ul class="absolute z-40 mt-1 w-full rounded-md border border-gray-200 bg-white shadow-lg max-h-60 overflow-y-auto">
                         @foreach ($searchResults as $r)
-                            <li wire:click="addItem({{ $r['id'] }})" class="cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-indigo-600 hover:text-white">{{ $r['name'] }} ({{ $r['code'] }})</li>
+                            <li wire:click="addItem({{ $r['id'] }})" class="cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-brand-500 hover:text-white">{{ $r['name'] }} ({{ $r['code'] }})</li>
                         @endforeach
                     </ul>
                 @endif
@@ -111,7 +111,7 @@
                     </div>
                 </div>
             @endif
-            <button type="submit" class="w-full rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">{{ __('Save purchase') }}</button>
+            <button type="submit" class="w-full rounded-md bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-600">{{ __('Save purchase') }}</button>
         </div>
     </form>
 </div>

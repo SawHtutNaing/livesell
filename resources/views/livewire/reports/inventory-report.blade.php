@@ -5,9 +5,9 @@
         </h2>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+    <div class="py-4 sm:py-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="cc-panel overflow-hidden">
                 <div class="p-6 text-gray-900">
                     <div class="mb-4">
                         <h3 class="font-semibold text-lg mb-2">{{ __('Filters') }}</h3>
@@ -19,7 +19,7 @@
                             <div>
                                 <x-input-label for="filterQuantity" :value="__('Left Quantity')" />
                                 <div class="flex mt-1">
-                                    <select wire:model.live="filterQuantityOperator" class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm mr-2">
+                                    <select wire:model.live="filterQuantityOperator" class="border-gray-300 focus:border-brand-500 focus:ring-brand-500 rounded-md shadow-sm mr-2">
                                         <option value=">">{{__('>')}}</option>
                                         <option value=">=">{{__('>=')}}</option>
                                         <option value="<">{{__('<')}}</option>
@@ -35,7 +35,7 @@
                             </div>
                             <div>
                                 <x-input-label for="filterOwnerId" :value="__('Owner')" />
-                                <select wire:model.live="filterOwnerId" id="filterOwnerId" class="block mt-1 w-full rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm">
+                                <select wire:model.live="filterOwnerId" id="filterOwnerId" class="block mt-1 w-full rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 shadow-sm">
                                     <option value="">{{ __('All Owners') }}</option>
                                     @foreach($owners as $owner)
                                         <option value="{{ $owner->id }}">{{ $owner->name }}</option>
@@ -44,7 +44,7 @@
                             </div>
                             <div>
                                 <x-input-label for="filterCategoryId" :value="__('Category')" />
-                                <select wire:model.live="filterCategoryId" id="filterCategoryId" class="block mt-1 w-full rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm">
+                                <select wire:model.live="filterCategoryId" id="filterCategoryId" class="block mt-1 w-full rounded-md border-gray-300 focus:border-brand-500 focus:ring-brand-500 shadow-sm">
                                     <option value="">{{ __('All Categories') }}</option>
                                     @foreach($categories as $category)
                                         <option value="{{ $category->id }}">{{ $category->name }}</option>

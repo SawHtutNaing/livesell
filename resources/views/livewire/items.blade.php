@@ -1,8 +1,8 @@
 <div>
-    <div class="p-4 sm:p-6 lg:p-8">
+    <div>
         <div class="sm:flex sm:items-center">
             <div class="sm:flex-auto">
-                <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Items') }}</h1>
+                <x-slot name="header"><h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Items') }}</h1></x-slot>
                 <p class="mt-2 text-sm text-gray-700">{{ __('A list of all the items in your business.') }}</p>
             </div>
             <div class="mt-4 sm:mt-0 sm:ml-16 flex flex-wrap gap-2">
@@ -34,7 +34,7 @@
                 @endcan
                 @endcan
                 <button wire:click="export" type="button"
-                    class="block rounded-md bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                    class="block rounded-md bg-brand-500 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                     {{ __('Export to Excel') }}
                 </button>
             </div>
@@ -126,7 +126,7 @@
                             <div class="flex items-center justify-end gap-x-4 pt-2">
                                 <button type="button" wire:click="closeImport" class="text-sm font-semibold text-gray-900">{{ __('Cancel') }}</button>
                                 <button type="submit" wire:loading.attr="disabled" wire:target="importFile,import" @disabled(! $importFile)
-                                        class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:opacity-50">
+                                        class="rounded-md bg-brand-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-600 disabled:opacity-50">
                                     {{ __('Import') }}
                                 </button>
                             </div>
@@ -169,7 +169,7 @@
                     <div class="sm:col-span-3">
                         <label for="name" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Item Name') }}</label>
                         <div class="mt-2">
-                            <input type="text" wire:model.live="name" id="name" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                            <input type="text" wire:model.live="name" id="name" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm sm:leading-6">
                             @error('name') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                         </div>
                     </div>
@@ -177,7 +177,7 @@
                     <div class="sm:col-span-3">
                         <label for="code" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Code') }}</label>
                         <div class="mt-2">
-                            <input type="text" wire:model.live="code" id="code" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                            <input type="text" wire:model.live="code" id="code" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm sm:leading-6">
                             @error('code') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                         </div>
                     </div>
@@ -186,7 +186,7 @@
                         <label for="barcode" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Barcode') }} <span class="font-normal text-gray-500">{{ __('(optional — scan it here)') }}</span></label>
                         <div class="mt-2">
                             <div class="flex gap-2">
-                            <input type="text" wire:model="barcode" x-on:keydown.enter.prevent id="barcode" inputmode="numeric" class="block w-full min-w-0 flex-1 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" placeholder="{{ __('Number under the product\'s barcode') }}">
+                            <input type="text" wire:model="barcode" x-on:keydown.enter.prevent id="barcode" inputmode="numeric" class="block w-full min-w-0 flex-1 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm sm:leading-6" placeholder="{{ __('Number under the product\'s barcode') }}">
                             <button type="button" wire:click="generateBarcode" class="shrink-0 rounded-md bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50" title="{{ __('Make a barcode for an item that has none') }}">{{ __('Generate') }}</button>
                             </div>
                             @error('barcode') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
@@ -196,7 +196,7 @@
                     <div class="sm:col-span-3">
                         <label for="low_stock_alert" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Low stock alert') }} <span class="font-normal text-gray-500">{{ __('(optional — warn when pieces left are this or fewer)') }}</span></label>
                         <div class="mt-2">
-                            <input type="number" min="0" step="1" inputmode="numeric" wire:model="low_stock_alert" id="low_stock_alert" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" placeholder="{{ __('e.g. 5') }}">
+                            <input type="number" min="0" step="1" inputmode="numeric" wire:model="low_stock_alert" id="low_stock_alert" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm sm:leading-6" placeholder="{{ __('e.g. 5') }}">
                             @error('low_stock_alert') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                         </div>
                     </div>
@@ -205,7 +205,7 @@
                     <div class="sm:col-span-3">
                         <label for="input_date" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Date') }}</label>
                         <div class="mt-2">
-                            <input type="date" wire:model.live="input_date" id="input_date" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                            <input type="date" wire:model.live="input_date" id="input_date" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm sm:leading-6">
                             @error('input_date') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                         </div>
                     </div>
@@ -215,7 +215,7 @@
                     <div class="sm:col-span-3">
                         <label for="category_id" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Category') }}</label>
                         <div class="mt-2">
-                            <select wire:model.live="category_id" id="category_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                            <select wire:model.live="category_id" id="category_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm sm:leading-6">
                                 <option value="">{{ __('Select a category') }}</option>
                                 @foreach($categories as $category)
                                     <option value="{{ $category->id }}">{{ $category->name }}</option>
@@ -228,7 +228,7 @@
                     <div class="sm:col-span-3">
                         <label for="owner_id_form" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Owner') }}</label>
                         <div class="mt-2">
-                            <select wire:model.live="owner_id_form" id="owner_id_form" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                            <select wire:model.live="owner_id_form" id="owner_id_form" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm sm:leading-6">
                                 <option value="">{{ __('Select an owner') }}</option>
                                 @foreach($owners as $owner)
                                     <option value="{{ $owner->id }}">{{ $owner->name }}</option>
@@ -254,7 +254,7 @@
                     <button type="submit"
                         wire:loading.attr="disabled"
                         wire:target="image"
-                        class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                        class="rounded-md bg-brand-500 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                         {{ __('Save Item') }}
                     </button>
                     <div wire:loading wire:target="image" class="text-sm text-gray-500"></div>
@@ -309,7 +309,7 @@
                                 <div class="sm:col-span-3">
                                     <label for="edit_name" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Item Name') }}</label>
                                     <div class="mt-2">
-                                        <input type="text" wire:model.live="name" id="edit_name" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                                        <input type="text" wire:model.live="name" id="edit_name" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm sm:leading-6">
                                         @error('name') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                                     </div>
                                 </div>
@@ -317,7 +317,7 @@
                                 <div class="sm:col-span-3">
                                     <label for="edit_code" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Code') }}</label>
                                     <div class="mt-2">
-                                        <input type="text" wire:model.live="code" id="edit_code" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                                        <input type="text" wire:model.live="code" id="edit_code" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm sm:leading-6">
                                         @error('code') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                                     </div>
                                 </div>
@@ -326,7 +326,7 @@
                                     <label for="edit_barcode" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Barcode') }} <span class="font-normal text-gray-500">{{ __('(optional — scan it here)') }}</span></label>
                                     <div class="mt-2">
                                         <div class="flex gap-2">
-                            <input type="text" wire:model="barcode" x-on:keydown.enter.prevent id="edit_barcode" inputmode="numeric" class="block w-full min-w-0 flex-1 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" placeholder="{{ __('Number under the product\'s barcode') }}">
+                            <input type="text" wire:model="barcode" x-on:keydown.enter.prevent id="edit_barcode" inputmode="numeric" class="block w-full min-w-0 flex-1 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm sm:leading-6" placeholder="{{ __('Number under the product\'s barcode') }}">
                             <button type="button" wire:click="generateBarcode" class="shrink-0 rounded-md bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50" title="{{ __('Make a barcode for an item that has none') }}">{{ __('Generate') }}</button>
                             </div>
                                         @error('barcode') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
@@ -336,7 +336,7 @@
                                 <div class="sm:col-span-3">
                                     <label for="edit_low_stock_alert" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Low stock alert') }} <span class="font-normal text-gray-500">{{ __('(optional — warn when pieces left are this or fewer)') }}</span></label>
                                     <div class="mt-2">
-                                        <input type="number" min="0" step="1" inputmode="numeric" wire:model="low_stock_alert" id="edit_low_stock_alert" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" placeholder="{{ __('e.g. 5') }}">
+                                        <input type="number" min="0" step="1" inputmode="numeric" wire:model="low_stock_alert" id="edit_low_stock_alert" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm sm:leading-6" placeholder="{{ __('e.g. 5') }}">
                                         @error('low_stock_alert') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                                     </div>
                                 </div>
@@ -345,7 +345,7 @@
                                 <div class="sm:col-span-3">
                                     <label for="edit_input_date" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Date') }}</label>
                                     <div class="mt-2">
-                                        <input type="date" wire:model.live="input_date" id="edit_input_date" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                                        <input type="date" wire:model.live="input_date" id="edit_input_date" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm sm:leading-6">
                                         @error('input_date') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                                     </div>
                                 </div>
@@ -355,7 +355,7 @@
                                 <div class="sm:col-span-3">
                                     <label for="edit_category_id" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Category') }}</label>
                                     <div class="mt-2">
-                                        <select wire:model.live="category_id" id="edit_category_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                                        <select wire:model.live="category_id" id="edit_category_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm sm:leading-6">
                                             <option value="">{{ __('Select a category') }}</option>
                                             @foreach($categories as $category)
                                                 <option value="{{ $category->id }}">{{ $category->name }}</option>
@@ -368,7 +368,7 @@
                                 <div class="sm:col-span-3">
                                     <label for="edit_owner_id_form" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Owner') }}</label>
                                     <div class="mt-2">
-                                        <select wire:model.live="owner_id_form" id="edit_owner_id_form" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                                        <select wire:model.live="owner_id_form" id="edit_owner_id_form" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm sm:leading-6">
                                             <option value="">{{ __('Select an owner') }}</option>
                                             @foreach($owners as $owner)
                                                 <option value="{{ $owner->id }}">{{ $owner->name }}</option>
@@ -402,7 +402,7 @@
                                 <button type="submit"
                                     wire:loading.attr="disabled"
                                     wire:target="image"
-                                    class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                                    class="rounded-md bg-brand-500 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                                     {{ __('Update Item') }}
                                 </button>
                                 <div wire:loading wire:target="image" class="text-sm text-gray-500"></div>
@@ -418,9 +418,9 @@
         {{-- ============ FILTERS ============ --}}
         <div class="mt-8 my-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
             <input wire:model.live.debounce.300ms="search" type="search" placeholder="{{ __('Search items...') }}"
-                class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm sm:leading-6">
             <select wire:model.live="owner_id"
-                class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm sm:leading-6">
                 <option value="">{{ __('All Owners') }}</option>
                 @foreach($owners as $owner)
                     <option value="{{ $owner->id }}">{{ $owner->name }}</option>

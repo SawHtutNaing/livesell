@@ -30,11 +30,11 @@ class InvoiceNumbers
 
         $number = $connection->transaction(function () use ($invoice, $prefix, $issuedAt, $connection) {
             $key = ['tenant_id' => $invoice->tenant_id, 'number_date' => $issuedAt->toDateString(), 'prefix' => $prefix];
-            // A unique key serializes concurrent first-invoice inserts for a new day.
-            // Write before reading so SQLite also obtains its write lock without a lock upgrade.
-            $connection->table('invoice_number_sequences')->insertOrIgnore($key + [
+            // Upsert obtains a write lock even when the row already exists, avoiding
+            // shared-to-exclusive lock upgrades between concurrent MySQL requests.
+            $connection->table('invoice_number_sequences')->upsert([$key + [
                 'last_number' => 0, 'created_at' => $issuedAt, 'updated_at' => $issuedAt,
-            ]);
+            ]], array_keys($key), ['updated_at']);
             $sequence = $connection->table('invoice_number_sequences')->where($key)->lockForUpdate()->first();
             // Another request may already have numbered this invoice while we waited.
             $saved = $invoice->newQueryWithoutScopes()->whereKey($invoice->id)->lockForUpdate()->firstOrFail();

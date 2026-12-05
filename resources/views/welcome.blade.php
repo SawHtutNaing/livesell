@@ -100,7 +100,7 @@
                         </svg>
                     </div>
                     <h4 class="text-xl font-semibold text-gray-900 mb-2">Advanced Reports</h4>
-                    <p class="text-gray-600">Generate detailed reports on sales, purchases, profit/loss, and inventory status with visual charts.</p>
+                    <p class="text-gray-600">Generate detailed reports on sales, profit/loss, and inventory status with visual charts.</p>
                 </div>
 
                 <!-- Feature 4 -->

@@ -134,16 +134,16 @@ ok pr
 
 ## Eain Noonar opening stock (21 November 2026)
 
-The reviewed catalog has 242 item codes and 52 suppliers from `database/data/eainoonar-stock-2026-11-21.json`. Page and No. are excluded. Each item has Pcs and Dz records; the PDF quantity goes directly into the listed unit (60 Dz means 60 Dz). Opening totals are 2,954 Dz and 3,755 Pcs. Buy/retail prices start at zero; medium/wholesale prices are empty and editable. No purchases, supplier debt or transaction logs are created.
+The reviewed catalog has 242 item codes and 52 brand categories from `database/data/eainoonar-stock-2026-11-21.json`. Page and No. are excluded. Each item has Pcs and Dz records; the PDF quantity goes directly into the listed unit (60 Dz means 60 Dz). Opening totals are 2,954 Dz and 3,755 Pcs. Buy/retail prices start at zero; medium/wholesale prices are empty and editable. Only sales credit and customer receivables are supported. No opening invoices or transaction logs are created.
 
-After deployment, preview without changing data:
+Previously imported Eain Noonar accounts are backed up, reset and reimported once during deployment using the category mapping. Other accounts are untouched. For a shop account with no previous import, preview without changing data:
 
 ```bash
 php artisan migrate --force
 php artisan app:eainoonar-stock
 ```
 
-Apply the requested reset and import:
+For a shop account not covered by that one-time upgrade, apply the reset and import:
 
 ```bash
 php artisan app:eainoonar-stock --reset --yes

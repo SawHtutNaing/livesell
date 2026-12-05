@@ -17,8 +17,8 @@ class ImportEainoonarStock extends Command
     {
         try {
             $catalog = EainoonarStock::catalog();
-            $this->table(['Items', 'Suppliers', 'Dz stock', 'Pcs stock'], [[count($catalog['items']),
-                count(array_unique(array_map(fn ($row) => mb_strtolower($row['supplier']), $catalog['items']))), 2954, 3755]]);
+            $this->table(['Items', 'Categories', 'Dz stock', 'Pcs stock'], [[count($catalog['items']),
+                count(array_unique(array_map(fn ($row) => mb_strtolower($row['category']), $catalog['items']))), 2954, 3755]]);
             $id = $this->option('tenant');
             if ($id !== null && (! ctype_digit((string) $id) || (int) $id < 1)) {
                 $this->error('Enter a valid --tenant ID.'); return self::FAILURE;
@@ -35,7 +35,7 @@ class ImportEainoonarStock extends Command
             if (! $this->option('reset')) {
                 $this->info('Preview only. Add --reset to back up, reset and import.'); return self::SUCCESS;
             }
-            $this->warn('Deletes this shop account\'s business data, including items, invoices, customers, purchases, supplier payments and expenses. Keeps login accounts and settings.');
+            $this->warn('Deletes this shop account\'s business data, including items, invoices, customers, stock logs and expenses. Keeps login accounts and settings.');
             if (! $this->option('yes') && $this->ask('Type RESET to apply') !== 'RESET') {
                 $this->info('Cancelled. No data changed.'); return self::SUCCESS;
             }
@@ -46,9 +46,9 @@ class ImportEainoonarStock extends Command
             if ($result['already_imported']) {
                 $this->info('This stock was already imported. No data changed.'); return self::SUCCESS;
             }
-            $this->info("Imported {$result['items']} items and {$result['suppliers']} suppliers; 2,954 Dz and 3,755 Pcs.");
+            $this->info("Imported {$result['items']} items and {$result['categories']} categories; 2,954 Dz and 3,755 Pcs.");
             $this->line('Private backup: '.\Illuminate\Support\Facades\Storage::disk('local')->path($result['backup_path']));
-            $this->info('Invoices, customers, purchases and transaction logs are now empty.');
+            $this->info('Invoices, customers and transaction logs are now empty.');
             return self::SUCCESS;
         } catch (Throwable $e) {
             $this->error($e->getMessage());

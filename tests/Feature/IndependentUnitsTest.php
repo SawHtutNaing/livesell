@@ -1,10 +1,9 @@
 <?php
 
 use App\Livewire\{InvoiceCreate, InvoiceEdit, InvoiceRefund, InvoiceList, Items, ItemLogs, Labels, Dashboard};
-use App\Livewire\Credit\PurchaseCreate;
 use App\Livewire\Reports\{InventoryReport, DeadStockReport};
-use App\Models\{Item, ItemUnit, ItemLog, Invoice, Role, Tenant, User, Shop, Township, Supplier, Category, Owner};
-use App\Support\{Stock, Purchasing, ItemImport, Profit, Tenancy};
+use App\Models\{Item, ItemUnit, ItemLog, Invoice, Role, Tenant, User, Shop, Township, Category, Owner};
+use App\Support\{Stock, ItemImport, Profit, Tenancy};
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -82,13 +81,7 @@ test('inventory and dead stock show separate unit rows and separate quantities',
     Livewire::test(DeadStockReport::class)->assertDontSee('Book / Pcs')->assertSee('Book / Dz');
 });
 
-test('purchases and stock log edits only change their own physical unit', function () {
-    $supplier = Supplier::create(['name' => 'Supplier']);
-    $purchase = Purchasing::create(['supplier_id' => $supplier->id, 'purchase_date' => now()->toDateString()],
-        [['item_id' => $this->item->id, 'unit_id' => $this->dozen->unit_id, 'quantity' => 2, 'unit_cost' => 13000]], 0, null);
-    expect($this->dozen->fresh()->left_stock)->toBe(14)->and((float) $this->dozen->fresh()->cost_price)->toBe(13000.0)->and($this->pcs->fresh()->left_stock)->toBe(4);
-    Purchasing::delete($purchase);
-    expect($this->dozen->fresh()->left_stock)->toBe(12);
+test('stock log edits only change their own physical unit', function () {
     Livewire::test(ItemLogs::class, ['item' => $this->item])->set('unit_id', $this->pcs->unit_id)
         ->set('quantity', 2)->set('each_price', 1500)->call('save')->assertHasNoErrors();
     expect($this->pcs->fresh()->left_stock)->toBe(6)->and((float) $this->pcs->fresh()->cost_price)->toBe(1500.0)->and($this->dozen->fresh()->left_stock)->toBe(12);
@@ -154,15 +147,7 @@ test('saving prices after another employee sold stock preserves that sale', func
     expect($this->pcs->fresh()->left_stock)->toBe(2)->and((float) $this->pcs->fresh()->price)->toBe(2500.0);
 });
 
-test('purchasing the same item in two units creates two independent rows', function () {
-    $supplier = Supplier::create(['name' => 'Supplier']);
-    Livewire::test(PurchaseCreate::class)->set('supplier_id', $supplier->id)
-        ->call('addItem', $this->item->id)->call('setLineUnit', 0, $this->dozen->unit_id)->set('lines.0.quantity', 2)
-        ->call('addItem', $this->item->id)->call('setLineUnit', 1, $this->pcs->unit_id)->set('lines.1.quantity', 3)
-        ->call('save')->assertHasNoErrors();
-    $purchase = \App\Models\Purchase::first();
-    expect($purchase->items()->count())->toBe(2)->and($this->dozen->fresh()->left_stock)->toBe(14)->and($this->pcs->fresh()->left_stock)->toBe(7);
-});
+
 
 test('deleting an invoice reverses each units own quantity', function () {
     unitSale([[$this->dozen, 2, 'retail'], [$this->pcs, 3, 'retail']]);

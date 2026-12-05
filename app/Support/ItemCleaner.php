@@ -8,9 +8,6 @@ use App\Models\ItemUnit;
 use App\Models\ItemVariant;
 use App\Models\ItemVariantPrice;
 use App\Models\Log;
-use App\Models\Purchase;
-use App\Models\PurchaseItem;
-use App\Models\SupplierPayment;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -19,14 +16,13 @@ use Illuminate\Support\Facades\Storage;
  *
  * - their sizes / colours, retail and wholesale prices, barcodes, images and stock log
  * - every sale and refund invoice (they are made of items), with payments and loyalty points
- * - every purchase (stock-in from suppliers) with its supplier payments
  *
- * Customers, suppliers, categories, owners, units, expenses and settings are kept.
+ * Customers, categories, owners, units, expenses and settings are kept.
  */
 class ItemCleaner
 {
     /**
-     * @return array{items: int, invoices: int, purchases: int}
+     * @return array{items: int, invoices: int}
      */
     public static function wipeAll(): array
     {
@@ -36,12 +32,10 @@ class ItemCleaner
             // 1. Sales and refunds (lines point to items)
             $invoices = InvoiceCleaner::wipeAll();
 
-            // 2. Purchases from suppliers and what was paid for them
-            $purchaseIds = Purchase::query()->pluck('id');
-            $purchases = $purchaseIds->count();
-            SupplierPayment::query()->whereIn('purchase_id', $purchaseIds)->delete();
-            PurchaseItem::query()->whereIn('purchase_id', $purchaseIds)->delete();
-            Purchase::query()->whereKey($purchaseIds)->delete();
+            // Clear retired-module rows from older installations before deleting their items.
+            foreach (['supplier_payments', 'purchase_items', 'purchases'] as $table) {
+                DB::table($table)->where('tenant_id', Tenancy::id())->delete();
+            }
 
             // 3. The items with their sizes, prices, stock log and activity log
             $itemIds = Item::query()->pluck('id');
@@ -53,7 +47,7 @@ class ItemCleaner
             Log::query()->whereIn('loggable_type', [Item::class, ItemVariant::class])->delete();
             Item::query()->whereKey($itemIds)->delete();
 
-            return ['items' => $itemIds->count(), 'invoices' => $invoices['invoices'] + $invoices['refunds'], 'purchases' => $purchases];
+            return ['items' => $itemIds->count(), 'invoices' => $invoices['invoices'] + $invoices['refunds']];
         });
 
         // Image files go once the rows are gone

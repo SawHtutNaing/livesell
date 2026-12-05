@@ -23,7 +23,6 @@ class Item extends Model
         'low_stock_alert',
         'image',
         'owner_id',
-        'supplier_id',
     ];
 
     protected $casts = [
@@ -75,11 +74,6 @@ class Item extends Model
     public function owner()
     {
         return $this->belongsTo(Owner::class);
-    }
-
-    public function supplier()
-    {
-        return $this->belongsTo(Supplier::class);
     }
 
     public function invoiceItems()

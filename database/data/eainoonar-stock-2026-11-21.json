@@ -5,1694 +5,1694 @@
     {
       "code": "1p00001",
       "name": "S 1012 ခုံပု (Value) - 1 plus",
-      "supplier": "1 plus",
+      "category": "1 plus",
       "unit": "Pcs",
       "stock": 33
     },
     {
       "code": "1p00002",
       "name": "ကျူးလစ် နောက်ကျောမှီ C 2001 SF - 1 plus",
-      "supplier": "1 plus",
+      "category": "1 plus",
       "unit": "Pcs",
       "stock": 20
     },
     {
       "code": "1p00003",
       "name": "ဆန်ကျူလီ နောက်ကျောမှီ C.2005 - 1 plus",
-      "supplier": "1 plus",
+      "category": "1 plus",
       "unit": "Pcs",
       "stock": 38
     },
     {
       "code": "1p00004",
       "name": "လက်တန်းကျောမှီ C 2009 D (Value) - 1 plus",
-      "supplier": "1 plus",
+      "category": "1 plus",
       "unit": "Pcs",
       "stock": 15
     },
     {
       "code": "1p00005",
       "name": "Happy 2007 C ခုံ - 1 plus",
-      "supplier": "1 plus",
+      "category": "1 plus",
       "unit": "Pcs",
       "stock": 14
     },
     {
       "code": "1p00006",
       "name": "ပန်းခုံ (A) - 1 plus",
-      "supplier": "1 plus",
+      "category": "1 plus",
       "unit": "Pcs",
       "stock": 9
     },
     {
       "code": "1p00007",
       "name": "Value C 2007 ပန်းခုံ - 1 plus",
-      "supplier": "1 plus",
+      "category": "1 plus",
       "unit": "Pcs",
       "stock": 92
     },
     {
       "code": "7s00008",
       "name": "504 ခုံပု (ဝိုင်းသေး) - 7 star",
-      "supplier": "7 star",
+      "category": "7 star",
       "unit": "Pcs",
       "stock": 107
     },
     {
       "code": "7s00009",
       "name": "503 ခုံပု (ဝိုင်းကြီး) - 7 star",
-      "supplier": "7 star",
+      "category": "7 star",
       "unit": "Pcs",
       "stock": 1
     },
     {
       "code": "7s00010",
       "name": "ငါးဖမ်းခြင်း 86 / 014 - 7 star",
-      "supplier": "7 star",
+      "category": "7 star",
       "unit": "Pcs",
       "stock": 3
     },
     {
       "code": "7s00011",
       "name": "50 ဇကောပြန့် (A) - 7 star",
-      "supplier": "7 star",
+      "category": "7 star",
       "unit": "Pcs",
       "stock": 22
     },
     {
       "code": "Ble00012",
       "name": "ငါးဖမ်းခြင်း (ဝါ) - Belle",
-      "supplier": "Belle",
+      "category": "Belle",
       "unit": "Pcs",
       "stock": 43
     },
     {
       "code": "Ble00013",
       "name": "ယိုလေး - Belle",
-      "supplier": "Belle",
+      "category": "Belle",
       "unit": "Dz",
       "stock": 60
     },
     {
       "code": "Ble00014",
       "name": "ဆေးလိပ်ဗူး C - Belle",
-      "supplier": "Belle",
+      "category": "Belle",
       "unit": "Dz",
       "stock": 54
     },
     {
       "code": "Ble00015",
       "name": "ထောပတ်ဗူး - Belle",
-      "supplier": "Belle",
+      "category": "Belle",
       "unit": "Dz",
       "stock": 18
     },
     {
       "code": "Ble00016",
       "name": "ဗူးပြားသေး - Belle",
-      "supplier": "Belle",
+      "category": "Belle",
       "unit": "Dz",
       "stock": 120
     },
     {
       "code": "Ble00017",
       "name": "AP-002 အသားဗူး - Belle",
-      "supplier": "Belle",
+      "category": "Belle",
       "unit": "Dz",
       "stock": 48
     },
     {
       "code": "Ble00018",
       "name": "AP-003 အသားဗူး - Belle",
-      "supplier": "Belle",
+      "category": "Belle",
       "unit": "Dz",
       "stock": 48
     },
     {
       "code": "Ble00019",
       "name": "No. 199 ဗူးအဝိုင်း - Belle",
-      "supplier": "Belle",
+      "category": "Belle",
       "unit": "Pcs",
       "stock": 6
     },
     {
       "code": "Ble00020",
       "name": "နှင်းဆီ ဆပ်ပြာခွက် (ကြည်) K - Belle",
-      "supplier": "Belle",
+      "category": "Belle",
       "unit": "Dz",
       "stock": 12
     },
     {
       "code": "Bro00021",
       "name": "101 ဇလုံ (A) (ရောင်) - bravo",
-      "supplier": "bravo",
+      "category": "bravo",
       "unit": "Pcs",
       "stock": 14
     },
     {
       "code": "Bro00022",
       "name": "102 ဇလုံ (A) (ရောင်) - bravo",
-      "supplier": "bravo",
+      "category": "bravo",
       "unit": "Pcs",
       "stock": 11
     },
     {
       "code": "Bro00023",
       "name": "301 လေးဒေါင့်ခြင်း (ကြီး) - Bravo",
-      "supplier": "Bravo",
+      "category": "Bravo",
       "unit": "Pcs",
       "stock": 11
     },
     {
       "code": "Bro00024",
       "name": "124 အုပ်ဆောင်း (လတ်) ပန်းပွင့် - bravo / Zooey",
-      "supplier": "bravo / Zooey",
+      "category": "bravo / Zooey",
       "unit": "Pcs",
       "stock": 21
     },
     {
       "code": "Bro00025",
       "name": "ကြိမ်ပေါက် (2004) ကျောမှီခုံ (Eco) - brovo",
-      "supplier": "brovo",
+      "category": "brovo",
       "unit": "Pcs",
       "stock": 10
     },
     {
       "code": "Bro00026",
       "name": "နှင်းဆီဖူး 2021 (Eco သား) - brovo",
-      "supplier": "brovo",
+      "category": "brovo",
       "unit": "Pcs",
       "stock": 8
     },
     {
       "code": "Bro00027",
       "name": "122 ခုံရှည် - brovo",
-      "supplier": "brovo",
+      "category": "brovo",
       "unit": "Pcs",
       "stock": 31
     },
     {
       "code": "Bro00028",
       "name": "နှင်းဆီ(၃)ပွင့် ကျောမှီစက် (A) - brovo",
-      "supplier": "brovo",
+      "category": "brovo",
       "unit": "Pcs",
       "stock": 13
     },
     {
       "code": "Csp00029",
       "name": "555 ဗူး အဝိုင်း - Casper",
-      "supplier": "Casper",
+      "category": "Casper",
       "unit": "Dz",
       "stock": 48
     },
     {
       "code": "Csp00030",
       "name": "211 ဗူး အဝိုင်း - Casper",
-      "supplier": "Casper",
+      "category": "Casper",
       "unit": "Dz",
       "stock": 12
     },
     {
       "code": "Csp00031",
       "name": "ဘဲဥ လေးကန်ဗူး သားဗူး - Casper",
-      "supplier": "Casper",
+      "category": "Casper",
       "unit": "Dz",
       "stock": 84
     },
     {
       "code": "CK00032",
       "name": "17 ပုံး (ရောင်) - CK",
-      "supplier": "CK",
+      "category": "CK",
       "unit": "Pcs",
       "stock": 38
     },
     {
       "code": "CK00033",
       "name": "19 ဇလုံ (B) ရောင် - CK",
-      "supplier": "CK",
+      "category": "CK",
       "unit": "Pcs",
       "stock": 6
     },
     {
       "code": "CK00034",
       "name": "19 ဇလုံ (B) မဲ - CK",
-      "supplier": "CK",
+      "category": "CK",
       "unit": "Pcs",
       "stock": 26
     },
     {
       "code": "CK00035",
       "name": "A 36 ဇလုံ (မဲ) - CK",
-      "supplier": "CK",
+      "category": "CK",
       "unit": "Pcs",
       "stock": 27
     },
     {
       "code": "CK00036",
       "name": "12 အုပ်ဆောင်း (A) - CK",
-      "supplier": "CK",
+      "category": "CK",
       "unit": "Dz",
       "stock": 81
     },
     {
       "code": "CK00037",
       "name": "14 အုပ်ဆောင်း - CK",
-      "supplier": "CK",
+      "category": "CK",
       "unit": "Pcs",
       "stock": 16
     },
     {
       "code": "CK00038",
       "name": "16 အုပ်ဆောင်း - CK",
-      "supplier": "CK",
+      "category": "CK",
       "unit": "Pcs",
       "stock": 47
     },
     {
       "code": "CK00039",
       "name": "18 အုပ်ဆောင်း - CK",
-      "supplier": "CK",
+      "category": "CK",
       "unit": "Pcs",
       "stock": 57
     },
     {
       "code": "CK00040",
       "name": "15 ဇလုံ (B) ရောင် - CK/Tiger",
-      "supplier": "CK/Tiger",
+      "category": "CK/Tiger",
       "unit": "Pcs",
       "stock": 31
     },
     {
       "code": "CK00041",
       "name": "50 ဇလုံ (ရောင်) (B) - CK/Tiger",
-      "supplier": "CK/Tiger",
+      "category": "CK/Tiger",
       "unit": "Pcs",
       "stock": 17
     },
     {
       "code": "CK00042",
       "name": "70 ဇလုံ (ရောင်) - CK/Tiger",
-      "supplier": "CK/Tiger",
+      "category": "CK/Tiger",
       "unit": "Pcs",
       "stock": 26
     },
     {
       "code": "CK00043",
       "name": "70 ဇလုံ (မဲ) - CK/Tiger",
-      "supplier": "CK/Tiger",
+      "category": "CK/Tiger",
       "unit": "Pcs",
       "stock": 37
     },
     {
       "code": "CK00044",
       "name": "A 36 ဇလုံ (ရောင်) (B) - CK/Tiger",
-      "supplier": "CK/Tiger",
+      "category": "CK/Tiger",
       "unit": "Pcs",
       "stock": 12
     },
     {
       "code": "CK00045",
       "name": "28 ဇလုံ (မဲ) B - CK/Tiger",
-      "supplier": "CK/Tiger",
+      "category": "CK/Tiger",
       "unit": "Pcs",
       "stock": 48
     },
     {
       "code": "CK00046",
       "name": "28 ဇလုံ (ရောင်) B - CK/Tiger",
-      "supplier": "CK/Tiger",
+      "category": "CK/Tiger",
       "unit": "Pcs",
       "stock": 6
     },
     {
       "code": "CK00047",
       "name": "နဂါးပုံး (ရောင်) - CK/Tiger Asie",
-      "supplier": "CK/Tiger Asie",
+      "category": "CK/Tiger Asie",
       "unit": "Pcs",
       "stock": 24
     },
     {
       "code": "DDS00048",
       "name": "C 350 ဗူးအဝိုင်း (ကြည်) - DDS",
-      "supplier": "DDS",
+      "category": "DDS",
       "unit": "Dz",
       "stock": 68
     },
     {
       "code": "DDS00049",
       "name": "C 300 ဗူးအဝိုင်း (ကြည်) - DDS",
-      "supplier": "DDS",
+      "category": "DDS",
       "unit": "Dz",
       "stock": 36
     },
     {
       "code": "DDS00050",
       "name": "C 400 ဗူးအဝိုင်း (ကြည်) - DDS",
-      "supplier": "DDS",
+      "category": "DDS",
       "unit": "Pcs",
       "stock": 6
     },
     {
       "code": "DDS00051",
       "name": "C 500 ဗူးအဝိုင်း (ကြည်) - DDS",
-      "supplier": "DDS",
+      "category": "DDS",
       "unit": "Dz",
       "stock": 108
     },
     {
       "code": "DTS00052",
       "name": "18 ပုံး (မဲ) - DTS",
-      "supplier": "DTS",
+      "category": "DTS",
       "unit": "Pcs",
       "stock": 3
     },
     {
       "code": "DTS00053",
       "name": "16 ပုံး (မဲ) - DTS",
-      "supplier": "DTS",
+      "category": "DTS",
       "unit": "Pcs",
       "stock": 52
     },
     {
       "code": "Ever00054",
       "name": "ကျောမှီသေး 208 - Ever",
-      "supplier": "Ever",
+      "category": "Ever",
       "unit": "Pcs",
       "stock": 11
     },
     {
       "code": "Ever00055",
       "name": "2204 နောက်ကျောရှည်ခုံ (Eco) - Ever",
-      "supplier": "Ever",
+      "category": "Ever",
       "unit": "Pcs",
       "stock": 3
     },
     {
       "code": "Ever00056",
       "name": "308 အုပ်ဆောင်း (ကြီး) - Ever",
-      "supplier": "Ever",
+      "category": "Ever",
       "unit": "Pcs",
       "stock": 25
     },
     {
       "code": "EXD00057",
       "name": "ခုံရှည် လှိုင်း - EXD",
-      "supplier": "EXD",
+      "category": "EXD",
       "unit": "Pcs",
       "stock": 28
     },
     {
       "code": "EXD00058",
       "name": "ကလေးကျောမှီ ထိုင်ခုံ - EXD",
-      "supplier": "EXD",
+      "category": "EXD",
       "unit": "Pcs",
       "stock": 28
     },
     {
       "code": "EXD00059",
       "name": "50 ဇကောပြန့် (B) - EXD",
-      "supplier": "EXD",
+      "category": "EXD",
       "unit": "Pcs",
       "stock": 5
     },
     {
       "code": "EXD00060",
       "name": "4 ဂါလံ အဖုံးပါပုံး - EXD",
-      "supplier": "EXD",
+      "category": "EXD",
       "unit": "Pcs",
       "stock": 4
     },
     {
       "code": "EXD00061",
       "name": "1.5 ဂါလံ အဖုံးပါပုံး - EXD",
-      "supplier": "EXD",
+      "category": "EXD",
       "unit": "Pcs",
       "stock": 4
     },
     {
       "code": "EXD00062",
       "name": "1 ဂါလံ အဖုံးပါပုံး - EXD",
-      "supplier": "EXD",
+      "category": "EXD",
       "unit": "Pcs",
       "stock": 4
     },
     {
       "code": "FME00063",
       "name": "ကြိမ်ခုံပုဝိုင်း (A) - Follow me",
-      "supplier": "Follow me",
+      "category": "Follow me",
       "unit": "Pcs",
       "stock": 7
     },
     {
       "code": "FME00064",
       "name": "888 ဇလုံ (B) ရောင် - Follow me",
-      "supplier": "Follow me",
+      "category": "Follow me",
       "unit": "Pcs",
       "stock": 46
     },
     {
       "code": "FME00065",
       "name": "888 ဇလုံ (မဲ) - Follow me",
-      "supplier": "Follow me",
+      "category": "Follow me",
       "unit": "Pcs",
       "stock": 25
     },
     {
       "code": "FME00066",
       "name": "988 ဇလုံ (B) ရောင် - Follow me",
-      "supplier": "Follow me",
+      "category": "Follow me",
       "unit": "Pcs",
       "stock": 6
     },
     {
       "code": "FME00067",
       "name": "988 ဇလုံ (မဲ) - Follow me",
-      "supplier": "Follow me",
+      "category": "Follow me",
       "unit": "Pcs",
       "stock": 1
     },
     {
       "code": "FME00068",
       "name": "5-4 ဇလုံ (B) - Follow me",
-      "supplier": "Follow me",
+      "category": "Follow me",
       "unit": "Pcs",
       "stock": 15
     },
     {
       "code": "FME00069",
       "name": "ငါးဖမ်းခြင်း (ဖြူ) 103 - Follow me",
-      "supplier": "Follow me",
+      "category": "Follow me",
       "unit": "Pcs",
       "stock": 15
     },
     {
       "code": "FME00070",
       "name": "C 5 ဘုဇလုံ - Follow me",
-      "supplier": "Follow me",
+      "category": "Follow me",
       "unit": "Pcs",
       "stock": 17
     },
     {
       "code": "HLO00071",
       "name": "0018 ဇလုံ (B) - Hello",
-      "supplier": "Hello",
+      "category": "Hello",
       "unit": "Pcs",
       "stock": 58
     },
     {
       "code": "HLO00072",
       "name": "ဆပ်ပြာခွက် (နာနတ်သီးပုံ) - Hello",
-      "supplier": "Hello",
+      "category": "Hello",
       "unit": "Dz",
       "stock": 84
     },
     {
       "code": "HHK00073",
       "name": "ခုံပုဝိုင်း (B) - HHK",
-      "supplier": "HHK",
+      "category": "HHK",
       "unit": "Pcs",
       "stock": 12
     },
     {
       "code": "HHK00074",
       "name": "16 ပုံး (ရောင်) (B) - HHK",
-      "supplier": "HHK",
+      "category": "HHK",
       "unit": "Pcs",
       "stock": 60
     },
     {
       "code": "HHK00075",
       "name": "16 ပုံး (ရောင်) (A) - HHK",
-      "supplier": "HHK",
+      "category": "HHK",
       "unit": "Pcs",
       "stock": 22
     },
     {
       "code": "HHK00076",
       "name": "16 ပုံး (မဲ) (101) - HHK",
-      "supplier": "HHK",
+      "category": "HHK",
       "unit": "Pcs",
       "stock": 56
     },
     {
       "code": "HT 00077",
       "name": "Standard 17 ပုံး (မဲ) - Htun Taut",
-      "supplier": "Htun Taut",
+      "category": "Htun Taut",
       "unit": "Pcs",
       "stock": 4
     },
     {
       "code": "HT 00078",
       "name": "Standard 17 ပုံး (ရောင်) - Htun Taut",
-      "supplier": "Htun Taut",
+      "category": "Htun Taut",
       "unit": "Pcs",
       "stock": 19
     },
     {
       "code": "HT 00079",
       "name": "4103 ဇလုံ (B) Standard - Htun Taut",
-      "supplier": "Htun Taut",
+      "category": "Htun Taut",
       "unit": "Pcs",
       "stock": 13
     },
     {
       "code": "HT 00080",
       "name": "4103 ဇလုံ (A) - Htun Taut",
-      "supplier": "Htun Taut",
+      "category": "Htun Taut",
       "unit": "Pcs",
       "stock": 11
     },
     {
       "code": "KK 00081",
       "name": "ဗူးအဝိုင်း (A) - KK / ကျော်ကြား",
-      "supplier": "KK / ကျော်ကြား",
+      "category": "KK / ကျော်ကြား",
       "unit": "Dz",
       "stock": 263
     },
     {
       "code": "KK 00082",
       "name": "လေးထောင့် ဗူး (A) - KK / ကျော်ကြား",
-      "supplier": "KK / ကျော်ကြား",
+      "category": "KK / ကျော်ကြား",
       "unit": "Dz",
       "stock": 47
     },
     {
       "code": "LD00083",
       "name": "3 ပေါင် ထောင့်ဗူး - LD",
-      "supplier": "LD",
+      "category": "LD",
       "unit": "Dz",
       "stock": 36
     },
     {
       "code": "LD00084",
       "name": "2 ပေါင် ထောင့်ဗူး - LD",
-      "supplier": "LD",
+      "category": "LD",
       "unit": "Dz",
       "stock": 84
     },
     {
       "code": "LD00085",
       "name": "3 ပေါင် အဝိုင်း - LD",
-      "supplier": "LD",
+      "category": "LD",
       "unit": "Dz",
       "stock": 12
     },
     {
       "code": "LD00086",
       "name": "7 ပေါင် အဝိုင်း (5 ပေါင်) - LD",
-      "supplier": "LD",
+      "category": "LD",
       "unit": "Dz",
       "stock": 54
     },
     {
       "code": "LD00087",
       "name": "7 ပေါင် ထောင့်ဗူး (5 ပေါင်) - LD",
-      "supplier": "LD",
+      "category": "LD",
       "unit": "Dz",
       "stock": 12
     },
     {
       "code": "LD00088",
       "name": "5 ပေါင် အဝိုင်း (4 ပေါင်) - LD",
-      "supplier": "LD",
+      "category": "LD",
       "unit": "Dz",
       "stock": 24
     },
     {
       "code": "MH00089",
       "name": "16 ပုံး (ရေပုံး) - Minho",
-      "supplier": "Minho",
+      "category": "Minho",
       "unit": "Pcs",
       "stock": 17
     },
     {
       "code": "OSC00090",
       "name": "702 ဗူး (A+) - Oscar",
-      "supplier": "Oscar",
+      "category": "Oscar",
       "unit": "Dz",
       "stock": 21
     },
     {
       "code": "OSC00091",
       "name": "602 ဗူး (A) ဗူးဝိုင်း - Oscar",
-      "supplier": "Oscar",
+      "category": "Oscar",
       "unit": "Pcs",
       "stock": 11
     },
     {
       "code": "OSC00092",
       "name": "အသားဗူး - Oscar",
-      "supplier": "Oscar",
+      "category": "Oscar",
       "unit": "Pcs",
       "stock": 9
     },
     {
       "code": "OSC00093",
       "name": "ကရဝိတ် ဆပ်ပြာခွက် (A+) - Oscar",
-      "supplier": "Oscar",
+      "category": "Oscar",
       "unit": "Dz",
       "stock": 60
     },
     {
       "code": "OSC00094",
       "name": "ဘဲငန်း ဆပ်ပြာခွက် - Oscar",
-      "supplier": "Oscar",
+      "category": "Oscar",
       "unit": "Dz",
       "stock": 60
     },
     {
       "code": "OTTO00095",
       "name": "198 ဗူး (အရောင်) - OTTO",
-      "supplier": "OTTO",
+      "category": "OTTO",
       "unit": "Dz",
       "stock": 60
     },
     {
       "code": "PPL00096",
       "name": "မိုဟားနား 9971 - popular",
-      "supplier": "popular",
+      "category": "popular",
       "unit": "Pcs",
       "stock": 1
     },
     {
       "code": "PPL00097",
       "name": "9091 နောက်ကျောရှည်ခုံ (မိုဟားနား) - popular",
-      "supplier": "popular",
+      "category": "popular",
       "unit": "Pcs",
       "stock": 2
     },
     {
       "code": "PPL00098",
       "name": "9016 နောက်ကျောမှီ - popular",
-      "supplier": "popular",
+      "category": "popular",
       "unit": "Pcs",
       "stock": 1
     },
     {
       "code": "PPL00099",
       "name": "992 ကျောမှီ (အနု) - popular",
-      "supplier": "popular",
+      "category": "popular",
       "unit": "Pcs",
       "stock": 3
     },
     {
       "code": "PPL00100",
       "name": "9340 ဇလုံ (B) - popular",
-      "supplier": "popular",
+      "category": "popular",
       "unit": "Pcs",
       "stock": 6
     },
     {
       "code": "PPL00101",
       "name": "9401 ဇလုံ (B) - popular",
-      "supplier": "popular",
+      "category": "popular",
       "unit": "Pcs",
       "stock": 5
     },
     {
       "code": "PPL00102",
       "name": "9307 ဒေါက်ခြင်း (လတ်) လေးထောင့်ဆွဲခြင်း - popular",
-      "supplier": "popular",
+      "category": "popular",
       "unit": "Pcs",
       "stock": 3
     },
     {
       "code": "PPL00103",
       "name": "8020 ဒူးရင်းသီးခြင်း (သေး) - popular",
-      "supplier": "popular",
+      "category": "popular",
       "unit": "Pcs",
       "stock": 5
     },
     {
       "code": "PPL00104",
       "name": "8021 ဒူးရင်းသီးခြင်း (လတ်) - popular",
-      "supplier": "popular",
+      "category": "popular",
       "unit": "Pcs",
       "stock": 6
     },
     {
       "code": "PPL00105",
       "name": "8012 ဒူးရင်းသီးခြင်း (ကြီး) - popular",
-      "supplier": "popular",
+      "category": "popular",
       "unit": "Pcs",
       "stock": 4
     },
     {
       "code": "PPL00106",
       "name": "SK2ဇ ကော (B) - popular",
-      "supplier": "popular",
+      "category": "popular",
       "unit": "Pcs",
       "stock": 6
     },
     {
       "code": "PPL00107",
       "name": "7206 ဘုဇလုံ - popular",
-      "supplier": "popular",
+      "category": "popular",
       "unit": "Pcs",
       "stock": 4
     },
     {
       "code": "PW00108",
       "name": "033 ဇလုံ (B) - power",
-      "supplier": "power",
+      "category": "power",
       "unit": "Pcs",
       "stock": 62
     },
     {
       "code": "PW00109",
       "name": "2105 ဇလုံ (B) - power",
-      "supplier": "power",
+      "category": "power",
       "unit": "Pcs",
       "stock": 126
     },
     {
       "code": "PW00110",
       "name": "2840 ဇလုံ (B) - power",
-      "supplier": "power",
+      "category": "power",
       "unit": "Pcs",
       "stock": 37
     },
     {
       "code": "PW00111",
       "name": "2842 ဇလုံ (B) - power",
-      "supplier": "power",
+      "category": "power",
       "unit": "Pcs",
       "stock": 65
     },
     {
       "code": "RC00112",
       "name": "ထိုင်ခုံရှည် (A) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 11
     },
     {
       "code": "RC00113",
       "name": "106 ဆိုဖာကျောမှီ - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 6
     },
     {
       "code": "RC00114",
       "name": "RD 9013 ခုံ ဖျာကွက် - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 17
     },
     {
       "code": "RC00115",
       "name": "ပန်း (၃)ပွင့် ကျောမှီ - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 3
     },
     {
       "code": "RC00116",
       "name": "ခုံပုဝိုင်း (A) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 10
     },
     {
       "code": "RC00117",
       "name": "ကျောမှီခုံသေး (9010) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 3
     },
     {
       "code": "RC00118",
       "name": "Standard 17 ပုံး (မဲ) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 10
     },
     {
       "code": "RC00119",
       "name": "17 ပုံး (ရောင်) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 31
     },
     {
       "code": "RC00120",
       "name": "18 ပုံး (ရောင်) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 4
     },
     {
       "code": "RC00121",
       "name": "20 ပုံး (ရောင်) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 5
     },
     {
       "code": "RC00122",
       "name": "16 ပုံး (ရောင်) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 29
     },
     {
       "code": "RC00123",
       "name": "16 ပုံး (မဲ) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 10
     },
     {
       "code": "RC00124",
       "name": "6013 ဇလုံ (B) (ရောင်) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 20
     },
     {
       "code": "RC00125",
       "name": "6013 ဇလုံ (B) (မဲ) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 37
     },
     {
       "code": "RC00126",
       "name": "038 ဇလုံ (B) ရောင် - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 34
     },
     {
       "code": "RC00127",
       "name": "039 ဇလုံ (B) ရောင် - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 18
     },
     {
       "code": "RC00128",
       "name": "3629 18 ဇလုံ (B) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 34
     },
     {
       "code": "RC00129",
       "name": "037 ဇလုံ (B) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 18
     },
     {
       "code": "RC00130",
       "name": "035 ဇလုံ (B) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 36
     },
     {
       "code": "RC00131",
       "name": "036 ဇလုံ (B) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 30
     },
     {
       "code": "RC00132",
       "name": "034 ဇလုံ (B) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 36
     },
     {
       "code": "RC00133",
       "name": "45 မင်းသား ဇလုံ (B) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 36
     },
     {
       "code": "RC00134",
       "name": "15 ရေခို ဇလုံနိမ့် (A) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 17
     },
     {
       "code": "RC00135",
       "name": "13 ရေခို ဇလုံ (B) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 19
     },
     {
       "code": "RC00136",
       "name": "10 ရေခို ဇလုံ (A) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 18
     },
     {
       "code": "RC00137",
       "name": "12 ရေခို ဇလုံ (A) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 2
     },
     {
       "code": "RC00138",
       "name": "9 ရေခို ဇလုံ (A) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 10
     },
     {
       "code": "RC00139",
       "name": "8 ရေခို (A) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 3
     },
     {
       "code": "RC00140",
       "name": "လေးထောင့် ဇလုံ 604 (B) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 24
     },
     {
       "code": "RC00141",
       "name": "လေးထောင့် ဇလုံ 605 (B) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 65
     },
     {
       "code": "RC00142",
       "name": "606 လေးထောင့်ဇလုံ (B) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 37
     },
     {
       "code": "RC00143",
       "name": "803 ၃ ဂါလံပုံး (B) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 21
     },
     {
       "code": "RC00144",
       "name": "802 ၃ ဂါလံပုံး (B) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 22
     },
     {
       "code": "RC00145",
       "name": "6010 ဇလုံ (B) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 9
     },
     {
       "code": "RC00146",
       "name": "6011 ဇလုံ (B) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 26
     },
     {
       "code": "RC00147",
       "name": "601 ဇလုံ (B) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 21
     },
     {
       "code": "RC00148",
       "name": "6008 ရေဇလုံ (ရောင်) (B) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 28
     },
     {
       "code": "RC00149",
       "name": "6008 ဘုဇလုံ (B) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 7
     },
     {
       "code": "RC00150",
       "name": "6008 ဘုဇလုံ (မဲ) - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Pcs",
       "stock": 4
     },
     {
       "code": "RC00151",
       "name": "409 ဗူး အဝိုင်း - RC",
-      "supplier": "RC",
+      "category": "RC",
       "unit": "Dz",
       "stock": 60
     },
     {
       "code": "RS00152",
       "name": "888 ခုံရှည် (A) - Red Star",
-      "supplier": "Red Star",
+      "category": "Red Star",
       "unit": "Pcs",
       "stock": 6
     },
     {
       "code": "RS00153",
       "name": "801 ပန်းခုံ (A) - Red Star",
-      "supplier": "Red Star",
+      "category": "Red Star",
       "unit": "Pcs",
       "stock": 3
     },
     {
       "code": "RS00154",
       "name": "802 ပန်းခုံ (A) - Red Star",
-      "supplier": "Red Star",
+      "category": "Red Star",
       "unit": "Pcs",
       "stock": 2
     },
     {
       "code": "RS00155",
       "name": "701 11မြောင်းခုံ - Red star",
-      "supplier": "Red star",
+      "category": "Red star",
       "unit": "Pcs",
       "stock": 1
     },
     {
       "code": "RS00156",
       "name": "504 လေး ဒေါင့်ဆွဲခြင်း (ကြီး) - Red Star",
-      "supplier": "Red Star",
+      "category": "Red Star",
       "unit": "Pcs",
       "stock": 7
     },
     {
       "code": "RS00157",
       "name": "110 အုပ်ဆောင်း (လတ်) - Red Star",
-      "supplier": "Red Star",
+      "category": "Red Star",
       "unit": "Pcs",
       "stock": 19
     },
     {
       "code": "RS00158",
       "name": "405 အုပ်ဆောင်း (ကြီး) - Red Star",
-      "supplier": "Red Star",
+      "category": "Red Star",
       "unit": "Pcs",
       "stock": 33
     },
     {
       "code": "RGM00159",
       "name": "15 ပုံး မြွေတု (မဲ) - RGM",
-      "supplier": "RGM",
+      "category": "RGM",
       "unit": "Pcs",
       "stock": 50
     },
     {
       "code": "RGM00160",
       "name": "10 ပုံး ရွှေတူ (မဲ) - RGM",
-      "supplier": "RGM",
+      "category": "RGM",
       "unit": "Pcs",
       "stock": 24
     },
     {
       "code": "RGM00161",
       "name": "18 မြွေတု (မဲ) - RGM",
-      "supplier": "RGM",
+      "category": "RGM",
       "unit": "Pcs",
       "stock": 33
     },
     {
       "code": "RHN00162",
       "name": "အဖုံးခြင်းကြီး Size စုံ (7840) - Rhino",
-      "supplier": "Rhino",
+      "category": "Rhino",
       "unit": "Pcs",
       "stock": 15
     },
     {
       "code": "RHN00163",
       "name": "အဖုံးခြင်းကြီး (7830) - Rhino",
-      "supplier": "Rhino",
+      "category": "Rhino",
       "unit": "Pcs",
       "stock": 14
     },
     {
       "code": "RHN00164",
       "name": "1850 အုပ်ဆောင်း (ကြီး) - Rhino",
-      "supplier": "Rhino",
+      "category": "Rhino",
       "unit": "Pcs",
       "stock": 21
     },
     {
       "code": "RMT00165",
       "name": "939 ဘုဇလုံ - RMT",
-      "supplier": "RMT",
+      "category": "RMT",
       "unit": "Pcs",
       "stock": 10
     },
     {
       "code": "Sky00166",
       "name": "810 ကြိမ်ခုံပိုင်း (ရင့်) - Sky",
-      "supplier": "Sky",
+      "category": "Sky",
       "unit": "Pcs",
       "stock": 12
     },
     {
       "code": "Sky00167",
       "name": "811 ကြိမ်ခုံပု (ရင့်) - Sky",
-      "supplier": "Sky",
+      "category": "Sky",
       "unit": "Pcs",
       "stock": 11
     },
     {
       "code": "Sky00168",
       "name": "911 ခုံရှည် (ရင့်) - Sky",
-      "supplier": "Sky",
+      "category": "Sky",
       "unit": "Pcs",
       "stock": 33
     },
     {
       "code": "Sky00169",
       "name": "9183 လက်တန်းကျောမှီခုံ - Sky",
-      "supplier": "Sky",
+      "category": "Sky",
       "unit": "Pcs",
       "stock": 14
     },
     {
       "code": "Sky00170",
       "name": "ကျောမှီ ကြိမ်ခုံ 912 - Sky",
-      "supplier": "Sky",
+      "category": "Sky",
       "unit": "Pcs",
       "stock": 1
     },
     {
       "code": "Sky00171",
       "name": "10' ဇလုံ (ပုလဲ) - Sky",
-      "supplier": "Sky",
+      "category": "Sky",
       "unit": "Pcs",
       "stock": 43
     },
     {
       "code": "Sky00172",
       "name": "ဇကောပြန့် (A) - Sky",
-      "supplier": "Sky",
+      "category": "Sky",
       "unit": "Pcs",
       "stock": 11
     },
     {
       "code": "Sky00173",
       "name": "123 အုပ်ဆောင်း (သေး) - Sky",
-      "supplier": "Sky",
+      "category": "Sky",
       "unit": "Dz",
       "stock": 40
     },
     {
       "code": "SL00174",
       "name": "555 Box (ကြည်) K - Sky Line",
-      "supplier": "Sky Line",
+      "category": "Sky Line",
       "unit": "Dz",
       "stock": 12
     },
     {
       "code": "SL00175",
       "name": "555 Box (ပုလဲ) - Sky Line",
-      "supplier": "Sky Line",
+      "category": "Sky Line",
       "unit": "Dz",
       "stock": 29
     },
     {
       "code": "SL00176",
       "name": "556 Box (ကြည်) K - Sky Line",
-      "supplier": "Sky Line",
+      "category": "Sky Line",
       "unit": "Dz",
       "stock": 24
     },
     {
       "code": "SL00177",
       "name": "556 Box (ပုလဲ) - Sky Line",
-      "supplier": "Sky Line",
+      "category": "Sky Line",
       "unit": "Pcs",
       "stock": 11
     },
     {
       "code": "SL00178",
       "name": "198 အဖုံးပါရေပုံး (1 ဂါလံ ပုလဲ) - Sky Line",
-      "supplier": "Sky Line",
+      "category": "Sky Line",
       "unit": "Pcs",
       "stock": 4
     },
     {
       "code": "SL00179",
       "name": "179 ၃ ဂါလံပုံး (B) (ပုလဲ) - Skyline",
-      "supplier": "Skyline",
+      "category": "Skyline",
       "unit": "Dz",
       "stock": 143
     },
     {
       "code": "SL00180",
       "name": "188 အဖုံးပါရေပုံး (3 ဂါလံပုံး ကြည်) - Skyline",
-      "supplier": "Skyline",
+      "category": "Skyline",
       "unit": "Pcs",
       "stock": 9
     },
     {
       "code": "SL00181",
       "name": "179 အဖုံးပါရေပုံး (2.5 ဂါလံ ကြည်) - Skyline",
-      "supplier": "Skyline",
+      "category": "Skyline",
       "unit": "Pcs",
       "stock": 10
     },
     {
       "code": "SL00182",
       "name": "198 အဖုံးပါရေပုံး (1 ဂါလံ ကြည်) - Skyline",
-      "supplier": "Skyline",
+      "category": "Skyline",
       "unit": "Pcs",
       "stock": 2
     },
     {
       "code": "SL00183",
       "name": "188 အဖုံးပါရေပုံး (3 ဂါလံ ပုလဲပုံး) - Skyline",
-      "supplier": "Skyline",
+      "category": "Skyline",
       "unit": "Pcs",
       "stock": 1
     },
     {
       "code": "SL00184",
       "name": "019 အဖုံးပါရေပုံး (1.5 ဂါလံ ကြည်) - Skyline",
-      "supplier": "Skyline",
+      "category": "Skyline",
       "unit": "Dz",
       "stock": 12
     },
     {
       "code": "SMT00185",
       "name": "No.32 ဇလုံ (B) - Smart",
-      "supplier": "Smart",
+      "category": "Smart",
       "unit": "Pcs",
       "stock": 5
     },
     {
       "code": "SMT00186",
       "name": "No. 555 ဗူး (A) - Smart",
-      "supplier": "Smart",
+      "category": "Smart",
       "unit": "Dz",
       "stock": 12
     },
     {
       "code": "SMT00187",
       "name": "No. 777 ဗူး (A) - Smart",
-      "supplier": "Smart",
+      "category": "Smart",
       "unit": "Dz",
       "stock": 12
     },
     {
       "code": "SMT00188",
       "name": "550 ml ထောင့်ဗူး - Smart",
-      "supplier": "Smart",
+      "category": "Smart",
       "unit": "Dz",
       "stock": 12
     },
     {
       "code": "SP00189",
       "name": "023 ပုံး (ရေပုံး) - SP",
-      "supplier": "SP",
+      "category": "SP",
       "unit": "Pcs",
       "stock": 37
     },
     {
       "code": "SP00190",
       "name": "15 လက်မ ဇလုံ (B) - SP",
-      "supplier": "SP",
+      "category": "SP",
       "unit": "Pcs",
       "stock": 61
     },
     {
       "code": "SP00191",
       "name": "YT 9 လက်မ ဇလုံ - SP",
-      "supplier": "SP",
+      "category": "SP",
       "unit": "Pcs",
       "stock": 33
     },
     {
       "code": "SP00192",
       "name": "18 ပုံး (ရောင်) - SP",
-      "supplier": "SP",
+      "category": "SP",
       "unit": "Dz",
       "stock": 12
     },
     {
       "code": "ST00193",
       "name": "တစ်ရှူး Box 1211 ကြိမ် - ST",
-      "supplier": "ST",
+      "category": "ST",
       "unit": "Dz",
       "stock": 24
     },
     {
       "code": "ST00194",
       "name": "တစ်ရှူး Box 210 ကနုတ် - ST",
-      "supplier": "ST",
+      "category": "ST",
       "unit": "Dz",
       "stock": 48
     },
     {
       "code": "ST00195",
       "name": "Hello Kity တစ်ရှူး အဝိုင်း - ST",
-      "supplier": "ST",
+      "category": "ST",
       "unit": "Dz",
       "stock": 116
     },
     {
       "code": "STR00196",
       "name": "197+2 ဗူးအဝိုင်း (CK 2) - Star",
-      "supplier": "Star",
+      "category": "Star",
       "unit": "Dz",
       "stock": 180
     },
     {
       "code": "SMT00197",
       "name": "481 အဝတ်ခြင်း (481) (A) - Summit",
-      "supplier": "Summit",
+      "category": "Summit",
       "unit": "Pcs",
       "stock": 29
     },
     {
       "code": "SMT00198",
       "name": "001 ငါးဖမ်းခြင်းသေး (ရောင်) B - Summit",
-      "supplier": "Summit",
+      "category": "Summit",
       "unit": "Pcs",
       "stock": 10
     },
     {
       "code": "SMT00199",
       "name": "SMဇ ကောကြီး (A) - Summit",
-      "supplier": "Summit",
+      "category": "Summit",
       "unit": "Pcs",
       "stock": 3
     },
     {
       "code": "SMT00200",
       "name": "SMဇ ကောသေး (A) - Summit",
-      "supplier": "Summit",
+      "category": "Summit",
       "unit": "Pcs",
       "stock": 1
     },
     {
       "code": "SF00201",
       "name": "10 ပုံး (မဲ) ကော်ကိုင်း - Sun flower",
-      "supplier": "Sun flower",
+      "category": "Sun flower",
       "unit": "Pcs",
       "stock": 4
     },
     {
       "code": "SF00202",
       "name": "10 ပုံး (ရောင်) ကော်ကိုင်း - Sun flower",
-      "supplier": "Sun flower",
+      "category": "Sun flower",
       "unit": "Pcs",
       "stock": 17
     },
     {
       "code": "SF00203",
       "name": "Angel ဆပ်ပြာခွက် - Sunflower",
-      "supplier": "Sunflower",
+      "category": "Sunflower",
       "unit": "Dz",
       "stock": 132
     },
     {
       "code": "SC00204",
       "name": "12 လက်မ ဇလုံ (A) ရောင် - Super Crown",
-      "supplier": "Super Crown",
+      "category": "Super Crown",
       "unit": "Pcs",
       "stock": 14
     },
     {
       "code": "SC00205",
       "name": "9 လက်မ ဇလုံ (A) ရောင် - Super Crown",
-      "supplier": "Super Crown",
+      "category": "Super Crown",
       "unit": "Dz",
       "stock": 148
     },
     {
       "code": "Thai00206",
       "name": "15 ပုံး မြွေစစ် (မဲ) - Thai",
-      "supplier": "Thai",
+      "category": "Thai",
       "unit": "Pcs",
       "stock": 3
     },
     {
       "code": "Thai00207",
       "name": "18 ပုံး ရွှေစက် (မဲ) - Thai",
-      "supplier": "Thai",
+      "category": "Thai",
       "unit": "Pcs",
       "stock": 24
     },
     {
       "code": "TO00208",
       "name": "ပေါင်စက် ဗူး (လေးထောင့်) - Top One",
-      "supplier": "Top One",
+      "category": "Top One",
       "unit": "Dz",
       "stock": 84
     },
     {
       "code": "UPI00209",
       "name": "ဘဲဥပုံထိုင်ခုံ - UPI",
-      "supplier": "UPI",
+      "category": "UPI",
       "unit": "Pcs",
       "stock": 32
     },
     {
       "code": "UPI00210",
       "name": "016 ပုံး (ရေပုံး) (ရောင်) - UPI",
-      "supplier": "UPI",
+      "category": "UPI",
       "unit": "Pcs",
       "stock": 47
     },
     {
       "code": "UPI00211",
       "name": "011 ပုံး (ရောင်) - UPI",
-      "supplier": "UPI",
+      "category": "UPI",
       "unit": "Pcs",
       "stock": 1
     },
     {
       "code": "UPI00212",
       "name": "No.9 ဇလုံ (A) - UPI",
-      "supplier": "UPI",
+      "category": "UPI",
       "unit": "Pcs",
       "stock": 12
     },
     {
       "code": "UPI00213",
       "name": "919 အဝတ်ခြင်း (C1) - UPI",
-      "supplier": "UPI",
+      "category": "UPI",
       "unit": "Pcs",
       "stock": 26
     },
     {
       "code": "UPI00214",
       "name": "ဇ ကောပြန့် (လတ်) - UPI",
-      "supplier": "UPI",
+      "category": "UPI",
       "unit": "Pcs",
       "stock": 35
     },
     {
       "code": "UPI00215",
       "name": "02 အုပ်ဆောင်း (ကြီး) - UPI",
-      "supplier": "UPI",
+      "category": "UPI",
       "unit": "Pcs",
       "stock": 12
     },
     {
       "code": "UPI00216",
       "name": "938 ဇလုံ (A) - UPI",
-      "supplier": "UPI",
+      "category": "UPI",
       "unit": "Pcs",
       "stock": 3
     },
     {
       "code": "UPI00217",
       "name": "No. 9 အသားဗူး - UPI",
-      "supplier": "UPI",
+      "category": "UPI",
       "unit": "Pcs",
       "stock": 6
     },
     {
       "code": "UPI00218",
       "name": "866 8 ဒေါင့် အုပ်ဆောင်း - UPI Zooey",
-      "supplier": "UPI Zooey",
+      "category": "UPI Zooey",
       "unit": "Pcs",
       "stock": 16
     },
     {
       "code": "WNR00219",
       "name": "333/4 Moderl ကလေးကျောမှီ - Winner",
-      "supplier": "Winner",
+      "category": "Winner",
       "unit": "Pcs",
       "stock": 9
     },
     {
       "code": "WNR00220",
       "name": "Moderl ပန်း (၂)ပွင့် B/Deluxe 2F (Brown) - Winner",
-      "supplier": "Winner",
+      "category": "Winner",
       "unit": "Pcs",
       "stock": 10
     },
     {
       "code": "WNR00221",
       "name": "နှင်းဆီ (၃)ပွင့် (A) - Winner",
-      "supplier": "Winner",
+      "category": "Winner",
       "unit": "Pcs",
       "stock": 10
     },
     {
       "code": "ZOE00222",
       "name": "102 (A) လက်တန်းမပါ ကျောမှီခုံ (အပု) - Zooey",
-      "supplier": "Zooey",
+      "category": "Zooey",
       "unit": "Pcs",
       "stock": 6
     },
     {
       "code": "ZOE00223",
       "name": "106 လက်ကျောမှီခုံ - Zooey",
-      "supplier": "Zooey",
+      "category": "Zooey",
       "unit": "Pcs",
       "stock": 2
     },
     {
       "code": "ZOE00224",
       "name": "2030 ကြိမ်ကျောမှီထိုင်ခုံ (New) - Zooey",
-      "supplier": "Zooey",
+      "category": "Zooey",
       "unit": "Pcs",
       "stock": 4
     },
     {
       "code": "ZOE00225",
       "name": "Sabai Chair လက်တန်းပါခါးရှည်ခုံ - Zooey",
-      "supplier": "Zooey",
+      "category": "Zooey",
       "unit": "Pcs",
       "stock": 2
     },
     {
       "code": "ZOE00226",
       "name": "ကလေးကျောမှီ (102) - Zooey",
-      "supplier": "Zooey",
+      "category": "Zooey",
       "unit": "Pcs",
       "stock": 16
     },
     {
       "code": "ZOE00227",
       "name": "257 ထိုင်ကီ (B) - Zooey",
-      "supplier": "Zooey",
+      "category": "Zooey",
       "unit": "Pcs",
       "stock": 1
     },
     {
       "code": "ZOE00228",
       "name": "257 ထိုင်ကီ (A) - Zooey",
-      "supplier": "Zooey",
+      "category": "Zooey",
       "unit": "Pcs",
       "stock": 3
     },
     {
       "code": "ZOE00229",
       "name": "ဇွန်း ခွက်ပါဗူး/ချိုချဉ် ဗူး (သေး) - Zooey",
-      "supplier": "Zooey",
+      "category": "Zooey",
       "unit": "Dz",
       "stock": 84
     },
     {
       "code": "ZOE00230",
       "name": "202 အသားဗူး - Zooey",
-      "supplier": "Zooey",
+      "category": "Zooey",
       "unit": "Pcs",
       "stock": 1
     },
     {
       "code": "ZOE00231",
       "name": "201 အသားဗူး - Zooey",
-      "supplier": "Zooey",
+      "category": "Zooey",
       "unit": "Pcs",
       "stock": 10
     },
     {
       "code": "JM00232",
       "name": "8 ပုလင်း - စံပယ်",
-      "supplier": "စံပယ်",
+      "category": "စံပယ်",
       "unit": "Pcs",
       "stock": 3
     },
     {
       "code": "JM00233",
       "name": "16 ပုလင်း - စံပယ်",
-      "supplier": "စံပယ်",
+      "category": "စံပယ်",
       "unit": "Pcs",
       "stock": 10
     },
     {
       "code": "SLY00234",
       "name": "105 ဇလုံ (B) - စိန်လင်းယုန်",
-      "supplier": "စိန်လင်းယုန်",
+      "category": "စိန်လင်းယုန်",
       "unit": "Pcs",
       "stock": 37
     },
     {
       "code": "SLY00235",
       "name": "109 ဇလုံ (B) - စိန်လင်းယုန်",
-      "supplier": "စိန်လင်းယုန်",
+      "category": "စိန်လင်းယုန်",
       "unit": "Pcs",
       "stock": 8
     },
     {
       "code": "SLY00236",
       "name": "အိုးပြား (ဖြူ) - စိန်လင်းယုန်",
-      "supplier": "စိန်လင်းယုန်",
+      "category": "စိန်လင်းယုန်",
       "unit": "Pcs",
       "stock": 22
     },
     {
       "code": "SLY00237",
       "name": "5 ဂါလံ ပြည် - စိန်လင်းယုန်",
-      "supplier": "စိန်လင်းယုန်",
+      "category": "စိန်လင်းယုန်",
       "unit": "Pcs",
       "stock": 10
     },
     {
       "code": "TUN00238",
       "name": "1629 ဇလုံ (မဲ) - ထွန်း",
-      "supplier": "ထွန်း",
+      "category": "ထွန်း",
       "unit": "Pcs",
       "stock": 40
     },
     {
       "code": "TUN00239",
       "name": "033 ဇလုံ (19 ဇလုံ မဲ) - ထွန်း Tun",
-      "supplier": "ထွန်း Tun",
+      "category": "ထွန်း Tun",
       "unit": "Pcs",
       "stock": 44
     },
     {
       "code": "OTH00240",
       "name": "ထိုင်ခုံပိုင်း - -",
-      "supplier": "Other",
+      "category": "Other",
       "unit": "Pcs",
       "stock": 32
     },
     {
       "code": "OTH00241",
       "name": "၃ ကန် ဆားဗူး - ?",
-      "supplier": "Other",
+      "category": "Other",
       "unit": "Dz",
       "stock": 36
     },
     {
       "code": "OTH00242",
       "name": "ယုန်၂ကောင် ဆပ်ပြာခွက် - ?",
-      "supplier": "Other",
+      "category": "Other",
       "unit": "Dz",
       "stock": 120
     }

@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  * - loyalty points earned or used on invoices (manual point changes stay)
  * - the invoice activity log
  *
- * Items, customers, purchases, suppliers and expenses are kept.
+ * Items, customers and expenses are kept.
  */
 class InvoiceCleaner
 {

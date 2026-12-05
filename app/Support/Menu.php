@@ -31,12 +31,6 @@ class Menu
             'icon' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path> <polyline points="14 2 14 8 20 8"></polyline> <line x1="16" y1="13" x2="8" y2="13"></line> <line x1="16" y1="17" x2="8" y2="17"></line> <polyline points="10 9 9 9 8 9"></polyline>'],
         'receivables.index' => ['label' => 'Receivables', 'route' => 'receivables.index', 'active' => 'receivables.*', 'can' => 'receivables.list', 'hidden' => false,
             'icon' => '<path d="M12 1v22"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path><path d="M19 15l2 2 3-4"></path>'],
-        'purchases.index' => ['label' => 'Purchases', 'route' => 'purchases.index', 'active' => 'purchases.*', 'can' => 'purchases.list', 'hidden' => false,
-            'icon' => '<circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>'],
-        'suppliers.index' => ['label' => 'Suppliers', 'route' => 'suppliers.index', 'active' => 'suppliers.*', 'can' => 'suppliers.list', 'hidden' => false,
-            'icon' => '<rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle>'],
-        'payables.index' => ['label' => 'Payables', 'route' => 'payables.index', 'active' => 'payables.*', 'can' => 'payables.list', 'hidden' => false,
-            'icon' => '<rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path><path d="M6 15h4"></path>'],
         'expense-groups.list' => ['label' => 'Expenses', 'route' => 'expense-groups.list', 'active' => 'expense-groups.list', 'can' => 'expenses.list', 'hidden' => false,
             'icon' => '<line x1="12" y1="1" x2="12" y2="23"></line> <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>'],
         'expense_report' => ['label' => 'Expenses Report', 'route' => 'expense_report', 'active' => 'expense_report', 'can' => 'expense_report.list', 'hidden' => false,
@@ -73,8 +67,6 @@ class Menu
             'icon' => '<rect x="3" y="4" width="18" height="4" rx="1"></rect><rect x="3" y="10" width="18" height="4" rx="1"></rect><rect x="3" y="16" width="18" height="4" rx="1"></rect>'],
         'deliveries.index' => ['label' => 'Deliveries', 'route' => 'deliveries.index', 'active' => 'deliveries.index', 'can' => 'deliveries.list', 'hidden' => false,
             'icon' => '<rect x="1" y="3" width="15" height="13"></rect> <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon> <circle cx="5.5" cy="18.5" r="2.5"></circle> <circle cx="18.5" cy="18.5" r="2.5"></circle>'],
-        'invoice-logs' => ['label' => 'Invoice Logs', 'route' => 'invoice-logs', 'active' => 'invoice-logs', 'can' => 'invoice_logs.list', 'hidden' => false,
-            'icon' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path> <polyline points="14 2 14 8 20 8"></polyline> <line x1="16" y1="13" x2="8" y2="13"></line> <line x1="16" y1="17" x2="8" y2="17"></line> <polyline points="10 9 9 9 8 9"></polyline>'],
     ];
 
     /**

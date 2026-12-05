@@ -3,7 +3,6 @@
 namespace App\Livewire;
 
 use App\Models\Item;
-use App\Models\Purchase;
 use App\Models\Setting;
 use App\Support\Barcodes;
 use App\Support\Permissions;
@@ -11,7 +10,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /**
- * Barcode stickers: pick items (or a whole purchase), how many of each, and print them on
+ * Barcode stickers: pick items, how many of each, and print them on
  * a thermal label printer (40×30 / 50×30 mm) or an A4 sticker sheet (24 / 40 per page).
  * Printing happens in a separate frame, so the receipt / invoice printing is not touched.
  */
@@ -42,13 +41,7 @@ class Labels extends Component
         $this->offset_top = $settings['offset_top'];
         $this->offset_left = $settings['offset_left'];
 
-        // From a purchase: one sticker per piece bought
-        if ($purchaseId = (int) request()->query('purchase')) {
-            $purchase = Purchase::with('items')->find($purchaseId);
-            foreach ($purchase?->items ?? [] as $line) {
-                $this->addItem($line->item_id, (int) $line->quantity);
-            }
-        }
+
 
         // From the Items page: ?items=3 or ?items=3,5,8
         foreach (array_filter(array_map('intval', explode(',', (string) request()->query('items')))) as $itemId) {

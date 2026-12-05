@@ -17,7 +17,6 @@ use App\Models\Setting;
 use App\Models\Shop;
 use App\Models\Tenant;
 use App\Models\Township;
-use App\Models\Supplier;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Support\Carbon;
@@ -176,46 +175,6 @@ class DemoShopData
         $this->invoices($admin, $skus, $buyers, $shops, $townships, $deliveries, [], $start);
         $this->expenses($start);
         $this->refunds($admin);
-        $this->purchases($skus, $start);
-    }
-
-    /**
-     * Three suppliers and a restock from each every few weeks; the latest ones partly unpaid.
-     */
-    private function purchases($skus, Carbon $start): void
-    {
-        $paymentTypes = PaymentType::pluck('id', 'name');
-        $suppliers = collect([
-            ['အမရပူရ ယက်ကန်းစက်ရုံ', 'မန္တလေး'],
-            ['ရွှေပိုး အထည်ကုန်သည်', 'ရန်ကုန်၊ ဗိုလ်ချုပ်ဈေး'],
-            ['မြဝတီ Fashion လက်ကား', 'မြဝတီ'],
-        ])->map(fn ($s) => Supplier::create([
-            'name' => $s[0],
-            'phone' => '09-' . mt_rand(250000000, 799999999),
-            'address' => $s[1],
-        ]));
-
-        for ($date = $start->copy()->addDays(10); $date->lt(now()); $date->addDays(mt_rand(18, 30))) {
-            $supplier = $suppliers[mt_rand(0, $suppliers->count() - 1)];
-            $lines = $skus->random(min(3, $skus->count()))->map(fn ($sku) => [
-                'item_id' => $sku['item']->id,
-                'unit_id' => $sku['unit_id'],
-                'quantity' => mt_rand(1, 4) * 6,
-                'unit_cost' => (float) $sku['cost'],
-            ])->values()->all();
-            $total = collect($lines)->sum(fn ($l) => $l['quantity'] * $l['unit_cost']);
-
-            // Older purchases are paid; the last month's are partly on credit
-            $recent = $date->greaterThan(now()->subDays(35));
-            $paid = $recent ? round($total * [0, 0.4, 0.6][mt_rand(0, 2)], -3) : $total;
-
-            Purchasing::create([
-                'supplier_id' => $supplier->id,
-                'purchase_date' => $date->toDateString(),
-                'due_date' => $paid < $total ? $date->copy()->addDays(30)->toDateString() : null,
-                'note' => null,
-            ], $lines, $paid, $paymentTypes['ငွေသား'] ?? null);
-        }
     }
 
     private function invoices(User $admin, $skus, $buyers, $shops, $townships, $deliveries, array $levels, Carbon $start): void

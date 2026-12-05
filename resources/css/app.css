@@ -158,6 +158,27 @@
 .cc-app .swal2-confirm { background-color: var(--cc-primary); }
 .cc-app .swal2-cancel { background-color: #f3f4f6; color: #4b5563; }
 
+/* A single light pagination footer, independent of device color preference. */
+.cc-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; padding: 16px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; }
+.cc-pagination-summary, .cc-pagination-mobile { margin: 0; color: #4b5563; font-size: 13px; line-height: 1.5; }
+.cc-pagination-summary span { color: #111827; font-weight: 500; font-variant-numeric: tabular-nums; }
+.cc-pagination-controls, .cc-pagination-pages { display: flex; align-items: center; gap: 4px; }
+.cc-pagination-controls { flex-shrink: 0; max-width: 100%; }
+.cc-pagination-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 40px; min-height: 40px; padding: 8px 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; color: #374151; font-size: 14px; line-height: 20px; font-weight: 500; text-decoration: none; font-variant-numeric: tabular-nums; transition: background-color 150ms, border-color 150ms; }
+.cc-pagination-link:is(a, button):hover { border-color: #22c55e; background: #f0fdf4; color: #166534; }
+.cc-pagination-link:is(a, button):focus-visible { outline: 3px solid rgb(34 197 94 / .3); outline-offset: 2px; }
+.cc-pagination-current { border-color: #22c55e; background: #f0fdf4; color: #166534; font-weight: 700; }
+.cc-pagination-disabled, .cc-pagination-link:disabled { color: #9ca3af; background: #f9fafb; cursor: default; opacity: .6; }
+.cc-pagination-ellipsis { display: inline-flex; width: 24px; justify-content: center; color: #9ca3af; }
+.cc-pagination-mobile { display: none; }
+#main-content, #items-list { scroll-margin-top: 96px; }
+@media (max-width: 639px) {
+    .cc-pagination { flex-direction: column; align-items: stretch; gap: 12px; padding: 12px; }
+    .cc-pagination-controls { width: 100%; justify-content: space-between; }
+    .cc-pagination-pages { display: none; }
+    .cc-pagination-mobile { display: inline; text-align: center; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

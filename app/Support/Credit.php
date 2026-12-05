@@ -5,18 +5,14 @@ namespace App\Support;
 use App\Models\Buyer;
 use App\Models\Invoice;
 use App\Models\InvoicePayment;
-use App\Models\Purchase;
-use App\Models\Supplier;
-use App\Models\SupplierPayment;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Money owed to the shop (receivables, from credit sales) and by the shop (payables,
- * from credit purchases). Every payment goes through here so each invoice's and
- * purchase's paid_amount always equals the sum of its payments.
+ * Customer receivables from credit sales. Each invoice's paid amount equals
+ * the sum of its customer payments.
  */
 class Credit
 {
@@ -104,86 +100,6 @@ class Credit
         });
     }
 
-    // ---------------------------------------------------------------- payables
-
-    /**
-     * A supplier's purchases that are not fully paid, oldest first.
-     */
-    public static function unpaidPurchases(Supplier $supplier): Collection
-    {
-        return Purchase::query()
-            ->where('supplier_id', $supplier->id)
-            ->unpaid()
-            ->orderBy('purchase_date')->orderBy('id')
-            ->get();
-    }
-
-    /**
-     * Record money paid to a supplier. Without a purchase, it pays off the oldest purchases first.
-     *
-     * @return Collection<int, SupplierPayment>
-     */
-    public static function pay(Supplier $supplier, float $amount, ?int $paymentTypeId, string $date, ?string $note = null, ?Purchase $purchase = null, string $errorKey = 'amount'): Collection
-    {
-        return DB::transaction(function () use ($supplier, $amount, $paymentTypeId, $date, $note, $purchase, $errorKey) {
-            $purchases = $purchase
-                ? collect([Purchase::whereKey($purchase->id)->lockForUpdate()->firstOrFail()])
-                : static::unpaidPurchases($supplier);
-
-            $owed = round($purchases->sum(fn ($p) => $p->balance()), 2);
-            $amount = round($amount, 2);
-
-            if ($amount <= 0) {
-                throw ValidationException::withMessages([$errorKey => __('Enter an amount more than 0.')]);
-            }
-            if ($amount > $owed + 0.001) {
-                throw ValidationException::withMessages([$errorKey => __('That is more than what is owed (:amount).', ['amount' => number_format($owed)])]);
-            }
-
-            $payments = collect();
-            $left = $amount;
-            foreach ($purchases as $p) {
-                if ($left <= 0) {
-                    break;
-                }
-                $pay = min($left, $p->balance());
-                if ($pay <= 0) {
-                    continue;
-                }
-
-                $payments->push(static::addSupplierPayment($p, $pay, $paymentTypeId, $date, $note));
-                $left = round($left - $pay, 2);
-            }
-
-            return $payments;
-        });
-    }
-
-    public static function addSupplierPayment(Purchase $purchase, float $amount, ?int $paymentTypeId, string $date, ?string $note = null): SupplierPayment
-    {
-        $payment = SupplierPayment::create([
-            'purchase_id' => $purchase->id,
-            'supplier_id' => $purchase->supplier_id,
-            'amount' => round($amount, 2),
-            'payment_type_id' => $paymentTypeId,
-            'paid_on' => $date,
-            'note' => $note,
-            'user_id' => Auth::id(),
-        ]);
-
-        Purchase::whereKey($purchase->id)->increment('paid_amount', round($amount, 2));
-
-        return $payment;
-    }
-
-    public static function deleteSupplierPayment(SupplierPayment $payment): void
-    {
-        DB::transaction(function () use ($payment) {
-            Purchase::whereKey($payment->purchase_id)->decrement('paid_amount', (float) $payment->amount);
-            $payment->delete();
-        });
-    }
-
     // ---------------------------------------------------------------- totals
 
     public static function totalReceivable(): float
@@ -191,8 +107,4 @@ class Credit
         return round((float) Invoice::query()->outstanding()->sum(DB::raw(Invoice::BALANCE_SQL)), 2);
     }
 
-    public static function totalPayable(): float
-    {
-        return round((float) Purchase::query()->unpaid()->sum(DB::raw('total - paid_amount')), 2);
-    }
 }

@@ -2,7 +2,7 @@
 
 namespace App\Support;
 
-use App\Models\{Category, Item, Owner, PaymentType, Shop, Supplier, Tenant, Township, Unit};
+use App\Models\{Category, Item, Owner, PaymentType, Shop, Tenant, Township, Unit};
 use Illuminate\Support\Facades\{DB, Storage};
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -10,7 +10,8 @@ use RuntimeException;
 /** The reviewed opening inventory supplied in EON 21 Store Taking.pdf. */
 class EainoonarStock
 {
-    public const SOURCE_KEY = 'eainoonar-stock-2026-11-21';
+    public const SOURCE_KEY = 'eainoonar-stock-2026-11-21-categories-v2';
+    public const CATALOG_FILE = 'eainoonar-stock-2026-11-21.json';
 
     // Children before parents. Login accounts, tenant accounts and settings are retained.
     public const TABLES = [
@@ -23,12 +24,12 @@ class EainoonarStock
 
     public static function catalog(): array
     {
-        $catalog = json_decode(file_get_contents(database_path('data/'.self::SOURCE_KEY.'.json')), true, 512, JSON_THROW_ON_ERROR);
+        $catalog = json_decode(file_get_contents(database_path('data/'.self::CATALOG_FILE)), true, 512, JSON_THROW_ON_ERROR);
         $codes = [];
         foreach ($catalog['items'] as $row) {
             $code = mb_strtolower($row['code']);
             if (isset($codes[$code]) || trim($row['name']) === '' || mb_strlen($row['name']) > 255
-                || trim($row['supplier']) === '' || ! in_array($row['unit'], ['Dz', 'Pcs'], true)
+                || trim($row['category']) === '' || ! in_array($row['unit'], ['Dz', 'Pcs'], true)
                 || ! is_int($row['stock']) || $row['stock'] < 0) {
                 throw new RuntimeException('Invalid opening-stock catalog. Nothing has been deleted.');
             }
@@ -66,18 +67,17 @@ class EainoonarStock
                 DB::table($table)->where('tenant_id', $tenantId)->delete();
             }
 
-            $category = Category::create(['name' => 'General']);
             $owner = Owner::create(['name' => 'Shop']);
             Shop::create(['name' => $tenant->name]);
             Township::create(['name' => 'General']);
             PaymentType::createDefaults();
             foreach (['Pcs', 'Dz'] as $name) { Unit::create(['name' => $name]); }
-            $suppliers = [];
+            $categories = [];
             foreach ($catalog['items'] as $data) {
-                $key = mb_strtolower($data['supplier']);
-                $supplier = $suppliers[$key] ??= Supplier::create(['name' => $data['supplier']]);
+                $key = mb_strtolower($data['category']);
+                $category = $categories[$key] ??= Category::create(['name' => $data['category']]);
                 $item = Item::create([
-                    'name' => $data['name'], 'code' => $data['code'], 'supplier_id' => $supplier->id,
+                    'name' => $data['name'], 'code' => $data['code'],
                     'category_id' => $category->id, 'owner_id' => $owner->id, 'input_date' => $catalog['stock_date'],
                     'quantity' => 0, 'left_stock' => 0, 'each_price' => 0, 'total_cost_price' => 0,
                 ]);
@@ -86,12 +86,12 @@ class EainoonarStock
                     ->update(['quantity' => $data['stock'], 'left_stock' => $data['stock']]);
                 Stock::syncItem($item);
             }
-            // Opening balances do not invent purchases, supplier debt or purchase/stock logs.
+            // Opening balances do not create invoices or transaction logs.
             DB::table('inventory_imports')->insert([
                 'tenant_id' => $tenantId, 'source_key' => self::SOURCE_KEY,
                 'source_sha256' => $catalog['source_sha256'], 'backup_path' => $backup, 'imported_at' => now(),
             ]);
-            return ['already_imported' => false, 'items' => count($catalog['items']), 'suppliers' => count($suppliers),
+            return ['already_imported' => false, 'items' => count($catalog['items']), 'categories' => count($categories),
                 'stock' => self::totals($catalog['items']), 'backup_path' => $backup];
         }));
     }

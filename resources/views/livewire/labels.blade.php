@@ -121,7 +121,7 @@
                                         <td class="px-3 py-2 text-right"><button type="button" wire:click="removeLine({{ $i }})" class="text-xs text-red-600 hover:text-red-800">{{ __('Remove') }}</button></td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="5" class="px-3 py-8 text-center text-gray-500">{{ __('Scan or search items to add them. You can also open this page from a purchase (one sticker per piece bought).') }}</td></tr>
+                                    <tr><td colspan="5" class="px-3 py-8 text-center text-gray-500">{{ __('Scan or search items to add them.') }}</td></tr>
                                 @endforelse
                             </tbody>
                         </table>

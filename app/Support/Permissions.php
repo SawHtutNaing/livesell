@@ -39,7 +39,6 @@ class Permissions
             'payment_types' => ['label' => 'Payment Types', 'group' => 'Sales', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'payment-types.index'],
             'deliveries' => ['label' => 'Deliveries', 'group' => 'Sales', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'deliveries.index'],
             'townships' => ['label' => 'Townships', 'group' => 'Sales', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'townships.index'],
-            'invoice_logs' => ['label' => 'Invoice Logs', 'group' => 'Sales', 'actions' => ['list'], 'default' => ['supervisor' => ['list']], 'route' => 'invoice-logs'],
             'receivables' => ['label' => 'Receivables (create = take payment)', 'group' => 'Sales', 'actions' => ['list', 'create', 'delete'], 'default' => ['staff' => ['list', 'create']], 'route' => 'receivables.index'],
 
             'items' => ['label' => 'Items (incl. stock-in logs)', 'group' => 'Stock', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'items'],
@@ -47,9 +46,6 @@ class Permissions
             'categories' => ['label' => 'Categories', 'group' => 'Stock', 'actions' => self::CRUD, 'default' => [], 'route' => 'categories.index'],
             'units' => ['label' => 'Units', 'group' => 'Stock', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'units'],
             'item_unit_prices' => ['label' => 'Item Unit Prices', 'group' => 'Stock', 'actions' => self::CRUD, 'default' => [], 'route' => 'item-unit-prices.index'],
-            'suppliers' => ['label' => 'Suppliers', 'group' => 'Stock', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'suppliers.index'],
-            'purchases' => ['label' => 'Purchases (stock bought)', 'group' => 'Stock', 'actions' => ['list', 'create', 'delete'], 'default' => ['supervisor' => ['list', 'create']], 'route' => 'purchases.index'],
-            'payables' => ['label' => 'Payables (create = pay supplier)', 'group' => 'Money', 'actions' => ['list', 'create', 'delete'], 'default' => [], 'route' => 'payables.index'],
 
             'expenses' => ['label' => 'Expenses', 'group' => 'Money', 'actions' => self::CRUD, 'default' => [], 'route' => 'expense-groups.list'],
 

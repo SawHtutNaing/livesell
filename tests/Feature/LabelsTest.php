@@ -5,12 +5,10 @@ use App\Livewire\Labels;
 use App\Models\Item;
 use App\Models\Role;
 use App\Models\Setting;
-use App\Models\Supplier;
 use App\Models\Tenant;
 use App\Models\Unit;
 use App\Models\User;
 use App\Support\Barcodes;
-use App\Support\Purchasing;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -81,20 +79,7 @@ test('items without a barcode are left off until one is made', function () {
     expect(Barcodes::isEan13($this->item->fresh()->barcode))->toBeTrue();
 });
 
-test('a purchase opens with one sticker per piece bought', function () {
-    $supplier = Supplier::create(['name' => 'Mandalay Textiles']);
-    $purchase = Purchasing::create(
-        ['supplier_id' => $supplier->id, 'purchase_date' => now()->toDateString(), 'due_date' => null, 'note' => null],
-        [['item_id' => $this->item->id, 'unit_id' => $this->item->unitPrices()->whereHas('unit', fn ($q) => $q->where('name', 'Pcs'))->value('unit_id'), 'quantity' => 24, 'unit_cost' => 3000]],
-        0, null,
-    );
 
-    $this->get(route('labels.index', ['purchase' => $purchase->id]))
-        ->assertOk()->assertSee('Cotton Tee')->assertSee('Barcode Stickers');
-
-    Livewire::withQueryParams(['purchase' => $purchase->id])->test(Labels::class)
-        ->assertSet('lines.0.qty', 24);
-});
 
 test('scanning adds an item, scanning again adds one more sticker', function () {
     $this->item->update(['barcode' => '8850001112223']);

@@ -9,9 +9,7 @@ use App\Models\Item;
 use App\Models\ItemLog;
 use App\Models\ItemVariant;
 use App\Models\ItemVariantPrice;
-use App\Models\Purchase;
 use App\Models\Role;
-use App\Models\Supplier;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\DemoShopData;
@@ -29,7 +27,7 @@ beforeEach(function () {
 });
 
 test('delete all items removes the items and everything made of them, only in this shop', function () {
-    expect(Item::count())->toBe(24)->and(Invoice::count())->toBeGreaterThan(0)->and(Purchase::count())->toBeGreaterThan(0);
+    expect(Item::count())->toBe(24)->and(Invoice::count())->toBeGreaterThan(0);
     $buyers = Buyer::count();
 
     Livewire::test(Items::class)->call('deleteAll')->assertDispatched('swal:confirm');
@@ -41,15 +39,13 @@ test('delete all items removes the items and everything made of them, only in th
         ->and(ItemLog::count())->toBe(0)
         ->and(Invoice::count())->toBe(0)
         ->and(InvoiceItem::count())->toBe(0)
-        ->and(Purchase::count())->toBe(0)
         // kept
         ->and(Buyer::count())->toBe($buyers)
-        ->and(Supplier::count())->toBeGreaterThan(0)
         ->and(Category::count())->toBeGreaterThan(0);
 
     // the other shop is untouched
     Tenancy::runAs($this->other->tenant_id, function () {
-        expect(Item::count())->toBe(24)->and(Invoice::count())->toBeGreaterThan(0)->and(Purchase::count())->toBeGreaterThan(0);
+        expect(Item::count())->toBe(24)->and(Invoice::count())->toBeGreaterThan(0);
     });
 });
 

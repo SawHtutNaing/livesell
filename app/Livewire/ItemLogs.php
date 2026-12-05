@@ -6,7 +6,6 @@ use App\Support\Permissions;
 use App\Support\Stock;
 use App\Models\Item;
 use App\Models\ItemLog;
-use App\Models\PurchaseItem;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
@@ -135,31 +134,9 @@ class ItemLogs extends Component
         $this->item->refresh();
     }
 
-    /**
-     * Stock that came in with a purchase is changed from the Purchases page, so the
-     * purchase, the stock and what is owed to the supplier stay the same.
-     */
-    private function guardPurchaseLog(int $logId): bool
-    {
-        $purchase = PurchaseItem::where('item_log_id', $logId)->with('purchase')->first()?->purchase;
-        if ($purchase) {
-            $this->dispatch('swal:message', [
-                'icon' => 'info',
-                'title' => __('This stock came in with purchase :number. Change it on the Purchases page.', ['number' => $purchase->purchase_number]),
-            ]);
-
-            return true;
-        }
-
-        return false;
-    }
-
     public function edit($logId)
     {
         Permissions::authorize('items.edit');
-        if ($this->guardPurchaseLog((int) $logId)) {
-            return;
-        }
         $log = ItemLog::where('item_id', $this->item->id)->findOrFail($logId);
         $this->editing = $log;
         $this->type = $log->type;
@@ -173,9 +150,6 @@ class ItemLogs extends Component
     public function delete($logId)
     {
         Permissions::authorize('items.delete');
-        if ($this->guardPurchaseLog((int) $logId)) {
-            return;
-        }
         $this->dispatch('swal:confirm', [
             'title' => __('Are you sure?'),
             'text' => __('This will reverse its effect on stock.'),
@@ -190,9 +164,6 @@ class ItemLogs extends Component
     public function deleteConfirmed()
     {
         Permissions::authorize('items.delete');
-        if ($this->guardPurchaseLog((int) $this->logIdToDelete)) {
-            return;
-        }
         $log = ItemLog::where('item_id', $this->item->id)->findOrFail($this->logIdToDelete);
         \Illuminate\Support\Facades\DB::transaction(function () use ($log) {
             $this->reverseStockEffect($log);

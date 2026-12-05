@@ -58,7 +58,6 @@ class Items extends Component
     public $input_date = '';
     public $category_id = null;
     public $owner_id_form = null;
-    public $supplier_id = null;
     public $image = null;
 
     public function mount()
@@ -69,7 +68,7 @@ class Items extends Component
 
     public function render()
     {
-        $items = Item::with('category', 'owner', 'supplier', 'unitPrices.unit')
+        $query = Item::with('category', 'owner', 'unitPrices.unit')
             ->where(function ($query) {
                 $query->where('name', 'like', "%{$this->search}%")
                     ->orWhere('code', 'like', "%{$this->search}%")
@@ -83,8 +82,13 @@ class Items extends Component
             })
             ->when($this->lowStockOnly, fn ($query) => $query->lowStock())
             ->latest()
-            ->orderByDesc('id')
-            ->paginate(10);
+            ->orderByDesc('id');
+
+        $items = (clone $query)->paginate(10);
+        if ($items->currentPage() > $items->lastPage()) {
+            $this->setPage($items->lastPage());
+            $items = $query->paginate(10);
+        }
 
         $categories = Category::all();
         $owners = Owner::all();
@@ -93,7 +97,6 @@ class Items extends Component
             'items' => $items,
             'categories' => $categories,
             'owners' => $owners,
-            'suppliers' => \App\Models\Supplier::orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -133,9 +136,11 @@ class Items extends Component
         $this->dispatch('swal:message', ['icon' => 'success', 'title' => __('Barcodes made for :n item(s).', ['n' => $count])]);
     }
 
-    public function updatingLowStockOnly(): void
+    public function updating($property): void
     {
-        $this->resetPage();
+        if (in_array($property, ['search', 'owner_id', 'startDate', 'endDate', 'lowStockOnly'], true)) {
+            $this->resetPage();
+        }
     }
 
     // ------------------------------------------------------------ Delete all items
@@ -154,7 +159,7 @@ class Items extends Component
 
         $this->dispatch('swal:confirm', [
             'title' => __('Delete ALL :n items?', ['n' => number_format($count)]),
-            'text' => __('Every item with its unit prices, stock and log is deleted, together with every sale, refund and purchase. Customers, suppliers, categories and expenses are kept. This cannot be undone.'),
+            'text' => __('Every item with its unit prices, stock and log is deleted, together with every sale and refund. Customers, categories and expenses are kept. This cannot be undone.'),
             'icon' => 'warning',
             'confirmButtonText' => __('Yes, delete everything'),
             'requireText' => 'DELETE',
@@ -176,10 +181,9 @@ class Items extends Component
         $this->dispatch('swal:message', [
             'icon' => 'success',
             'title' => __('All items deleted.'),
-            'text' => __(':items items, :invoices invoices and :purchases purchases deleted.', [
+            'text' => __(':items items and :invoices invoices deleted.', [
                 'items' => number_format($done['items']),
                 'invoices' => number_format($done['invoices']),
-                'purchases' => number_format($done['purchases']),
             ]),
             'timer' => 6000,
         ]);
@@ -266,7 +270,6 @@ class Items extends Component
             'barcode' => ['nullable', 'string', 'max:64', TenantRule::unique('items', 'barcode')->ignore($id)],
             'category_id' => ['required', TenantRule::exists('categories')],
             'owner_id_form' => ['required', TenantRule::exists('owners')],
-            'supplier_id' => ['nullable', TenantRule::exists('suppliers')],
             'input_date' => 'required|date', 'image' => 'nullable|image|max:4096',
             'low_stock_alert' => 'nullable|integer|min:0',
             'stockUnits' => 'required|array:Pcs,Dz|size:2',
@@ -279,7 +282,7 @@ class Items extends Component
         ]);
         $data = ['name' => trim($this->name), 'code' => trim($this->code),
             'barcode' => trim((string) $this->barcode) ?: null, 'category_id' => $this->category_id,
-            'owner_id' => $this->owner_id_form, 'supplier_id' => $this->supplier_id ?: null, 'input_date' => $this->input_date,
+            'owner_id' => $this->owner_id_form, 'input_date' => $this->input_date,
             'low_stock_alert' => $this->low_stock_alert === '' ? null : $this->low_stock_alert];
         if (is_object($this->image)) { $data['image'] = $this->image->store('items', 'public'); }
         DB::transaction(function () use ($id, $data) {
@@ -315,7 +318,6 @@ class Items extends Component
         $this->editing = Item::with('unitPrices.unit')->findOrFail($itemId);
         foreach (['name', 'code', 'barcode', 'category_id', 'low_stock_alert'] as $field) { $this->$field = $this->editing->$field; }
         $this->owner_id_form = $this->editing->owner_id;
-        $this->supplier_id = $this->editing->supplier_id;
         $this->input_date = $this->editing->input_date?->format('Y-m-d') ?? now()->toDateString();
         $this->image = null;
         $this->resetUnits();
@@ -344,15 +346,6 @@ class Items extends Component
     {
         Permissions::authorize('items.delete');
         $item = Item::findOrFail($this->itemIdToDelete);
-
-        // Deleting it would silently change purchases (and what is owed to suppliers)
-        if (\App\Models\PurchaseItem::where('item_id', $item->id)->exists()) {
-            $this->dispatch('swal:message', [
-                'icon' => 'error',
-                'title' => __('This item is on a purchase. Delete the purchase first.'),
-            ]);
-            return;
-        }
 
         if ($item->image) {
             Storage::disk('public')->delete($item->image);
@@ -383,7 +376,6 @@ class Items extends Component
             'input_date',
             'category_id',
             'owner_id_form',
-            'supplier_id',
             'image',
             'stockUnits',
         ]);

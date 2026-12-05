@@ -1,7 +1,5 @@
 <?php
 
-use App\Livewire\Credit\Payables;
-use App\Livewire\Credit\PurchaseCreate;
 use App\Livewire\Credit\Receivables;
 use App\Livewire\InvoiceCreate;
 use App\Livewire\InvoiceList;
@@ -11,10 +9,8 @@ use App\Models\Invoice;
 use App\Models\InvoicePayment;
 use App\Models\Item;
 use App\Models\ItemLog;
-use App\Models\Purchase;
 use App\Models\Role;
 use App\Models\Shop;
-use App\Models\Supplier;
 use App\Models\Tenant;
 use App\Models\Township;
 use App\Models\Unit;
@@ -109,49 +105,9 @@ test('credit invoices can be filtered and show a receive link', function () {
         ->assertSee('Owes 25,000');
 });
 
-test('a purchase on credit adds stock and is owed to the supplier', function () {
-    $supplier = Supplier::create(['name' => 'Shwe Pyo']);
 
-    Livewire::test(PurchaseCreate::class)
-        ->set('supplier_id', $supplier->id)
-        ->set('scanCode', '8850001112223')->call('scan')
-        ->call('setLineUnit', 0, $this->piece->id)
-        ->set('lines.0.quantity', 2)
-        ->set('lines.0.unit_cost', 9000)
-        ->set('paid_now', 5000)
-        ->call('save')
-        ->assertHasNoErrors();
 
-    $purchase = Purchase::firstOrFail();
-    expect($purchase->purchase_number)->toStartWith('PO')
-        ->and((float) $purchase->total)->toBe(18000.0)
-        ->and($purchase->balance())->toBe(13000.0)
-        ->and($this->item->fresh()->left_stock)->toBe(22)
-        ->and((float) $this->item->unitPrices()->where('unit_id', $this->piece->id)->value('cost_price'))->toBe(9000.0)
-        ->and(Credit::totalPayable())->toBe(13000.0);
 
-    Livewire::test(Payables::class)
-        ->call('open', $supplier->id)
-        ->set('amount', 13000)->call('pay')->assertHasNoErrors();
-    expect($purchase->fresh()->balance())->toBe(0.0);
-});
-
-test('stock from a purchase is changed on the purchase, and deleting it takes the stock back', function () {
-    $supplier = Supplier::create(['name' => 'Shwe Pyo']);
-    $purchase = \App\Support\Purchasing::create(
-        ['supplier_id' => $supplier->id, 'purchase_date' => now()->toDateString(), 'due_date' => null, 'note' => null],
-        [['item_id' => $this->item->id, 'unit_id' => $this->item->unitPrices()->whereHas('unit', fn ($q) => $q->where('name', 'Pcs'))->value('unit_id'), 'quantity' => 5, 'unit_cost' => 9000]],
-        0, null,
-    );
-    $log = ItemLog::latest('id')->first();
-
-    Livewire::test(ItemLogs::class, ['item' => $this->item])->call('edit', $log->id)->assertSet('editing', null);
-
-    \App\Support\Purchasing::delete($purchase);
-    expect($this->item->fresh()->left_stock)->toBe(20)
-        ->and(ItemLog::find($log->id))->toBeNull()
-        ->and(Purchase::count())->toBe(0);
-});
 
 test('the due date of an unpaid invoice can be changed from receivables', function () {
     newSale(2, 10000)->assertHasNoErrors();

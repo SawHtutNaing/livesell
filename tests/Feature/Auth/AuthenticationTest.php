@@ -15,8 +15,8 @@ test('users can authenticate using the login screen', function () {
     $user = User::factory()->create();
 
     $component = Volt::test('pages.auth.login')
-        ->set('form.email', $user->email)
-        ->set('form.password', 'password');
+        ->set('form.username', $user->username)
+        ->set('form.pin', '135790');
 
     $component->call('login');
 
@@ -31,8 +31,8 @@ test('users can not authenticate with invalid password', function () {
     $user = User::factory()->create();
 
     $component = Volt::test('pages.auth.login')
-        ->set('form.email', $user->email)
-        ->set('form.password', 'wrong-password');
+        ->set('form.username', $user->username)
+        ->set('form.pin', '999999');
 
     $component->call('login');
 

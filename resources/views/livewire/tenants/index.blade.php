@@ -51,14 +51,14 @@
                                         @error('admin_name') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                                     </div>
                                     <div>
-                                        <label for="admin-email" class="block text-sm text-gray-700">{{ __('Email') }}</label>
-                                        <input id="admin-email" wire:model="admin_email" type="email" class="mt-1 w-full px-3 py-2 border rounded-md">
-                                        @error('admin_email') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
+                                        <label for="admin-username" class="block text-sm text-gray-700">{{ __('Username') }}</label>
+                                        <input id="admin-username" wire:model="admin_username" type="text" autocapitalize="none" class="mt-1 w-full px-3 py-2 border rounded-md">
+                                        @error('admin_username') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                                     </div>
                                     <div>
-                                        <label for="admin-password" class="block text-sm text-gray-700">{{ __('Password') }}</label>
-                                        <input id="admin-password" wire:model="admin_password" type="password" class="mt-1 w-full px-3 py-2 border rounded-md">
-                                        @error('admin_password') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
+                                        <label for="admin-pin" class="block text-sm text-gray-700">{{ __('PIN') }}</label>
+                                        <input id="admin-pin" wire:model="admin_pin" type="password" inputmode="numeric" minlength="6" maxlength="12" autocomplete="new-password" class="mt-1 w-full px-3 py-2 border rounded-md">
+                                        @error('admin_pin') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                                     </div>
                                     <label for="with-demo" class="flex items-start gap-2 pt-1">
                                         <input id="with-demo" wire:model="with_demo" type="checkbox" class="mt-1 rounded border-gray-300">
@@ -95,7 +95,7 @@
                     @forelse ($tenants as $tenant)
                         <tr wire:key="tenant-{{ $tenant->id }}">
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $tenant->name }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $tenant->users->first()?->email ?? '—' }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $tenant->users->first()?->username ?? '—' }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $tenant->users_count }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm">
                                 @if ($tenant->isActive())

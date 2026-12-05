@@ -124,8 +124,8 @@ test('super admin can create a shop with demo data', function () {
         ->call('create')
         ->set('name', 'Demo Fashion')
         ->set('admin_name', 'Demo Admin')
-        ->set('admin_email', 'demo@example.com')
-        ->set('admin_password', 'password123')
+        ->set('admin_username', 'demo-admin')
+        ->set('admin_pin', '135790')
         ->call('save')
         ->assertHasNoErrors();
 
@@ -144,8 +144,8 @@ test('new shops get the default payment types, kept per shop', function () {
         ->set('name', 'Plain Shop')
         ->set('with_demo', false)
         ->set('admin_name', 'Plain Admin')
-        ->set('admin_email', 'plain@example.com')
-        ->set('admin_password', 'password123')
+        ->set('admin_username', 'plain-admin')
+        ->set('admin_pin', '135790')
         ->call('save')
         ->assertHasNoErrors();
 
@@ -191,23 +191,23 @@ test('a fresh database has the three roles, and the super admin command works on
 
     \App\Models\User::query()->delete();
     \App\Models\Role::query()->delete();   // even with no roles at all
-    $this->artisan('app:make-super-admin', ['email' => 'boss@example.com'])
-        ->expectsQuestion('Password (min 8 characters)', 'secret123')
+    $this->artisan('app:make-super-admin', ['username' => 'boss'])
+        ->expectsQuestion('PIN (6-12 digits)', '135790')->expectsQuestion('Confirm PIN', '135790')
         ->assertSuccessful();
-    expect(\App\Models\User::where('email', 'boss@example.com')->value('is_super_admin'))->toBeTruthy();
+    expect(\App\Models\User::where('username', 'boss')->value('is_super_admin'))->toBeTruthy();
 });
 
 test('the super admin command asks for the email when it is missing or not an email', function () {
-    $this->artisan('app:make-super-admin', ['email' => 'YOUR-REAL-EMAIL'])
-        ->expectsOutputToContain('is not an email address')
-        ->expectsQuestion('Email (used to log in)', 'owner@example.com')
-        ->expectsQuestion('Password (min 8 characters)', 'secret123')
+    $this->artisan('app:make-super-admin', ['username' => 'INVALID NAME'])
+        ->expectsOutputToContain('Username is invalid.')
+        ->expectsQuestion('Username (used to log in)', 'owner')
+        ->expectsQuestion('PIN (6-12 digits)', '135790')->expectsQuestion('Confirm PIN', '135790')
         ->assertSuccessful();
-    expect(\App\Models\User::where('email', 'owner@example.com')->value('is_super_admin'))->toBeTruthy()
-        ->and(\App\Models\User::where('email', 'YOUR-REAL-EMAIL')->exists())->toBeFalse();
+    expect(\App\Models\User::where('username', 'owner')->value('is_super_admin'))->toBeTruthy()
+        ->and(\App\Models\User::where('username', 'INVALID NAME')->exists())->toBeFalse();
 
     $this->artisan('app:make-super-admin')
-        ->expectsQuestion('Email (used to log in)', 'second@example.com')
-        ->expectsQuestion('Password (min 8 characters)', 'secret123')
+        ->expectsQuestion('Username (used to log in)', 'second')
+        ->expectsQuestion('PIN (6-12 digits)', '135790')->expectsQuestion('Confirm PIN', '135790')
         ->assertSuccessful();
 });

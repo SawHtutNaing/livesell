@@ -24,7 +24,6 @@ test('profile information can be updated', function () {
 
     $component = Volt::test('profile.update-profile-information-form')
         ->set('name', 'Test User')
-        ->set('email', 'test@example.com')
         ->call('updateProfileInformation');
 
     $component
@@ -34,8 +33,7 @@ test('profile information can be updated', function () {
     $user->refresh();
 
     $this->assertSame('Test User', $user->name);
-    $this->assertSame('test@example.com', $user->email);
-    $this->assertNull($user->email_verified_at);
+    $this->assertNotNull($user->username);
 });
 
 test('email verification status is unchanged when the email address is unchanged', function () {
@@ -45,7 +43,6 @@ test('email verification status is unchanged when the email address is unchanged
 
     $component = Volt::test('profile.update-profile-information-form')
         ->set('name', 'Test User')
-        ->set('email', $user->email)
         ->call('updateProfileInformation');
 
     $component
@@ -61,7 +58,7 @@ test('user can delete their account', function () {
     $this->actingAs($user);
 
     $component = Volt::test('profile.delete-user-form')
-        ->set('password', 'password')
+        ->set('pin', '135790')
         ->call('deleteUser');
 
     $component
@@ -78,11 +75,11 @@ test('correct password must be provided to delete account', function () {
     $this->actingAs($user);
 
     $component = Volt::test('profile.delete-user-form')
-        ->set('password', 'wrong-password')
+        ->set('pin', '999999')
         ->call('deleteUser');
 
     $component
-        ->assertHasErrors('password')
+        ->assertHasErrors('pin')
         ->assertNoRedirect();
 
     $this->assertNotNull($user->fresh());

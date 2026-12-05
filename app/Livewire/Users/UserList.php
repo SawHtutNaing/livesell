@@ -25,7 +25,7 @@ class UserList extends Component
             ->where('tenant_id', Tenancy::id())
             ->where(function ($query) {
                 $query->where('name', 'like', "%{$this->search}%")
-                    ->orWhere('email', 'like', "%{$this->search}%");
+                    ->orWhere('username', 'like', "%{$this->search}%");
             })
             ->latest()
             ->paginate(10);
@@ -59,7 +59,7 @@ class UserList extends Component
             return;
         }
         if (\App\Models\Invoice::where('seller_id', $user->id)->orWhere('receiver_id', $user->id)->exists()) {
-            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Cannot delete'), 'text' => __('This user has made invoices, so they cannot be deleted. Change their password instead.')]);
+            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Cannot delete'), 'text' => __('This user has made invoices, so they cannot be deleted. Change their PIN instead.')]);
             return;
         }
         $user->delete();

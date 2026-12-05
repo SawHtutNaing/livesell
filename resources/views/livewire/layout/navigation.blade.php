@@ -60,7 +60,7 @@ new class extends Component
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-sm font-semibold text-blue-700" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
                     <span x-show="$store.sidebar.open" class="min-w-0 flex-1">
                         <span x-data="{{ json_encode(['name' => auth()->user()->name]) }}" x-text="name" @profile-updated.window="name = $event.detail.name" class="block truncate text-sm font-semibold text-gray-900"></span>
-                        <span class="block truncate text-xs text-gray-500">{{ auth()->user()->email }}</span>
+                        <span class="block truncate text-xs text-gray-500">{{ auth()->user()->username }}</span>
                     </span>
                     <svg x-show="$store.sidebar.open" class="h-4 w-4 shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 0 1 1.414 0L10 10.586l3.293-3.293a1 1 0 0 1 1.414 1.414l-4 4a1 1 0 0 1-1.414 0l-4-4a1 1 0 0 1 0-1.414Z" clip-rule="evenodd"/></svg>
                 </button>

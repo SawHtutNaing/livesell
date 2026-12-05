@@ -18,20 +18,21 @@ new #[Layout('layouts.guest')] class extends Component
 {
     public string $shop_name = '';
     public string $name = '';
-    public string $email = '';
-    public string $password = '';
-    public string $password_confirmation = '';
+    public string $username = '';
+    public string $pin = '';
+    public string $pin_confirmation = '';
 
     /**
      * Handle an incoming registration request.
      */
     public function register(): void
     {
+        $this->username = strtolower(trim($this->username));
         $validated = $this->validate([
             'shop_name' => ['required', 'string', 'max:255'],
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
+            'username' => \App\Support\LoginIdentity::usernameRules(),
+            'pin' => [...\App\Support\LoginIdentity::pinRules(), 'confirmed'],
         ]);
 
         // Every sign-up is a new shop account with a free trial; the person signing up is its admin.
@@ -51,8 +52,9 @@ new #[Layout('layouts.guest')] class extends Component
 
             return User::create([
                 'name' => $validated['name'],
-                'email' => $validated['email'],
-                'password' => Hash::make($validated['password']),
+                'username' => $validated['username'],
+                'password' => Hash::make($validated['pin']),
+                'pin_set_at' => now(),
                 'role_id' => Role::where('name', 'admin')->value('id'),
                 'tenant_id' => $tenant->id,
             ]);
@@ -84,32 +86,32 @@ new #[Layout('layouts.guest')] class extends Component
 
         <!-- Email Address -->
         <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" name="email" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <x-input-label for="username" :value="__('Username')" />
+            <x-text-input wire:model="username" id="username" class="block mt-1 w-full" type="text" autocapitalize="none" name="username" required autocomplete="username" />
+            <x-input-error :messages="$errors->get('username')" class="mt-2" />
         </div>
 
         <!-- Password -->
         <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+            <x-input-label for="pin" :value="__('PIN')" />
 
-            <x-text-input wire:model="password" id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
+            <x-text-input wire:model="pin" id="pin" class="block mt-1 w-full"
+                            type="password" inputmode="numeric" minlength="6" maxlength="12"
+                            name="pin"
                             required autocomplete="new-password" />
 
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            <x-input-error :messages="$errors->get('pin')" class="mt-2" />
         </div>
 
         <!-- Confirm Password -->
         <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
+            <x-input-label for="pin_confirmation" :value="__('Confirm PIN')" />
 
-            <x-text-input wire:model="password_confirmation" id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
+            <x-text-input wire:model="pin_confirmation" id="pin_confirmation" class="block mt-1 w-full"
+                            type="password" inputmode="numeric" minlength="6" maxlength="12"
+                            name="pin_confirmation" required autocomplete="new-password" />
 
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+            <x-input-error :messages="$errors->get('pin_confirmation')" class="mt-2" />
         </div>
 
         <div class="flex items-center justify-end mt-4">

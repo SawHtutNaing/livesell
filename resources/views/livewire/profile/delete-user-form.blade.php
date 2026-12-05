@@ -6,15 +6,16 @@ use Livewire\Volt\Component;
 
 new class extends Component
 {
-    public string $password = '';
+    public string $pin = '';
 
     /**
      * Delete the currently authenticated user.
      */
     public function deleteUser(Logout $logout): void
     {
+        abort_unless(Auth::user()->pin_set_at !== null, 403);
         $this->validate([
-            'password' => ['required', 'string', 'current_password'],
+            'pin' => ['required', 'string', 'current_password'],
         ]);
 
         tap(Auth::user(), $logout(...))->delete();
@@ -47,22 +48,22 @@ new class extends Component
             </h2>
 
             <p class="mt-1 text-sm text-gray-600">
-                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
+                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your PIN to confirm you would like to permanently delete your account.') }}
             </p>
 
             <div class="mt-6">
-                <x-input-label for="password" value="{{ __('Password') }}" class="sr-only" />
+                <x-input-label for="account-delete-pin" value="{{ __('PIN') }}" class="sr-only" />
 
                 <x-text-input
-                    wire:model="password"
-                    id="password"
-                    name="password"
-                    type="password"
+                    wire:model="pin"
+                    id="account-delete-pin"
+                    name="pin"
+                    type="password" inputmode="numeric" minlength="6" maxlength="12"
                     class="mt-1 block w-3/4"
-                    placeholder="{{ __('Password') }}"
+                    placeholder="{{ __('PIN') }}"
                 />
 
-                <x-input-error :messages="$errors->get('password')" class="mt-2" />
+                <x-input-error :messages="$errors->get('pin')" class="mt-2" />
             </div>
 
             <div class="mt-6 flex justify-end">

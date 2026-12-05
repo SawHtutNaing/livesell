@@ -3,7 +3,7 @@
         <div class="sm:flex sm:items-center">
             <div class="sm:flex-auto">
                 <x-slot name="header"><h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Users') }}</h1></x-slot>
-                <p class="mt-2 text-sm text-gray-700">{{ __('A list of all the users in your account including their name, and email.') }}</p>
+                <p class="mt-2 text-sm text-gray-700">{{ __('A list of all the users in your account including their name and username.') }}</p>
             </div>
             <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
                 @can('manage-users')
@@ -29,7 +29,7 @@
 
         <div class="mt-8 flow-root">
              <div class="my-4">
-                <input type="text" wire:model.live.debounce.300ms="search" placeholder="{{ __('Search by name or email...') }}" class="block w-full sm:w-1/3 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
+                <input type="text" wire:model.live.debounce.300ms="search" placeholder="{{ __('Search by name or username...') }}" class="block w-full sm:w-1/3 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
             </div>
             <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
                 <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
@@ -38,7 +38,7 @@
                             <thead class="bg-gray-50">
                                 <tr>
                                     <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">{{ __('Name') }}</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Email') }}</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Username') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Role') }}</th>
                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
                                         @can('manage-users')
@@ -51,7 +51,7 @@
                                 @forelse ($users as $user)
                                     <tr wire:key="{{ $user->id }}">
                                         <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">{{ $user->name }}</td>
-                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $user->email }}</td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $user->username }}<span class="mt-1 block text-xs {{ $user->pin_set_at ? 'text-brand-700' : 'text-amber-700' }}">{{ $user->pin_set_at ? __('PIN set') : __('PIN setup required') }}</span></td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $user->role->name }}</td>
                                         <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                             @can('manage-users')

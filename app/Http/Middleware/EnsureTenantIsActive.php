@@ -17,6 +17,10 @@ class EnsureTenantIsActive
 {
     public function handle(Request $request, Closure $next): Response
     {
+        if ($request->routeIs('guide')) {
+            return $next($request);
+        }
+
         $user = Auth::user();
 
         if (! $user) {

@@ -37,8 +37,8 @@ class Tenants extends Component
 
     // First admin user, only when creating a tenant
     public string $admin_name = '';
-    public string $admin_email = '';
-    public string $admin_password = '';
+    public string $admin_username = '';
+    public string $admin_pin = '';
 
     // Fill the new shop with sample items, customers and a year of sales
     public bool $with_demo = true;
@@ -94,11 +94,12 @@ class Tenants extends Component
         if (! $this->tenantId) {
             $rules += [
                 'admin_name' => 'required|string|max:255',
-                'admin_email' => 'required|string|email|max:255|unique:users,email',
-                'admin_password' => 'required|string|min:8',
+                'admin_username' => \App\Support\LoginIdentity::usernameRules(),
+                'admin_pin' => \App\Support\LoginIdentity::pinRules(),
             ];
         }
 
+        $this->admin_username = strtolower(trim($this->admin_username));
         $this->validate($rules);
 
         $data = [
@@ -116,8 +117,9 @@ class Tenants extends Component
 
                 $admin = User::create([
                     'name' => $this->admin_name,
-                    'email' => $this->admin_email,
-                    'password' => Hash::make($this->admin_password),
+                    'username' => $this->admin_username,
+                    'password' => Hash::make($this->admin_pin),
+                    'pin_set_at' => now(),
                     'role_id' => Role::firstOrCreate(['name' => 'admin'])->id,
                     'tenant_id' => $tenant->id,
                 ]);
@@ -166,7 +168,7 @@ class Tenants extends Component
 
     private function resetForm(): void
     {
-        $this->reset(['tenantId', 'name', 'status', 'expires_at', 'admin_name', 'admin_email', 'admin_password', 'with_demo']);
+        $this->reset(['tenantId', 'name', 'status', 'expires_at', 'admin_name', 'admin_username', 'admin_pin', 'with_demo']);
         $this->resetErrorBag();
     }
 }

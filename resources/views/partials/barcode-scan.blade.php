@@ -58,7 +58,7 @@
             <input x-ref="scan" id="scanCode" type="text" inputmode="text" autocomplete="off"
                    wire:model="scanCode" wire:keydown.enter.prevent="scan"
                    placeholder="{{ __('Scan, or type a barcode / item code and press Enter') }}"
-                   class="block w-full rounded-md border-0 py-2 pl-10 text-gray-900 shadow-sm ring-1 ring-inset ring-indigo-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
+                   class="cc-scan-input block w-full rounded-md border-0 py-2 pl-10 text-gray-900 shadow-sm ring-1 ring-inset ring-indigo-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
         </div>
         <button type="button" x-show="supported" @click="start()"
                 class="inline-flex items-center gap-1 rounded-md bg-brand-500 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-600">

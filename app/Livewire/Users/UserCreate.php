@@ -18,11 +18,10 @@ class UserCreate extends Component
     #[Validate('required|string|max:255')]
     public string $name = '';
 
-    #[Validate('required|string|email|max:255|unique:users,email')]
-    public string $email = '';
+    public string $username = '';
 
-    #[Validate('required|string|min:8')]
-    public string $password = '';
+    public string $pin = '';
+    public string $pin_confirmation = '';
 
     #[Validate('required|exists:roles,id')]
     public int $role_id;
@@ -37,12 +36,16 @@ class UserCreate extends Component
 
     public function save()
     {
+        \Illuminate\Support\Facades\Gate::authorize('manage-users');
+        $this->username = strtolower(trim($this->username));
         $this->validate();
+        $this->validate(['username' => \App\Support\LoginIdentity::usernameRules(), 'pin' => [...\App\Support\LoginIdentity::pinRules(), 'confirmed']]);
 
         User::create([
             'name' => $this->name,
-            'email' => $this->email,
-            'password' => Hash::make($this->password),
+            'username' => $this->username,
+            'password' => Hash::make($this->pin),
+            'pin_set_at' => now(),
             'role_id' => $this->role_id,
             'tenant_id' => Tenancy::id(),
         ]);

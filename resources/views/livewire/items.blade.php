@@ -158,7 +158,9 @@
                                 @can('items.list')
                                 <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">{{ __('Stock Log') }}</th>
                                 @endcan
+                                @if ($itemImagesEnabled)
                                 <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900">{{ __('Image') }}</th>
+                                @endif
                                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Name') }}</th>
                                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Category') }}</th>
                                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Owner') }}</th>
@@ -183,8 +185,9 @@
                                         </a>
                                     </td>
                                     @endcan
+                                    @if ($itemImagesEnabled)
                                     <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900">
-                                        @if ($item->image)
+                                        @if ($itemImagesEnabled && $item->image)
                                             <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}" class="h-20 w-20 object-cover rounded-lg">
                                         @else
                                             <div class="h-20 w-20 rounded-lg bg-gray-200 flex items-center justify-center">
@@ -194,6 +197,7 @@
                                             </div>
                                         @endif
                                     </td>
+                                    @endif
                                     <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900">{{ $item->name }}</td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->category?->name }}</td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->owner?->name }}</td>
@@ -237,10 +241,12 @@
             @forelse ($items as $item)
                 <div wire:key="mobile-{{ $item->id }}" class="bg-white rounded-lg shadow-sm ring-1 ring-black ring-opacity-5 p-4">
                     <div class="flex gap-3">
+                        @if ($itemImagesEnabled)
                         @if ($item->image)
                             <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}" class="h-16 w-16 object-cover rounded-lg flex-shrink-0">
                         @else
                             <div class="h-16 w-16 rounded-lg bg-gray-200 flex-shrink-0"></div>
+                        @endif
                         @endif
                         <div class="min-w-0">
                             <p class="text-sm font-medium text-gray-900 truncate">{{ $item->name }}</p>
@@ -254,18 +260,18 @@
                         <div><dt class="text-gray-500 text-xs">{{ __('Price') }}</dt><dd class="font-medium">@foreach ($item->unitPrices as $stockUnit)<div>{{ $stockUnit->unit->name }} {{ number_format($stockUnit->cost_price, 2) }}</div>@endforeach</dd></div>
                     </dl>
                     @can('items.list')
-                    <div class="mt-3 flex justify-end gap-x-4 text-sm font-medium">
-                        <a href="{{ route('items.logs', $item) }}" wire:navigate class="text-gray-700">{{ __('Log') }}</a>
+                    <div class="mt-3 flex flex-wrap items-center justify-end gap-2 text-sm font-medium">
+                        <a href="{{ route('items.logs', $item) }}" wire:navigate class="inline-flex min-h-11 items-center px-2 text-gray-700">{{ __('Log') }}</a>
                         @if ($barcodeToolsEnabled)
                                         @can('labels.list')
-                        <a href="{{ route('labels.index', ['items' => $item->id]) }}" wire:navigate class="text-gray-700">{{ __('Sticker') }}</a>@endcan
+                        <a href="{{ route('labels.index', ['items' => $item->id]) }}" wire:navigate class="inline-flex min-h-11 items-center px-2 text-gray-700">{{ __('Sticker') }}</a>@endcan
                                         @endif
                         @can('items.edit')
 
-                        <a href="{{ route('items.edit', $item) }}" wire:navigate class="text-indigo-600">{{ __('Edit') }}</a>
+                        <a href="{{ route('items.edit', $item) }}" wire:navigate class="inline-flex min-h-11 items-center px-2 text-indigo-600">{{ __('Edit') }}</a>
                         @endcan
                         @can('items.delete')
-                        <button wire:click="delete({{ $item->id }})" class="text-red-600">{{ __('Delete') }}</button>
+                        <button wire:click="delete({{ $item->id }})" class="min-h-11 px-2 text-red-600">{{ __('Delete') }}</button>
                         @endcan
                     </div>
                     @endcan

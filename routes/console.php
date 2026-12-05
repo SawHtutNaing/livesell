@@ -7,43 +7,29 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Create the platform owner account that manages shop accounts (tenants).
-// Usage: php artisan app:make-super-admin you@example.com --name="Your Name"
-Artisan::command('app:make-super-admin {email? : Login email (asked when left out)} {--name=Super Admin}', function (?string $email = null) {
-    // The email is the login: ask until it is a real address
-    $email = trim((string) $email);
-    while (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        if ($email !== '') {
-            $this->error("\"{$email}\" is not an email address.");
-        }
-        $email = trim((string) $this->ask('Email (used to log in)'));
+// Create the platform owner account. Credentials are entered through hidden prompts.
+Artisan::command('app:make-super-admin {username? : Login username} {--name=Super Admin}', function (?string $username = null) {
+    $username = strtolower(trim((string) $username));
+    while (! preg_match('/^[a-z0-9][a-z0-9._-]{2,49}$/D', $username)) {
+        if ($username !== '') { $this->error('Username is invalid.'); }
+        $username = strtolower(trim((string) $this->ask('Username (used to log in)')));
     }
-
-    $password = $this->secret('Password (min 8 characters)');
-
-    if (strlen((string) $password) < 8) {
-        $this->error('Password must be at least 8 characters.');
+    $pin = (string) $this->secret('PIN (6-12 digits)');
+    $confirmation = (string) $this->secret('Confirm PIN');
+    if (! preg_match('/^[0-9]{6,12}$/D', $pin) || $pin !== $confirmation) {
+        $this->error('PINs must match and contain 6-12 digits.');
         return 1;
     }
-
-    $user = \App\Models\User::where('email', $email)->first() ?? new \App\Models\User();
-
-    if ($user->exists && $user->tenant_id
-        && ! $this->confirm("{$email} belongs to a shop. Making it super admin removes it from that shop. Continue?")) {
-        return 1;
-    }
-
+    $user = \App\Models\User::where('username', $username)->first() ?? new \App\Models\User();
+    if ($user->exists && $user->tenant_id && ! $this->confirm("{$username} belongs to a shop. Making it super admin removes it from that shop. Continue?")) { return 1; }
     $user->forceFill([
-        'name' => $user->name ?? $this->option('name'),
-        'email' => $email,
-        'password' => \Illuminate\Support\Facades\Hash::make($password),
+        'name' => $user->name ?? $this->option('name'), 'username' => $username,
+        'password' => \Illuminate\Support\Facades\Hash::make($pin), 'pin_set_at' => now(),
+        'remember_token' => \Illuminate\Support\Str::random(60),
         'role_id' => $user->role_id ?? \App\Models\Role::firstOrCreate(['name' => 'admin'])->id,
-        'tenant_id' => null,
-        'is_super_admin' => true,
-        'email_verified_at' => $user->email_verified_at ?? now(),
+        'tenant_id' => null, 'is_super_admin' => true,
     ])->save();
-
-    $this->info("{$email} is now the super admin.");
+    $this->info("{$username} is now the super admin.");
 })->purpose('Create or promote the super admin who manages shop accounts');
 
 // Fill an existing shop account with demo data (for showing the software to customers).

@@ -66,6 +66,7 @@ class Items extends Component
             'items' => $items,
             'owners' => $owners,
             'barcodeToolsEnabled' => \App\Models\Setting::barcodeToolsEnabled(),
+            'itemImagesEnabled' => \App\Models\Setting::itemImagesEnabled(),
         ]);
     }
 

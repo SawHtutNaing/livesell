@@ -17,17 +17,18 @@
                     </div>
 
                     <div class="sm:col-span-3">
-                        <label for="email" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Email') }}</label>
-                        <input type="email" wire:model.live="email" id="email" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
-                        @error('email') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                        <label for="username" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Username') }}</label>
+                        <input type="text" autocapitalize="none" spellcheck="false" wire:model="username" id="username" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
+                        @error('username') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="sm:col-span-3">
-                        <label for="password" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Password') }}</label>
-                        <input type="password" wire:model.live="password" id="password" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm" placeholder="{{ __('Leave blank to keep current password') }}">
-                        @error('password') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                        <label for="pin" class="block text-sm font-medium leading-6 text-gray-900">{{ __('PIN') }}</label>
+                        <input type="password" inputmode="numeric" minlength="6" maxlength="12" autocomplete="new-password" wire:model="pin" id="pin" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm" placeholder="{{ __('Leave blank to keep current PIN') }}">
+                        @error('pin') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
                     </div>
 
+                    <div class="sm:col-span-3"><label for="pin_confirmation" class="block text-sm font-medium text-gray-900">{{ __('Confirm PIN') }}</label><input id="pin_confirmation" wire:model="pin_confirmation" type="password" inputmode="numeric" minlength="6" maxlength="12" autocomplete="new-password" class="mt-2 block w-full rounded-lg border-gray-300"></div>
                     <div class="sm:col-span-3">
                         <label for="role_id" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Role') }}</label>
                         <select wire:model.live="role_id" id="role_id" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">

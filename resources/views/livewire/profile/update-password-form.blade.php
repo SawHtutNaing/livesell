@@ -1,79 +1,42 @@
 <?php
-
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
-use Illuminate\Validation\ValidationException;
+use App\Support\LoginIdentity;
+use Illuminate\Support\Facades\{Auth, Hash};
+use Illuminate\Support\Str;
 use Livewire\Volt\Component;
 
 new class extends Component
 {
-    public string $current_password = '';
-    public string $password = '';
-    public string $password_confirmation = '';
-
-    /**
-     * Update the password for the currently authenticated user.
-     */
-    public function updatePassword(): void
+    public string $username = '';
+    public string $current_pin = '';
+    public string $pin = '';
+    public string $pin_confirmation = '';
+    public function mount(): void { $this->username = Auth::user()->username; }
+    public function updatePin(): void
     {
-        try {
-            $validated = $this->validate([
-                'current_password' => ['required', 'string', 'current_password'],
-                'password' => ['required', 'string', Password::defaults(), 'confirmed'],
-            ]);
-        } catch (ValidationException $e) {
-            $this->reset('current_password', 'password', 'password_confirmation');
-
-            throw $e;
-        }
-
-        Auth::user()->update([
-            'password' => Hash::make($validated['password']),
-        ]);
-
-        $this->reset('current_password', 'password', 'password_confirmation');
-
-        $this->dispatch('password-updated');
+        $user = Auth::user();
+        $this->username = strtolower(trim($this->username));
+        $rules = ['username' => LoginIdentity::usernameRules($user->id), 'pin' => [...LoginIdentity::pinRules(), 'confirmed']];
+        if ($user->pin_set_at !== null) { $rules['current_pin'] = ['required', 'string', 'current_password']; }
+        $this->validate($rules);
+        $user->forceFill(['username' => $this->username, 'password' => Hash::make($this->pin), 'pin_set_at' => now(), 'remember_token' => Str::random(60)])->save();
+        $this->reset('current_pin', 'pin', 'pin_confirmation');
+        \Illuminate\Support\Facades\Session::regenerate();
+        $this->dispatch('pin-updated');
     }
 }; ?>
-
 <section>
-    <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Update Password') }}
-        </h2>
-
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __('Ensure your account is using a long, random password to stay secure.') }}
-        </p>
-    </header>
-
-    <form wire:submit="updatePassword" class="mt-6 space-y-6">
-        <div>
-            <x-input-label for="update_password_current_password" :value="__('Current Password')" />
-            <x-text-input wire:model="current_password" id="update_password_current_password" name="current_password" type="password" class="mt-1 block w-full" autocomplete="current-password" />
-            <x-input-error :messages="$errors->get('current_password')" class="mt-2" />
-        </div>
-
-        <div>
-            <x-input-label for="update_password_password" :value="__('New Password')" />
-            <x-text-input wire:model="password" id="update_password_password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <div>
-            <x-input-label for="update_password_password_confirmation" :value="__('Confirm Password')" />
-            <x-text-input wire:model="password_confirmation" id="update_password_password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
-
-            <x-action-message class="me-3" on="password-updated">
-                {{ __('Saved.') }}
-            </x-action-message>
-        </div>
+    <h2 class="text-lg font-semibold text-gray-900">{{ __('Username and PIN') }}</h2>
+    <p class="mt-2 text-sm leading-relaxed text-gray-600">{{ __('Use a unique username and a 6–12 digit PIN to sign in.') }}</p>
+    @if (! auth()->user()->pin_set_at)
+        <p class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900">{{ __('Set your username and PIN here before signing out. Existing accounts need this one-time setup.') }}</p>
+    @endif
+    <form wire:submit="updatePin" class="mt-6 space-y-5">
+        <div><x-input-label for="profile-username" :value="__('Username')" /><x-text-input id="profile-username" wire:model="username" class="mt-2 block w-full" type="text" autocapitalize="none" spellcheck="false" autocomplete="username" required /><p class="mt-1 text-xs text-gray-500">{{ __('3–50 characters: lowercase letters, numbers, dots, underscores or hyphens.') }}</p><x-input-error :messages="$errors->get('username')" class="mt-2" /></div>
+        @if (auth()->user()->pin_set_at)
+            <div><x-input-label for="current-pin" :value="__('Current PIN')" /><x-text-input id="current-pin" wire:model="current_pin" class="mt-2 block w-full" type="password" inputmode="numeric" minlength="6" maxlength="12" autocomplete="current-password" required /><x-input-error :messages="$errors->get('current_pin')" class="mt-2" /></div>
+        @endif
+        <div><x-input-label for="new-pin" :value="__('New PIN')" /><x-text-input id="new-pin" wire:model="pin" class="mt-2 block w-full" type="password" inputmode="numeric" pattern="[0-9]{6,12}" minlength="6" maxlength="12" autocomplete="new-password" required /><x-input-error :messages="$errors->get('pin')" class="mt-2" /></div>
+        <div><x-input-label for="confirm-pin" :value="__('Confirm PIN')" /><x-text-input id="confirm-pin" wire:model="pin_confirmation" class="mt-2 block w-full" type="password" inputmode="numeric" minlength="6" maxlength="12" autocomplete="new-password" required /></div>
+        <div class="flex flex-wrap items-center gap-4"><x-primary-button wire:loading.attr="disabled">{{ __('Save username and PIN') }}</x-primary-button><x-action-message on="pin-updated">{{ __('Saved.') }}</x-action-message></div>
     </form>
 </section>

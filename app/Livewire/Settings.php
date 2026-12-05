@@ -44,6 +44,7 @@ class Settings extends Component
     public string $logo_print_mode = 'bold';
     public string $logo_size = 'medium';
     public bool $barcode_tools_enabled = false;
+    public bool $item_images_enabled = false;
 
     // Suggest 1 loyalty point for every this many Ks (empty = no suggestion)
     public $points_per_amount = null;
@@ -63,6 +64,7 @@ class Settings extends Component
         $this->logo_size = $this->setting->logo_size ?: 'medium';
         $this->points_per_amount = $this->setting->points_per_amount;
         $this->barcode_tools_enabled = (bool) $this->setting->barcode_tools_enabled;
+        $this->item_images_enabled = (bool) $this->setting->item_images_enabled;
 
     }
 
@@ -81,6 +83,7 @@ class Settings extends Component
             'logo_size' => 'required|in:' . implode(',', array_keys(Setting::LOGO_SIZES)),
             'points_per_amount' => 'nullable|integer|min:1',
             'barcode_tools_enabled' => 'required|boolean',
+            'item_images_enabled' => 'required|boolean',
         ]);
 
         $receiptFields = [];
@@ -99,6 +102,7 @@ class Settings extends Component
             'logo_size' => $this->logo_size,
             'points_per_amount' => $this->points_per_amount ?: null,
             'barcode_tools_enabled' => $this->barcode_tools_enabled,
+            'item_images_enabled' => $this->item_images_enabled,
         ];
 
         if ($this->logo) {

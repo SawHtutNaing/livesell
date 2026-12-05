@@ -21,7 +21,7 @@ test('password can be confirmed', function () {
     $this->actingAs($user);
 
     $component = Volt::test('pages.auth.confirm-password')
-        ->set('password', 'password');
+        ->set('pin', '135790');
 
     $component->call('confirmPassword');
 
@@ -36,11 +36,11 @@ test('password is not confirmed with invalid password', function () {
     $this->actingAs($user);
 
     $component = Volt::test('pages.auth.confirm-password')
-        ->set('password', 'wrong-password');
+        ->set('pin', '999999');
 
     $component->call('confirmPassword');
 
     $component
         ->assertNoRedirect()
-        ->assertHasErrors('password');
+        ->assertHasErrors('pin');
 });

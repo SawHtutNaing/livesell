@@ -18,8 +18,9 @@ class UserEdit extends Component
     public User $user;
 
     public string $name = '';
-    public string $email = '';
-    public string $password = '';
+    public string $username = '';
+    public string $pin = '';
+    public string $pin_confirmation = '';
     public int $role_id;
 
     public function mount(User $user)
@@ -28,7 +29,7 @@ class UserEdit extends Component
 
         $this->user = $user;
         $this->name = $user->name;
-        $this->email = $user->email;
+        $this->username = $user->username;
         $this->role_id = $user->role_id;
     }
 
@@ -44,33 +45,32 @@ class UserEdit extends Component
     {
         return [
             'name' => 'required|string|max:255',
-            'email' => [
-                'required',
-                'string',
-                'email',
-                'max:255',
-                Rule::unique('users')->ignore($this->user->id),
-            ],
-            'password' => 'nullable|string|min:8',
+            'username' => \App\Support\LoginIdentity::usernameRules($this->user->id),
+            'pin' => [...\App\Support\LoginIdentity::pinRules(false), 'confirmed'],
             'role_id' => 'required|exists:roles,id',
         ];
     }
 
     public function save()
     {
+        \Illuminate\Support\Facades\Gate::authorize('manage-users');
+        abort_unless(Tenancy::owns($this->user), 404);
+        $this->username = strtolower(trim($this->username));
         $this->validate();
 
         $data = [
             'name' => $this->name,
-            'email' => $this->email,
+            'username' => $this->username,
             'role_id' => $this->role_id,
         ];
 
-        if (!empty($this->password)) {
-            $data['password'] = Hash::make($this->password);
+        if (!empty($this->pin)) {
+            $data['password'] = Hash::make($this->pin);
+            $data['pin_set_at'] = now();
+            $data['remember_token'] = \Illuminate\Support\Str::random(60);
         }
 
-        $this->user->update($data);
+        $this->user->forceFill($data)->save();
 
         session()->flash('swal', [
             'icon' => 'success',

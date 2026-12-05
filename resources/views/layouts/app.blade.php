@@ -49,9 +49,16 @@
                         <p class="truncate font-display text-lg font-semibold text-gray-900">{{ $settings->shop_name_title_one ?: 'Eain Noonar' }}</p>
                     @endif
                 </div>
+                <a href="{{ route('guide') }}" class="cc-icon-button w-auto min-w-10 shrink-0 gap-2 px-2 sm:px-3" aria-label="{{ __('User Guide') }}" title="{{ __('User Guide') }}">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1ZM12 6v15M6 9h3M6 12h3m6-3h3m-3 3h3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="hidden text-sm font-medium sm:inline">{{ __('User Guide') }}</span>
+                </a>
                 @include('partials.locale-switch')
             </header>
             <main id="main-content" tabindex="-1" class="cc-workspace mx-auto w-full max-w-[1600px] min-w-0 p-4 outline-none sm:p-6 lg:p-8">
+                @if (auth()->check() && ! auth()->user()->pin_set_at && ! request()->routeIs('profile'))
+                    <div class="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900"><a href="{{ route('profile') }}" class="font-semibold underline">{{ __('Set your username and PIN before signing out.') }}</a></div>
+                @endif
                 {{ $slot }}
             </main>
         </div>

@@ -12,11 +12,11 @@ use Livewire\Form;
 
 class LoginForm extends Form
 {
-    #[Validate('required|string|email')]
-    public string $email = '';
+    #[Validate('required|string|max:50')]
+    public string $username = '';
 
-    #[Validate('required|string')]
-    public string $password = '';
+    #[Validate('required|string|regex:/^[0-9]{6,12}$/D')]
+    public string $pin = '';
 
     #[Validate('boolean')]
     public bool $remember = false;
@@ -30,11 +30,12 @@ class LoginForm extends Form
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only(['email', 'password']), $this->remember)) {
+        $username = Str::lower(trim($this->username));
+        if (! Auth::attemptWhen(['username' => $username, 'password' => $this->pin], fn ($user) => $user->pin_set_at !== null, $this->remember)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'form.email' => trans('auth.failed'),
+                'form.username' => __('Username or PIN is incorrect.'),
             ]);
         }
 
@@ -55,7 +56,7 @@ class LoginForm extends Form
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'form.email' => trans('auth.throttle', [
+            'form.username' => trans('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
@@ -67,6 +68,6 @@ class LoginForm extends Form
      */
     protected function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->email).'|'.request()->ip());
+        return Str::lower(trim($this->username)).'|'.request()->ip();
     }
 }

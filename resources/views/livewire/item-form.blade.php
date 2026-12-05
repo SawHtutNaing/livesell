@@ -97,6 +97,7 @@
 
                     @include('livewire.partials.item-stock-units')
 
+                    @if ($itemImagesEnabled)
                     <div class="sm:col-span-6">
                         <label for="image" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Item Image') }}</label>
                         <div class="mt-2">
@@ -105,6 +106,7 @@
                             <div wire:loading wire:target="image" class="mt-2 text-sm text-gray-600"></div>
                         </div>
                     </div>
+                    @endif
                 </div>
 
                 <div class="flex items-center justify-end gap-x-6">

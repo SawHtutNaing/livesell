@@ -132,6 +132,16 @@ php artisan optimize:clear && php artisan optimize
 
 ok pr
 
+## Public guide and username/PIN access
+
+The public home page is the Burmese Eain Oo Nar operating guide. Its POS link sends guests to sign in and signed-in users to the first page their role can open. Every app header links back to the public guide.
+
+Login and account forms use a globally unique username and a 6–12 digit PIN. PINs are hashed through Laravel's password field; there is no email login or email reset flow. Existing accounts receive a username during migration, keep their active sessions, and must set a PIN from Profile before signing out. Admins can provision/reset their own shop's users from Users; PIN setup status is visible in the list.
+
+For server recovery run: php artisan app:set-user-pin USER_ID. Username and PIN confirmation are prompted interactively, with PIN entry hidden. To provision the platform owner run: php artisan app:make-super-admin USERNAME. Do not pass PINs through command arguments. Seeded demo accounts require PIN setup and do not use a shared default PIN.
+
+Item image uploads and display are off by default, controlled by Settings → Item images. Disabling the setting hides photos and rejects new item image submissions while preserving existing files. Mobile forms use numeric PIN keypads, larger touch targets and separate Pcs/Dz price cards.
+
 ## Item pages and account controls
 
 Items use separate list (`/items`), create (`/items/create`) and edit (`/items/{item}/edit`) pages. Each account uses its first shop and owner as the defaults. The shop/owner pages edit those records only; historical records keep their invoice and item references. New invoices select the default shop automatically and do not require a township.

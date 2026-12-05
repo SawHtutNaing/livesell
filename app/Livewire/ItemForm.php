@@ -43,6 +43,7 @@ class ItemForm extends Component
             'categories' => Category::orderBy('name')->get(),
             'defaultOwner' => DefaultRecords::owner(),
             'barcodeToolsEnabled' => \App\Models\Setting::barcodeToolsEnabled(),
+            'itemImagesEnabled' => \App\Models\Setting::itemImagesEnabled(),
         ]);
     }
 
@@ -73,7 +74,8 @@ class ItemForm extends Component
             'barcode' => ['nullable', 'string', 'max:64', TenantRule::unique('items', 'barcode')->ignore($id)],
             'category_id' => ['required', TenantRule::exists('categories')],
             'owner_id_form' => ['required', TenantRule::exists('owners'), \Illuminate\Validation\Rule::in([DefaultRecords::owner()->id])],
-            'input_date' => 'required|date', 'image' => 'nullable|image|max:4096',
+            'input_date' => 'required|date',
+            'image' => [\Illuminate\Validation\Rule::prohibitedIf(! \App\Models\Setting::itemImagesEnabled()), 'nullable', 'image', 'max:4096'],
             'low_stock_alert' => 'nullable|integer|min:0',
             'stockUnits' => 'required|array:Pcs,Dz|size:2',
             'stockUnits.Pcs' => 'required|array', 'stockUnits.Dz' => 'required|array',

@@ -16,11 +16,12 @@ class UserSeeder extends Seeder
         $staffRole = Role::where('name', 'staff')->first();
         $supervisorRole = Role::where('name', 'supervisor')->first();
 
+        // Seeded accounts must set a PIN using app:set-user-pin before signing in.
         // Platform owner: manages shop accounts only, belongs to no shop.
         User::forceCreate([
             'name' => 'Super Admin',
-            'email' => 'superadmin@example.com',
-            'password' => Hash::make('password'),
+            'username' => 'superadmin',
+            'password' => Hash::make(\Illuminate\Support\Str::random(60)),
             'role_id' => $adminRole->id,
             'tenant_id' => null,
             'is_super_admin' => true,
@@ -37,24 +38,24 @@ class UserSeeder extends Seeder
 
         User::create([
             'name' => 'Admin User',
-            'email' => 'admin@example.com',
-            'password' => Hash::make('password'),
+            'username' => 'admin',
+            'password' => Hash::make(\Illuminate\Support\Str::random(60)),
             'role_id' => $adminRole->id,
             'tenant_id' => $tenant->id,
         ]);
 
         User::create([
             'name' => 'supervisor User',
-            'email' => 'supervisor@example.com',
-            'password' => Hash::make('password'),
+            'username' => 'supervisor',
+            'password' => Hash::make(\Illuminate\Support\Str::random(60)),
             'role_id' => $supervisorRole->id,
             'tenant_id' => $tenant->id,
         ]);
 
         User::create([
             'name' => 'Staff User',
-            'email' => 'staff@example.com',
-            'password' => Hash::make('password'),
+            'username' => 'staff',
+            'password' => Hash::make(\Illuminate\Support\Str::random(60)),
             'role_id' => $staffRole->id,
             'tenant_id' => $tenant->id,
         ]);

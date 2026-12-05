@@ -23,6 +23,8 @@ class User extends Authenticatable
         'password',
         'role_id',
         'tenant_id',
+        'username',
+        'pin_set_at',
     ];
 
     /**
@@ -38,6 +40,13 @@ class User extends Authenticatable
     public function role()
     {
         return $this->belongsTo(Role::class);
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            $user->username = $user->username ?: \App\Support\LoginIdentity::suggestUsername($user->name);
+        });
     }
 
     public function tenant()
@@ -61,6 +70,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_super_admin' => 'boolean',
+            'pin_set_at' => 'datetime',
         ];
     }
 

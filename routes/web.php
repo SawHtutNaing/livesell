@@ -2,7 +2,9 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome');
+Route::view('/', 'welcome')->name('guide');
+Route::get('open-pos', \App\Http\Controllers\OpenPosController::class)
+    ->middleware(['auth', 'verified'])->name('pos.open');
 
 // English / Myanmar screen language
 Route::get('locale/{locale}', \App\Http\Controllers\LocaleController::class)->name('locale.switch');

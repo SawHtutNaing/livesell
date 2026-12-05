@@ -89,6 +89,7 @@ class Setting extends Model
         'role_permissions',
         'points_per_amount',
         'barcode_tools_enabled',
+        'item_images_enabled',
     ];
 
     protected $casts = [
@@ -97,11 +98,17 @@ class Setting extends Model
         'sidebar_menu' => 'array',
         'role_permissions' => 'array',
         'barcode_tools_enabled' => 'boolean',
+        'item_images_enabled' => 'boolean',
     ];
 
     public static function barcodeToolsEnabled(): bool
     {
         return (bool) static::query()->value('barcode_tools_enabled');
+    }
+
+    public static function itemImagesEnabled(): bool
+    {
+        return (bool) static::query()->value('item_images_enabled');
     }
 
     /**

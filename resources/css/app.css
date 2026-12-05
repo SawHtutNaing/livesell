@@ -10,9 +10,10 @@
 
 @font-face {
     font-family: 'Padauk';
-    src: url('/fonts/myanmar/Padauk-Bold.ttf') format('truetype');
+    src: url('/fonts/myanmar/Padauk-Bold.ttf?v=bold700') format('truetype');
     font-weight: 700;
     font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
@@ -49,9 +50,10 @@
 /* Real bold Myanmar letters for bold text (Pyidaungsu has only a regular file) */
 @font-face {
     font-family: 'Pyidaungsu';
-    src: url('/fonts/myanmar/Padauk-Bold.ttf') format('truetype');
+    src: url('/fonts/myanmar/Padauk-Bold.ttf?v=bold700') format('truetype');
     font-weight: 500 900;
     font-style: normal;
+    font-display: swap;
 }
 
 
@@ -220,6 +222,12 @@
     .cc-stock-unit-form td::before { content: attr(data-label); display: block; margin-bottom: 6px; color: #4b5563; font-size: 12px; line-height: 1.5; }
     .cc-stock-unit-form input { width: 100%; max-width: 100%; }
 }
+
+/* Keep every screen, guide and form consistently bold, including older utility classes. */
+body.cc-app, body.cc-app :where(*) { font-weight: 700 !important; }
+body.cc-app :is(h1, h2, h3, h4, h5, h6, strong, b) { font-weight: 800 !important; }
+body.cc-app input::placeholder, body.cc-app textarea::placeholder,
+body.cc-app input::file-selector-button { font-weight: 700 !important; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }

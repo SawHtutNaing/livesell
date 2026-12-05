@@ -883,5 +883,18 @@
     "Page :current of :last": "စာမျက်နှာ :current / :last",
     "Every item with its unit prices, stock and log is deleted, together with every sale and refund. Customers, categories and expenses are kept. This cannot be undone.": "ပစ္စည်းများ၊ ယူနစ်ဈေးနှုန်းများ၊ လက်ကျန်နှင့် မှတ်တမ်းများ၊ အရောင်းနှင့် ပြန်အမ်းဘောင်ချာအားလုံးကို ဖျက်မည်။ ဖောက်သည်၊ အမျိုးအစားနှင့် အသုံးစရိတ်များကို ဆက်ထားမည်။ ပြန်မရနိုင်ပါ။",
     ":items items and :invoices invoices deleted.": "ပစ္စည်း :items ခုနှင့် ဘောင်ချာ :invoices ခု ဖျက်ပြီးပါပြီ။",
-    "Scan or search items to add them.": "ပစ္စည်းထည့်ရန် ဘားကုဒ်ဖတ်ပါ သို့မဟုတ် ရှာပါ။"
+    "Scan or search items to add them.": "ပစ္စည်းထည့်ရန် ဘားကုဒ်ဖတ်ပါ သို့မဟုတ် ရှာပါ။",
+    "Back to items": "ပစ္စည်းစာရင်းသို့ ပြန်သွားရန်",
+    "Save changes": "ပြင်ဆင်ချက်များ သိမ်းမည်",
+    "Set stock and prices separately for Pcs and Dz.": "Pcs နှင့် Dz အတွက် လက်ကျန်နှင့် ဈေးနှုန်းများကို သီးခြားစီ သတ်မှတ်ပါ။",
+    "Default": "ပုံသေ",
+    "Default shop": "ပုံသေဆိုင်",
+    "Default owner": "ပုံသေပိုင်ရှင်",
+    "This owner is used automatically for items and invoices.": "ပစ္စည်းနှင့် ဘောင်ချာများအတွက် ဤပိုင်ရှင်ကို အလိုအလျောက် အသုံးပြုပါမည်။",
+    "This shop is selected automatically on every new invoice.": "ဘောင်ချာအသစ်တိုင်းတွင် ဤဆိုင်ကို အလိုအလျောက် ရွေးထားပါမည်။",
+    "Data backup": "ဒေတာ အရန်သိမ်းဆည်းခြင်း",
+    "Download data backup": "ဒေတာ အရန်ဖိုင် ရယူမည်",
+    "Download this account’s database records. Uploaded images are stored separately.": "ဤအကောင့်၏ ဒေတာစာရင်းများကို ရယူနိုင်ပါသည်။ တင်ထားသော ဓာတ်ပုံများကို သီးခြား သိမ်းဆည်းထားပါသည်။",
+    "Barcode sticker and generation tools": "ဘားကုဒ်စတစ်ကာနှင့် ဘားကုဒ်ဖန်တီးခြင်း",
+    "Show sticker printing and barcode generation. Barcode scanning stays available.": "စတစ်ကာပုံနှိပ်ခြင်းနှင့် ဘားကုဒ်ဖန်တီးခြင်းကို ဖွင့်ပါ။ ဘားကုဒ်ဖတ်ခြင်းကို အမြဲ အသုံးပြုနိုင်ပါသည်။"
 }

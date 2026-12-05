@@ -20,9 +20,8 @@ Route::view('profile', 'profile')
     ->name('profile');
 
     Route::middleware(['auth', 'verified'])->group(function () {
-        Route::post('database/reset', [\App\Http\Controllers\DatabaseController::class, 'resetData'])
-            ->middleware('can:manage-users')
-            ->name('database.reset');
+        Route::post('database/backup', [\App\Http\Controllers\DatabaseController::class, 'backup'])
+            ->middleware(['can:backup-data', 'throttle:6,1'])->name('database.backup');
 
         // Super admin: shop accounts (tenants)
         Route::get('tenants', \App\Livewire\Tenants::class)
@@ -34,6 +33,9 @@ Route::view('profile', 'profile')
     Route::get('items', \App\Livewire\Items::class)
         ->middleware('can:items.list')
         ->name('items');
+
+    Route::get('items/create', \App\Livewire\ItemForm::class)->middleware('can:items.create')->name('items.create');
+    Route::get('items/{item}/edit', \App\Livewire\ItemForm::class)->middleware('can:items.edit')->name('items.edit');
 
     // Invoice Routes
     Route::middleware('can:invoices.list')->group(function () {
@@ -60,7 +62,6 @@ Route::view('profile', 'profile')
     // Reports
     Route::get('reports/inventory', \App\Livewire\Reports\InventoryReport::class)->middleware('can:inventory_report.list')->name('reports.inventory');
     Route::get('reports/profit-loss', \App\Livewire\Reports\ProfitLossReport::class)->middleware('can:profit_loss_report.list')->name('reports.profit-loss');
-    Route::get('reports/townships', \App\Livewire\Reports\TownshipReport::class)->middleware('can:township_report.list')->name('reports.townships');
     Route::get('reports/dead-stock', \App\Livewire\Reports\DeadStockReport::class)->middleware('can:dead_stock_report.list')->name('reports.dead-stock');
     Route::get('reports/refunds', \App\Livewire\Reports\RefundReport::class)->middleware('can:refund_report.list')->name('reports.refunds');
     Route::get('reports/top-sell', \App\Livewire\Reports\TopSellReport::class)->middleware('can:top_sell_report.list')->name('reports.top-sell');
@@ -95,10 +96,6 @@ Route::view('profile', 'profile')
         ->middleware('can:shops.list')
         ->name('shops.index');
 
-    // Township Management
-    Route::get('townships', \App\Livewire\Townships::class)
-        ->middleware('can:townships.list')
-        ->name('townships.index');
 
     // Payment Types (COD, prepaid transfer, ...)
     Route::get('payment-types', \App\Livewire\PaymentTypes::class)

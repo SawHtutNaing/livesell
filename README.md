@@ -132,6 +132,14 @@ php artisan optimize:clear && php artisan optimize
 
 ok pr
 
+## Item pages and account controls
+
+Items use separate list (`/items`), create (`/items/create`) and edit (`/items/{item}/edit`) pages. Each account uses its first shop and owner as the defaults. The shop/owner pages edit those records only; historical records keep their invoice and item references. New invoices select the default shop automatically and do not require a township.
+
+Sticker printing and barcode generation are off by default. Enable **Barcode sticker and generation tools** in Settings and save to show them. Barcode scanning and manual barcode entry remain available with this setting off.
+
+Shop admins can download a compressed JSON database backup from Dashboard or Settings. The backup includes the current account's database records and login accounts, with import markers and migration names. It excludes other accounts and uploaded image files. Files are created in private storage and removed after the download is sent. Database reset and bulk item/invoice cleanup actions are no longer exposed through the UI or routes.
+
 ## Eain Noonar opening stock (21 November 2026)
 
 The reviewed catalog has 242 item codes and 52 brand categories from `database/data/eainoonar-stock-2026-11-21.json`. Page and No. are excluded. Each item has Pcs and Dz records; the PDF quantity goes directly into the listed unit (60 Dz means 60 Dz). Opening totals are 2,954 Dz and 3,755 Pcs. Buy/retail prices start at zero; medium/wholesale prices are empty and editable. Only sales credit and customer receivables are supported. No opening invoices or transaction logs are created.

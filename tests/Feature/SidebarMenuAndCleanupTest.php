@@ -83,8 +83,7 @@ test('clean all invoices removes invoices and what belongs to them, and puts sto
     BuyerPointLog::create(['buyer_id' => $buyer->id, 'type' => 'adjust', 'change' => 10, 'balance_after' => 15, 'note' => 'Gift']);
     $buyer->update(['points' => 15]);
 
-    Livewire::test(InvoiceList::class)->call('cleanAll')->assertDispatched('swal:confirm');
-    Livewire::test(InvoiceList::class)->call('cleanAllConfirmed')->assertDispatched('swal:message');
+    \App\Support\InvoiceCleaner::wipeAll();
 
     expect(Invoice::count())->toBe(0)
         ->and(\App\Models\InvoiceItem::count())->toBe(0)
@@ -96,16 +95,17 @@ test('clean all invoices removes invoices and what belongs to them, and puts sto
         ->and(Item::count())->toBe(1)->and(Buyer::count())->toBe(1);
 });
 
-test('clean all invoices is for shop admins only and leaves other shops alone', function () {
+test('console invoice cleanup leaves other shops alone and is absent from the UI', function () {
     $otherTenant = Tenant::factory()->create();
     \App\Support\Tenancy::runAs($otherTenant->id, fn () => Invoice::create(['invoice_type' => 'sell', 'buyer_name' => 'X',
         'seller_id' => $this->user->id, 'received_date' => now()->toDateString(), 'total_price' => 1, 'discount' => 0,
         'net_total' => 1, 'order_status' => 'completed']));
 
-    Livewire::test(InvoiceList::class)->call('cleanAllConfirmed');
+    \App\Support\InvoiceCleaner::wipeAll();
     expect(\App\Support\Tenancy::runAs($otherTenant->id, fn () => Invoice::count()))->toBe(1);
 
     $staff = User::factory()->create(['tenant_id' => $this->user->tenant_id, 'role_id' => Role::firstOrCreate(['name' => 'staff'])->id]);
     $this->actingAs($staff);
-    Livewire::test(InvoiceList::class)->call('cleanAll')->assertForbidden();
+    expect(method_exists(InvoiceList::class, 'cleanAll'))->toBeFalse();
+    $this->get('/invoices')->assertOk()->assertDontSee('wire:click="cleanAll"', false);
 });

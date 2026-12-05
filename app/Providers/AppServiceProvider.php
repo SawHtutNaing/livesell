@@ -64,6 +64,8 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Shop admins only: users and their page permissions
+        Gate::define('backup-data', fn (User $user) => $user->tenant_id !== null && $user->role?->name === 'admin');
+
         Gate::define('manage-users', function (User $user) {
             return $user->role->name === 'admin';
         });

@@ -36,7 +36,7 @@ test('an unknown barcode is reported', function () {
 });
 
 test('a barcode is unique inside one shop', function () {
-    Livewire::test(\App\Livewire\Items::class)
+    Livewire::test(\App\Livewire\ItemForm::class)
         ->set('name', 'Other')->set('code', 'X-1')->set('barcode', '8850001112223')
         ->call('save')
         ->assertHasErrors('barcode');

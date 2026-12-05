@@ -78,16 +78,12 @@
 
                                     <div class="col-span-1 sm:col-span-2">
                                         <label for="shop_id" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Shop') }}</label>
-                                        <select wire:model.live="shop_id" id="shop_id" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
-                                            <option value="">{{ __('Select a shop') }}</option>
-                                            @foreach($shops as $shop)
-                                                <option value="{{ $shop->id }}">{{ $shop->name }}</option>
-                                            @endforeach
-                                        </select>
+                                        <input id="shop_id" type="text" readonly value="{{ $shops->first()?->name }}" class="mt-2 block w-full rounded-lg border-gray-200 bg-gray-50 text-gray-700">
                                         @error('shop_id') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
                                     </div>
 
-                                    <div class="col-span-1 sm:col-span-2">
+                                    <div class="col-span-1 sm:col-span-2"><label for="invoice-owner" class="block text-sm font-medium text-gray-900">{{ __('Owner') }}</label><input id="invoice-owner" type="text" readonly value="{{ $defaultOwner->name }}" class="mt-2 block w-full rounded-lg border-gray-200 bg-gray-50 text-gray-700"></div>
+<div class="col-span-1 sm:col-span-2">
                                         <label for="order_status" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Order Status') }}</label>
                                         <select wire:model.live="order_status" id="order_status" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
                                             <option value="pending">{{ __('Pending') }}</option>
@@ -113,16 +109,7 @@
                                         @error('transition_id') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
                                     </div>
 
-                                    <div class="col-span-1 sm:col-span-2">
-                                        <label for="township_id" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Township') }}</label>
-                                        <select wire:model.live="township_id" id="township_id" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
-                                            <option value="">{{ __('Select a township') }}</option>
-                                            @foreach($townships as $township)
-                                                <option value="{{ $township->id }}">{{ $township->name }}</option>
-                                            @endforeach
-                                        </select>
-                                        @error('township_id') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
-                                    </div>
+
 
                                     <div class="col-span-1 sm:col-span-6">
                                         <label for="remark" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Remark') }}</label>

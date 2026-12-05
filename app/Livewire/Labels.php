@@ -17,6 +17,12 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class Labels extends Component
 {
+    public function boot(): void
+    {
+        Permissions::authorize('labels.list');
+        abort_unless(Setting::barcodeToolsEnabled(), 403);
+    }
+
     /** @var array<int, array{item_id:int, name:string, code:string, barcode:?string, price:?float, qty:int}> */
     public array $lines = [];
 

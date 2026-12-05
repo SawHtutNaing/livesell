@@ -4,7 +4,8 @@ use App\Livewire\Buyers;
 use App\Livewire\ExpenseGroups\ExpenseGroupCreate;
 use App\Livewire\Owners;
 use App\Livewire\Shops;
-use App\Livewire\Townships;
+use App\Livewire\Categories;
+use App\Models\Category;
 use App\Livewire\Units;
 use App\Livewire\Users\UserList;
 use App\Models\Invoice;
@@ -51,14 +52,14 @@ test('validation messages come in Myanmar', function () {
     $this->user->forceFill(['locale' => 'my'])->save();
     app()->setLocale('my');
 
-    $page = Livewire::test(Townships::class)->set('name', '')->call('store')
+    $page = Livewire::test(Categories::class)->set('name', '')->call('save')
         ->assertHasErrors(['name' => 'required']);
     expect($page->errors()->first('name'))->toBe('အမည် ကို ဖြည့်ပါ။');
 });
 
 test('duplicate names are refused', function () {
-    Township::create(['name' => 'Bago']);
-    Livewire::test(Townships::class)->set('name', 'Bago')->call('store')->assertHasErrors(['name' => 'unique']);
+    Category::create(['name' => 'Bago']);
+    Livewire::test(Categories::class)->set('name', 'Bago')->call('save')->assertHasErrors(['name' => 'unique']);
 
     Unit::firstOrCreate(['name' => 'Pcs']);
     $this->get(route('units'))->assertRedirect('/items');
@@ -73,14 +74,13 @@ test('records still in use cannot be deleted', function () {
         'order_status' => 'completed', 'shop_id' => $shop->id, 'township_id' => $township->id,
     ]);
 
-    Livewire::test(Shops::class)->set('shopIdToDelete', $shop->id)->call('deleteConfirmed')->assertDispatched('swal:message');
-    Livewire::test(Townships::class)->set('townshipIdToDelete', $township->id)->call('deleteConfirmed');
+    expect(method_exists(Shops::class, 'deleteConfirmed'))->toBeFalse();
     expect(Shop::count())->toBe(1)->and(Township::count())->toBe(1)->and(Invoice::count())->toBe(1);
 
     $owner = Owner::create(['name' => 'Ko Ko']);
     Item::create(['name' => 'Tee', 'code' => 'T1', 'input_date' => now(), 'quantity' => 1, 'each_price' => 1,
         'total_cost_price' => 1, 'left_stock' => 1, 'owner_id' => $owner->id]);
-    Livewire::test(Owners::class)->set('ownerIdToDelete', $owner->id)->call('deleteConfirmed');
+    expect(method_exists(Owners::class, 'deleteConfirmed'))->toBeFalse();
     expect(Owner::count())->toBe(1)->and(Item::count())->toBe(1);
 
     // A user cannot delete themself, nor someone who made invoices

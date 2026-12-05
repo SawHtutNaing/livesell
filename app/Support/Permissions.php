@@ -38,7 +38,6 @@ class Permissions
             'buyers' => ['label' => 'Customers', 'group' => 'Sales', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'buyers.index'],
             'payment_types' => ['label' => 'Payment Types', 'group' => 'Sales', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'payment-types.index'],
             'deliveries' => ['label' => 'Deliveries', 'group' => 'Sales', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'deliveries.index'],
-            'townships' => ['label' => 'Townships', 'group' => 'Sales', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'townships.index'],
             'receivables' => ['label' => 'Receivables (create = take payment)', 'group' => 'Sales', 'actions' => ['list', 'create', 'delete'], 'default' => ['staff' => ['list', 'create']], 'route' => 'receivables.index'],
 
             'items' => ['label' => 'Items (incl. stock-in logs)', 'group' => 'Stock', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'items'],
@@ -49,13 +48,12 @@ class Permissions
 
             'expenses' => ['label' => 'Expenses', 'group' => 'Money', 'actions' => self::CRUD, 'default' => [], 'route' => 'expense-groups.list'],
 
-            'shops' => ['label' => 'Shops', 'group' => 'Shop', 'actions' => self::CRUD, 'default' => [], 'route' => 'shops.index'],
-            'owners' => ['label' => 'Owners', 'group' => 'Shop', 'actions' => self::CRUD, 'default' => [], 'route' => 'owners.index'],
+            'shops' => ['label' => 'Shops', 'group' => 'Shop', 'actions' => ['list', 'edit'], 'default' => [], 'route' => 'shops.index'],
+            'owners' => ['label' => 'Owners', 'group' => 'Shop', 'actions' => ['list', 'edit'], 'default' => [], 'route' => 'owners.index'],
             'settings' => ['label' => 'Settings', 'group' => 'Shop', 'actions' => ['list', 'edit'], 'default' => ['staff' => ['list', 'edit']], 'route' => 'settings'],
 
             'top_sell_report' => ['label' => 'Top Sell Report', 'group' => 'Reports', 'actions' => ['list'], 'default' => ['staff' => ['list']], 'route' => 'reports.top-sell'],
             'inventory_report' => ['label' => 'Inventory Report', 'group' => 'Reports', 'actions' => ['list'], 'default' => [], 'route' => 'reports.inventory'],
-            'township_report' => ['label' => 'Township Report', 'group' => 'Reports', 'actions' => ['list'], 'default' => [], 'route' => 'reports.townships'],
             'dead_stock_report' => ['label' => 'Dead Stock Report', 'group' => 'Reports', 'actions' => ['list'], 'default' => [], 'route' => 'reports.dead-stock'],
             'refund_report' => ['label' => 'Refund Report', 'group' => 'Reports', 'actions' => ['list'], 'default' => [], 'route' => 'reports.refunds'],
             'profit_loss_report' => ['label' => 'Profit & Loss Report', 'group' => 'Reports', 'actions' => ['list'], 'default' => [], 'route' => 'reports.profit-loss'],

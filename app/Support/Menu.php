@@ -21,7 +21,7 @@ class Menu
     public const ITEMS = [
         'dashboard' => ['label' => 'Dashboard', 'route' => 'dashboard', 'active' => 'dashboard', 'can' => 'dashboard.list', 'hidden' => false,
             'icon' => '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path> <polyline points="9 22 9 12 15 12 15 22"></polyline>'],
-        'items' => ['label' => 'Items', 'route' => 'items', 'active' => 'items', 'can' => 'items.list', 'hidden' => false,
+        'items' => ['label' => 'Items', 'route' => 'items', 'active' => 'items*', 'can' => 'items.list', 'hidden' => false,
             'icon' => '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path> <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline> <line x1="12" y1="22.08" x2="12" y2="12"></line>'],
         'labels.index' => ['label' => 'Barcode Stickers', 'route' => 'labels.index', 'active' => 'labels.index', 'can' => 'labels.list', 'hidden' => false,
             'icon' => '<path d="M4 6v12M7 6v12M10 6v12M14 6v12M17 6v12M20 6v12"></path>'],
@@ -41,8 +41,6 @@ class Menu
             'icon' => '<path d="M9 11l3 3L22 4"></path> <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>'],
         'reports.profit-loss' => ['label' => 'Profit Report', 'route' => 'reports.profit-loss', 'active' => 'reports.profit-loss', 'can' => 'profit_loss_report.list', 'hidden' => true,
             'icon' => '<line x1="12" y1="1" x2="12" y2="23"></line> <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>'],
-        'reports.townships' => ['label' => 'Township Report', 'route' => 'reports.townships', 'active' => 'reports.townships', 'can' => 'township_report.list', 'hidden' => false,
-            'icon' => '<path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>'],
         'reports.dead-stock' => ['label' => 'Dead Stock Report', 'route' => 'reports.dead-stock', 'active' => 'reports.dead-stock', 'can' => 'dead_stock_report.list', 'hidden' => false,
             'icon' => '<path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"></path> <path d="M12 12v4M12 8h.01"></path>'],
         'reports.refunds' => ['label' => 'Refund Report', 'route' => 'reports.refunds', 'active' => 'reports.refunds', 'can' => 'refund_report.list', 'hidden' => false,
@@ -55,8 +53,6 @@ class Menu
             'icon' => '<path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path>'],
         'shops.index' => ['label' => 'Shops', 'route' => 'shops.index', 'active' => 'shops.index', 'can' => 'shops.list', 'hidden' => false,
             'icon' => '<path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>'],
-        'townships.index' => ['label' => 'Townships', 'route' => 'townships.index', 'active' => 'townships.index', 'can' => 'townships.list', 'hidden' => false,
-            'icon' => '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path> <polyline points="9 22 9 12 15 12 15 22"></polyline>'],
         'payment-types.index' => ['label' => 'Payment Types', 'route' => 'payment-types.index', 'active' => 'payment-types.index', 'can' => 'payment_types.list', 'hidden' => false,
             'icon' => '<rect x="2" y="5" width="20" height="14" rx="2"></rect> <line x1="2" y1="10" x2="22" y2="10"></line>'],
         'buyers.index' => ['label' => 'Customers', 'route' => 'buyers.index', 'active' => 'buyers.index', 'can' => 'buyers.list', 'hidden' => false,
@@ -131,6 +127,7 @@ class Menu
         $items = [];
         foreach (static::layout() as $row) {
             $item = self::ITEMS[$row['key']];
+            if ($row['key'] === 'labels.index' && ! Setting::barcodeToolsEnabled()) { continue; }
             if ($row['visible'] && Route::has($item['route']) && Gate::allows($item['can'])) {
                 $items[] = $item;
             }

@@ -1,57 +1,19 @@
 <?php
-
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Support\Tenancy;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-
+use App\Support\{Tenancy, TenantBackup};
+use Illuminate\Support\Facades\Gate;
 
 class DatabaseController extends Controller
 {
-    /**
-     * Full database dump of every shop. Only the super admin may use it (see routes).
-     */
-    /**
-     * Delete the current shop's business data. Other shops, users and shop settings are kept.
-     */
-    public function resetData()
+    public function backup()
     {
+        Gate::authorize('backup-data');
         $tenantId = Tenancy::id();
         abort_if($tenantId === null, 403);
-
-        // Children before parents, so foreign keys never block a delete.
-        $tables = [
-            'logs',
-            'buyer_point_logs',
-            'invoice_payments',
-            'invoice_items',
-            'invoices',
-            'supplier_payments',
-            'purchase_items',
-            'purchases',
-            'suppliers',
-            'item_logs',
-            'item_unit',
-            'items',
-            'expense_details',
-            'expense_groups',
-            'buyers',
-            'deliveries',
-            'townships',
-            'shops',
-            'owners',
-            'categories',
-            'units',
-        ];
-
-        DB::transaction(function () use ($tables, $tenantId) {
-            foreach ($tables as $table) {
-                DB::table($table)->where('tenant_id', $tenantId)->delete();
-            }
-        });
-
-        return redirect()->route('dashboard')->with('status', 'Shop data has been reset.');
+        $path = TenantBackup::create($tenantId);
+        return response()->download($path, 'eainoonar-backup-'.now()->format('Y-m-d-His').'.json.gz', [
+            'Content-Type' => 'application/gzip', 'Cache-Control' => 'private, no-store',
+        ])->deleteFileAfterSend(true);
     }
 }

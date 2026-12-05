@@ -30,8 +30,7 @@ test('delete all items removes the items and everything made of them, only in th
     expect(Item::count())->toBe(24)->and(Invoice::count())->toBeGreaterThan(0);
     $buyers = Buyer::count();
 
-    Livewire::test(Items::class)->call('deleteAll')->assertDispatched('swal:confirm');
-    Livewire::test(Items::class)->call('deleteAllConfirmed')->assertDispatched('swal:message');
+    \App\Support\ItemCleaner::wipeAll();
 
     expect(Item::count())->toBe(0)
         ->and(ItemVariant::count())->toBe(0)
@@ -49,11 +48,9 @@ test('delete all items removes the items and everything made of them, only in th
     });
 });
 
-test('only shop admins can delete all items', function () {
-    $staff = User::factory()->create(['tenant_id' => $this->user->tenant_id, 'role_id' => Role::firstOrCreate(['name' => 'staff'])->id]);
-    $this->actingAs($staff);
-
-    Livewire::test(Items::class)->call('deleteAll')->assertForbidden();
-    Livewire::test(Items::class)->call('deleteAllConfirmed')->assertForbidden();
-    expect(Item::count())->toBe(24);
+test('bulk reset is absent from the item list', function () {
+    $this->get('/items')->assertOk()->assertDontSee('wire:click="deleteAll"', false);
+    expect(method_exists(Items::class, 'deleteAll'))->toBeFalse()
+        ->and(method_exists(Items::class, 'deleteAllConfirmed'))->toBeFalse()
+        ->and(Item::count())->toBe(24);
 });

@@ -28,7 +28,6 @@ class Setting extends Model
         'customer_phone' => ['Customer phone', true],
         'customer_address' => ['Customer address', true],
         'delivery' => ['Delivery service', false],
-        'township' => ['Township', false],
         'item_unit' => ['Unit name on each item (e.g. 3ထည်)', false],
         'subtotal' => ['Subtotal', true],
         'discount' => ['Discount', true],
@@ -89,6 +88,7 @@ class Setting extends Model
         'logo_size',
         'role_permissions',
         'points_per_amount',
+        'barcode_tools_enabled',
     ];
 
     protected $casts = [
@@ -96,7 +96,13 @@ class Setting extends Model
         'label_settings' => 'array',
         'sidebar_menu' => 'array',
         'role_permissions' => 'array',
+        'barcode_tools_enabled' => 'boolean',
     ];
+
+    public static function barcodeToolsEnabled(): bool
+    {
+        return (bool) static::query()->value('barcode_tools_enabled');
+    }
 
     /**
      * Every receipt field with true/false, saved choices over the defaults.

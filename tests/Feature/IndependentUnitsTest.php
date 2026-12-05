@@ -89,7 +89,7 @@ test('stock log edits only change their own physical unit', function () {
 
 test('the item form edits separate unit prices and quantities', function () {
     $category = Category::create(['name' => 'Books']); $owner = Owner::create(['name' => 'Shop']);
-    Livewire::test(Items::class)->call('edit', $this->item->id)->set('category_id', $category->id)->set('owner_id_form', $owner->id)
+    Livewire::test(ItemForm::class, ['item' => $this->item->id])->set('category_id', $category->id)->set('owner_id_form', $owner->id)
         ->set('stockUnits.Pcs.stock', 9)->set('stockUnits.Dz.cost', 11000)->set('stockUnits.Dz.wholesale', 19000)
         ->call('save')->assertHasNoErrors();
     expect($this->pcs->fresh()->left_stock)->toBe(9)->and($this->dozen->fresh()->left_stock)->toBe(12)
@@ -141,7 +141,7 @@ test('conversion moves every shops old size stock into Pcs at weighted cost and 
 
 test('saving prices after another employee sold stock preserves that sale', function () {
     $category = Category::create(['name' => 'Books']); $owner = Owner::create(['name' => 'Shop']);
-    $form = Livewire::test(Items::class)->call('edit', $this->item->id)->set('category_id', $category->id)->set('owner_id_form', $owner->id);
+    $form = Livewire::test(ItemForm::class, ['item' => $this->item->id])->set('category_id', $category->id)->set('owner_id_form', $owner->id);
     Stock::move($this->item->id, $this->pcs->unit_id, -2);
     $form->set('stockUnits.Pcs.retail', 2500)->call('save')->assertHasNoErrors();
     expect($this->pcs->fresh()->left_stock)->toBe(2)->and((float) $this->pcs->fresh()->price)->toBe(2500.0);

@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Items;
+use App\Livewire\ItemForm;
 use App\Models\{Buyer, Category, Invoice, Item, ItemLog, ItemUnit, Owner, Role, Setting, Tenant, Unit, User};
 use App\Support\{DemoShopData, EainoonarStock, Tenancy};
 use Illuminate\Support\Facades\{DB, Event, Storage};
@@ -85,13 +86,13 @@ test('brand categories can be edited and must belong to the same shop account', 
     $category = Category::create(['name' => 'Belle']);
     $otherCategory = Tenancy::runAs(Tenant::factory()->create()->id, fn () => Category::create(['name' => 'Other']));
     $owner = Owner::create(['name' => 'Shop']);
-    $form = Livewire::test(Items::class)->set('name', 'Box')->set('code', 'BOX')->set('owner_id_form', $owner->id)
+    $form = Livewire::test(ItemForm::class)->set('name', 'Box')->set('code', 'BOX')->set('owner_id_form', $owner->id)
         ->set('category_id', $otherCategory->id)->call('save')->assertHasErrors('category_id');
     expect(Item::count())->toBe(0);
     $form->set('category_id', $category->id)->call('save')->assertHasNoErrors();
     $item = Item::firstOrFail();
     expect($item->category_id)->toBe($category->id)->and($item->unitPrices()->count())->toBe(2);
-    Livewire::test(Items::class)->call('edit', $item->id)->assertSet('category_id', $category->id)
+    Livewire::test(ItemForm::class, ['item' => $item->id])->assertSet('category_id', $category->id)
         ->set('stockUnits.Dz.retail', 400)->set('stockUnits.Dz.cost', 200)->call('save')->assertHasNoErrors();
     expect((float) $item->unitPrices()->whereHas('unit', fn ($q) => $q->where('name', 'Dz'))->value('price'))->toBe(400.0);
 });

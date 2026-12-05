@@ -6,14 +6,6 @@
                 <p class="mt-2 text-sm text-gray-700">{{ __('A list of all the invoices.') }}</p>
             </div>
             <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none flex flex-wrap gap-2">
-                @can('invoices.delete')
-                @can('manage-users')
-                <button type="button" wire:click="cleanAll" class="inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-red-600 shadow-sm ring-1 ring-inset ring-red-300 hover:bg-red-50">
-                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                    {{ __('Clean all invoices') }}
-                </button>
-                @endcan
-                @endcan
                 @can('invoices.create')
                 <a href="{{ route('invoices.create') }}" class="inline-flex items-center rounded-md bg-brand-500 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -65,13 +57,6 @@
                     <option value="credit">{{ __('Credit (still owed)') }}</option>
                 </select>
 
-                <select wire:model.live="township_id" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">
-                    <option value="">{{ __('All Townships') }}</option>
-                    @foreach($townships as $township)
-                        <option value="{{ $township->id }}">{{ $township->name }}</option>
-                    @endforeach
-                </select>
-
                 @can('invoices.list')
                 <button wire:click="export" class="inline-flex items-center justify-center rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600">
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -91,7 +76,6 @@
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Type') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Customer') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Shop') }}</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Township') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Order Status') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Payment') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Transition ID') }}</th>
@@ -122,7 +106,6 @@
                                         </td>
                                         <td data-label="{{ __('Customer') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->buyer_name }}</td>
                                         <td data-label="{{ __('Shop') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->shop->name ?? 'N/A' }}</td>
-                                        <td data-label="{{ __('Township') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->township->name ?? 'N/A' }}</td>
                                         <td data-label="{{ __('Order Status') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ __(ucfirst($invoice->order_status)) }}</td>
                                         <td data-label="{{ __('Payment') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->paymentType->name ?? 'N/A' }}</td>
                                         <td data-label="{{ __('Transition ID') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->transition_id ?? 'N/A' }}</td>
@@ -440,7 +423,6 @@
         if (shows('customer') && hasText(invoiceData.buyer_name)) infoRow('Customer', invoiceData.buyer_name);
         if (shows('customer_phone') && hasText(invoiceData.buyer_phone) && invoiceData.buyer_phone !== 'N/A') infoRow('Phone', invoiceData.buyer_phone);
         if (shows('customer_address') && hasText(invoiceData.buyer_address)) infoRow('Address', invoiceData.buyer_address);
-        if (shows('township') && hasText(invoiceData.township_name)) infoRow('Township', invoiceData.township_name);
         if (shows('delivery') && hasText(invoiceData.delivery_name)) infoRow('Delivery', invoiceData.delivery_name);
 
         y += 4;

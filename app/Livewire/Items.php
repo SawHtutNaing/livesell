@@ -3,14 +3,10 @@
 namespace App\Livewire;
 
 use App\Support\Permissions;
-use App\Support\TenantRule;
 use App\Models\Item;
-use App\Models\ItemLog;
-use App\Models\Category;
 use App\Models\Owner;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Illuminate\Support\Facades\DB;
 use App\Support\Barcodes;
 use Livewire\Attributes\Url;
 use Livewire\WithFileUploads;
@@ -26,8 +22,6 @@ class Items extends Component
     use WithPagination;
     use WithFileUploads;
 
-    // Editing state
-    public $editing = null;
     public $itemIdToDelete;
 
     // Filters
@@ -38,33 +32,9 @@ class Items extends Component
     #[Url(as: 'low')]
     public $lowStockOnly = false;
 
-    // Form fields
-    public $name = '';
-    public $code = '';
-    public $barcode = '';
-
-    /** Stock and four prices for each physical unit. */
-    public array $stockUnits = [];
-
-    #[\Livewire\Attributes\Locked]
-    public array $savedStocks = [];
-
-
-    /** Import from Excel */
     public bool $showImport = false;
     public $importFile = null;
     public array $importErrors = [];
-    public $low_stock_alert = '';
-    public $input_date = '';
-    public $category_id = null;
-    public $owner_id_form = null;
-    public $image = null;
-
-    public function mount()
-    {
-        $this->input_date = now()->format('Y-m-d');
-        $this->resetUnits();
-    }
 
     public function render()
     {
@@ -90,29 +60,19 @@ class Items extends Component
             $items = $query->paginate(10);
         }
 
-        $categories = Category::all();
         $owners = Owner::all();
 
         return view('livewire.items', [
             'items' => $items,
-            'categories' => $categories,
             'owners' => $owners,
+            'barcodeToolsEnabled' => \App\Models\Setting::barcodeToolsEnabled(),
         ]);
-    }
-
-    /**
-     * Fill the barcode field with a new in-store barcode (saved with the item).
-     */
-    public function generateBarcode(): void
-    {
-        Permissions::authorize($this->editing ? 'items.edit' : 'items.create');
-        $this->barcode = Barcodes::generate($this->editing ?: null);
-        $this->resetErrorBag('barcode');
     }
 
     public function generateMissingBarcodes(): void
     {
         Permissions::authorize('items.edit');
+        abort_unless(\App\Models\Setting::barcodeToolsEnabled(), 403);
         $missing = Item::where(fn ($q) => $q->whereNull('barcode')->orWhere('barcode', ''))->count();
         if ($missing === 0) {
             $this->dispatch('swal:message', ['icon' => 'info', 'title' => __('Every item already has a barcode.')]);
@@ -132,6 +92,7 @@ class Items extends Component
     public function generateMissingBarcodesConfirmed(): void
     {
         Permissions::authorize('items.edit');
+        abort_unless(\App\Models\Setting::barcodeToolsEnabled(), 403);
         $count = Barcodes::fillMissing();
         $this->dispatch('swal:message', ['icon' => 'success', 'title' => __('Barcodes made for :n item(s).', ['n' => $count])]);
     }
@@ -141,52 +102,6 @@ class Items extends Component
         if (in_array($property, ['search', 'owner_id', 'startDate', 'endDate', 'lowStockOnly'], true)) {
             $this->resetPage();
         }
-    }
-
-    // ------------------------------------------------------------ Delete all items
-
-    /** Shop admins only, and they must type DELETE to confirm. */
-    public function deleteAll(): void
-    {
-        Permissions::authorize('items.delete');
-        abort_unless(\Illuminate\Support\Facades\Gate::allows('manage-users'), 403);
-
-        $count = Item::count();
-        if ($count === 0) {
-            $this->dispatch('swal:message', ['icon' => 'info', 'title' => __('There are no items to delete.')]);
-            return;
-        }
-
-        $this->dispatch('swal:confirm', [
-            'title' => __('Delete ALL :n items?', ['n' => number_format($count)]),
-            'text' => __('Every item with its unit prices, stock and log is deleted, together with every sale and refund. Customers, categories and expenses are kept. This cannot be undone.'),
-            'icon' => 'warning',
-            'confirmButtonText' => __('Yes, delete everything'),
-            'requireText' => 'DELETE',
-            'inputLabel' => __('Type DELETE to confirm'),
-            'onConfirm' => 'deleteAllItemsConfirmed',
-        ]);
-    }
-
-    #[\Livewire\Attributes\On('deleteAllItemsConfirmed')]
-    public function deleteAllConfirmed(): void
-    {
-        Permissions::authorize('items.delete');
-        abort_unless(\Illuminate\Support\Facades\Gate::allows('manage-users'), 403);
-
-        $done = \App\Support\ItemCleaner::wipeAll();
-        $this->resetForm();
-        $this->resetPage();
-
-        $this->dispatch('swal:message', [
-            'icon' => 'success',
-            'title' => __('All items deleted.'),
-            'text' => __(':items items and :invoices invoices deleted.', [
-                'items' => number_format($done['items']),
-                'invoices' => number_format($done['invoices']),
-            ]),
-            'timer' => 6000,
-        ]);
     }
 
     // ------------------------------------------------------------ Excel import
@@ -251,83 +166,6 @@ class Items extends Component
         return Excel::download(new ItemsExport($this->search, $this->startDate, $this->endDate), 'items.xlsx');
     }
 
-    private function resetUnits(): void
-    {
-        $this->stockUnits = [];
-        $this->savedStocks = [];
-        foreach (['Pcs', 'Dz'] as $name) {
-            $this->stockUnits[$name] = ['stock' => 0, 'cost' => 0, 'retail' => 0, 'medium' => '', 'wholesale' => ''];
-        }
-    }
-
-    public function save()
-    {
-        Permissions::authorize($this->editing ? 'items.edit' : 'items.create');
-        $id = $this->editing?->id;
-        $this->validate([
-            'name' => ['required', 'string', 'max:255', TenantRule::unique('items', 'name')->ignore($id)],
-            'code' => ['required', 'string', 'max:50', TenantRule::unique('items', 'code')->ignore($id)],
-            'barcode' => ['nullable', 'string', 'max:64', TenantRule::unique('items', 'barcode')->ignore($id)],
-            'category_id' => ['required', TenantRule::exists('categories')],
-            'owner_id_form' => ['required', TenantRule::exists('owners')],
-            'input_date' => 'required|date', 'image' => 'nullable|image|max:4096',
-            'low_stock_alert' => 'nullable|integer|min:0',
-            'stockUnits' => 'required|array:Pcs,Dz|size:2',
-            'stockUnits.Pcs' => 'required|array', 'stockUnits.Dz' => 'required|array',
-            'stockUnits.*.stock' => 'required|integer|min:0|max:1000000',
-            'stockUnits.*.cost' => 'required|numeric|min:0',
-            'stockUnits.*.retail' => 'required|numeric|min:0',
-            'stockUnits.*.medium' => 'nullable|numeric|min:0',
-            'stockUnits.*.wholesale' => 'nullable|numeric|min:0',
-        ]);
-        $data = ['name' => trim($this->name), 'code' => trim($this->code),
-            'barcode' => trim((string) $this->barcode) ?: null, 'category_id' => $this->category_id,
-            'owner_id' => $this->owner_id_form, 'input_date' => $this->input_date,
-            'low_stock_alert' => $this->low_stock_alert === '' ? null : $this->low_stock_alert];
-        if (is_object($this->image)) { $data['image'] = $this->image->store('items', 'public'); }
-        DB::transaction(function () use ($id, $data) {
-            $item = $id ? Item::lockForUpdate()->findOrFail($id) : Item::create($data + ['quantity' => 0, 'left_stock' => 0, 'each_price' => 0, 'total_cost_price' => 0]);
-            if ($id) { $item->update($data); }
-            foreach (['Pcs', 'Dz'] as $name) {
-                $unit = \App\Models\Unit::firstOrCreate(['name' => $name]);
-                $row = $item->unitPrices()->where('unit_id', $unit->id)->lockForUpdate()->firstOrFail();
-                $form = $this->stockUnits[$name];
-                $diff = (int) $form['stock'] - (int) ($this->savedStocks[$name] ?? 0);
-                if ($row->left_stock + $diff < 0) {
-                    throw \Illuminate\Validation\ValidationException::withMessages(['stockUnits.'.$name.'.stock' => __('Not enough stock for the selected unit.')]);
-                }
-                $row->update(['price' => $form['retail'], 'medium_price' => $form['medium'] === '' ? null : $form['medium'],
-                    'wholesale_price' => $form['wholesale'] === '' ? null : $form['wholesale'], 'cost_price' => $form['cost'],
-                    'quantity' => max(0, $row->quantity + $diff), 'left_stock' => $row->left_stock + $diff]);
-                if ($diff) {
-                    ItemLog::create(['item_id' => $item->id, 'unit_id' => $unit->id, 'user_id' => auth()->id(),
-                        'type' => $diff > 0 ? 'in' : 'out', 'quantity' => abs($diff), 'each_price' => $form['cost'],
-                        'total_cost_price' => abs($diff) * (float) $form['cost'], 'note' => 'Stock count']);
-                }
-            }
-            \App\Support\Stock::syncItem($item);
-        });
-        $this->dispatch('swal:message', ['icon' => 'success', 'title' => __('Item saved successfully!')]);
-        $this->resetForm();
-        $this->dispatch('item-saved');
-    }
-
-    public function edit($itemId)
-    {
-        Permissions::authorize('items.edit');
-        $this->editing = Item::with('unitPrices.unit')->findOrFail($itemId);
-        foreach (['name', 'code', 'barcode', 'category_id', 'low_stock_alert'] as $field) { $this->$field = $this->editing->$field; }
-        $this->owner_id_form = $this->editing->owner_id;
-        $this->input_date = $this->editing->input_date?->format('Y-m-d') ?? now()->toDateString();
-        $this->image = null;
-        $this->resetUnits();
-        foreach ($this->editing->unitPrices as $row) {
-            $this->savedStocks[$row->unit->name] = $row->left_stock;
-            $this->stockUnits[$row->unit->name] = ['stock' => $row->left_stock, 'cost' => $row->cost_price,
-                'retail' => $row->price, 'medium' => $row->medium_price ?? '', 'wholesale' => $row->wholesale_price ?? ''];
-        }
-    }
-
     public function delete($itemId)
     {
         Permissions::authorize('items.delete');
@@ -357,30 +195,7 @@ class Items extends Component
             'icon' => 'success',
             'title' => __('Item deleted successfully!'),
         ]);
-        $this->resetForm();
+        $this->resetPage();
     }
 
-    public function cancel()
-    {
-        $this->resetForm();
-    }
-
-    private function resetForm()
-    {
-        $this->reset([
-            'editing',
-            'name',
-            'code',
-            'barcode',
-            'low_stock_alert',
-            'input_date',
-            'category_id',
-            'owner_id_form',
-            'image',
-            'stockUnits',
-        ]);
-
-        $this->input_date = now()->format('Y-m-d');
-        $this->resetUnits();
-    }
 }

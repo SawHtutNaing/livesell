@@ -107,17 +107,11 @@
         </section>
     @endif
 
-    @can('manage-users')
-        <details class="cc-panel px-5 py-4">
-            <summary class="cursor-pointer text-sm font-medium text-gray-500">{{ __('Data management') }}</summary>
-            @php($resetMessage = __("Delete all of this shop's items, invoices and records? This cannot be undone."))
-            <form action="{{ route('database.reset') }}" method="POST" class="mt-4">
-                @csrf
-                <button type="submit" class="cc-button border border-red-200 bg-white text-red-600 hover:bg-red-50"
-                        onclick="return confirm(@js($resetMessage))">
-                    {{ __('Reset Shop Data') }}
-                </button>
-            </form>
-        </details>
+    @can('backup-data')
+        <section class="cc-panel p-5 sm:p-6">
+            <h2 class="text-base font-semibold text-gray-900">{{ __('Data backup') }}</h2>
+            <p class="mt-1 text-sm text-gray-500">{{ __('Download this account’s database records. Uploaded images are stored separately.') }}</p>
+            <form action="{{ route('database.backup') }}" method="POST" class="mt-4">@csrf<button type="submit" class="cc-button cc-button-primary">{{ __('Download data backup') }}</button></form>
+        </section>
     @endcan
 </div>

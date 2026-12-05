@@ -1,65 +1,15 @@
-<div>
-    <div class="p-4 bg-white border-b border-gray-200">
-        <div class="flex justify-between items-center">
-            <h2 class="text-2xl font-bold">{{ __('Owners') }}</h2>
-            @can('owners.create')
-            <button wire:click="create()" class="px-4 py-2 bg-blue-500 text-white rounded-md">{{ __('Create Owner') }}</button>
-            @endcan
-        </div>
-        <div class="mt-4">
-            <input wire:model.live="search" type="text" placeholder="{{ __('Search owners...') }}" class="w-full px-4 py-2 border rounded-md">
-        </div>
-    </div>
-
-    <div class="p-4">
-        @if (session()->has('message'))
-            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
-                <span class="block sm:inline">{{ session('message') }}</span>
-            </div>
-        @endif
-
-        @if($isOpen)
-            @include('livewire.owners.create')
-        @endif
-
-        <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-            <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
-                <div class="shadow-sm ring-1 ring-black ring-opacity-5 sm:rounded-lg">
-                    <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        {{ __('Name') }}
-                    </th>
-                    <th scope="col" class="relative px-6 py-3">
-                        <span class="sr-only">{{ __('Edit') }}</span>
-                    </th>
-                </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-                @foreach ($owners as $owner)
-                    <tr>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="text-sm text-gray-900">{{ $owner->name }}</div>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            @can('owners.edit')
-                            <button wire:click="edit({{ $owner->id }})" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</button>
-                            @endcan
-                            @can('owners.delete')
-                            <button wire:click="delete({{ $owner->id }})" class="text-red-600 hover:text-red-900 ml-4">{{ __('Delete') }}</button>
-                            @endcan
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-                </div>
-            </div>
-        </div>
-
-        <div class="mt-4">
-            {{ $owners->links() }}
-        </div>
-    </div>
+<div class="mx-auto max-w-3xl">
+    <x-slot name="header"><h1>{{ __('Owners') }}</h1></x-slot>
+    <section class="cc-panel p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-4"><h2 class="text-lg font-semibold">{{ __('Default owner') }}</h2><span class="rounded-lg bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">{{ __('Default') }}</span></div>
+        <p class="mt-2 text-sm text-gray-500">{{ __('This owner is used automatically for items and invoices.') }}</p>
+        <form wire:submit="store" class="mt-6 space-y-5">
+            <fieldset @cannot('owners.edit') disabled @endcannot>
+                <label for="default-owner-name" class="block text-sm font-medium text-gray-900">{{ __('Name') }}</label>
+                <input id="default-owner-name" wire:model="name" type="text" class="mt-2 block w-full rounded-lg border-gray-300">
+                @error('name')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
+            </fieldset>
+            @can('owners.edit')<button type="submit" wire:loading.attr="disabled" class="cc-button cc-button-primary">{{ __('Save changes') }}</button>@endcan
+        </form>
+    </section>
 </div>

@@ -54,7 +54,7 @@ test('admin can give a role list only, and the role then cannot create, edit or 
     $this->get(route('units'))->assertRedirect('/items');
 
     $unit = Unit::firstOrCreate(['name' => 'Pcs']);
-    Livewire::test(\App\Livewire\Items::class)->set('name', 'New')->call('save')->assertForbidden();
+    Livewire::test(\App\Livewire\ItemForm::class)->assertForbidden();
 
     expect(Unit::count())->toBe(1);
 });

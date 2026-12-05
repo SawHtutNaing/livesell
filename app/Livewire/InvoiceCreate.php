@@ -9,7 +9,6 @@ use App\Models\Unit;
 use App\Models\Invoice;
 use App\Models\Delivery;
 use App\Models\Shop;
-use App\Models\Township;
 use App\Models\PaymentType;
 use App\Models\ItemUnit;
 use Livewire\Component;
@@ -71,6 +70,7 @@ class InvoiceCreate extends Component
     public function mount()
     {
         Permissions::authorize('invoices.create');
+        $this->shop_id = \App\Support\DefaultRecords::shop()->id;
         $this->addItem();
         $this->delivery_cost = 0;
         $this->discount = 0;
@@ -137,13 +137,12 @@ class InvoiceCreate extends Component
     public function render()
     {
         $deliveries = Delivery::all();
-        $shops = Shop::all();
-        $townships = Township::all();
+        $shops = Shop::whereKey($this->shop_id)->get();
         return view('livewire.invoice-create', [
             'paymentTypes' => PaymentType::orderBy('id')->get(),
             'deliveries' => $deliveries,
             'shops' => $shops,
-            'townships' => $townships,
+            'defaultOwner' => \App\Support\DefaultRecords::owner(),
         ]);
     }
 
@@ -291,6 +290,7 @@ class InvoiceCreate extends Component
     public function save()
     {
         Permissions::authorize('invoices.create');
+        $this->township_id = null;
         $this->resetErrorBag();
         if (! $this->dropEmptyLines()) {
             return;
@@ -303,10 +303,10 @@ class InvoiceCreate extends Component
             'discount' => 'required|numeric|min:0',
             'delivery_id' => ['nullable', TenantRule::exists('deliveries')],
             'delivery_cost' => 'nullable|numeric|min:0',
-            'shop_id' => ['required', TenantRule::exists('shops')],
+            'shop_id' => ['required', TenantRule::exists('shops'), \Illuminate\Validation\Rule::in([\App\Support\DefaultRecords::shop()->id])],
             'order_status' => 'required|in:pending,completed',
             'transition_id' => 'nullable|string|max:255',
-            'township_id' => ['required', TenantRule::exists('townships')],
+            'township_id' => ['nullable', TenantRule::exists('townships')],
             'payment_type_id' => ['nullable', TenantRule::exists('payment_types')],
             'invoiceItems' => 'required|array|min:1',
             'invoiceItems.*.item_id' => ['required', TenantRule::exists('items')],

@@ -31,8 +31,23 @@
         @endif
 
         <div class="mt-8 bg-white p-6 rounded-lg shadow-md">
-            <form wire:submit.prevent="save" class="mt-6 space-y-6">
+        @can('backup-data')
+        <section class="cc-panel p-5 sm:p-6">
+            <h2 class="text-base font-semibold text-gray-900">{{ __('Data backup') }}</h2>
+            <p class="mt-1 text-sm text-gray-500">{{ __('Download this account’s database records. Uploaded images are stored separately.') }}</p>
+            <form action="{{ route('database.backup') }}" method="POST" class="mt-4">@csrf<button type="submit" class="cc-button cc-button-primary">{{ __('Download data backup') }}</button></form>
+        </section>
+    @endcan
+
+        <form wire:submit.prevent="save" class="mt-6 space-y-6">
                 <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
+                    <div class="sm:col-span-6 rounded-lg border border-gray-200 bg-gray-50 p-4">
+                        <label class="flex items-center justify-between gap-4" for="barcode_tools_enabled">
+                            <span><span class="block text-sm font-semibold text-gray-900">{{ __('Barcode sticker and generation tools') }}</span><span class="mt-1 block text-sm text-gray-500">{{ __('Show sticker printing and barcode generation. Barcode scanning stays available.') }}</span></span>
+                            <input id="barcode_tools_enabled" wire:model="barcode_tools_enabled" type="checkbox" role="switch" class="h-5 w-5 rounded border-gray-300 text-brand-600 focus:ring-brand-500">
+                        </label>
+                    </div>
+
                     <div class="sm:col-span-3">
                         <label for="shop_name_title_one" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Shop Name (Title One)') }}</label>
                         <input type="text" wire:model.live="shop_name_title_one" id="shop_name_title_one" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-brand-500 sm:text-sm">

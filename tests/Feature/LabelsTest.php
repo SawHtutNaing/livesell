@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Items;
+use App\Livewire\ItemForm;
 use App\Livewire\Labels;
 use App\Models\Item;
 use App\Models\Role;
@@ -17,6 +18,7 @@ beforeEach(function () {
     $this->user = User::factory()->create(['tenant_id' => Tenant::factory()->create()->id]);
     $this->actingAs($this->user);
 
+    Setting::firstOrCreate([])->update(['barcode_tools_enabled' => true]);
     $piece = Unit::firstOrCreate(['name' => 'Pcs']);
     $dozen = Unit::firstOrCreate(['name' => 'Dz']);
     $this->item = Item::create([
@@ -41,7 +43,7 @@ test('generated barcodes are valid in-store EAN-13 numbers and never repeat', fu
 });
 
 test('items without a barcode can get one, one at a time or all together', function () {
-    Livewire::test(Items::class)->call('edit', $this->item->id)->call('generateBarcode')
+    Livewire::test(ItemForm::class, ['item' => $this->item->id])->call('generateBarcode')
         ->assertSet('barcode', fn ($b) => Barcodes::isEan13($b));
 
     Item::create(['name' => 'Has one', 'code' => 'H', 'barcode' => '8850001112223', 'input_date' => now(), 'quantity' => 1,

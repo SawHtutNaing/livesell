@@ -43,6 +43,7 @@ Route::view('profile', 'profile')
     Route::middleware('can:invoices.list')->group(function () {
         Route::get('invoices', \App\Livewire\InvoiceList::class)->name('invoices.list');
         Route::get('invoices/create', \App\Livewire\InvoiceCreate::class)->name('invoices.create');
+        Route::get('invoices/{invoice}/print', \App\Http\Controllers\InvoicePrintController::class)->name('invoices.print');
         Route::get('invoices/{invoice}/refund', \App\Livewire\InvoiceRefund::class)->name('invoices.refund');
         Route::get('invoices/{invoice}/edit', \App\Livewire\InvoiceEdit::class)->name('invoices.edit');
     });

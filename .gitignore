@@ -22,3 +22,13 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Local previews, database exports and obsolete server notes
+/.qa/
+/livesell
+/*.sql
+/*.sql.gz
+/*.sqlite
+/*.sqlite-*
+/moestar.txt
+/shn.txt

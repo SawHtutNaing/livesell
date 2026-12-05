@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Eain Oo Nar POS အသုံးပြုပုံ — ပစ္စည်းများ၊ အမျိုးအစားများနှင့် ဘောင်ချာများကို အဆင့်လိုက် အသုံးပြုရန် လမ်းညွှန်။">
     <title>Eain Oo Nar — အသုံးပြုပုံ | User Guide</title>
-    <link rel="icon" href="/favicon.ico?v=polo" type="image/x-icon">
+    <link rel="icon" href="/favicon.ico?v=home" type="image/x-icon">
     @include('partials.fonts')
     @vite('resources/css/app.css')
 </head>

@@ -353,9 +353,9 @@ class InvoiceEdit extends Component
     {
         Permissions::authorize('invoices.edit');
         if ($this->invoice_type === 'sell') {
-            $this->saveSellInvoice();
+            return $this->saveSellInvoice();
         } else {
-            $this->saveReturnInvoice();
+            return $this->saveReturnInvoice();
         }
     }
 
@@ -459,7 +459,7 @@ class InvoiceEdit extends Component
             'icon' => 'success',
             'title' => __('Sell invoice updated successfully!'),
         ]);
-        return redirect()->route('invoices.list');
+        return redirect()->route('invoices.print', $this->invoice);
     }
 
     private function saveReturnInvoice()
@@ -516,7 +516,7 @@ class InvoiceEdit extends Component
             'icon' => 'success',
             'title' => __('Return invoice updated successfully!'),
         ]);
-        return redirect()->route('invoices.list');
+        return redirect()->route('invoices.print', $this->invoice);
     }
 
     public function render()

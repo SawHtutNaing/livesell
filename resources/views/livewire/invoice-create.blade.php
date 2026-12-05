@@ -369,8 +369,8 @@
                 <a href="{{ route('invoices.list') }}" class="w-full sm:w-auto text-center px-4 py-2 text-sm font-semibold leading-6 text-gray-900 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
                     {{ __('Cancel') }}
                 </a>
-                <button type="submit" class="w-full sm:w-auto rounded-md bg-brand-500 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500">
-                    {{ __('Save Invoice') }}
+                <button type="submit" wire:loading.attr="disabled" wire:target="save" class="w-full sm:w-auto rounded-md bg-brand-500 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500">
+                    {{ __('Save & preview') }}
                 </button>
             </div>
         </form>

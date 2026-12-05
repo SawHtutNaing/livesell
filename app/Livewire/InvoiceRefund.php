@@ -214,7 +214,7 @@ class InvoiceRefund extends Component
             'title' => __('Refund :number saved.', ['number' => $refund->invoice_number]),
         ]);
 
-        return $this->redirect(route('invoices.list'), navigate: true);
+        return redirect()->route('invoices.print', $refund);
     }
 
     public function render()

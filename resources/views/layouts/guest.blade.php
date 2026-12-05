@@ -7,7 +7,7 @@
 
         <title>{{ $settings->shop_name_title_one ?: 'Eain Noonar' }}</title>
 
-        <link rel="icon" href="/favicon.ico?v=polo" type="image/x-icon">
+        <link rel="icon" href="/favicon.ico?v=home" type="image/x-icon">
         @include('partials.pwa')
 
         @include('partials.fonts')

@@ -336,7 +336,7 @@ class InvoiceCreate extends Component
             }
         }
 
-        DB::transaction(function () {
+        $invoice = DB::transaction(function () {
             $buyer = null;
             if ($this->buyer_phone) {
                 $buyer = Buyer::firstOrCreate(
@@ -396,12 +396,14 @@ class InvoiceCreate extends Component
                 ]);
                 Stock::move($item->id, $formItem['unit_id'], -(int) $formItem['quantity']);
             }
+
+            return $invoice;
         });
 
         session()->flash('swal', [
             'icon' => 'success',
             'title' => __('Sell invoice created successfully!'),
         ]);
-        return redirect()->route('invoices.list');
+        return redirect()->route('invoices.print', $invoice);
     }
 }

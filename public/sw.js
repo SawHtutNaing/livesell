@@ -1,7 +1,7 @@
-// SmartWear POS service worker.
+// Eain Oo Nar POS service worker.
 // Makes the app installable and shows an offline page when there is no connection.
 // It never caches app pages or data, so every screen always shows live numbers.
-const CACHE = 'smartwear-v1';
+const CACHE = 'eainoonar-home-v3';
 const OFFLINE_URL = '/offline.html';
 
 self.addEventListener('install', (event) => {

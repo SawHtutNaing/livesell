@@ -270,10 +270,10 @@ class DemoShopData
                     'township_id' => $townships[mt_rand(0, $townships->count() - 1)],
                 ]);
 
-                // Backdate the invoice; saveQuietly so the audit log only shows "created".
+                // Backdate demo timestamps without recording an additional edit.
                 $time = $date->copy()->setTime(mt_rand(9, 20), mt_rand(0, 59));
+                InvoiceNumbers::assign($invoice, $time);
                 $invoice->forceFill([
-                    'invoice_number' => 'DD' . str_pad($invoice->id, 6, '0', STR_PAD_LEFT),
                     'created_at' => $time,
                     'updated_at' => $time,
                 ])->saveQuietly();
@@ -340,9 +340,11 @@ class DemoShopData
                 'order_status' => 'completed',
                 'restocked' => $restock,
             ]);
+            $time = $date->copy()->setTime(mt_rand(10, 19), mt_rand(0, 59));
+            InvoiceNumbers::assign($refund, $time);
             $refund->forceFill([
-                'invoice_number' => 'RF' . str_pad($refund->id, 6, '0', STR_PAD_LEFT),
-                'created_at' => $date->copy()->setTime(mt_rand(10, 19), mt_rand(0, 59)),
+                'created_at' => $time,
+                'updated_at' => $time,
             ])->saveQuietly();
 
             $refund->items()->create([

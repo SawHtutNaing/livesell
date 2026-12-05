@@ -107,7 +107,7 @@ test('demo data fills only the chosen shop', function () {
 
     $invoice = \App\Models\Invoice::with('items')->first();
     expect((float) $invoice->total_price)->toBe((float) $invoice->items->sum(fn ($i) => $i->quantity * $i->each_price))
-        ->and($invoice->invoice_number)->toStartWith('DD');
+        ->and($invoice->invoice_number)->toMatch('/^EON-\d{8}-\d{4,}$/');
 
     $this->actingAs($this->userB);
     expect(\App\Models\Item::count())->toBe(0)

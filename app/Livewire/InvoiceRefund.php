@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Support\Permissions;
+use App\Support\InvoiceNumbers;
 use App\Support\Stock;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
@@ -187,7 +188,7 @@ class InvoiceRefund extends Component
                 'order_status' => 'completed',
                 'restocked' => $this->restock && $returned !== [],
             ]);
-            $refund->update(['invoice_number' => 'RF' . str_pad($refund->id, 6, '0', STR_PAD_LEFT)]);
+            InvoiceNumbers::assign($refund);
 
             foreach ($returned as $line) {
                 $refund->items()->create([

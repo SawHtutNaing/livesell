@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Support\LoyaltyPoints;
+use App\Support\InvoiceNumbers;
 use App\Support\Permissions;
 use App\Support\Stock;
 use Illuminate\Support\Facades\Storage;
@@ -227,9 +228,7 @@ class InvoiceList extends Component
                 'original_invoice_id' => $originalInvoice->original_invoice_id,
             ]);
 
-            // Generate invoice number
-            $generatedInvoiceNumber = 'DD' . str_pad($newInvoice->id, 6, '0', STR_PAD_LEFT);
-            $newInvoice->update(['invoice_number' => $generatedInvoiceNumber]);
+            InvoiceNumbers::assign($newInvoice);
 
             $this->dispatch('swal:message', [
                 'icon' => 'success',

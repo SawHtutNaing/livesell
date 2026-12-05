@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Support\Permissions;
+use App\Support\InvoiceNumbers;
 use App\Support\TenantRule;
 use App\Models\Item;
 use App\Models\Unit;
@@ -372,8 +373,7 @@ class InvoiceCreate extends Component
                 'points_used' => $buyer ? $this->points_used : 0,
             ]);
 
-            $generatedInvoiceNumber = 'DD' . str_pad($invoice->id, 6, '0', STR_PAD_LEFT);
-            $invoice->update(['invoice_number' => $generatedInvoiceNumber]);
+            InvoiceNumbers::assign($invoice);
 
             // What the customer paid now; the rest is owed (Receivables)
             if ($this->paid_now > 0) {

@@ -250,7 +250,7 @@
             y += 25;
 
             // Date
-            const now = new Date().toLocaleString('en-US');
+            const now = new Date().toLocaleString('en-US', { timeZone: 'Asia/Yangon' });
             ctx.fillText(now, width / 2, y);
             y += 30;
 

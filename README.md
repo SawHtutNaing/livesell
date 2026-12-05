@@ -144,6 +144,8 @@ Item image uploads and display are off by default, controlled by Settings → It
 
 ## Item pages and account controls
 
+Application time is fixed to `Asia/Yangon` (UTC+06:30) in code, including dates, reports and browser-generated POS receipts. `APP_TIMEZONE` is ignored. New invoices use `EON-YYYYMMDD-0001`; refunds use `RF-YYYYMMDD-0001`. Each account has independent sale/refund counters that restart at Myanmar midnight. The date is the issue day, even when the editable sale/refund date is backdated. Counters use database transactions, a unique account/day/prefix key and row locks. Deleting an invoice does not reuse its number; existing invoice numbers are preserved. Deployments must run `php artisan migrate --force` and rebuild the config cache as usual.
+
 Items use separate list (`/items`), create (`/items/create`) and edit (`/items/{item}/edit`) pages. Each account uses its first shop and owner as the defaults. The shop/owner pages edit those records only; historical records keep their invoice and item references. New invoices select the default shop automatically and do not require a township.
 
 Sticker printing and barcode generation are off by default. Enable **Barcode sticker and generation tools** in Settings and save to show them. Barcode scanning and manual barcode entry remain available with this setting off.

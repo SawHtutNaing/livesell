@@ -1110,5 +1110,13 @@
     "After applying, run this command on the server to download the five photos and queue their vectors:": "Demo ပြောင်းပြီးလျှင် ပုံ ၅ ပုံ download လုပ်ပြီး vector ပြင်ဆင်ရန် server တွင် ဒီ command ကို run ပါ။",
     "Enable Telegram and AI for this shop, configure Lambda in AI Settings, and keep the vision worker running.": "ဒီဆိုင်အတွက် Telegram နှင့် AI ကို ဖွင့်ပါ။ AI Settings တွင် Lambda ပြင်ဆင်ပြီး vision worker ကို ဖွင့်ထားပါ။",
     "I want to replace this shop’s business data with the household demo.": "ဒီဆိုင်၏ လုပ်ငန်းဒေတာကို အိမ်သုံးပစ္စည်း demo ဖြင့် အစားထိုးလိုပါသည်။",
-    "Apply household demo": "အိမ်သုံးပစ္စည်း demo ပြောင်းရန်"
+    "Apply household demo": "အိမ်သုံးပစ္စည်း demo ပြောင်းရန်",
+    "Motorcycle parts demo (24 items and sales history)": "ဆိုင်ကယ်အပိုပစ္စည်း demo — ပစ္စည်း ၂၄ မျိုးနှင့် အရောင်းမှတ်တမ်း",
+    "Motorcycle parts demo": "ဆိုင်ကယ်အပိုပစ္စည်း demo",
+    "Motorcycle parts demo ready": "ဆိုင်ကယ်အပိုပစ္စည်း demo အဆင်သင့်ဖြစ်ပါပြီ",
+    "24 motorcycle parts, customers, suppliers and sales history are ready.": "ဆိုင်ကယ်အပိုပစ္စည်း ၂၄ မျိုး၊ ဝယ်သူ၊ Supplier နှင့် အရောင်းမှတ်တမ်းများ ထည့်သွင်းပြီးပါပြီ။",
+    "This replaces this shop’s items, sales, purchases, customers and expenses with the selected demo. User accounts, shop settings and Telegram connections are kept. Other shops are unaffected.": "ဒီဆိုင်၏ ပစ္စည်း၊ အရောင်း၊ အဝယ်၊ ဝယ်သူနှင့် ကုန်ကျစရိတ်စာရင်းများကို ရွေးထားသော demo ဖြင့် အစားထိုးမည်။ User account၊ ဆိုင်ဆက်တင်နှင့် Telegram ချိတ်ဆက်မှုကို ဆက်ထားပါမည်။ အခြားဆိုင်များကို မထိပါ။",
+    "Includes 24 motorcycle parts in 8 categories, retail and wholesale prices, stock, aliases, customers, suppliers, sales, purchases and expenses. All prices and transactions are sample data.": "အမျိုးအစား ၈ မျိုးမှ ဆိုင်ကယ်အပိုပစ္စည်း ၂၄ မျိုး၊ လက်လီ/လက်ကားဈေး၊ လက်ကျန်၊ အမည်ခွဲ၊ ဝယ်သူ၊ Supplier၊ အရောင်း၊ အဝယ်နှင့် ကုန်ကျစရိတ်များ ပါဝင်သည်။ ဈေးနှုန်းနှင့် မှတ်တမ်းအားလုံးသည် နမူနာဒေတာများသာ ဖြစ်သည်။",
+    "I want to replace this shop’s business data with the motorcycle parts demo.": "ဒီဆိုင်၏ လုပ်ငန်းဒေတာကို ဆိုင်ကယ်အပိုပစ္စည်း demo ဖြင့် အစားထိုးလိုပါသည်။",
+    "Apply motorcycle parts demo": "ဆိုင်ကယ်အပိုပစ္စည်း demo ပြောင်းရန်"
 }

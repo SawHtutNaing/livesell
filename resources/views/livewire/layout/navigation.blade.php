@@ -59,16 +59,11 @@ new class extends Component
                 />
                 <span x-show="$store.sidebar.open" class="truncate font-display text-lg font-bold text-gray-900">{{ $settings->shop_name_title_one ?: 'SmartWear' }}</span>
             @endif
-            <svg
-                class="h-8 w-auto text-gray-800 transition-all duration-300"
+            <x-application-logo
+                class="h-9 w-9 shrink-0 text-gray-900 transition-all duration-300"
                 x-show="!$store.sidebar.open"
                 style="display: none;"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-            >
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-            </svg>
+            />
         </a>
     </div>
 

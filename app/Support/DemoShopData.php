@@ -10,6 +10,7 @@ use App\Models\ExpenseGroup;
 use App\Models\Invoice;
 use App\Models\Item;
 use App\Models\ItemLog;
+use App\Models\ItemPhoto;
 use App\Models\ItemUnit;
 use App\Models\ItemVariantPrice;
 use App\Models\ItemVariant;
@@ -23,20 +24,38 @@ use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 /**
- * Fills a shop account with realistic clothing-shop data (items, customers,
- * a year of invoices and expenses) so it can be used for demos.
+ * Fills a shop account with items, customers and a year of sales and expenses.
+ * Demo profiles override the catalog, suppliers and shop-specific defaults.
  */
 class DemoShopData
 {
+    protected const PROFILE = 'clothing';
+
+    protected const TITLE = 'Fashion & Clothing';
+
+    protected const ALIASES = [];
+
+    protected const REQUIRES_EMPTY_CATALOG = false;
+
+    protected const SUPPLIERS = [
+        ['အမရပူရ ယက်ကန်းစက်ရုံ', 'မန္တလေး'],
+        ['ရွှေပိုး အထည်ကုန်သည်', 'ရန်ကုန်၊ ဗိုလ်ချုပ်ဈေး'],
+        ['မြဝတီ Fashion လက်ကား', 'မြဝတီ'],
+    ];
+
+    protected const REFUND_REASONS = ['အရွယ်အစား မတော်ပါ', 'အရောင် မကြိုက်ပါ', 'ချုပ်ရိုး ပြဿနာရှိ', 'ပစ္စည်း မှားပို့မိ', 'ဝယ်သူ စိတ်ပြောင်း'];
+
     // Covers the dashboard chart, which shows the last 12 months including this one
     private const MONTHS = 11;
 
-    private const CATEGORIES = ['လုံချည်', 'ထမီ', 'ရှပ်အင်္ကျီ', 'အမျိုးသမီးအင်္ကျီ', 'ဂါဝန်', 'ကလေးဝတ်', 'ဆက်စပ်ပစ္စည်း'];
+    protected const CATEGORIES = ['လုံချည်', 'ထမီ', 'ရှပ်အင်္ကျီ', 'အမျိုးသမီးအင်္ကျီ', 'ဂါဝန်', 'ကလေးဝတ်', 'ဆက်စပ်ပစ္စည်း'];
 
     // code, name, category, cost per piece, sell price per piece, starting stock
-    private const ITEMS = [
+    protected const ITEMS = [
         ['LG-001', 'ပိုးထည် လုံချည် (ရိုးရိုး)', 'လုံချည်', 18000, 28000, 120],
         ['LG-002', 'ယောလုံချည်', 'လုံချည်', 9000, 15000, 160],
         ['LG-003', 'ချိတ်လုံချည်', 'လုံချည်', 32000, 48000, 60],
@@ -64,7 +83,7 @@ class DemoShopData
     ];
 
     // Categories whose items come in sizes: size => [share of the stock, extra on the price]
-    private const SIZES = [
+    protected const SIZES = [
         'ရှပ်အင်္ကျီ' => ['S' => [20, 0], 'M' => [30, 0], 'L' => [30, 0], 'XL' => [20, 1000]],
         'အမျိုးသမီးအင်္ကျီ' => ['S' => [25, 0], 'M' => [35, 0], 'L' => [25, 0], 'XL' => [15, 1000]],
         'ဂါဝန်' => ['S' => [25, 0], 'M' => [35, 0], 'L' => [25, 0], 'XL' => [15, 2000]],
@@ -99,9 +118,51 @@ class DemoShopData
 
     public static function seed(Tenant $tenant, User $admin): void
     {
+        abort_unless((int) $admin->tenant_id === (int) $tenant->id, 403);
         Tenancy::runAs($tenant->id, function () use ($tenant, $admin) {
-            DB::transaction(fn () => (new static)->fill($tenant, $admin));
-            $tenant->forceFill(['demo_profile' => 'clothing'])->save();
+            DB::transaction(function () use ($tenant, $admin) {
+                Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+                if (static::REQUIRES_EMPTY_CATALOG && Item::exists()) {
+                    throw ValidationException::withMessages(['demo' => __('Choose Change demo database to replace an existing catalog.')]);
+                }
+                (new static)->fill($tenant, $admin);
+                $tenant->forceFill(['demo_profile' => static::PROFILE])->save();
+            });
+        });
+    }
+
+    public static function catalog(): array
+    {
+        return array_map(fn ($sample) => [
+            'code' => $sample[0], 'name' => $sample[1], 'category' => $sample[2],
+            'cost' => $sample[3], 'price' => $sample[4], 'stock' => $sample[5],
+            'aliases' => static::ALIASES[$sample[0]] ?? [],
+        ], static::ITEMS);
+    }
+
+    public static function replace(Tenant $tenant, User $admin): void
+    {
+        abort_unless((int) $admin->tenant_id === (int) $tenant->id, 403);
+        Tenancy::runAs($tenant->id, function () use ($tenant, $admin) {
+            DB::transaction(function () use ($tenant, $admin) {
+                Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
+                $public = Item::whereNotNull('image')->pluck('image')->all();
+                $private = ItemPhoto::pluck('path')->all();
+                foreach ([
+                    'logs', 'buyer_point_logs', 'invoice_payments', 'invoice_items', 'invoices',
+                    'supplier_payments', 'purchase_items', 'purchases', 'suppliers',
+                    'item_logs', 'item_variant_prices', 'item_variants', 'item_unit', 'item_aliases',
+                    'item_photos', 'items', 'expense_details', 'expense_groups', 'buyers', 'deliveries',
+                    'townships', 'shops', 'categories', 'units',
+                ] as $table) {
+                    DB::table($table)->where('tenant_id', $tenant->id)->delete();
+                }
+                static::seed($tenant, $admin);
+                DB::afterCommit(function () use ($public, $private) {
+                    Storage::disk('public')->delete($public);
+                    Storage::disk('local')->delete($private);
+                });
+            });
         });
     }
 
@@ -112,11 +173,12 @@ class DemoShopData
 
         $setting = Setting::firstOrCreate([]);
         $setting->update([
-            'variant_size' => true,
+            'variant_size' => static::SIZES !== [],
+            'variant_color' => false,
             'shop_name_title_one' => $setting->shop_name_title_one ?: $tenant->name,
-            'shop_name_title_two' => 'Fashion & Clothing',
+            'shop_name_title_two' => static::TITLE,
             'currency' => 'Ks',
-            'phone_number' => '09-' . mt_rand(400000000, 799999999),
+            'phone_number' => $setting->phone_number ?: '09-' . mt_rand(400000000, 799999999),
             'thank_you_text' => 'ဝယ်ယူအားပေးမှုအတွက် ကျေးဇူးတင်ပါသည်။',
             'this_month_target' => 450,
         ]);
@@ -128,7 +190,7 @@ class DemoShopData
         $medium = Unit::create(['name' => ItemSizes::MEDIUM]);
         $wholesale = Unit::create(['name' => ItemSizes::WHOLESALE]);
 
-        $categories = collect(self::CATEGORIES)->mapWithKeys(fn ($name) => [$name => Category::create(['name' => $name])->id]);
+        $categories = collect(static::CATEGORIES)->mapWithKeys(fn ($name) => [$name => Category::create(['name' => $name])->id]);
 
         $shops = collect([
             Shop::create([
@@ -159,7 +221,7 @@ class DemoShopData
         // Items with their retail / wholesale prices; clothes come in sizes, each with its own price and stock.
         // Every size (or the item itself, without sizes) is one "sku" for the year of sales below.
         $skus = collect();
-        foreach (self::ITEMS as [$code, $name, $category, $cost, $price, $stock]) {
+        foreach (static::ITEMS as [$code, $name, $category, $cost, $price, $stock]) {
             $item = Item::create([
                 'name' => $name,
                 'code' => $code,
@@ -175,7 +237,8 @@ class DemoShopData
             ItemUnit::create(['item_id' => $item->id, 'unit_id' => $medium->id, 'price' => self::medium($price)]);
             ItemUnit::create(['item_id' => $item->id, 'unit_id' => $wholesale->id, 'price' => self::wholesale($price)]);
 
-            $sizes = self::SIZES[$category] ?? null;
+            $item->replaceAliases(static::ALIASES[$code] ?? []);
+            $sizes = static::SIZES[$category] ?? null;
             if (! $sizes) {
                 ItemLog::create([
                     'item_id' => $item->id, 'user_id' => $admin->id, 'type' => 'in', 'quantity' => $stock,
@@ -214,11 +277,7 @@ class DemoShopData
     private function purchases($skus, Carbon $start): void
     {
         $paymentTypes = PaymentType::pluck('id', 'name');
-        $suppliers = collect([
-            ['အမရပူရ ယက်ကန်းစက်ရုံ', 'မန္တလေး'],
-            ['ရွှေပိုး အထည်ကုန်သည်', 'ရန်ကုန်၊ ဗိုလ်ချုပ်ဈေး'],
-            ['မြဝတီ Fashion လက်ကား', 'မြဝတီ'],
-        ])->map(fn ($s) => Supplier::create([
+        $suppliers = collect(static::SUPPLIERS)->map(fn ($s) => Supplier::create([
             'name' => $s[0],
             'phone' => '09-' . mt_rand(250000000, 799999999),
             'address' => $s[1],
@@ -374,7 +433,7 @@ class DemoShopData
      */
     private function refunds(User $admin): void
     {
-        $reasons = ['အရွယ်အစား မတော်ပါ', 'အရောင် မကြိုက်ပါ', 'ချုပ်ရိုး ပြဿနာရှိ', 'ပစ္စည်း မှားပို့မိ', 'ဝယ်သူ စိတ်ပြောင်း'];
+        $reasons = static::REFUND_REASONS;
         $ids = Invoice::where('invoice_type', 'sell')->where('order_status', 'completed')->pluck('id')->all();
 
         foreach ($ids as $id) {

@@ -6,7 +6,6 @@ use App\Models\Category;
 use App\Models\Item;
 use App\Models\ItemAlias;
 use App\Models\ItemLog;
-use App\Models\ItemPhoto;
 use App\Models\ItemUnit;
 use App\Models\PaymentType;
 use App\Models\Setting;
@@ -15,10 +14,9 @@ use App\Models\Tenant;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
-class HouseholdDemoData
+class HouseholdDemoData extends DemoShopData
 {
     public static function catalog(): array
     {
@@ -64,32 +62,6 @@ class HouseholdDemoData
                         'note' => 'အိမ်သုံးပစ္စည်း demo ကနဦးလက်ကျန်']);
                 }
                 $tenant->forceFill(['demo_profile' => 'household'])->save();
-            });
-        });
-    }
-
-    public static function replace(Tenant $tenant, User $admin): void
-    {
-        abort_unless((int) $admin->tenant_id === (int) $tenant->id, 403);
-        Tenancy::runAs($tenant->id, function () use ($tenant, $admin) {
-            DB::transaction(function () use ($tenant, $admin) {
-                Tenant::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
-                $public = Item::whereNotNull('image')->pluck('image')->all();
-                $private = ItemPhoto::pluck('path')->all();
-                foreach ([
-                    'logs', 'buyer_point_logs', 'invoice_payments', 'invoice_items', 'invoices',
-                    'supplier_payments', 'purchase_items', 'purchases', 'suppliers',
-                    'item_logs', 'item_variant_prices', 'item_variants', 'item_unit', 'item_aliases',
-                    'item_photos', 'items', 'expense_details', 'expense_groups', 'buyers', 'deliveries',
-                    'townships', 'shops', 'categories', 'units',
-                ] as $table) {
-                    DB::table($table)->where('tenant_id', $tenant->id)->delete();
-                }
-                static::seed($tenant, $admin);
-                DB::afterCommit(function () use ($public, $private) {
-                    Storage::disk('public')->delete($public);
-                    Storage::disk('local')->delete($private);
-                });
             });
         });
     }

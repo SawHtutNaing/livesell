@@ -71,6 +71,7 @@
                                         <select id="demo-catalog" wire:model="demo_catalog" class="w-full rounded-md border-gray-300">
                                             <option value="clothing">{{ __('Clothing demo (24 items and sales history)') }}</option>
                                             <option value="household">{{ __('Household demo (5 items with aliases)') }}</option>
+                                            <option value="motorcycle">{{ __('Motorcycle parts demo (24 items and sales history)') }}</option>
                                         </select>
                                         @error('demo_catalog') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
                                     @endif
@@ -108,6 +109,8 @@
                                 <span class="block text-xs font-normal text-gray-500">{{ __('Shop ID') }}: {{ $tenant->id }}</span>
                                 @if ($tenant->demo_profile === 'household')
                                     <span class="mt-1 inline-block rounded bg-green-50 px-2 py-1 text-xs text-green-700">{{ __('Household demo') }}</span>
+                                @elseif ($tenant->demo_profile === 'motorcycle')
+                                    <span class="mt-1 inline-block rounded bg-blue-50 px-2 py-1 text-xs text-blue-700">{{ __('Motorcycle parts demo') }}</span>
                                 @endif
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $tenant->users->first()?->email ?? '—' }}</td>
@@ -162,16 +165,31 @@
                         </div>
                         <button type="button" wire:click="closeDemo" class="cc-button cc-button-ghost">{{ __('Close') }}</button>
                     </div>
-                    <p class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{{ __('This replaces this shop’s items, sales, purchases, customers and expenses with a five-item household demo. User accounts, shop settings and Telegram connections are kept. Other shops are unaffected.') }}</p>
-                    <p class="text-sm text-gray-600">{{ __('Prices and stock below are made-up demo values. Photos are downloaded separately; this action does not call Lambda.') }}</p>
+                    <div class="space-y-2">
+                        <label for="replacement-catalog" class="block text-sm font-medium text-gray-700">{{ __('Demo catalog') }}</label>
+                        <select id="replacement-catalog" wire:model.live="demoReplacementCatalog" class="w-full rounded-md border-gray-300">
+                            <option value="household">{{ __('Household demo (5 items with aliases)') }}</option>
+                            <option value="motorcycle">{{ __('Motorcycle parts demo (24 items and sales history)') }}</option>
+                        </select>
+                        @error('demoReplacementCatalog') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                    <p class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{{ __('This replaces this shop’s items, sales, purchases, customers and expenses with the selected demo. User accounts, shop settings and Telegram connections are kept. Other shops are unaffected.') }}</p>
+                    @if ($demoReplacementCatalog === 'motorcycle')
+                        <p class="text-sm text-gray-600">{{ __('Includes 24 motorcycle parts in 8 categories, retail and wholesale prices, stock, aliases, customers, suppliers, sales, purchases and expenses. All prices and transactions are sample data.') }}</p>
+                    @else
+                        <p class="text-sm text-gray-600">{{ __('Prices and stock below are made-up demo values. Photos are downloaded separately; this action does not call Lambda.') }}</p>
+                    @endif
                     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        @foreach ($householdCatalog as $sample)
-                            <article class="overflow-hidden rounded-lg border border-gray-200">
+                        @foreach ($demoCatalog as $sample)
+                            <article wire:key="demo-{{ $demoReplacementCatalog }}-{{ $sample['code'] }}" class="overflow-hidden rounded-lg border border-gray-200">
+                                @if (isset($sample['image_url']))
                                 <a href="{{ $sample['image_url'] }}" target="_blank" rel="noopener noreferrer">
                                     <img src="{{ $sample['image_url'] }}" alt="{{ $sample['name'] }}" loading="lazy" referrerpolicy="no-referrer" class="h-36 w-full bg-gray-50 object-contain">
                                 </a>
+                                @endif
                                 <div class="space-y-2 p-3">
                                     <p class="text-xs text-gray-500">{{ $sample['code'] }}</p>
+                                    <p class="text-xs text-gray-500">{{ $sample['category'] }}</p>
                                     <h3 class="text-sm font-semibold text-gray-900">{{ $sample['name'] }}</h3>
                                     <p class="text-sm text-gray-600">{{ number_format($sample['price']) }} Ks · {{ __('Stock') }} {{ $sample['stock'] }}</p>
                                     <div class="flex flex-wrap gap-1" aria-label="{{ __('Aliases') }}">
@@ -179,29 +197,35 @@
                                             <span class="rounded bg-gray-100 px-2 py-1 text-xs text-gray-600">{{ $alias }}</span>
                                         @endforeach
                                     </div>
+                                    @if (isset($sample['source_url']))
                                     <p class="text-xs text-gray-500">
                                         <a href="{{ $sample['source_url'] }}" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline">{{ __('Photo source') }}</a>
                                         · {{ $sample['author'] }} · <a href="{{ $sample['license_url'] }}" target="_blank" rel="noopener noreferrer" class="underline">{{ $sample['license'] }}</a>
                                     </p>
+                                    @endif
                                 </div>
                             </article>
                         @endforeach
                     </div>
+                    @if ($demoReplacementCatalog === 'household')
                     <div class="space-y-2 rounded-lg bg-gray-50 p-4">
                         <p class="text-sm font-medium">{{ __('After applying, run this command on the server to download the five photos and queue their vectors:') }}</p>
                         <code class="block overflow-x-auto text-xs sm:text-sm">php artisan app:demo-photos {{ $demoTenant->id }} --index</code>
                         <p class="text-xs text-gray-500">{{ __('Enable Telegram and AI for this shop, configure Lambda in AI Settings, and keep the vision worker running.') }}</p>
                     </div>
+                    @endif
                     <form wire:submit="changeDemo" class="space-y-3">
                         <label class="flex items-start gap-2 text-sm text-gray-700">
                             <input type="checkbox" wire:model="demoConfirmed" class="mt-1 rounded border-gray-300">
-                            {{ __('I want to replace this shop’s business data with the household demo.') }}
+                            {{ $demoReplacementCatalog === 'motorcycle'
+                                ? __('I want to replace this shop’s business data with the motorcycle parts demo.')
+                                : __('I want to replace this shop’s business data with the household demo.') }}
                         </label>
                         @error('demoConfirmed') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
                         @error('demo') <p role="alert" class="text-sm text-red-600">{{ $message }}</p> @enderror
                         <div class="flex justify-end gap-3">
                             <button type="button" wire:click="closeDemo" class="cc-button cc-button-ghost">{{ __('Cancel') }}</button>
-                            <button type="submit" wire:loading.attr="disabled" wire:target="changeDemo" class="cc-button cc-button-primary">{{ __('Apply household demo') }}</button>
+                            <button type="submit" wire:loading.attr="disabled" wire:target="changeDemo,demoReplacementCatalog" class="cc-button cc-button-primary">{{ $demoReplacementCatalog === 'motorcycle' ? __('Apply motorcycle parts demo') : __('Apply household demo') }}</button>
                         </div>
                     </form>
                 </section>

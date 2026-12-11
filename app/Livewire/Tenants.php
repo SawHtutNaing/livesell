@@ -9,6 +9,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Support\DemoShopData;
 use App\Support\HouseholdDemoData;
+use App\Support\MotorcycleDemoData;
 use App\Support\Tenancy;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -51,6 +52,13 @@ class Tenants extends Component
     public ?int $demoTenantId = null;
     public bool $demoOpen = false;
     public bool $demoConfirmed = false;
+    public string $demoReplacementCatalog = 'household';
+
+    public function updatedDemoReplacementCatalog(): void
+    {
+        $this->demoConfirmed = false;
+        $this->resetErrorBag();
+    }
 
     public function updatingSearch(): void
     {
@@ -68,7 +76,9 @@ class Tenants extends Component
 
         return view('livewire.tenants.index', [
             'tenants' => $tenants,
-            'householdCatalog' => HouseholdDemoData::catalog(),
+            'demoCatalog' => $this->demoReplacementCatalog === 'motorcycle'
+                ? MotorcycleDemoData::catalog()
+                : HouseholdDemoData::catalog(),
             'demoTenant' => $this->demoTenantId ? Tenant::find($this->demoTenantId) : null,
         ]);
     }
@@ -110,7 +120,7 @@ class Tenants extends Component
                 'admin_name' => 'required|string|max:255',
                 'admin_email' => 'required|string|email|max:255|unique:users,email',
                 'admin_password' => 'required|string|min:8',
-                'demo_catalog' => 'required|in:clothing,household',
+                'demo_catalog' => 'required|in:clothing,household,motorcycle',
             ];
         }
 
@@ -145,9 +155,11 @@ class Tenants extends Component
                 });
 
                 if ($this->with_demo) {
-                    $this->demo_catalog === 'household'
-                        ? HouseholdDemoData::seed($tenant, $admin)
-                        : DemoShopData::seed($tenant, $admin);
+                    match ($this->demo_catalog) {
+                        'household' => HouseholdDemoData::seed($tenant, $admin),
+                        'motorcycle' => MotorcycleDemoData::seed($tenant, $admin),
+                        default => DemoShopData::seed($tenant, $admin),
+                    };
                 }
             });
             $message = 'Shop account created.';
@@ -215,10 +227,11 @@ class Tenants extends Component
     public function openDemo(int $id): void
     {
         Gate::authorize('manage-tenants');
-        Tenant::findOrFail($id);
+        $tenant = Tenant::findOrFail($id);
         $this->isOpen = false;
         $this->demoTenantId = $id;
         $this->demoConfirmed = false;
+        $this->demoReplacementCatalog = $tenant->demo_profile === 'motorcycle' ? 'motorcycle' : 'household';
         $this->resetErrorBag();
         $this->demoOpen = true;
     }
@@ -226,7 +239,7 @@ class Tenants extends Component
     public function closeDemo(): void
     {
         Gate::authorize('manage-tenants');
-        $this->reset(['demoTenantId', 'demoOpen', 'demoConfirmed']);
+        $this->reset(['demoTenantId', 'demoOpen', 'demoConfirmed', 'demoReplacementCatalog']);
         $this->resetErrorBag();
     }
 
@@ -234,16 +247,25 @@ class Tenants extends Component
     {
         Gate::authorize('manage-tenants');
         abort_unless($this->demoOpen && $this->demoTenantId, 404);
-        $this->validate(['demoConfirmed' => 'accepted']);
+        $this->validate([
+            'demoReplacementCatalog' => 'required|in:household,motorcycle',
+            'demoConfirmed' => 'accepted',
+        ]);
         $tenant = Tenant::findOrFail($this->demoTenantId);
         $admin = $tenant->users()->whereHas('role', fn ($q) => $q->where('name', 'admin'))->oldest()->first();
         if (! $admin) {
             $this->addError('demo', __('This shop needs an admin user before loading demo data.'));
             return;
         }
-        HouseholdDemoData::replace($tenant, $admin);
+        $motorcycle = $this->demoReplacementCatalog === 'motorcycle';
+        $motorcycle
+            ? MotorcycleDemoData::replace($tenant, $admin)
+            : HouseholdDemoData::replace($tenant, $admin);
         $this->closeDemo();
-        $this->dispatch('swal:message', ['icon' => 'success', 'title' => __('Household demo ready'),
-            'text' => __('Five items and their aliases are ready. Download the demo photos next.')]);
+        $this->dispatch('swal:message', ['icon' => 'success',
+            'title' => $motorcycle ? __('Motorcycle parts demo ready') : __('Household demo ready'),
+            'text' => $motorcycle
+                ? __('24 motorcycle parts, customers, suppliers and sales history are ready.')
+                : __('Five items and their aliases are ready. Download the demo photos next.')]);
     }
 }

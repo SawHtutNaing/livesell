@@ -48,6 +48,7 @@ class Purchasing
                     'type' => 'in',
                     'quantity' => $qty,
                     'each_price' => $cost,
+                    'baht_exchange_rate' => $purchase->baht_exchange_rate,
                     'total_cost_price' => round($qty * $cost, 2),
                     'note' => trim("Purchase {$purchase->purchase_number} · {$supplierName}"),
                 ]);

@@ -60,6 +60,17 @@
                     <label class="block text-sm font-medium text-gray-900">{{ __('Total') }}</label>
                     <input type="number" step="0.01" readonly wire:model="total_cost_price" class="mt-1 block w-full rounded-md border-0 py-1.5 bg-gray-100 ring-1 ring-inset ring-gray-300 sm:text-sm">
                 </div>
+                @if ($type === 'in')
+                    <div class="sm:col-span-2">
+                        <label for="stock-baht-rate" class="block text-sm font-medium text-gray-900">{{ __('Baht exchange rate') }}</label>
+                        <div class="mt-1 flex items-center gap-2">
+                            <span class="shrink-0 text-sm text-gray-600">1 THB =</span>
+                            <input id="stock-baht-rate" type="number" min="0.000001" step="0.000001" inputmode="decimal" wire:model="baht_exchange_rate" placeholder="{{ __('Optional') }}" class="block w-full rounded-md border-gray-300 py-1.5 text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            <span class="text-sm text-gray-600">MMK</span>
+                        </div>
+                        @error('baht_exchange_rate') <span class="mt-1 block text-xs text-red-600">{{ $message }}</span> @enderror
+                    </div>
+                @endif
                 <div class="sm:col-span-4">
                     <label class="block text-sm font-medium text-gray-900">{{ __('Note (optional)') }}</label>
                     <input type="text" wire:model="note" class="mt-1 block w-full rounded-md border-0 py-1.5 ring-1 ring-inset ring-gray-300 sm:text-sm">
@@ -85,6 +96,7 @@
                             <th class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900">{{ __('Type') }}</th>
                             <th class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Quantity') }}</th>
                             <th class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Each Price') }}</th>
+                            <th class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Baht exchange rate') }}</th>
                             <th class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Total') }}</th>
                             <th class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('By') }}</th>
                             <th class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Date') }}</th>
@@ -101,6 +113,7 @@
                                 </td>
                                 <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $log->quantity }}@if ($item->has_variants && $log->variant?->label) <span class="ml-1 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-700">{{ $log->variant->label }}</span>@endif</td>
                                 <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($log->each_price, 2) }}</td>
+                                <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $log->baht_exchange_rate !== null ? '1 THB = '.rtrim(rtrim(number_format((float) $log->baht_exchange_rate, 6), '0'), '.').' MMK' : '—' }}</td>
                                 <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($log->total_cost_price, 2) }}</td>
                                 <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $log->user?->name ?? __('System') }}</td>
                                 <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $log->created_at->format('d/m/Y H:i') }}</td>
@@ -114,7 +127,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="7" class="px-3 py-4 text-sm text-gray-500 text-center">{{ __('No log entries yet.') }}</td></tr>
+                            <tr><td colspan="8" class="px-3 py-4 text-sm text-gray-500 text-center">{{ __('No log entries yet.') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -124,6 +137,9 @@
             <div class="sm:hidden space-y-3">
                 @forelse ($logs as $log)
                     <div wire:key="mobile-{{ $log->id }}" class="bg-white rounded-lg shadow-sm ring-1 ring-black ring-opacity-5 p-4">
+                        @if ($log->baht_exchange_rate !== null)
+                            <p class="mb-2 text-sm text-gray-700">{{ __('Baht exchange rate') }}: 1 THB = {{ rtrim(rtrim(number_format((float) $log->baht_exchange_rate, 6), '0'), '.') }} MMK</p>
+                        @endif
                         <div class="flex items-center justify-between">
                             <span class="inline-flex rounded-full px-2 text-xs font-semibold {{ $log->type === 'in' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
                                 {{ strtoupper($log->type) }}

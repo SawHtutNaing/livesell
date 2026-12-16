@@ -15,10 +15,11 @@ class Purchase extends Model
 {
     use BelongsToTenant;
 
-    protected $fillable = ['purchase_number', 'supplier_id', 'purchase_date', 'due_date', 'total', 'paid_amount', 'note', 'user_id'];
+    protected $fillable = ['purchase_number', 'supplier_id', 'purchase_date', 'baht_exchange_rate', 'due_date', 'total', 'paid_amount', 'note', 'user_id'];
 
     protected $casts = [
         'purchase_date' => 'date',
+        'baht_exchange_rate' => 'decimal:6',
         'due_date' => 'date',
         'total' => 'decimal:2',
         'paid_amount' => 'decimal:2',

@@ -20,6 +20,7 @@ class PurchaseCreate extends Component
 {
     public ?int $supplier_id = null;
     public string $purchase_date = '';
+    public $baht_exchange_rate = null;
     public ?string $due_date = null;
     public string $note = '';
 
@@ -171,6 +172,7 @@ class PurchaseCreate extends Component
         $this->validate([
             'supplier_id' => ['required', TenantRule::exists('suppliers')],
             'purchase_date' => 'required|date',
+            'baht_exchange_rate' => 'nullable|numeric|gt:0|max:9999999999|decimal:0,6',
             'due_date' => 'nullable|date',
             'note' => 'nullable|string|max:255',
             'lines' => 'required|array|min:1',
@@ -194,6 +196,7 @@ class PurchaseCreate extends Component
         $purchase = Purchasing::create([
             'supplier_id' => $this->supplier_id,
             'purchase_date' => $this->purchase_date,
+            'baht_exchange_rate' => $this->baht_exchange_rate ?: null,
             'due_date' => $this->paid_now < $this->total() ? ($this->due_date ?: null) : null,
             'note' => $this->note ?: null,
         ], $this->lines, (float) $this->paid_now, $this->payment_type_id);

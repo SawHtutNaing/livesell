@@ -1192,5 +1192,15 @@
     ":name has existing sizes. Import plain items only.": ":name တွင် size များ ရှိပြီးဖြစ်သည်။ Size မပါသော ပစ္စည်းများကိုသာ တင်ပါ။",
     "Code :code is too long or is already used by another item.": "ကုဒ် :code သည် ရှည်လွန်းသည် သို့မဟုတ် အခြားပစ္စည်းတွင် သုံးထားပြီးဖြစ်သည်။",
     "Barcode :barcode is too long or is already used by another item.": "ဘားကုဒ် :barcode သည် ရှည်လွန်းသည် သို့မဟုတ် အခြားပစ္စည်းတွင် သုံးထားပြီးဖြစ်သည်။",
-    "Category is too long.": "အမျိုးအစားအမည် ရှည်လွန်းသည်။"
+    "Category is too long.": "အမျိုးအစားအမည် ရှည်လွန်းသည်။",
+    "Baht exchange rate": "ဘတ်ငွေလဲနှုန်း",
+    "Item history": "ပစ္စည်းမှတ်တမ်း",
+    "Close history": "မှတ်တမ်းပိတ်မည်",
+    "History type": "မှတ်တမ်းအမျိုးအစား",
+    "Buy price (per item)": "တစ်ခုဝယ်ဈေး",
+    "Sell price (per item)": "တစ်ခုရောင်းဈေး",
+    "No history yet.": "မှတ်တမ်း မရှိသေးပါ။",
+    "Loading history…": "မှတ်တမ်းများ ဖတ်ယူနေသည်…",
+    "All history loaded.": "မှတ်တမ်းအားလုံး ပြပြီးပါပြီ။",
+    "Load more": "ထပ်ကြည့်မည်"
 }

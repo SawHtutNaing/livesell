@@ -16,12 +16,14 @@ class ItemLog extends Model
         'type',
         'quantity',
         'each_price',
+        'baht_exchange_rate',
         'total_cost_price',
         'note',
     ];
 
     protected $casts = [
         'each_price' => 'decimal:2',
+        'baht_exchange_rate' => 'decimal:6',
         'total_cost_price' => 'decimal:2',
     ];
 

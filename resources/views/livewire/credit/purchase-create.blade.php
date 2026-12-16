@@ -28,6 +28,15 @@
                 @error('purchase_date') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
             </div>
             <div>
+                <label for="purchase-baht-rate" class="block text-sm font-medium text-gray-900">{{ __('Baht exchange rate') }}</label>
+                <div class="mt-1 flex items-center gap-2">
+                    <span class="shrink-0 text-sm text-gray-600">1 THB =</span>
+                    <input id="purchase-baht-rate" type="number" min="0.000001" step="0.000001" inputmode="decimal" wire:model="baht_exchange_rate" placeholder="{{ __('Optional') }}" class="block w-full rounded-md border-gray-300 py-1.5 text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    <span class="text-sm text-gray-600">MMK</span>
+                </div>
+                @error('baht_exchange_rate') <span class="mt-1 block text-xs text-red-600">{{ $message }}</span> @enderror
+            </div>
+            <div>
                 <label class="block text-sm font-medium text-gray-900">{{ __('Note') }}</label>
                 <input type="text" wire:model="note" placeholder="{{ __('e.g. supplier\'s voucher no.') }}" class="mt-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 sm:text-sm">
 @error('note') <span class="block text-xs text-red-600 mt-1">{{ $message }}</span> @enderror

@@ -51,6 +51,7 @@
                                     <li class="flex justify-between text-gray-700"><span>{{ $line->item->name ?? '—' }} × {{ $line->quantity }} @ {{ number_format($line->unit_cost) }}</span><span>{{ number_format($line->quantity * $line->unit_cost) }}</span></li>
                                 @endforeach
                             </ul>
+                            @if ($p->baht_exchange_rate !== null)<p class="mt-2 text-sm text-gray-700">{{ __('Baht exchange rate') }}: 1 THB = {{ rtrim(rtrim(number_format((float) $p->baht_exchange_rate, 6), '0'), '.') }} MMK</p>@endif
                             @if ($p->note)<p class="mt-2 text-xs text-gray-500">{{ $p->note }}</p>@endif
                         </td></tr>
                     @endif

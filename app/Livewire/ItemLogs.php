@@ -26,6 +26,7 @@ class ItemLogs extends Component
     public $item_variant_id = null; // size / colour, for items that have them
     public $quantity = 1;
     public $each_price = 0;
+    public $baht_exchange_rate = null;
     public $total_cost_price = 0;
     public $note = '';
 
@@ -57,6 +58,7 @@ class ItemLogs extends Component
             'type' => 'required|in:in,out',
             'quantity' => 'required|integer|min:1',
             'each_price' => 'required|numeric|min:0',
+            'baht_exchange_rate' => 'nullable|numeric|gt:0|max:9999999999|decimal:0,6',
             'note' => 'nullable|string|max:255',
         ];
     }
@@ -64,7 +66,11 @@ class ItemLogs extends Component
     public function save()
     {
         Permissions::authorize($this->editing ? 'items.edit' : 'items.create');
+        if ($this->type !== 'in') {
+            $this->baht_exchange_rate = null;
+        }
         $this->validate();
+        $this->calculateTotal();
 
         if ($this->item->has_variants) {
             $this->validate(['item_variant_id' => ['required', \Illuminate\Validation\Rule::exists('item_variants', 'id')->where('item_id', $this->item->id)]]);
@@ -92,6 +98,7 @@ class ItemLogs extends Component
             'type' => $this->type,
             'quantity' => $this->quantity,
             'each_price' => $this->each_price,
+            'baht_exchange_rate' => $this->type === 'in' ? ($this->baht_exchange_rate ?: null) : null,
             'total_cost_price' => $this->total_cost_price,
             'note' => $this->note,
         ];
@@ -117,7 +124,11 @@ class ItemLogs extends Component
     private function applyStockEffect(ItemLog $log)
     {
         Stock::move($this->item->id, $log->item_variant_id, $log->type === 'in' ? $log->quantity : -$log->quantity);
-        if ($log->type === 'in') {
+        $hasNewerPurchase = ItemLog::where('item_id', $this->item->id)->where('type', 'in')
+            ->where('id', '>', $log->id)
+            ->when($this->item->has_variants, fn ($query) => $query->where('item_variant_id', $log->item_variant_id))
+            ->exists();
+        if ($log->type === 'in' && ! $hasNewerPurchase) {
             Stock::setCost($this->item->id, $log->item_variant_id, (float) $log->each_price); // in-logs set the cost price
         }
         $this->item->refresh();
@@ -160,6 +171,7 @@ class ItemLogs extends Component
         $this->item_variant_id = $log->item_variant_id;
         $this->quantity = $log->quantity;
         $this->each_price = $log->each_price;
+        $this->baht_exchange_rate = $log->baht_exchange_rate;
         $this->note = $log->note;
         $this->calculateTotal();
     }
@@ -205,7 +217,7 @@ class ItemLogs extends Component
 
     private function resetForm()
     {
-        $this->reset(['editing', 'note']);
+        $this->reset(['editing', 'note', 'baht_exchange_rate']);
         $this->type = 'in';
         $this->quantity = 1;
         $this->each_price = $this->item->each_price;

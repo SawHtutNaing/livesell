@@ -134,6 +134,7 @@
                                 <div class="pt-2 border-t">
                                     <div class="text-sm font-semibold text-gray-900">{{ $item['search'] }}</div>
                                     <div class="text-xs text-gray-500 mt-1">{{ __('Available stock: :n pcs', ['n' => $item['stock']]) }}</div>
+                                    @include('partials.item-history-button')
 
                                 </div>
 
@@ -194,6 +195,7 @@
 
                                             @if($item['item_id'])
                                                 <div class="mt-1 text-xs text-gray-500">{{ $item['search'] }}</div>
+                                                @include('partials.item-history-button')
 
                                             @endif
 
@@ -342,5 +344,6 @@
                 </button>
             </div>
         </form>
+        <livewire:item-history />
     </div>
 </div>

@@ -7,8 +7,6 @@ use App\Support\Permissions;
 use App\Support\Stock;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Invoice;
-use App\Models\Shop;
-use App\Models\Township;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\Layout;
@@ -29,10 +27,7 @@ class InvoiceList extends Component
     public string $search = '';
     public string $startDate = '';
     public string $endDate = '';
-    public ?int $shop_id = null;
-    public ?string $order_status = null;
     public string $paymentStatus = ''; // '' | credit (still owed)
-    public ?int $township_id = null;
     public string $itemCode = '';
 
     #[On('printInvoice')]
@@ -115,16 +110,7 @@ class InvoiceList extends Component
                 $endDate = Carbon::parse($this->endDate)->endOfDay();
                 $query->whereBetween('created_at', [$this->startDate, $endDate]);
             })
-            ->when($this->shop_id, function ($query) {
-                $query->where('shop_id', $this->shop_id);
-            })
             ->when($this->paymentStatus === 'credit', fn ($query) => $query->outstanding())
-            ->when($this->order_status, function ($query) {
-                $query->where('order_status', $this->order_status);
-            })
-            ->when($this->township_id, function ($query) {
-                $query->where('township_id', $this->township_id);
-            })
             ->when($this->itemCode, function ($query) {
     $query->whereHas('items.item', function ($q) {
         $q->where('code', 'like', "%{$this->itemCode}%");
@@ -133,13 +119,9 @@ class InvoiceList extends Component
             ->latest()
             ->paginate(10);
 
-        $shops = Shop::all();
-        $townships = Township::all();
 
         return view('livewire.invoice-list', [
             'invoices' => $invoices,
-            'shops' => $shops,
-            'townships' => $townships,
         ]);
     }
 

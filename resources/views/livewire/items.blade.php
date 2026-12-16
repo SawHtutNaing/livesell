@@ -69,11 +69,11 @@
                         </div>
 
                         <ol class="mt-4 list-decimal space-y-1 pl-5 text-sm text-gray-700">
-                            <li>{{ __('Download the sample Excel file and fill it in. Keep the first row as it is.') }}</li>
-                            <li>{{ __('One row per size. Rows with the same name are one item. Leave Size empty for an item without sizes.') }}</li>
-                            <li>{{ __('A name already in the shop: its quantity is added to stock, and prices you write replace the old ones.') }}</li>
-                            <li>{{ __('Each row has a retail, medium and wholesale price. Medium and wholesale can be left empty.') }}</li>
-                            <li>{{ __('Category and Code can be left empty: a code is made, and the category is General.') }}</li>
+                            <li>{{ __('Download the sample Excel file and keep the first row unchanged.') }}</li>
+                            <li>{{ __('Use one row per item: Name, Quantity, Buy price, Category, Code and Barcode.') }}</li>
+                            <li>{{ __('An existing item name adds the quantity to stock. A supplied buy price updates its cost.') }}</li>
+                            <li>{{ __('Category, Code and Barcode are optional. New items get a code and General category when omitted.') }}</li>
+                            <li>{{ __('Enter the sell price when creating a sale.') }}</li>
                         </ol>
 
                         <div class="mt-4 overflow-x-auto rounded-md ring-1 ring-gray-200">
@@ -216,7 +216,6 @@
                                     </div>
                                 </div>
 
-
                                 <div class="sm:col-span-3">
                                     <label for="edit_input_date" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Date') }}</label>
                                     <div class="mt-2">
@@ -228,7 +227,7 @@
                                 <div class="sm:col-span-3">
                                     <label for="edit_quantity" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Quantity') }}</label>
                                     <div class="mt-2">
-                                        <input type="number" wire:model.live="quantity" id="edit_quantity" @readonly($sizes) title="{{ $sizes ? __('Total of the sizes') : '' }}" class="block w-full rounded-md border-0 py-1.5 {{ $sizes ? 'bg-gray-100' : '' }} text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                                        <input type="number" wire:model.live="quantity" id="edit_quantity"   class="block w-full rounded-md border-0 py-1.5  text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                                         @error('quantity') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                                     </div>
                                 </div>
@@ -246,8 +245,6 @@
                                     </div>
                                 </div>
 
-
-
                                 <div class="sm:col-span-3">
                                     <label for="edit_each_price" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Original Price') }}</label>
                                     <div class="mt-2">
@@ -263,38 +260,15 @@
                                     </div>
                                 </div>
 
-                                @include('livewire.partials.item-aliases', ['prefix' => 'edit_'])
-
-                                @include('livewire.partials.item-prices', ['prefix' => 'edit_'])
-
-                                @include('livewire.partials.item-sizes')
-
-                                <div class="sm:col-span-6">
-                                    <label for="edit_image" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Item Image') }}</label>
-                                    <div class="mt-2">
-                                        <input type="file" wire:model="image" id="edit_image" accept="image/*" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 focus:outline-none">
-                                        @error('image') <span class="text-red-600 text-sm mt-2 block">{{ $message }}</span> @enderror
-                                        <div wire:loading wire:target="image" class="mt-2 text-sm text-gray-600"></div>
-
-                                        @if($editing && $editing->image && !$image)
-                                            <div class="mt-4">
-                                                <span class="block text-sm font-medium leading-6 text-gray-900">{{ __('Current Image:') }}</span>
-                                                <img src="{{ asset('storage/' . $editing->image) }}" alt="{{ $editing->name }}" class="mt-2 h-20 w-20 object-cover rounded-lg">
-                                            </div>
-                                        @endif
-                                    </div>
-                                </div>
                             </div>
 
                             <div class="flex items-center justify-end gap-x-6">
                                 <button type="button" wire:click="cancel" class="text-sm font-semibold leading-6 text-gray-900">{{ __('Cancel') }}</button>
                                 <button type="submit"
                                     wire:loading.attr="disabled"
-                                    wire:target="image"
                                     class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                                     {{ __('Update Item') }}
                                 </button>
-                                <div wire:loading wire:target="image" class="text-sm text-gray-500"></div>
                             </div>
                         </form>
                     </div>
@@ -307,7 +281,7 @@
         <div class="cc-card mt-8 mb-6 flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
             <div class="relative flex-1">
                 <label for="item-search" class="sr-only">{{ __('Search items...') }}</label>
-                <input id="item-search" wire:model.live.debounce.300ms="search" type="search" placeholder="{{ __('Search by name, code or alias') }}"
+                <input id="item-search" wire:model.live.debounce.300ms="search" type="search" placeholder="{{ __('Search by name or code') }}"
                     class="block w-full pr-10">
                 <svg class="pointer-events-none absolute right-3 top-3 h-4 w-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
             </div>
@@ -352,7 +326,6 @@
                                     @endcan
                                     <td class="py-4 pl-4 pr-3 text-sm font-medium text-gray-900">
                                         {{ $item->name }}
-                                        @include('livewire.partials.item-alias-tags')
                                     </td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->category?->name }}</td>
                                     <td class="whitespace-nowrap px-3 py-4 font-mono text-sm text-gray-500">{{ $item->code }}</td>
@@ -370,12 +343,6 @@
                                         <a href="{{ route('labels.index', ['items' => $item->id]) }}" wire:navigate class="mr-4 text-gray-700 hover:text-gray-900">{{ __('Sticker') }}</a>
                                         @endcan
                                         @can('items.edit')
-                                        @if ($variantsOn || $item->has_variants)
-                                        <a href="{{ route('items.variants', $item) }}" wire:navigate class="mr-4 text-indigo-700 hover:text-indigo-900">{{ __('Sizes / Colours') }}</a>
-                                        @endif
-                                        @if (\App\Support\Features::enabled('ai'))
-                                        <a href="{{ route('items.photos', $item) }}" wire:navigate class="mr-3 text-blue-600 hover:underline">{{ __('Photos / AI') }}</a>
-                                        @endif
                                         <button wire:click="edit({{ $item->id }})" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</button>
                                         @endcan
                                         @can('items.delete')
@@ -402,14 +369,8 @@
             @forelse ($items as $item)
                 <div wire:key="mobile-{{ $item->id }}" class="bg-white rounded-lg shadow-sm ring-1 ring-black ring-opacity-5 p-4">
                     <div class="flex gap-3">
-                        @if ($item->image)
-                            <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}" class="h-16 w-16 object-cover rounded-lg flex-shrink-0">
-                        @else
-                            <div class="h-16 w-16 rounded-lg bg-gray-200 flex-shrink-0"></div>
-                        @endif
                         <div class="min-w-0">
                             <p class="text-sm font-medium text-gray-900 truncate">{{ $item->name }}</p>
-                            @include('livewire.partials.item-alias-tags')
                             <p class="text-xs text-gray-500">{{ $item->code }} &middot; {{ $item->category?->name }}</p>
                             <p class="text-xs text-gray-500">{{ $item->input_date->format('d/m/Y') }}</p>
                         </div>
@@ -426,12 +387,6 @@
                         <a href="{{ route('labels.index', ['items' => $item->id]) }}" wire:navigate class="text-gray-700">{{ __('Sticker') }}</a>
                         @endcan
                         @can('items.edit')
-                        @if ($variantsOn || $item->has_variants)
-                        <a href="{{ route('items.variants', $item) }}" wire:navigate class="text-indigo-700">{{ __('Sizes / Colours') }}</a>
-                        @endif
-                        @if (\App\Support\Features::enabled('ai'))
-                                        <a href="{{ route('items.photos', $item) }}" wire:navigate class="mr-3 text-blue-600 hover:underline">{{ __('Photos / AI') }}</a>
-                                        @endif
                                         <button wire:click="edit({{ $item->id }})" class="text-indigo-600">{{ __('Edit') }}</button>
                         @endcan
                         @can('items.delete')

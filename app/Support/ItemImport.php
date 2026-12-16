@@ -5,95 +5,60 @@ namespace App\Support;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\ItemLog;
-use App\Models\ItemUnit;
 use App\Models\ItemVariant;
-use App\Models\ItemVariantPrice;
 use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
-/**
- * Items from an Excel / CSV file: one row per item, or per size of an item.
- *
- *   Name | Size | Quantity | Buy price | Retail price | Wholesale price | Category | Code
- *
- * - Retail / medium / wholesale are the three sell prices of each size (or of the item, without sizes);
- *   retail is needed, the other two can be left empty.
- * - Rows with the same Name are one item; each row is one of its sizes (Size empty = no sizes).
- * - A new name makes a new item. A name the shop already has: its quantity is ADDED to stock
- *   (logged as stock in), and the prices typed replace the old ones (empty = keep).
- * - Every row is checked first; when any row is wrong nothing is saved.
- */
 class ItemImport
 {
     public const MAX_ROWS = 2000;
 
-    /** Column => the headings it is recognised by (lower case, English and Myanmar). */
+    public const HEADINGS = ['Name', 'Quantity', 'Buy price', 'Category', 'Code', 'Barcode'];
+
     private const COLUMNS = [
         'name' => ['name', 'item name', 'item', 'အမည်', 'ပစ္စည်းအမည်', 'ပစ္စည်း အမည်', 'ပစ္စည်း'],
-        'size' => ['size', 'variant', 'ဆိုဒ်', 'အရွယ်'],
         'quantity' => ['quantity', 'qty', 'stock', 'အရေအတွက်', 'လက်ကျန်'],
         'buy' => ['buy price', 'cost', 'cost price', 'original price', 'ဝယ်ဈေး', 'အရင်း'],
         'category' => ['category', 'အမျိုးအစား'],
         'code' => ['code', 'item code', 'ကုဒ်'],
+        'barcode' => ['barcode', 'bar code', 'ဘားကုဒ်'],
     ];
 
-    /** @var array<int, string> */
     public array $errors = [];
 
-    /** @var array<string, array{name:string, existing:?Item, code:?string, category:?string, rows:array}> */
-    private array $groups = [];
+    private array $items = [];
 
-    /** Column index of each price level: unit id => column */
-    private array $priceColumns = [];
-
-    /** @var \Illuminate\Support\Collection<int, \App\Models\Unit> */
-    private $units;
-
-    /** @param array<int, array<int, mixed>> $sheet rows as read from the file, first row = headings */
     public function __construct(private array $sheet)
     {
     }
 
     public static function fromFile(string $path): self
     {
-        $rows = IOFactory::load($path)->getActiveSheet()->toArray(null, true, false, false);
-
-        return new self($rows);
+        return new self(IOFactory::load($path)->getActiveSheet()->toArray(null, true, true, false));
     }
 
-    public const HEADINGS = ['Name', 'Size', 'Quantity', 'Buy price', 'Retail price', 'Medium price', 'Wholesale price', 'Category', 'Code'];
-
-    /** The sample file's rows (headings + examples). */
     public static function sample(): array
     {
         return [
             self::HEADINGS,
-            ['Jeans Slim Fit', '30', 5, 15000, 25000, 23000, 21000, 'Pants', ''],
-            ['Jeans Slim Fit', '32', 3, 15000, 25000, 23000, 21000, 'Pants', ''],
-            ['Jeans Slim Fit', '34', 2, 15500, 26000, 24000, 22000, 'Pants', ''],
-            ['Polo Shirt', 'M', 4, 10000, 18000, 16500, 15000, 'Shirts', ''],
-            ['Polo Shirt', 'L', 4, 10000, 18000, 16500, 15000, 'Shirts', ''],
-            ['Polo Shirt', 'XL', 2, 10500, 19000, 17500, 16000, 'Shirts', ''],
-            ['Cap', '', 10, 2500, 5000, '', '', 'Accessories', 'CAP-01'],
+            ['NGK C7HSA Spark Plug', 100, 3000, 'Electrical Parts', 'MC-001', '8850123400012'],
+            ['Honda Wave Front Brake Pads', 40, 4500, 'Brake Parts', 'MC-002', ''],
+            ['4T 10W-40 Engine Oil 1L', 50, 12000, 'Engine Oil', 'MC-003', ''],
         ];
     }
 
-    /** Read and check every row. True when the file can be saved. */
     public function check(): bool
     {
         $this->errors = [];
-        $this->groups = [];
-
+        $this->items = [];
         $rows = array_values($this->sheet);
-        $this->units = ItemSizes::priceUnits(true);
         $map = $this->headings($rows[0] ?? []);
-        if (! isset($map['name']) || ! $this->priceColumns) {
-            $this->errors[] = __('The first row must be the headings: :headings.', ['headings' => implode(', ', array_slice(self::HEADINGS, 0, 7))]);
+        if (! isset($map['name'], $map['quantity'], $map['buy'])) {
+            $this->errors[] = __('The first row must be the headings: :headings.', ['headings' => implode(', ', self::HEADINGS)]);
             return false;
         }
 
-        $data = array_slice($rows, 1, null, true);
-        $filled = array_filter($data, fn ($row) => collect($row)->contains(fn ($v) => trim((string) $v) !== ''));
+        $filled = array_filter(array_slice($rows, 1, null, true), fn ($row) => collect($row)->contains(fn ($value) => trim((string) $value) !== ''));
         if (! $filled) {
             $this->errors[] = __('The file has no items.');
             return false;
@@ -103,295 +68,154 @@ class ItemImport
             return false;
         }
 
-        $codesInFile = [];
+        $names = $codes = $barcodes = [];
         foreach ($filled as $index => $row) {
-            $line = $index + 1; // Excel row number
-            $cell = fn (string $col) => isset($map[$col]) ? trim(static::digits((string) ($row[$map[$col]] ?? ''))) : '';
-
+            $cell = fn (string $key) => isset($map[$key]) ? trim((string) ($row[$map[$key]] ?? '')) : '';
+            $error = function (string $message) use ($index): void {
+                $this->errors[] = __('Row :row', ['row' => $index + 1]) . ': ' . $message;
+            };
             $name = preg_replace('/\s+/u', ' ', $cell('name'));
-            $size = ItemVariant::clean($cell('size'));
-            $err = fn (string $msg) => $this->errors[] = __('Row :row', ['row' => $line]) . ': ' . $msg;
-
-            if ($name === '') {
-                $err(__('Name is empty.'));
-                continue;
-            }
-            if (mb_strlen($name) > 255) {
-                $err(__('Name is too long.'));
-                continue;
-            }
-            if ($size !== null && mb_strlen($size) > 50) {
-                $err(__('Size is too long (at most 50).'));
-                continue;
-            }
-
-            $qty = static::number($cell('quantity'));
-            $buy = static::number($cell('buy'));
-            $checks = ['quantity' => [$qty, __('Quantity')], 'buy' => [$buy, __('Buy price')]];
-            $prices = [];
-            foreach ($this->priceColumns as $unitId => $col) {
-                $prices[$unitId] = static::number(trim(static::digits((string) ($row[$col] ?? ''))));
-                $checks['price' . $unitId] = [$prices[$unitId], ItemSizes::label($this->units->firstWhere('id', $unitId)?->level ?? 'retail')];
-            }
-            foreach ($checks as [$value, $label]) {
-                if ($value === false) {
-                    $err(__(':field must be a number, 0 or more.', ['field' => $label]));
-                    continue 2;
-                }
-            }
-            $prices = array_filter($prices, fn ($p) => $p !== null);
-            $sell = $prices ? min($prices) : null;
-            if ($qty !== null && floor($qty) != $qty) {
-                $err(__('Quantity must be a whole number.'));
-                continue;
-            }
-
             $key = mb_strtolower($name);
-            if (! isset($this->groups[$key])) {
-                $existing = Item::whereRaw('LOWER(name) = ?', [$key])->first();
-                $this->groups[$key] = ['name' => $existing->name ?? $name, 'existing' => $existing, 'code' => null, 'category' => null, 'first' => $line, 'rows' => []];
+            if ($name === '' || mb_strlen($name) > 255) {
+                $error($name === '' ? __('Name is empty.') : __('Name is too long.'));
+                continue;
             }
-            $group = &$this->groups[$key];
+            if (isset($names[$key])) {
+                $error(__(':name is in the file more than once.', ['name' => $name]));
+                continue;
+            }
+            $names[$key] = true;
+            $existing = Item::whereRaw('LOWER(name) = ?', [$key])->first();
+            if ($existing?->has_variants) {
+                $error(__(':name has existing sizes. Import plain items only.', ['name' => $name]));
+                continue;
+            }
+            $qty = self::number($cell('quantity'));
+            $buy = self::number($cell('buy'));
+            if ($qty === null || $qty === false || floor($qty) !== $qty || $qty > 1000000) {
+                $error(__('Quantity must be a whole number between 0 and 1,000,000.'));
+                continue;
+            }
+            if ($buy === false || ($buy === null && ! $existing)) {
+                $error(__('Buy price must be a number, 0 or more.'));
+                continue;
+            }
 
+            $qty = (int) $qty;
             $code = $cell('code');
+            $codeKey = mb_strtolower($code);
             if ($code !== '') {
-                if (mb_strlen($code) > 50) {
-                    $err(__('Code is too long (at most 50).'));
-                } elseif ($group['code'] !== null && $group['code'] !== $code) {
-                    $err(__('The same item has two different codes.'));
-                } elseif (isset($codesInFile[mb_strtolower($code)]) && $codesInFile[mb_strtolower($code)] !== $key) {
-                    $err(__('Code :code is used by another item in the file.', ['code' => $code]));
-                } elseif (Item::where('code', $code)->when($group['existing'], fn ($q) => $q->whereKeyNot($group['existing']->id))->exists()) {
-                    $err(__('Code :code is already used by another item.', ['code' => $code]));
-                } else {
-                    $group['code'] = $code;
-                    $codesInFile[mb_strtolower($code)] = $key;
+                if (mb_strlen($code) > 50 || isset($codes[$codeKey]) || Item::where('code', $code)->when($existing, fn ($query) => $query->whereKeyNot($existing->id))->exists()) {
+                    $error(__('Code :code is too long or is already used by another item.', ['code' => $code]));
+                    continue;
                 }
+                $codes[$codeKey] = true;
             }
-            if ($cell('category') !== '' && $group['category'] === null) {
-                $group['category'] = mb_substr($cell('category'), 0, 255);
+            $barcode = $cell('barcode');
+            if ($barcode !== '') {
+                if (mb_strlen($barcode) > 64 || isset($barcodes[$barcode])
+                    || Item::where('barcode', $barcode)->when($existing, fn ($query) => $query->whereKeyNot($existing->id))->exists()
+                    || ItemVariant::where('barcode', $barcode)->when($existing, fn ($query) => $query->where('item_id', '!=', $existing->id))->exists()) {
+                    $error(__('Barcode :barcode is too long or is already used by another item.', ['barcode' => $barcode]));
+                    continue;
+                }
+                $barcodes[$barcode] = true;
             }
-
-            $sizeKey = ItemVariant::key($size, null);
-            if (isset($group['rows'][$sizeKey])) {
-                $err($size === null
-                    ? __(':name is in the file twice without a size.', ['name' => $name])
-                    : __(':name, size :size is in the file twice.', ['name' => $name, 'size' => $size]));
+            $category = $cell('category');
+            if (mb_strlen($category) > 255) {
+                $error(__('Category is too long.'));
                 continue;
             }
-
-            // An item either has sizes or not: rows of one item must all have a size, or be one row without
-            if ($group['rows'] && (($size === null) !== array_key_exists('', $group['rows']))) {
-                $err(__(':name: some rows have a size and some do not. Give every row a size.', ['name' => $name]));
-                continue;
-            }
-            if ($size === null && $group['existing']?->has_variants) {
-                $err(__(':name has sizes in the shop. Write the size.', ['name' => $name]));
-                continue;
-            }
-
-            // A new item, or a new size, needs its sell price; a new item also its buy price
-            $existingVariant = $group['existing'] && $size !== null
-                ? ItemVariant::where('item_id', $group['existing']->id)->where('option_key', $sizeKey)->first()
-                : null;
-            $isNewLine = ! $group['existing'] || ($size !== null && ! $existingVariant) || ($size === null && ! $group['existing']->unitPrices()->exists());
-            if ($sell === null && $isNewLine) {
-                $err(__('Retail price is empty.'));
-                continue;
-            }
-            if ($buy === null && ! $group['existing'] && ! collect($group['rows'])->contains(fn ($r) => $r['buy'] !== null) && $size === null) {
-                $err(__('Buy price is empty.'));
-                continue;
-            }
-
-            $group['rows'][$sizeKey] = ['line' => $line, 'size' => $size, 'qty' => (int) ($qty ?? 0), 'prices' => $prices, 'buy' => $buy];
-            unset($group);
-        }
-
-        // A new item with sizes needs at least one buy price (the item's own)
-        foreach ($this->groups as $group) {
-            if (! $group['existing'] && ! collect($group['rows'])->contains(fn ($r) => $r['buy'] !== null) && $group['rows']) {
-                $this->errors[] = __('Row :row', ['row' => $group['first']]) . ': ' . __(':name: write the buy price.', ['name' => $group['name']]);
-            }
+            $this->items[] = compact('name', 'existing', 'qty', 'buy', 'code', 'barcode', 'category');
         }
 
         return ! $this->errors;
     }
 
-    /**
-     * Save everything (call check() first).
-     *
-     * @return array{created:int, updated:int, sizes:int, quantity:int}
-     */
     public function save(): array
     {
         $summary = ['created' => 0, 'updated' => 0, 'sizes' => 0, 'quantity' => 0];
+        if ($this->errors || ! $this->items) {
+            return $summary;
+        }
 
-        DB::transaction(function () use (&$summary) {
-            $categories = [];
-            $categoryFor = function (?string $name) use (&$categories) {
-                $name = $name ?: __('General');
-                return $categories[mb_strtolower($name)] ??= (Category::where('name', $name)->value('id') ?? Category::create(['name' => $name])->id);
-            };
-
-            foreach ($this->groups as $group) {
-                $rows = array_values($group['rows']);
-                $withSizes = $rows[0]['size'] !== null;
-                $item = $group['existing'];
-
-                if (! $item) {
-                    $buy = (float) collect($rows)->first(fn ($r) => $r['buy'] !== null)['buy'];
-                    $item = Item::create([
-                        'name' => $group['name'],
-                        'code' => $group['code'] ?? static::newCode(),
-                        'input_date' => now()->toDateString(),
-                        'quantity' => 0,
-                        'category_id' => $categoryFor($group['category']),
-                        'each_price' => round($buy, 2),
-                        'total_cost_price' => 0,
-                        'left_stock' => 0,
+        return DB::transaction(function () use ($summary) {
+            foreach ($this->items as $row) {
+                $item = $row['existing'];
+                $changes = [];
+                if ($row['category'] !== '' || ! $item) {
+                    $category = Category::firstOrCreate(['name' => $row['category'] ?: __('General')]);
+                    $changes['category_id'] = $category->id;
+                }
+                if ($row['code'] !== '' || ! $item) {
+                    $changes['code'] = $row['code'] ?: self::newCode();
+                }
+                if ($row['barcode'] !== '') {
+                    $changes['barcode'] = $row['barcode'];
+                }
+                if ($row['buy'] !== null) {
+                    $changes['each_price'] = $row['buy'];
+                }
+                if ($item) {
+                    $item = Item::whereKey($item->id)->lockForUpdate()->firstOrFail();
+                    $item->update($changes);
+                    $summary['updated']++;
+                } else {
+                    $item = Item::create($changes + [
+                        'name' => $row['name'], 'input_date' => now()->toDateString(),
+                        'quantity' => 0, 'left_stock' => 0, 'total_cost_price' => 0,
                     ]);
                     $summary['created']++;
-                } else {
-                    $changes = array_filter([
-                        'code' => $group['code'],
-                        'category_id' => $group['category'] ? $categoryFor($group['category']) : null,
-                    ]);
-                    if (! $withSizes && $rows[0]['buy'] !== null) {
-                        $changes['each_price'] = round($rows[0]['buy'], 2);
-                    }
-                    $changes && $item->update($changes);
-                    $summary['updated']++;
                 }
-
-                $withSizes ? $this->saveSizes($item, $rows, $summary) : $this->saveSingle($item, $rows[0], $summary);
-
-                $item->refresh();
-                $item->update(['total_cost_price' => round((float) $item->quantity * (float) $item->each_price, 2)]);
+                if ($row['qty'] > 0) {
+                    ItemLog::create([
+                        'item_id' => $item->id, 'user_id' => auth()->id(), 'type' => 'in',
+                        'quantity' => $row['qty'], 'each_price' => $item->each_price,
+                        'total_cost_price' => round($row['qty'] * (float) $item->each_price, 2),
+                        'note' => __('Excel import'),
+                    ]);
+                    Stock::move($item->id, null, $row['qty']);
+                    $item->increment('quantity', $row['qty']);
+                    $summary['quantity'] += $row['qty'];
+                }
+                $item->refresh()->update(['total_cost_price' => round((float) $item->quantity * (float) $item->each_price, 2)]);
             }
+            return $summary;
         });
-
-        return $summary;
     }
 
-    private function saveSingle(Item $item, array $row, array &$summary): void
-    {
-        foreach ($row['prices'] as $unitId => $price) {
-            ItemUnit::updateOrCreate(['item_id' => $item->id, 'unit_id' => $unitId], ['price' => round($price, 2)]);
-        }
-        if ($row['qty'] > 0) {
-            $this->stockIn($item, null, $row['qty'], (float) $item->each_price, null);
-            $summary['quantity'] += $row['qty'];
-        }
-    }
-
-    private function saveSizes(Item $item, array $rows, array &$summary): void
-    {
-        // First sizes for this item: what it had stays on its own "no size" line
-        if (! $item->has_variants) {
-            $item->defaultVariant()->update(['left_stock' => (int) $item->left_stock]);
-            $item->forceFill(['has_variants' => true])->save();
-        }
-        // Each price level used: the item gets it too, at its lowest price
-        foreach ($this->priceColumns as $unitId => $col) {
-            $levelPrices = array_filter(array_map(fn ($r) => $r['prices'][$unitId] ?? null, $rows), fn ($p) => $p !== null);
-            if ($levelPrices) {
-                ItemSizes::ensureUnitPrice($item, $unitId, (float) min($levelPrices));
-            }
-        }
-
-        $position = (int) $item->variants()->max('position');
-        foreach ($rows as $row) {
-            $variant = ItemVariant::where('item_id', $item->id)->where('option_key', ItemVariant::key($row['size'], null))->first();
-            if (! $variant) {
-                $variant = ItemVariant::create(['item_id' => $item->id, 'size' => $row['size'], 'left_stock' => 0, 'position' => ++$position, 'active' => true]);
-                $summary['sizes']++;
-            }
-            $variant->update(array_filter(['active' => true, 'cost_price' => $row['buy'] !== null ? round($row['buy'], 2) : null], fn ($v) => $v !== null));
-            foreach ($row['prices'] as $unitId => $price) {
-                ItemVariantPrice::updateOrCreate(['item_variant_id' => $variant->id, 'unit_id' => $unitId], ['price' => round($price, 2)]);
-            }
-            if ($row['qty'] > 0) {
-                $this->stockIn($item, $variant, $row['qty'], (float) $variant->fresh()->cost(), $variant->label);
-                $summary['quantity'] += $row['qty'];
-            }
-        }
-
-        Stock::syncItem($item->fresh());
-    }
-
-    private function stockIn(Item $item, ?ItemVariant $variant, int $qty, float $cost, ?string $label): void
-    {
-        ItemLog::create([
-            'item_id' => $item->id,
-            'item_variant_id' => $variant?->id,
-            'user_id' => auth()->id(),
-            'type' => 'in',
-            'quantity' => $qty,
-            'each_price' => $cost,
-            'total_cost_price' => round($qty * $cost, 2),
-            'note' => $label ? __('Excel import: :label', ['label' => $label]) : __('Excel import'),
-        ]);
-        Stock::move($item->id, $variant?->id, $qty);
-        $item->increment('quantity', $qty);
-    }
-
-    /** Column index of each known heading; price columns go to $priceColumns. */
     private function headings(array $row): array
     {
         $map = [];
-        $this->priceColumns = [];
-        $levels = $this->units->keyBy('level');
-        $aliases = [
-            'retail' => ['retail price', 'retail', 'sell price', 'price', 'selling price', 'sale price', 'လက်လီဈေး', 'လက်လီ ဈေး', 'လက်လီစျေး', 'လက်လီ', 'ရောင်းဈေး'],
-            'medium' => ['medium price', 'medium', 'middle price', 'လက်လတ်ဈေး', 'လက်လတ် ဈေး', 'လက်လတ်စျေး', 'လက်လတ်', 'အလတ်ဈေး'],
-            'wholesale' => ['wholesale price', 'wholesale', 'လက်ကားဈေး', 'လက်ကား ဈေး', 'လက်ကားစျေး', 'လက်ကား'],
-        ];
-        foreach ($row as $i => $heading) {
-            $h = mb_strtolower(trim(preg_replace('/\s+/u', ' ', str_replace("\xEF\xBB\xBF", '', (string) $heading))));
-            $h = trim(preg_replace('/\(.*\)|\*/u', '', $h)); // "Buy price (optional)" / "Name *"
-            foreach (self::COLUMNS as $col => $names) {
-                if (! isset($map[$col]) && in_array($h, $names, true)) {
-                    $map[$col] = $i;
-                    continue 2;
-                }
-            }
-            foreach ($aliases as $level => $names) {
-                $unitId = $levels[$level]->id ?? null;
-                if ($unitId && ! isset($this->priceColumns[$unitId]) && in_array($h, $names, true)) {
-                    $this->priceColumns[$unitId] = $i;
-                    continue 2;
+        foreach ($row as $index => $heading) {
+            $heading = mb_strtolower(trim(preg_replace('/\s+/u', ' ', str_replace("\xEF\xBB\xBF", '', (string) $heading))));
+            $heading = trim(preg_replace('/\(.*\)|\*/u', '', $heading));
+            foreach (self::COLUMNS as $key => $aliases) {
+                if (! isset($map[$key]) && in_array($heading, $aliases, true)) {
+                    $map[$key] = $index;
+                    break;
                 }
             }
         }
-
         return $map;
     }
 
-    /** "25,000" / "၂၅၀၀၀" → 25000; empty → null; anything else that is not a number ≥ 0 → false. */
     private static function number(string $value): float|null|false
     {
+        $value = strtr($value, ['၀' => '0', '၁' => '1', '၂' => '2', '၃' => '3', '၄' => '4', '၅' => '5', '၆' => '6', '၇' => '7', '၈' => '8', '၉' => '9']);
         $value = str_replace([',', ' ', 'Ks', 'ks', 'MMK', 'ကျပ်'], '', $value);
         if ($value === '') {
             return null;
         }
-
-        return is_numeric($value) && (float) $value >= 0 ? round((float) $value, 2) : false;
+        return is_numeric($value) && (float) $value >= 0 && (float) $value <= 9999999999.99 ? round((float) $value, 2) : false;
     }
 
-    private static function digits(string $value): string
-    {
-        return strtr($value, ['၀' => '0', '၁' => '1', '၂' => '2', '၃' => '3', '၄' => '4', '၅' => '5', '၆' => '6', '၇' => '7', '၈' => '8', '၉' => '9']);
-    }
-
-    /** A code no other item of the shop has: IT-0001, IT-0002 … */
     private static function newCode(): string
     {
-        $n = Item::count() + 1;
+        $number = Item::count() + 1;
         do {
-            $code = 'IT-' . str_pad((string) $n++, 4, '0', STR_PAD_LEFT);
+            $code = 'IT-' . str_pad((string) $number++, 4, '0', STR_PAD_LEFT);
         } while (Item::where('code', $code)->exists());
-
         return $code;
     }
 }

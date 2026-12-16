@@ -21,7 +21,7 @@ class Setting extends Model
         'shop_description' => ['Shop description', true],
         'shop_address' => ['Shop address', true],
         'shop_phone' => ['Shop phone', true],
-        'invoice_number' => ['Invoice number', true],
+        'invoice_number' => ['Sale number', true],
         'date' => ['Date', true],
         'seller' => ['Seller', false],
         'customer' => ['Customer name', true],
@@ -96,9 +96,11 @@ class Setting extends Model
         'logo_size',
         'role_permissions',
         'points_per_amount',
+        'loyalty_points_enabled',
     ];
 
     protected $casts = [
+        'loyalty_points_enabled' => 'boolean',
         'receipt_fields' => 'array',
         'label_settings' => 'array',
         'sidebar_menu' => 'array',
@@ -120,6 +122,10 @@ class Setting extends Model
         $fields = [];
         foreach (self::RECEIPT_FIELDS as $key => [, $default]) {
             $fields[$key] = array_key_exists($key, $saved) ? (bool) $saved[$key] : $default;
+        }
+
+        if (! ($this->loyalty_points_enabled ?? false)) {
+            $fields['points'] = false;
         }
 
         return $fields;

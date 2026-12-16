@@ -11,7 +11,7 @@
             </div>
             <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
                 <a href="{{ route('invoices.list') }}" wire:navigate class="inline-flex w-full sm:w-auto justify-center items-center rounded-md bg-gray-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-gray-500">
-                    {{ __('Back to Invoice List') }}
+                    {{ __('Back to Sale List') }}
                 </a>
             </div>
         </div>

@@ -28,7 +28,7 @@
                     </div>
                     <div>
                         <x-input-label for="refundSearch" :value="__('Search')" />
-                        <x-text-input wire:model.live.debounce.300ms="search" id="refundSearch" class="block mt-1 w-full" type="text" placeholder="{{ __('Refund #, invoice #, customer, phone') }}" />
+                        <x-text-input wire:model.live.debounce.300ms="search" id="refundSearch" class="block mt-1 w-full" type="text" placeholder="{{ __('Refund #, sale #, customer, phone') }}" />
                     </div>
                 </div>
                 <div class="mt-4">
@@ -89,7 +89,7 @@
                             <tr>
                                 <th class="px-3 py-2 text-left font-semibold text-gray-900">{{ __('Date') }}</th>
                                 <th class="px-3 py-2 text-left font-semibold text-gray-900">{{ __('Refund #') }}</th>
-                                <th class="px-3 py-2 text-left font-semibold text-gray-900">{{ __('Invoice #') }}</th>
+                                <th class="px-3 py-2 text-left font-semibold text-gray-900">{{ __('Sale #') }}</th>
                                 <th class="px-3 py-2 text-left font-semibold text-gray-900">{{ __('Customer') }}</th>
                                 <th class="px-3 py-2 text-left font-semibold text-gray-900">{{ __('Items returned') }}</th>
                                 <th class="px-3 py-2 text-left font-semibold text-gray-900">{{ __('Stock') }}</th>
@@ -125,7 +125,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="9" class="px-3 py-8 text-center text-gray-500">{{ __('No refunds in this period. Refunds are made from the Invoices list with the “Refund” button.') }}</td>
+                                    <td colspan="9" class="px-3 py-8 text-center text-gray-500">{{ __('No refunds in this period. Refunds are made from the Sales list with the “Refund” button.') }}</td>
                                 </tr>
                             @endforelse
                         </tbody>

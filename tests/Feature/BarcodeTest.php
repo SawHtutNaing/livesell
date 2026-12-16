@@ -24,12 +24,14 @@ beforeEach(function () {
     $this->item->units()->attach($this->piece->id, ['price' => 25000, 'tenant_id' => $this->user->tenant_id]);
 });
 
-test('scanning adds the item in its smallest unit, and scanning again adds one more', function () {
+test('scanning adds the item and scanning again keeps its manually entered price', function () {
     Livewire::test(InvoiceCreate::class)
         ->set('scanCode', '8850001112223')->call('scan')
         ->assertSet('invoiceItems.0.item_id', $this->item->id)
         ->assertSet('invoiceItems.0.unit_id', $this->piece->id)
         ->assertSet('invoiceItems.0.quantity', 1)
+        ->assertSet('invoiceItems.0.price', '')
+        ->set('invoiceItems.0.price', 25000)
         ->set('scanCode', 'PJ-1')->call('scan') // the shop code works too
         ->assertSet('invoiceItems.0.quantity', 2)
         ->assertCount('invoiceItems', 1)

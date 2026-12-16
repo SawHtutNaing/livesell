@@ -15,6 +15,11 @@ use Illuminate\Validation\ValidationException;
  */
 class LoyaltyPoints
 {
+    public static function enabled(): bool
+    {
+        return (bool) (\App\Models\Setting::query()->value('loyalty_points_enabled') ?? false);
+    }
+
     /**
      * Add (positive) or take off (negative) points and log it.
      *
@@ -57,6 +62,10 @@ class LoyaltyPoints
      */
     public static function applyToInvoice(Invoice $invoice, Buyer $buyer, int $earned, int $used): void
     {
+        if (! self::enabled()) {
+            return;
+        }
+
         self::change($buyer, -$used, 'redeem', null, $invoice, 'points_used');
         self::change($buyer, $earned, 'earn', null, $invoice, 'points_earned');
     }

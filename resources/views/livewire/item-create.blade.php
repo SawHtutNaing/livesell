@@ -78,7 +78,7 @@
                     <div class="sm:col-span-3">
                         <label for="quantity" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Quantity') }}</label>
                         <div class="mt-2">
-                            <input type="number" wire:model.live="quantity" id="quantity" @readonly($sizes) title="{{ $sizes ? __('Total of the sizes') : '' }}" class="block w-full rounded-md border-0 py-1.5 {{ $sizes ? 'bg-gray-100' : '' }} text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                            <input type="number" wire:model.live="quantity" id="quantity"   class="block w-full rounded-md border-0 py-1.5  text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                             @error('quantity') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                         </div>
                     </div>
@@ -96,7 +96,6 @@
                         </div>
                     </div>
 
-
                     <div class="sm:col-span-3">
                         <label for="each_price" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Original Price') }}</label>
                         <div class="mt-2">
@@ -112,31 +111,15 @@
                         </div>
                     </div>
 
-                    @include('livewire.partials.item-aliases', ['prefix' => 'create_'])
-
-                    @include('livewire.partials.item-prices', ['prefix' => ''])
-
-                    @include('livewire.partials.item-sizes')
-
-                    <div class="sm:col-span-6">
-                        <label for="image" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Item Image') }}</label>
-                        <div class="mt-2">
-                            <input type="file" wire:model="image" id="image" accept="image/*" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 focus:outline-none">
-                            @error('image') <span class="text-red-600 text-sm mt-2 block">{{ $message }}</span> @enderror
-                            <div wire:loading wire:target="image" class="mt-2 text-sm text-gray-600"></div>
-                        </div>
-                    </div>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-end gap-3 border-t border-gray-200 pt-6">
                     <a href="{{ route('items') }}" wire:navigate class="cc-button cc-button-ghost">{{ __('Cancel') }}</a>
                     <button type="submit"
                         wire:loading.attr="disabled"
-                        wire:target="image"
                         class="cc-button cc-button-primary">
                         {{ __('Save Item') }}
                     </button>
-                    <div wire:loading wire:target="image" class="text-sm text-gray-500"></div>
                 </div>
             </form>
         </div>

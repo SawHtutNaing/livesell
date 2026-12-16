@@ -21,6 +21,7 @@ beforeEach(function () {
     Role::firstOrCreate(['name' => 'admin']);
     $this->user = User::factory()->create(['tenant_id' => Tenant::factory()->create()->id]);
     $this->actingAs($this->user);
+    Setting::firstOrCreate([])->update(['loyalty_points_enabled' => true]);
 
     $this->unit = Unit::create(['name' => 'ထည်']);
     $this->item = Item::create([

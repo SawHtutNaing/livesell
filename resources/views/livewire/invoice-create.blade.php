@@ -2,61 +2,62 @@
     <div class="p-4 sm:p-6 lg:p-8">
         <div class="sm:flex sm:items-center">
             <div class="sm:flex-auto">
-                <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Create Sell Invoice') }}</h1>
-                <p class="mt-2 text-sm text-gray-700">{{ __('Fill out the form below to create a new sell invoice.') }}</p>
+                <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Create Sale') }}</h1>
+                <p class="mt-2 text-sm text-gray-700">{{ __('Fill out the form below to create a new sale.') }}</p>
             </div>
              <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
                 <a href="{{ route('invoices.list') }}" class="inline-flex w-full sm:w-auto justify-center items-center rounded-md bg-gray-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-600">
-                    {{ __('Back to Invoice List') }}
+                    {{ __('Back to Sale List') }}
                 </a>
             </div>
         </div>
 
         <form wire:submit.prevent="save">
-            <div class="mt-8 bg-white p-4 sm:p-6 rounded-lg shadow-md">
-                <h2 class="text-lg font-medium leading-6 text-gray-900">{{ __('Customer Information') }}</h2>
-                <div class="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-6">
-                    <div class="col-span-1 sm:col-span-2">
-                        <label for="invoice_number" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Invoice #') }}</label>
-                        <input type="text" readonly wire:model="invoice_number" id="invoice_number" class="mt-2 block w-full rounded-md border-0 py-1.5 bg-gray-100 text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 sm:text-sm">
-                    </div>
-
-                    <div class="col-span-1 sm:col-span-2">
-                        <label for="received_date" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Received Date') }}</label>
-                        <input wire:model.blur="received_date" id="received_date" type="date" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" required />
-                        @error('received_date') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
-                    </div>
-
-                     <div class="col-span-1 sm:col-span-2">
-                        <label for="buyer_name" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Customer Name') }}</label>
-                        <input type="text" wire:model.blur="buyer_name" id="buyer_name" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                        @error('buyer_name') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
-                    </div>
-                   <div class="col-span-1 sm:col-span-2">
-                        <label for="buyer_phone" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Customer Phone') }}</label>
-                        <div class="relative">
-                            <input type="text" wire:model.live.debounce.500ms="buyer_phone" id="buyer_phone" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                            @if(!empty($buyerSearchResults))
-                                <div class="absolute z-50 mt-1 w-full bg-white shadow-lg rounded-md border border-gray-200 max-h-60 overflow-y-auto">
-                                    <ul class="py-1">
-                                        @foreach($buyerSearchResults as $buyer)
-                                            <li wire:click="selectBuyer({{ $buyer['id'] }})" class="px-4 py-2 text-sm text-gray-700 hover:bg-indigo-600 hover:text-white cursor-pointer">
-                                                {{ $buyer['name'] }} - {{ $buyer['phone'] }}
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                </div>
-                            @endif
+            <div x-data="{ walkIn: $wire.entangle('walk_in').live }" class="mt-8 rounded-lg bg-white p-4 shadow-md sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <h2 class="text-lg font-medium text-gray-900">{{ __('Customer Information') }}</h2>
+                    <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-900">
+                        <input type="checkbox" x-model="walkIn" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                        {{ __('Walk-in customer') }}
+                    </label>
+                </div>
+                <div class="mt-5 max-w-xs">
+                    <label for="received_date" class="block text-sm font-medium text-gray-900">{{ __('Sale Date') }}</label>
+                    <input wire:model.blur="received_date" id="received_date" type="date" required class="mt-2 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    @error('received_date') <span class="mt-1 block text-xs text-red-600">{{ $message }}</span> @enderror
+                </div>
+                <div x-show="walkIn" x-cloak x-transition.opacity.duration.200ms class="mt-4 rounded-md bg-indigo-50 px-4 py-3 text-sm text-indigo-800">
+                    {{ __('Customer details are not needed for a walk-in sale.') }}
+                </div>
+                <div x-show="!walkIn" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2">
+                    <fieldset :disabled="walkIn" class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-6">
+                        <div class="sm:col-span-3">
+                            <label for="buyer_name" class="block text-sm font-medium text-gray-900">{{ __('Customer Name') }} <span class="font-normal text-gray-500">({{ __('Optional') }})</span></label>
+                            <input wire:model.blur="buyer_name" id="buyer_name" type="text" autocomplete="name" class="mt-2 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            @error('buyer_name') <span class="mt-1 block text-xs text-red-600">{{ $message }}</span> @enderror
                         </div>
-                        @error('buyer_phone') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
-                    </div>
-                    <div class="col-span-1 sm:col-span-6">
-                        <label for="buyer_address" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Customer Address') }}</label>
-                        <textarea wire:model.blur="buyer_address" id="buyer_address" rows="2" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm"></textarea>
-@error('buyer_address') <span class="block text-xs text-red-600 mt-1">{{ $message }}</span> @enderror
-                    </div>
-
-                    {{-- Loyalty points --}}
+                        <div class="sm:col-span-3">
+                            <label for="buyer_phone" class="block text-sm font-medium text-gray-900">{{ __('Customer Phone') }} <span class="font-normal text-gray-500">({{ __('Optional') }})</span></label>
+                            <div class="relative">
+                                <input wire:model.live.debounce.500ms="buyer_phone" id="buyer_phone" type="tel" autocomplete="tel" class="mt-2 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                @if ($buyerSearchResults)
+                                    <div class="absolute z-50 mt-1 w-full overflow-hidden rounded-md border border-gray-200 bg-white shadow-lg">
+                                        @foreach ($buyerSearchResults as $buyer)
+                                            <button type="button" wire:click="selectBuyer({{ $buyer['id'] }})" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-indigo-50">
+                                                {{ $buyer['name'] }} — {{ $buyer['phone'] }}
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                            @error('buyer_phone') <span class="mt-1 block text-xs text-red-600">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="sm:col-span-6">
+                            <label for="buyer_address" class="block text-sm font-medium text-gray-900">{{ __('Customer Address') }} <span class="font-normal text-gray-500">({{ __('Optional') }})</span></label>
+                            <textarea wire:model.blur="buyer_address" id="buyer_address" rows="2" class="mt-2 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"></textarea>
+                            @error('buyer_address') <span class="mt-1 block text-xs text-red-600">{{ $message }}</span> @enderror
+                        </div>
+                    @if ($loyaltyEnabled)
                     <div class="col-span-1 sm:col-span-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h3 class="text-sm font-semibold text-amber-900">{{ __('Loyalty points') }}</h3>
@@ -81,79 +82,17 @@
                             </div>
                         </div>
                         @if ($buyer_id && ($points_earned || $points_used))
-                            <p class="mt-2 text-xs text-amber-900">{{ __('After this invoice: :n points', ['n' => number_format($buyer_points + $points_earned - $points_used)]) }}</p>
+                            <p class="mt-2 text-xs text-amber-900">{{ __('After this sale: :n points', ['n' => number_format($buyer_points + $points_earned - $points_used)]) }}</p>
                         @endif
                     </div>
 
-                    <div class="col-span-1 sm:col-span-2">
-                        <label for="shop_id" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Shop') }}</label>
-                        <select wire:model.live="shop_id" id="shop_id" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                            <option value="">{{ __('Select a shop') }}</option>
-                            @foreach($shops as $shop)
-                                <option value="{{ $shop->id }}">{{ $shop->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('shop_id') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
-                    </div>
-
-                    <div class="col-span-1 sm:col-span-2">
-                        <label for="order_status" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Order Status') }}</label>
-                        <select wire:model.live="order_status" id="order_status" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                            <option value="pending">{{ __('Pending') }}</option>
-                            <option value="completed">{{ __('Completed') }}</option>
-                        </select>
-                        @error('order_status') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
-                    </div>
-
-                    <div class="col-span-1 sm:col-span-2">
-                        <label for="payment_type_id" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Payment Type') }}</label>
-                        <select wire:model="payment_type_id" id="payment_type_id" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                            <option value="">{{ __('Select a payment type') }}</option>
-                            @foreach($paymentTypes as $paymentType)
-                                <option value="{{ $paymentType->id }}">{{ $paymentType->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('payment_type_id') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
-                    </div>
-
-                    <div class="col-span-1 sm:col-span-2">
-                        <label for="transition_id" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Transition ID') }}</label>
-                        <input type="text" wire:model.blur="transition_id" id="transition_id" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                        @error('transition_id') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
-                    </div>
-
-                    <div class="col-span-1 sm:col-span-3">
-                        <label for="township_id" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Township') }}</label>
-                        <select wire:model.live="township_id" id="township_id" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                            <option value="">{{ __('Select a township') }}</option>
-                            @foreach($townships as $township)
-                                <option value="{{ $township->id }}">{{ $township->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('township_id') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
-                    </div>
-
-                    <div class="col-span-1 sm:col-span-3">
-                        <label for="delivery_id" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Delivery Service') }}</label>
-                        <select wire:model.live="delivery_id" id="delivery_id" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                            <option value="">{{ __('Select Delivery (Optional)') }}</option>
-                            @foreach($deliveries as $delivery)
-                                <option value="{{ $delivery->id }}">{{ $delivery->name }}</option>
-                            @endforeach
-                        </select>
-                        @error('delivery_id') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
-                    </div>
-
-                    <div class="col-span-1 sm:col-span-3">
-                        <label for="delivery_cost" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Delivery Cost') }}</label>
-                        <input type="number" inputmode="decimal" step="0.01" wire:model.blur="delivery_cost" id="delivery_cost" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                        @error('delivery_cost') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
-                    </div>
+                    @endif
+                    </fieldset>
                 </div>
             </div>
 
             <div class="mt-8 bg-white p-4 sm:p-6 rounded-lg shadow-md">
-                <h2 class="text-lg font-medium leading-6 text-gray-900">{{ __('Invoice Items') }}</h2>
+                <h2 class="text-lg font-medium leading-6 text-gray-900">{{ __('Sale Items') }}</h2>
 
                 <div class="mt-4">
                     @include('partials.barcode-scan')
@@ -195,23 +134,13 @@
                                 <div class="pt-2 border-t">
                                     <div class="text-sm font-semibold text-gray-900">{{ $item['search'] }}</div>
                                     <div class="text-xs text-gray-500 mt-1">{{ __('Available stock: :n pcs', ['n' => $item['stock']]) }}</div>
-                                    @include('partials.variant-chips')
+
                                 </div>
 
                                 <div>
-                                    <label for="mobile-unit-{{ $index }}" class="block text-xs font-medium text-gray-700 mb-1">{{ __('Price') }}</label>
-                                    <select id="mobile-unit-{{ $index }}" wire:change="selectItemUnit({{ $index }}, $event.target.value)" class="block w-full rounded-md border-0 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                                        <option value="">{{ __('Select price') }}</option>
-                                        @foreach($item['availableUnits'] as $unitOption)
-                                            <option value="{{ $unitOption['unit_id'] }}" @selected($item['unit_id'] == $unitOption['unit_id'])>
-                                                {{ $unitOption['unit_name'] }} — {{ number_format($unitOption['price'], 2) }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    @if(empty($item['availableUnits']))
-                                        <span class="text-xs text-red-500 mt-1 block">{{ __('No unit prices set for this item yet.') }}</span>
-                                    @endif
-                                    @error('invoiceItems.'.$index.'.unit_id') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
+                                    <label for="mobile-price-{{ $index }}" class="block text-xs font-medium text-gray-700 mb-1">{{ __('Sell price') }}</label>
+                                    <input id="mobile-price-{{ $index }}" type="number" min="0" step="0.01" inputmode="decimal" wire:model.live.debounce.300ms="invoiceItems.{{ $index }}.price" placeholder="{{ __('Enter sell price') }}" class="block w-full min-w-[120px] rounded-md border-gray-300 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                    @error('invoiceItems.'.$index.'.price') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
                                 </div>
 
                                 <div class="grid grid-cols-2 gap-3">
@@ -239,7 +168,7 @@
                                 <tr>
                                     <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">{{ __('Item') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Stock') }}</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Price') }}</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Sell price') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Quantity') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Total') }}</th>
                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
@@ -265,7 +194,7 @@
 
                                             @if($item['item_id'])
                                                 <div class="mt-1 text-xs text-gray-500">{{ $item['search'] }}</div>
-                                                @include('partials.variant-chips')
+
                                             @endif
 
                                             @error('invoiceItems.'.$index.'.item_id') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
@@ -279,18 +208,8 @@
                                         </td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                             @if($item['item_id'])
-                                                <select wire:change="selectItemUnit({{ $index }}, $event.target.value)" class="block w-44 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                                                    <option value="">{{ __('Select price') }}</option>
-                                                    @foreach($item['availableUnits'] as $unitOption)
-                                                        <option value="{{ $unitOption['unit_id'] }}" @selected($item['unit_id'] == $unitOption['unit_id'])>
-                                                            {{ $unitOption['unit_name'] }} — {{ number_format($unitOption['price'], 2) }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                                @if(empty($item['availableUnits']))
-                                                    <span class="text-xs text-red-500 mt-1 block">{{ __('No unit prices set.') }}</span>
-                                                @endif
-                                                @error('invoiceItems.'.$index.'.unit_id') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
+                                                <input type="number" min="0" step="0.01" inputmode="decimal" wire:model.live.debounce.300ms="invoiceItems.{{ $index }}.price" placeholder="{{ __('Enter sell price') }}" class="block w-full min-w-[120px] rounded-md border-gray-300 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                                @error('invoiceItems.'.$index.'.price') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
                                             @else
                                                 <span class="text-gray-400">-</span>
                                             @endif
@@ -335,29 +254,14 @@
                                 <span class="text-sm font-medium text-gray-700">{{ __('Subtotal') }}</span>
                                 <span class="text-sm font-semibold text-gray-900">{{ number_format($total_price, 2) }}</span>
                             </div>
-                            <div class="flex justify-between items-center gap-2">
-                                <label for="discount" class="text-sm font-medium text-gray-700">{{ __('Discount') }}</label>
-                                <input type="number" inputmode="decimal" step="0.01" wire:model.blur="discount" id="discount" class="block w-28 rounded-md border-0 py-1.5 text-right text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-@error('discount') <span class="block text-xs text-red-600 mt-1">{{ $message }}</span> @enderror
-                            </div>
-                            <div class="flex justify-between items-center pb-2 border-b border-gray-300">
-                                <span class="text-sm font-medium text-gray-700">{{ __('Delivery Cost') }}</span>
-                                <span class="text-sm font-semibold text-gray-900">{{ number_format($delivery_cost ?? 0, 2) }}</span>
-                            </div>
                             <div class="flex justify-between items-center pt-2">
                                 <span class="text-base font-semibold text-gray-900">{{ __('Net Total') }}</span>
                                 <span class="text-lg font-bold text-indigo-600">{{ number_format($net_total, 2) }}</span>
                             </div>
 
-                            {{-- Paid now: less than the total makes it a credit sale (Receivables) --}}
-                            <div class="flex justify-between items-center gap-2 pt-2 border-t border-gray-300">
-                                <label for="paid_now" class="text-sm font-medium text-gray-700">{{ __('Paid now') }}</label>
-                                <div class="flex items-center gap-2">
-                                    @if ($paidEdited)
-                                        <button type="button" wire:click="payInFull" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">{{ __('Full') }}</button>
-                                    @endif
-                                    <input type="number" inputmode="decimal" step="0.01" min="0" wire:model.blur="paid_now" id="paid_now" class="block w-32 rounded-md border-0 py-1.5 text-right text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                                </div>
+                            <div class="flex items-center justify-between gap-2 border-t border-gray-300 pt-2">
+                                <span class="text-sm font-medium text-gray-700">{{ __('Total paid') }}</span>
+                                <span class="text-sm font-semibold text-gray-900">{{ number_format($paid_now, 2) }}</span>
                             </div>
                             @error('paid_now') <span class="text-red-600 text-xs block">{{ $message }}</span> @enderror
 
@@ -373,7 +277,7 @@
                                         <input type="date" wire:model.blur="due_date" id="due_date" class="block w-40 rounded-md border-0 py-1 text-gray-900 shadow-sm ring-1 ring-inset ring-amber-300 focus:ring-2 focus:ring-inset focus:ring-amber-500 sm:text-sm">
 @error('due_date') <span class="block text-xs text-red-600 mt-1">{{ $message }}</span> @enderror
                                     </div>
-                                    <p class="text-xs text-amber-800">{{ __('The rest goes to Receivables under this customer\'s phone number.') }}</p>
+                                    <p class="text-xs text-amber-800">{{ __('The remaining amount will be recorded as an outstanding balance.') }}</p>
                                 </div>
                             @else
                                 <div class="flex justify-between items-center">
@@ -385,12 +289,56 @@
                 </div>
             </div>
 
+            <div class="mt-6 rounded-lg bg-white p-4 shadow-md sm:p-6">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-lg font-medium text-gray-900">{{ __('Payments') }}</h2>
+                    <button type="button" wire:click="addPayment" wire:loading.attr="disabled" wire:target="addPayment" class="inline-flex items-center gap-2 rounded-md bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+                        {{ __('Add payment') }}
+                    </button>
+                </div>
+                <div class="mt-4 space-y-3">
+                    @foreach ($payments as $index => $payment)
+                        <div wire:key="sale-payment-{{ $payment['key'] ?? $index }}" wire:transition class="grid grid-cols-1 items-start gap-3 rounded-lg border border-gray-200 p-3 sm:grid-cols-12">
+                            <div class="sm:col-span-6">
+                                <label for="payment-type-{{ $index }}" class="block text-sm font-medium text-gray-900">{{ __('Payment Type') }}</label>
+                                <select id="payment-type-{{ $index }}" wire:model.live="payments.{{ $index }}.payment_type_id" class="mt-2 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                    <option value="">{{ __('Select a payment type') }}</option>
+                                    @foreach ($paymentTypes as $paymentType)
+                                        <option value="{{ $paymentType->id }}">{{ $paymentType->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('payments.'.$index.'.payment_type_id') <span class="mt-1 block text-xs text-red-600">{{ $message }}</span> @enderror
+                            </div>
+                            <div class="sm:col-span-5">
+                                <label for="payment-amount-{{ $index }}" class="block text-sm font-medium text-gray-900">{{ __('Amount') }}</label>
+                                <input id="payment-amount-{{ $index }}" type="number" min="0" step="0.01" inputmode="decimal" wire:model.live.debounce.300ms="payments.{{ $index }}.amount" class="mt-2 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                @error('payments.'.$index.'.amount') <span class="mt-1 block text-xs text-red-600">{{ $message }}</span> @enderror
+                            </div>
+                            <div class="sm:col-span-1 sm:pt-8">
+                                @if (count($payments) > 1)
+                                    <button type="button" wire:click="removePayment({{ $index }})" aria-label="{{ __('Remove payment') }}" class="rounded-md p-2 text-red-600 hover:bg-red-50">
+                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></svg>
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+                @error('payments') <span class="mt-2 block text-sm text-red-600">{{ $message }}</span> @enderror
+                @error('paid_now') <span class="mt-2 block text-sm text-red-600">{{ $message }}</span> @enderror
+                <div class="mt-4 flex items-center justify-between border-t border-gray-200 pt-4">
+                    <span class="text-sm font-semibold text-gray-900">{{ __('Total paid') }}: {{ number_format($paid_now, 2) }}</span>
+                    <button type="button" wire:click="payInFull" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800">{{ __('Pay remaining balance') }}</button>
+                </div>
+            </div>
+
             <div class="mt-6 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 sm:gap-x-6">
                 <a href="{{ route('invoices.list') }}" class="w-full sm:w-auto text-center px-4 py-2 text-sm font-semibold leading-6 text-gray-900 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
                     {{ __('Cancel') }}
                 </a>
                 <button type="submit" class="w-full sm:w-auto rounded-md bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-600">
-                    {{ __('Save Invoice') }}
+                    {{ __('Save Sale') }}
                 </button>
             </div>
         </form>

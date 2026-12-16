@@ -36,6 +36,7 @@ class Buyers extends Component
 
         return view('livewire.buyers.index', [
             'buyers' => $buyers,
+            'loyaltyEnabled' => LoyaltyPoints::enabled(),
             'pointsBuyer' => $pointsBuyer,
             'pointLogs' => $pointsBuyer
                 ? $pointsBuyer->pointLogs()->with('user')->latest('id')->limit(100)->get()
@@ -136,6 +137,7 @@ class Buyers extends Component
     public function openPoints(int $id): void
     {
         Permissions::authorize('buyers.list');
+        abort_unless(LoyaltyPoints::enabled(), 403);
         $this->pointsBuyerId = Buyer::findOrFail($id)->id;
         $this->reset(['pointsChange', 'pointsNote']);
         $this->resetErrorBag();
@@ -152,6 +154,7 @@ class Buyers extends Component
     public function adjustPoints(): void
     {
         Permissions::authorize('buyers.edit');
+        abort_unless(LoyaltyPoints::enabled(), 403);
         $this->validate([
             'pointsChange' => 'required|integer|not_in:0',
             'pointsNote' => 'required|string|max:255',

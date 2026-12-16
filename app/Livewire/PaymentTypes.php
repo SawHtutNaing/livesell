@@ -98,7 +98,7 @@ class PaymentTypes extends Component
         Permissions::authorize('payment_types.delete');
         $this->dispatch('swal:confirm', [
             'title' => __('Are you sure?'),
-            'text' => __('Invoices that use this payment type will show no payment type.'),
+            'text' => __('Sales that use this payment type will show no payment type.'),
             'icon' => 'warning',
             'confirmButtonText' => __('Yes, delete it!'),
             'onConfirm' => 'paymentTypeDeleteConfirmed',

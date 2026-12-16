@@ -19,6 +19,7 @@ class ItemImportSample implements FromArray, ShouldAutoSize, WithStyles
     public function styles(Worksheet $sheet): array
     {
         $sheet->freezePane('A2');
+        $sheet->getStyle('E:F')->getNumberFormat()->setFormatCode('@');
 
         return [1 => ['font' => ['bold' => true], 'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => 'E3F2FD']]]];
     }

@@ -7,7 +7,6 @@ use App\Support\TenantRule;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Item;
-use App\Models\ItemUnit;
 use App\Models\Unit;
 use App\Models\Delivery;
 use App\Models\Shop;
@@ -110,7 +109,7 @@ class InvoiceEdit extends Component
         $this->invoice = $invoice->load('items.item.category', 'originalInvoice.items.item');
         $this->invoice_type = $invoice->invoice_type;
 
-        $this->buyer_name = $invoice->buyer_name;
+        $this->buyer_name = $invoice->buyer_name ?? '';
         $this->buyer_phone = $invoice->buyer_phone ?? '';
         $this->buyer_address = $invoice->buyer_address ?? '';
         $this->received_date = $invoice->received_date ? $invoice->received_date->format('Y-m-d') : '';
@@ -236,7 +235,11 @@ class InvoiceEdit extends Component
             $this->invoiceItems[$index]['availableUnits'] = $availableUnits;
             $this->invoiceItems[$index]['total'] = 0;
 
-            $this->pickFirstUnit((int) $index);   // retail price by default
+            $unitId = $item->unitPrices()->orderBy('price')->value('unit_id') ?? Unit::firstOrCreate(['name' => 'Pcs'])->id;
+            $this->invoiceItems[$index]['unit_id'] = (int) $unitId;
+            $this->invoiceItems[$index]['unit_name'] = 'Pcs';
+            $this->invoiceItems[$index]['price'] = '';
+            $this->invoiceItems[$index]['total'] = 0;
             $this->calculateTotals();
         }
     }
@@ -306,7 +309,7 @@ class InvoiceEdit extends Component
             }
         }
 
-        if ($field === 'quantity') {
+        if (in_array($field, ['quantity', 'price'], true)) {
             $quantity = isset($itemData['quantity']) ? (float) $itemData['quantity'] : 0;
             $price = isset($itemData['price']) ? (float) $itemData['price'] : 0;
             $itemData['total'] = $quantity * $price;
@@ -367,6 +370,11 @@ class InvoiceEdit extends Component
     public function calculateTotals()
     {
         if ($this->invoice_type === 'sell') {
+            foreach ($this->invoiceItems as &$line) {
+                $line['total'] = is_numeric($line['price'] ?? null) && is_numeric($line['quantity'] ?? null)
+                    ? round((float) $line['price'] * (float) $line['quantity'], 2) : 0;
+            }
+            unset($line);
             $this->total_price = array_sum(array_column($this->invoiceItems, 'total'));
             $this->net_total = $this->total_price - $this->discount + (float) $this->delivery_cost;
         } else {
@@ -409,27 +417,28 @@ class InvoiceEdit extends Component
     private function saveSellInvoice()
     {
         $this->resetErrorBag();
+        $this->calculateTotals();
         if (! $this->dropEmptyLines()) {
             return;
         }
         $this->validate([
-            'buyer_name' => 'required|string|max:255',
+            'buyer_name' => 'nullable|string|max:255',
             'buyer_phone' => 'nullable|string|max:255',
             'buyer_address' => 'nullable|string|max:255',
             'received_date' => 'required|date',
             'remark' => 'nullable|string|max:255',
             'delivery_id' => ['nullable', TenantRule::exists('deliveries')],
             'delivery_cost' => 'nullable|numeric|min:0',
-            'shop_id' => ['required', TenantRule::exists('shops')],
+            'shop_id' => ['nullable', TenantRule::exists('shops')],
             'order_status' => 'required|in:pending,completed',
             'transition_id' => 'nullable|string|max:255',
-            'township_id' => ['required', TenantRule::exists('townships')],
+            'township_id' => ['nullable', TenantRule::exists('townships')],
             'payment_type_id' => ['nullable', TenantRule::exists('payment_types')],
             'invoiceItems' => 'required|array|min:1',
             'invoiceItems.*.item_id' => ['required', TenantRule::exists('items')],
             'invoiceItems.*.unit_id' => ['required', TenantRule::exists('units')],
             'invoiceItems.*.quantity' => 'required|integer|min:1',
-            'invoiceItems.*.price' => 'required|numeric|min:0',
+            'invoiceItems.*.price' => 'required|numeric|min:0|decimal:0,2',
             'paid_now' => 'required|numeric|min:0|max:' . $this->net_total,
             'due_date' => 'nullable|date',
         ], [
@@ -464,14 +473,6 @@ class InvoiceEdit extends Component
                 return;
             }
 
-            $pivotExists = ItemUnit::where('item_id', $formItem['item_id'])
-                ->where('unit_id', $formItem['unit_id'])
-                ->exists();
-
-            if (!$pivotExists) {
-                $this->addError('invoiceItems.' . $index . '.unit_id', __('Selected unit price is no longer valid for this item.'));
-                return;
-            }
         }
 
         DB::transaction(function () {
@@ -480,7 +481,7 @@ class InvoiceEdit extends Component
                 $buyer = Buyer::firstOrCreate(
                     ['phone' => trim($this->buyer_phone)],
                     [
-                        'name' => $this->buyer_name,
+                        'name' => trim($this->buyer_name) ?: trim($this->buyer_phone),
                         'address' => $this->buyer_address,
                     ]
                 );
@@ -490,9 +491,9 @@ class InvoiceEdit extends Component
             $paidBefore = (float) $this->invoice->paid_amount;
 
             $this->invoice->update([
-                'buyer_name' => $this->buyer_name,
-                'buyer_phone' => $this->buyer_phone,
-                'buyer_address' => $this->buyer_address,
+                'buyer_name' => trim($this->buyer_name) ?: null,
+                'buyer_phone' => trim($this->buyer_phone) ?: null,
+                'buyer_address' => trim($this->buyer_address) ?: null,
                 'received_date' => $this->received_date,
                 'remark' => $this->remark,
                 'total_price' => $this->total_price,
@@ -548,7 +549,7 @@ class InvoiceEdit extends Component
 
         session()->flash('swal', [
             'icon' => 'success',
-            'title' => __('Sell invoice updated successfully!'),
+            'title' => __('Sale updated successfully!'),
         ]);
         return redirect()->route('invoices.list');
     }
@@ -605,7 +606,7 @@ class InvoiceEdit extends Component
 
         session()->flash('swal', [
             'icon' => 'success',
-            'title' => __('Return invoice updated successfully!'),
+            'title' => __('Refund updated successfully!'),
         ]);
         return redirect()->route('invoices.list');
     }

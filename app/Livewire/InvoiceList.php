@@ -38,14 +38,14 @@ class InvoiceList extends Component
     #[On('printInvoice')]
     public function prepareInvoicePrint($invoiceId)
     {
-        $invoice = Invoice::with(['seller', 'items.item', 'items.variant', 'items.unit', 'delivery', 'shop', 'township', 'paymentType', 'originalInvoice'])->findOrFail($invoiceId); // Eager load delivery
+        $invoice = Invoice::with(['seller', 'items.item', 'items.variant', 'items.unit', 'delivery', 'shop', 'township', 'paymentType', 'payments.paymentType', 'originalInvoice'])->findOrFail($invoiceId); // Eager load delivery
         $settings = Setting::firstOrCreate([]); // Retrieve settings
 
         $invoiceData = [
             'invoice_number' => $invoice->invoice_number,
             'invoice_type' => ucfirst($invoice->invoice_type),
-            'buyer_name' => $invoice->buyer_name,
-            'buyer_phone' => $invoice->buyer_phone ?? 'N/A',
+            'buyer_name' => $invoice->buyer_name ?: ($invoice->buyer_phone ?: __('Walk-in')),
+            'buyer_phone' => $invoice->buyer_phone,
             'seller' => $invoice->seller->name,
             'buyer_address' => $invoice->buyer_address,
 
@@ -76,6 +76,10 @@ class InvoiceList extends Component
             'shop_thankyou_text' => $invoice->shop->thankyou_text ?? null, // Added this line
             'township_name' => $invoice->township->name ?? null,
             'payment_type' => $invoice->paymentType->name ?? null,
+            'payments' => $invoice->payments->filter(fn ($payment) => (float) $payment->amount != 0)->map(fn ($payment) => [
+                'name' => $payment->paymentType?->name ?? __('Not specified'),
+                'amount' => (float) $payment->amount,
+            ])->values()->all(),
             'is_refund' => $invoice->invoice_type === 'return',
             'original_invoice_number' => $invoice->originalInvoice->invoice_number ?? null,
             // Same-origin URL, so the receipt canvas can draw it and still be exported/printed
@@ -100,7 +104,7 @@ class InvoiceList extends Component
 
     public function render()
     {
-        $invoices = Invoice::with('seller', 'delivery', 'shop', 'township', 'paymentType', 'originalInvoice')
+        $invoices = Invoice::with('seller', 'delivery', 'shop', 'township', 'paymentType', 'payments.paymentType', 'originalInvoice')
             ->withCount('refunds')
             ->withSum('refunds', 'net_total') // Eager load delivery
             ->where(function ($query) {
@@ -151,13 +155,13 @@ class InvoiceList extends Component
 
         $count = Invoice::count();
         if ($count === 0) {
-            $this->dispatch('swal:message', ['icon' => 'info', 'title' => __('There are no invoices to clean.')]);
+            $this->dispatch('swal:message', ['icon' => 'info', 'title' => __('There are no sales to clean.')]);
             return;
         }
 
         $this->dispatch('swal:confirm', [
-            'title' => __('Delete ALL :n invoices?', ['n' => number_format($count)]),
-            'text' => __('Every sale and refund, their payments, loyalty points and the invoice log are deleted. Sold items go back into stock. This cannot be undone.'),
+            'title' => __('Delete ALL :n sales?', ['n' => number_format($count)]),
+            'text' => __('Every sale and refund, their payments, loyalty points and the sale log are deleted. Sold items go back into stock. This cannot be undone.'),
             'icon' => 'warning',
             'confirmButtonText' => __('Yes, delete everything'),
             'requireText' => 'DELETE',
@@ -177,8 +181,8 @@ class InvoiceList extends Component
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => __('All invoices deleted.'),
-            'text' => __(':invoices invoices and :refunds refunds deleted; stock put back for :items items.', [
+            'title' => __('All sales deleted.'),
+            'text' => __(':invoices sales and :refunds refunds deleted; stock put back for :items items.', [
                 'invoices' => number_format($done['invoices']),
                 'refunds' => number_format($done['refunds']),
                 'items' => number_format($done['items_restocked']),
@@ -192,7 +196,7 @@ class InvoiceList extends Component
         Permissions::authorize('invoices.delete');
         $this->dispatch('swal:confirm', [
             'title' => __('Are you sure?'),
-            'text' => __('You will not be able to recover this invoice!'),
+            'text' => __('You will not be able to recover this sale!'),
             'icon' => 'warning',
             'confirmButtonText' => __('Yes, delete it!'),
             'onConfirm' => 'deleteInvoiceConfirmed', // This event will be dispatched if confirmed
@@ -209,7 +213,7 @@ class InvoiceList extends Component
         if ($invoice->invoice_type === 'sell' && $invoice->refunds()->exists()) {
             $this->dispatch('swal:message', [
                 'icon' => 'error',
-                'title' => __('This invoice has refunds. Delete its refunds first.'),
+                'title' => __('This sale has refunds. Delete its refunds first.'),
             ]);
             return;
         }
@@ -234,7 +238,7 @@ class InvoiceList extends Component
 
         $this->dispatch('swal:message', [
             'icon' => 'success',
-            'title' => __('Invoice deleted successfully!'),
+            'title' => __('Sale deleted successfully!'),
         ]);
     }
 
@@ -281,7 +285,7 @@ class InvoiceList extends Component
 
             $this->dispatch('swal:message', [
                 'icon' => 'success',
-                'title' => __('Invoice copied successfully!'),
+                'title' => __('Sale copied successfully!'),
             ]);
         }
     });

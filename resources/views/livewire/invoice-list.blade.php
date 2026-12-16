@@ -2,15 +2,15 @@
     <div class="p-4 sm:p-6 lg:p-8">
         <div class="sm:flex sm:items-center">
             <div class="sm:flex-auto">
-                <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Invoices') }}</h1>
-                <p class="mt-2 text-sm text-gray-700">{{ __('A list of all the invoices.') }}</p>
+                <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Sales') }}</h1>
+                <p class="mt-2 text-sm text-gray-700">{{ __('A list of all the sales.') }}</p>
             </div>
             <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none flex flex-wrap gap-2">
                 @can('invoices.delete')
                 @can('manage-users')
                 <button type="button" wire:click="cleanAll" class="inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-red-600 shadow-sm ring-1 ring-inset ring-red-300 hover:bg-red-50">
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                    {{ __('Clean all invoices') }}
+                    {{ __('Clean all sales') }}
                 </button>
                 @endcan
                 @endcan
@@ -19,7 +19,7 @@
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                     </svg>
-                    {{ __('Create Sell Invoice') }}
+                    {{ __('Create Sale') }}
                 </a>
 
                 @endcan
@@ -44,7 +44,7 @@
         <div class="mt-8 flow-root">
             <div class="my-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
                 <input type="text" wire:model.live.debounce.300ms="itemCode" placeholder="{{ __('Search by item code...') }}" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                <input type="text" wire:model.live.debounce.300ms="search" placeholder="{{ __('Search by invoice number or buyer...') }}" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+                <input type="text" wire:model.live.debounce.300ms="search" placeholder="{{ __('Search by sale number or buyer...') }}" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                 <input type="date" wire:model.live="startDate" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" title="{{ __('Start Date') }}">
                 <input type="date" wire:model.live="endDate" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" title="{{ __('End Date') }}">
 
@@ -87,7 +87,7 @@
                         <table class="min-w-full divide-y divide-gray-300">
                             <thead class="bg-gray-50 hidden sm:table-header-group">
                                 <tr>
-                                    <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">{{ __('Invoice #') }}</th>
+                                    <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">{{ __('Sale #') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Type') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Customer') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Shop') }}</th>
@@ -108,7 +108,7 @@
                             <tbody class="divide-y divide-gray-200 bg-white">
                                 @forelse ($invoices as $invoice)
                                     <tr wire:key="{{ $invoice->id }}" class="block sm:table-row border-b sm:border-none last:border-none">
-                                        <td data-label="{{ __('Invoice #') }}" class="block sm:table-cell whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->invoice_number }}</td>
+                                        <td data-label="{{ __('Sale #') }}" class="block sm:table-cell whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->invoice_number }}</td>
                                         <td data-label="{{ __('Type') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">
                                             @if ($invoice->isRefund())
                                                 <span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20">{{ __('Refund') }}</span>
@@ -120,11 +120,11 @@
                                                 @endif
                                             @endif
                                         </td>
-                                        <td data-label="{{ __('Customer') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->buyer_name }}</td>
+                                        <td data-label="{{ __('Customer') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->buyer_name ?: ($invoice->buyer_phone ?: __('Walk-in')) }}</td>
                                         <td data-label="{{ __('Shop') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->shop->name ?? 'N/A' }}</td>
                                         <td data-label="{{ __('Township') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->township->name ?? 'N/A' }}</td>
                                         <td data-label="{{ __('Order Status') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ __(ucfirst($invoice->order_status)) }}</td>
-                                        <td data-label="{{ __('Payment') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->paymentType->name ?? 'N/A' }}</td>
+                                        <td data-label="{{ __('Payment') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->paymentSummary() }}</td>
                                         <td data-label="{{ __('Transition ID') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->transition_id ?? 'N/A' }}</td>
                                         <td data-label="{{ __('Delivery Service') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->delivery->name ?? 'N/A' }}</td>
                                         <td data-label="{{ __('Delivery Cost') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ number_format($invoice->delivery_cost, 2) }}</td>
@@ -201,7 +201,7 @@
                                 @empty
                                     <tr>
                                         <td class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-center">
-                                            {{ __('No invoices found.') }}
+                                            {{ __('No sales found.') }}
                                         </td>
                                     </tr>
                                 @endforelse
@@ -561,7 +561,17 @@
 
         // Payment and Remark, under the Total
         ctx.textAlign = 'left';
-        if (shows('payment') && invoiceData.payment_type) {
+        if (shows('payment') && invoiceData.payments?.length) {
+            invoiceData.payments.forEach((payment) => {
+                ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText(payment.name, leftMargin, y, rightMargin - leftMargin - 180);
+                ctx.textAlign = 'right';
+                ctx.fillText(toNum(payment.amount).toLocaleString() + ' ' + currencySymbol, rightMargin, y);
+                y += ROW;
+            });
+            ctx.textAlign = 'left';
+        } else if (shows('payment') && invoiceData.payment_type) {
             ctx.font = 'bold 29px Padauk, "Myanmar Text", Arial';
             ctx.fillText('Payment', leftMargin, y);
             ctx.fillText(invoiceData.payment_type, leftMargin + labelWidth, y);

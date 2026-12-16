@@ -7,11 +7,7 @@ use App\Support\TenantRule;
 use App\Models\Item;
 use App\Models\Unit;
 use App\Models\Invoice;
-use App\Models\Delivery;
-use App\Models\Shop;
-use App\Models\Township;
 use App\Models\PaymentType;
-use App\Models\ItemUnit;
 use Livewire\Component;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -28,7 +24,8 @@ class InvoiceCreate extends Component
     use \App\Livewire\Concerns\PicksVariants;
 
     // Invoice header
-    public string $invoice_number = '';
+    public bool $walk_in = false;
+    public array $payments = [];
     public string $received_date = '';
     public string $buyer_name = '';
     public string $buyer_phone = '';
@@ -36,7 +33,7 @@ class InvoiceCreate extends Component
     public float $discount = 0;
     public string $remark = '';
     public ?int $shop_id = null;
-    public string $order_status = 'pending';
+    public string $order_status = 'completed';
     public ?string $transition_id = null;
     public ?int $township_id = null;
     public ?int $payment_type_id = null;
@@ -76,10 +73,62 @@ class InvoiceCreate extends Component
         $this->discount = 0;
         $this->received_date = now()->format('Y-m-d');
         $this->payment_type_id = PaymentType::orderBy('id')->value('id');
+        $this->addPayment();
+    }
+
+    public function updatedWalkIn(): void
+    {
+        if ($this->walk_in) {
+            $this->reset(['buyer_name', 'buyer_phone', 'buyer_address', 'buyer_id', 'buyer_points', 'buyerSearchResults', 'points_earned', 'points_used', 'pointsEdited']);
+        }
+        $this->resetValidation();
+    }
+
+    public function addPayment(): void
+    {
+        if (count($this->payments) >= 20) {
+            return;
+        }
+        $this->payments[] = [
+            'key' => (string) \Illuminate\Support\Str::uuid(),
+            'payment_type_id' => PaymentType::orderBy('id')->value('id'),
+            'amount' => max(0, round($this->net_total - $this->paymentTotal(), 2)),
+        ];
+        if (count($this->payments) > 1) {
+            $this->paidEdited = true;
+        }
+        $this->paid_now = $this->paymentTotal();
+    }
+
+    public function removePayment(int $index): void
+    {
+        if (count($this->payments) <= 1) {
+            return;
+        }
+        unset($this->payments[$index]);
+        $this->payments = array_values($this->payments);
+        $this->updatedPayments();
+    }
+
+    private function paymentTotal(): float
+    {
+        return round(array_sum(array_map(fn ($row) => is_numeric($row['amount'] ?? null) ? (float) $row['amount'] : 0, $this->payments)), 2);
+    }
+
+    public function updatedPayments($value = null, ?string $key = null): void
+    {
+        if ($key === null || str_ends_with($key, '.amount')) {
+            $this->paidEdited = true;
+        }
+        $this->paid_now = $this->paymentTotal();
+        $this->resetValidation(['payments', 'paid_now']);
     }
 
     public function updatedBuyerPhone()
     {
+        if ($this->walk_in) {
+            return;
+        }
         $this->findBuyerByPhone();
 
         if (strlen($this->buyer_phone) > 2) {
@@ -96,9 +145,9 @@ class InvoiceCreate extends Component
     {
         $buyer = Buyer::find($buyerId);
         if ($buyer) {
-            $this->buyer_name = $buyer->name;
-            $this->buyer_phone = $buyer->phone;
-            $this->buyer_address = $buyer->address;
+            $this->buyer_name = $buyer->name ?? '';
+            $this->buyer_phone = $buyer->phone ?? '';
+            $this->buyer_address = $buyer->address ?? '';
             $this->buyerSearchResults = [];
             $this->findBuyerByPhone();
         }
@@ -129,6 +178,10 @@ class InvoiceCreate extends Component
 
     private function suggestPoints(): void
     {
+        if (! LoyaltyPoints::enabled() || $this->walk_in) {
+            $this->points_earned = $this->points_used = 0;
+            return;
+        }
         if (! $this->pointsEdited) {
             $this->points_earned = LoyaltyPoints::suggest($this->net_total, Setting::query()->value('points_per_amount'));
         }
@@ -136,14 +189,9 @@ class InvoiceCreate extends Component
 
     public function render()
     {
-        $deliveries = Delivery::all();
-        $shops = Shop::all();
-        $townships = Township::all();
         return view('livewire.invoice-create', [
             'paymentTypes' => PaymentType::orderBy('id')->get(),
-            'deliveries' => $deliveries,
-            'shops' => $shops,
-            'townships' => $townships,
+            'loyaltyEnabled' => LoyaltyPoints::enabled(),
         ]);
     }
 
@@ -197,7 +245,11 @@ class InvoiceCreate extends Component
             $this->invoiceItems[$index]['availableUnits'] = $availableUnits;
             $this->invoiceItems[$index]['total'] = 0;
 
-            $this->pickFirstUnit((int) $index);   // retail price by default
+            $unitId = $item->unitPrices()->orderBy('price')->value('unit_id') ?? Unit::firstOrCreate(['name' => 'Pcs'])->id;
+            $this->invoiceItems[$index]['unit_id'] = (int) $unitId;
+            $this->invoiceItems[$index]['unit_name'] = 'Pcs';
+            $this->invoiceItems[$index]['price'] = '';
+            $this->invoiceItems[$index]['total'] = 0;
             $this->calculateTotals();
         }
     }
@@ -269,7 +321,7 @@ class InvoiceCreate extends Component
         }
 
         // Recalculate total when quantity changes (price only changes via selectItemUnit)
-        if ($field === 'quantity') {
+        if (in_array($field, ['quantity', 'price'], true)) {
             $quantity = isset($itemData['quantity']) ? (float) $itemData['quantity'] : 0;
             $price = isset($itemData['price']) ? (float) $itemData['price'] : 0;
             $itemData['total'] = $quantity * $price;
@@ -289,25 +341,41 @@ class InvoiceCreate extends Component
 
     public function calculateTotals()
     {
+        foreach ($this->invoiceItems as &$line) {
+            $line['total'] = is_numeric($line['price'] ?? null) && is_numeric($line['quantity'] ?? null)
+                ? round((float) $line['price'] * (float) $line['quantity'], 2) : 0;
+        }
+        unset($line);
         $this->total_price = array_sum(array_column($this->invoiceItems, 'total'));
-        $this->net_total = $this->total_price - (float) $this->discount + (float) ($this->delivery_cost ?? 0);
+        $this->net_total = round($this->total_price, 2);
         $this->suggestPoints();
 
         if (! $this->paidEdited) {
             $this->paid_now = max(0, round($this->net_total, 2));
+            if (count($this->payments) === 1) {
+                $this->payments[0]['amount'] = $this->paid_now;
+            }
         }
     }
 
     public function updatedPaidNow(): void
     {
         $this->paidEdited = true;
-        $this->paid_now = max(0, min(round((float) $this->paid_now, 2), round($this->net_total, 2)));
+        $this->paid_now = round((float) $this->paid_now, 2);
+        if (count($this->payments) === 1) {
+            $this->payments[0]['amount'] = $this->paid_now;
+        }
     }
 
     public function payInFull(): void
     {
-        $this->paidEdited = false;
-        $this->calculateTotals();
+        $this->paidEdited = count($this->payments) > 1;
+        if ($this->payments) {
+            $last = array_key_last($this->payments);
+            $other = $this->paymentTotal() - (float) ($this->payments[$last]['amount'] ?? 0);
+            $this->payments[$last]['amount'] = max(0, round($this->net_total - $other, 2));
+        }
+        $this->paid_now = $this->paymentTotal();
     }
 
     /**
@@ -333,18 +401,11 @@ class InvoiceCreate extends Component
         $variantId = $item->has_variants ? ($scanned->is_default ? null : $scanned->id) : $scanned->id;
         $available = $variantId ? Stock::available($item->id, $variantId) : (int) $item->left_stock;
 
-        // A scan sells at the retail price (else the item's cheapest)
-        $retailId = \App\Support\ItemSizes::priceUnits()->firstWhere('level', 'retail')?->id;
-        $unit = $item->unitPrices()->with('unit')->get()
-            ->sortBy(fn ($p) => [(int) $p->unit_id !== (int) $retailId, (float) $p->price, $p->id])->first();
-        if (! $unit) {
-            $this->addError('scanCode', __(':item has no unit price yet.', ['item' => $item->name]));
-            return;
-        }
+        $unitId = $item->unitPrices()->orderBy('price')->value('unit_id') ?? Unit::firstOrCreate(['name' => 'Pcs'])->id;
 
         // Same item and unit already on the invoice: one more
         foreach ($this->invoiceItems as $i => $line) {
-            if ((int) $line['item_id'] === $item->id && (int) $line['unit_id'] === (int) $unit->unit_id
+            if ((int) $line['item_id'] === $item->id && (int) $line['unit_id'] === (int) $unitId
                 && (int) ($line['item_variant_id'] ?? 0) === (int) $variantId && $variantId) {
                 // Everything of this size already on the invoice, plus one more
                 $lines = $this->invoiceItems;
@@ -380,7 +441,7 @@ class InvoiceCreate extends Component
 
         $this->selectItem($index, $item->id, $variantId);
         $this->invoiceItems[$index]['quantity'] = 1;
-        $this->selectItemUnit($index, $unit->unit_id);
+        $this->calculateTotals();
         $this->dispatch('scanned');
     }
 
@@ -388,27 +449,44 @@ class InvoiceCreate extends Component
     {
         Permissions::authorize('invoices.create');
         $this->resetErrorBag();
+        $this->discount = 0;
+        $this->delivery_cost = 0;
+        $this->delivery_id = $this->shop_id = $this->township_id = null;
+        $this->transition_id = null;
+        $this->order_status = 'completed';
+        if ($this->walk_in) {
+            $this->reset(['buyer_name', 'buyer_phone', 'buyer_address', 'buyer_id', 'buyer_points']);
+        }
+        if (! LoyaltyPoints::enabled() || $this->walk_in) {
+            $this->points_earned = $this->points_used = 0;
+        }
         if (! $this->dropEmptyLines()) {
             return;
         }
+        $this->calculateTotals();
+        $this->paid_now = $this->paymentTotal();
         $this->validate([
-            'buyer_name' => 'required|string|max:255',
-            'buyer_phone' => 'required|string|max:20',
+            'walk_in' => 'boolean',
+            'buyer_name' => 'nullable|string|max:255',
+            'buyer_phone' => 'nullable|string|max:20',
             'buyer_address' => 'nullable|string',
             'received_date' => 'required|date',
             'discount' => 'required|numeric|min:0',
             'delivery_id' => ['nullable', TenantRule::exists('deliveries')],
             'delivery_cost' => 'nullable|numeric|min:0',
-            'shop_id' => ['required', TenantRule::exists('shops')],
+            'shop_id' => ['nullable', TenantRule::exists('shops')],
             'order_status' => 'required|in:pending,completed',
             'transition_id' => 'nullable|string|max:255',
-            'township_id' => ['required', TenantRule::exists('townships')],
+            'township_id' => ['nullable', TenantRule::exists('townships')],
             'payment_type_id' => ['nullable', TenantRule::exists('payment_types')],
+            'payments' => 'required|array|min:1|max:20',
+            'payments.*.payment_type_id' => ['nullable', TenantRule::exists('payment_types')],
+            'payments.*.amount' => 'required|numeric|min:0|decimal:0,2',
             'invoiceItems' => 'required|array|min:1',
             'invoiceItems.*.item_id' => ['required', TenantRule::exists('items')],
             'invoiceItems.*.unit_id' => ['required', TenantRule::exists('units')],
             'invoiceItems.*.quantity' => 'required|numeric|min:1',
-            'invoiceItems.*.price' => 'required|numeric|min:0',
+            'invoiceItems.*.price' => 'required|numeric|min:0|decimal:0,2',
             'points_earned' => 'required|integer|min:0',
             'points_used' => 'required|integer|min:0',
             'paid_now' => 'required|numeric|min:0|max:' . round($this->net_total, 2),
@@ -442,23 +520,15 @@ class InvoiceCreate extends Component
                 return;
             }
 
-            $pivotExists = ItemUnit::where('item_id', $formItem['item_id'])
-                ->where('unit_id', $formItem['unit_id'])
-                ->exists();
-
-            if (!$pivotExists) {
-                $this->addError('invoiceItems.' . $index . '.unit_id', __('Selected unit price is no longer valid for this item.'));
-                return;
-            }
         }
 
         DB::transaction(function () {
             $buyer = null;
-            if ($this->buyer_phone) {
+            if (! $this->walk_in && trim($this->buyer_phone) !== '') {
                 $buyer = Buyer::firstOrCreate(
                     ['phone' => trim($this->buyer_phone)],
                     [
-                        'name' => $this->buyer_name,
+                        'name' => trim($this->buyer_name) ?: trim($this->buyer_phone),
                         'address' => $this->buyer_address,
                     ]
                 );
@@ -466,9 +536,9 @@ class InvoiceCreate extends Component
 
             $invoice = Invoice::create([
                 'invoice_type' => 'sell',
-                'buyer_name' => $this->buyer_name,
-                'buyer_phone' => $this->buyer_phone,
-                'buyer_address' => $this->buyer_address,
+                'buyer_name' => trim($this->buyer_name) ?: null,
+                'buyer_phone' => trim($this->buyer_phone) ?: null,
+                'buyer_address' => trim($this->buyer_address) ?: null,
                 'received_date' => $this->received_date,
                 'seller_id' => Auth::id(),
                 'total_price' => $this->total_price,
@@ -481,7 +551,7 @@ class InvoiceCreate extends Component
                 'order_status' => $this->order_status,
                 'transition_id' => $this->transition_id,
                 'township_id' => $this->township_id,
-                'payment_type_id' => $this->payment_type_id,
+                'payment_type_id' => count($this->payments) === 1 ? (($this->payments[0]['payment_type_id'] ?? null) ?: null) : null,
                 'buyer_id' => $buyer?->id,
                 'paid_amount' => 0,
                 'due_date' => $this->paid_now < $this->net_total ? ($this->due_date ?: null) : null,
@@ -493,8 +563,10 @@ class InvoiceCreate extends Component
             $invoice->update(['invoice_number' => $generatedInvoiceNumber]);
 
             // What the customer paid now; the rest is owed (Receivables)
-            if ($this->paid_now > 0) {
-                Credit::addInvoicePayment($invoice, min($this->paid_now, $this->net_total), $this->payment_type_id, $this->received_date, null, $buyer?->id);
+            foreach ($this->payments as $payment) {
+                if ((float) $payment['amount'] > 0) {
+                    Credit::addInvoicePayment($invoice, (float) $payment['amount'], ($payment['payment_type_id'] ?? null) ?: null, $this->received_date, null, $buyer?->id);
+                }
             }
 
             // Loyalty points (fails the whole invoice if more points are used than the customer has)
@@ -524,7 +596,7 @@ class InvoiceCreate extends Component
 
         session()->flash('swal', [
             'icon' => 'success',
-            'title' => __('Sell invoice created successfully!'),
+            'title' => __('Sale created successfully!'),
         ]);
         return redirect()->route('invoices.list');
     }

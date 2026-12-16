@@ -123,7 +123,7 @@ trait EditsItems
 
         // Without sizes: the item's retail price (medium and wholesale optional)
         if (! $this->sizes) {
-            $rules['retail_price'] = ['required', 'numeric', 'min:0'];
+            $rules['retail_price'] = ['nullable', 'numeric', 'min:0'];
             $rules['medium_price'] = ['nullable', 'numeric', 'min:0'];
             $rules['wholesale_price'] = ['nullable', 'numeric', 'min:0'];
         }
@@ -391,6 +391,10 @@ trait EditsItems
 
     private function saveItemPrices(Item $item): void
     {
+        if (collect([$this->retail_price, $this->medium_price, $this->wholesale_price])->every(fn ($price) => $price === '' || $price === null)) {
+            return;
+        }
+
         $levels = \App\Support\ItemSizes::priceUnits(true)->keyBy('level');
         foreach (array_keys(\App\Support\ItemSizes::LEVELS) as $level) {
             $price = $this->{$level.'_price'};

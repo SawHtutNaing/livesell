@@ -100,7 +100,7 @@ class Townships extends Component
         Permissions::authorize('townships.delete');
         // Deleting a township would delete its invoices with it
         if (\App\Models\Invoice::where('township_id', $this->townshipIdToDelete)->exists()) {
-            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Cannot delete'), 'text' => __('This township is used on invoices, so it cannot be deleted.')]);
+            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Cannot delete'), 'text' => __('This township is used on sales, so it cannot be deleted.')]);
             return;
         }
         Township::findOrFail($this->townshipIdToDelete)->delete();

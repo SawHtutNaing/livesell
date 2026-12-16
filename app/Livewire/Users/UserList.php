@@ -59,7 +59,7 @@ class UserList extends Component
             return;
         }
         if (\App\Models\Invoice::where('seller_id', $user->id)->orWhere('receiver_id', $user->id)->exists()) {
-            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Cannot delete'), 'text' => __('This user has made invoices, so they cannot be deleted. Change their password instead.')]);
+            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Cannot delete'), 'text' => __('This user has made sales, so they cannot be deleted. Change their password instead.')]);
             return;
         }
         $user->delete();

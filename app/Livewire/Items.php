@@ -148,7 +148,7 @@ class Items extends Component
         $this->dispatch('swal:message', [
             'icon' => 'success',
             'title' => __('All items deleted.'),
-            'text' => __(':items items, :invoices invoices and :purchases purchases deleted.', [
+            'text' => __(':items items, :invoices sales and :purchases purchases deleted.', [
                 'items' => number_format($done['items']),
                 'invoices' => number_format($done['invoices']),
                 'purchases' => number_format($done['purchases']),
@@ -176,7 +176,7 @@ class Items extends Component
     {
         Permissions::authorize('items.create');
 
-        return Excel::download(new \App\Exports\ItemImportSample, 'items-import-sample.xlsx');
+        return Excel::download(new \App\Exports\ItemImportSample, 'vehicle-items-import-sample.xlsx');
     }
 
     public function import(): void
@@ -210,8 +210,8 @@ class Items extends Component
         $this->dispatch('swal:message', [
             'icon' => 'success',
             'title' => __('Import done'),
-            'text' => __(':created new item(s), :updated updated, :sizes new size(s), :qty added to stock.', [
-                'created' => $done['created'], 'updated' => $done['updated'], 'sizes' => $done['sizes'], 'qty' => number_format($done['quantity']),
+            'text' => __(':created new item(s), :updated updated, :qty added to stock.', [
+                'created' => $done['created'], 'updated' => $done['updated'], 'qty' => number_format($done['quantity']),
             ]),
         ]);
     }

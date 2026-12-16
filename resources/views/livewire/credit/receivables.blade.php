@@ -27,7 +27,7 @@
             <thead class="bg-gray-50">
                 <tr>
                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">{{ __('Customer') }}</th>
-                    <th class="hidden sm:table-cell px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">{{ __('Invoices') }}</th>
+                    <th class="hidden sm:table-cell px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">{{ __('Sales') }}</th>
                     <th class="hidden sm:table-cell px-4 py-3 text-left text-xs font-semibold uppercase text-gray-500">{{ __('Since') }}</th>
                     <th class="px-4 py-3 text-right text-xs font-semibold uppercase text-gray-500">{{ __('Owes') }}</th>
                     <th class="px-4 py-3"></th>
@@ -80,11 +80,11 @@
 
                     <div class="max-h-[70vh] overflow-y-auto px-6 py-4 space-y-6">
                         <div>
-                            <h4 class="text-sm font-semibold text-gray-900">{{ __('Unpaid invoices') }}</h4>
+                            <h4 class="text-sm font-semibold text-gray-900">{{ __('Unpaid sales') }}</h4>
                             <div class="mt-2 overflow-x-auto">
                                 <table class="min-w-full text-sm">
                                     <thead class="text-left text-xs uppercase text-gray-500">
-                                        <tr><th class="py-2 pr-3">{{ __('Invoice') }}</th><th class="py-2 pr-3">{{ __('Date') }}</th><th class="py-2 pr-3">{{ __('Due') }}</th><th class="py-2 pr-3 text-right">{{ __('Total') }}</th><th class="py-2 pr-3 text-right">{{ __('Paid') }}</th><th class="py-2 text-right">{{ __('Owes') }}</th></tr>
+                                        <tr><th class="py-2 pr-3">{{ __('Sale') }}</th><th class="py-2 pr-3">{{ __('Date') }}</th><th class="py-2 pr-3">{{ __('Due') }}</th><th class="py-2 pr-3 text-right">{{ __('Total') }}</th><th class="py-2 pr-3 text-right">{{ __('Paid') }}</th><th class="py-2 text-right">{{ __('Owes') }}</th></tr>
                                     </thead>
                                     <tbody class="divide-y divide-gray-100">
                                         @forelse ($openInvoices as $inv)
@@ -129,7 +129,7 @@
                                     <div>
                                         <label class="block text-xs font-medium text-gray-700">{{ __('For') }}</label>
                                         <select wire:model.live="invoice_id" class="mt-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 sm:text-sm">
-                                            <option value="">{{ __('Oldest invoices first') }}</option>
+                                            <option value="">{{ __('Oldest sales first') }}</option>
                                             @foreach ($openInvoices as $inv)
                                                 <option value="{{ $inv->id }}">{{ $inv->invoice_number }} — {{ __('Owes :amount', ['amount' => number_format($inv->balance)]) }}</option>
                                             @endforeach

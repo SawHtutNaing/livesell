@@ -90,6 +90,17 @@ class Invoice extends Model
         return max(0, round((float) $this->net_total - (float) $this->paid_amount - $refunded, 2));
     }
 
+    public function paymentSummary(): string
+    {
+        $payments = $this->payments->filter(fn ($payment) => (float) $payment->amount != 0);
+
+        if ($payments->isEmpty()) {
+            return $this->paymentType?->name ?? __('Not specified');
+        }
+
+        return $payments->map(fn ($payment) => ($payment->paymentType?->name ?? __('Not specified')) . ' (' . number_format((float) $payment->amount, 2) . ')')->implode(' + ');
+    }
+
     public function payments()
     {
         return $this->hasMany(InvoicePayment::class);

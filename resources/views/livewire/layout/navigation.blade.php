@@ -65,6 +65,13 @@ new class extends Component
 
     <!-- Navigation -->
     <nav aria-label="{{ __('Main navigation') }}" class="flex-1 space-y-1 overflow-y-auto p-3">
+        @can('invoices.create')
+        <a href="{{ route('invoices.create') }}" wire:navigate aria-label="{{ __('Create Sale') }}" title="{{ __('Create Sale') }}" class="mb-3 flex items-center justify-center rounded-lg bg-indigo-600 px-3 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+            <svg class="h-5 w-5 shrink-0" :class="{'mr-2': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+            <span x-show="$store.sidebar.open">{{ __('Create Sale') }}</span>
+        </a>
+        @endcan
+
         @can('manage-tenants')
         <x-nav-link :href="route('tenants.index')" :active="request()->routeIs('tenants.*')" wire:navigate class="flex items-center px-3 py-2">
             <svg class="h-5 w-5 flex-shrink-0 transition-all duration-300" :class="{'mr-3': $store.sidebar.open}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

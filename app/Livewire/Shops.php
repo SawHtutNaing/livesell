@@ -126,7 +126,7 @@ class Shops extends Component
         Permissions::authorize('shops.delete');
         // Deleting a shop would delete all of its invoices with it
         if (\App\Models\Invoice::where('shop_id', $this->shopIdToDelete)->exists()) {
-            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Cannot delete'), 'text' => __('This shop has invoices, so it cannot be deleted.')]);
+            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Cannot delete'), 'text' => __('This shop has sales, so it cannot be deleted.')]);
             return;
         }
         Shop::findOrFail($this->shopIdToDelete)->delete();

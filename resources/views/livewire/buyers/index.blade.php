@@ -22,7 +22,7 @@
             @include('livewire.buyers.create')
         @endif
 
-        @if($pointsBuyer)
+        @if($loyaltyEnabled && $pointsBuyer)
             @include('livewire.buyers.points')
         @endif
 
@@ -41,9 +41,11 @@
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         {{ __('Phone') }}
                     </th>
+                    @if ($loyaltyEnabled)
                     <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
                         {{ __('Points') }}
                     </th>
+                    @endif
                     <th scope="col" class="relative px-6 py-3">
                         <span class="sr-only">{{ __('Edit') }}</span>
                     </th>
@@ -61,13 +63,19 @@
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="text-sm text-gray-900">{{ $buyer->phone }}</div>
                         </td>
+                        @if ($loyaltyEnabled)
                         <td class="px-6 py-4 whitespace-nowrap text-right">
+                            @if ($loyaltyEnabled)
                             <button wire:click="openPoints({{ $buyer->id }})" class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-sm font-semibold text-amber-800 hover:bg-amber-200">
+                            @endif
                                 {{ number_format($buyer->points) }}
                             </button>
                         </td>
+                        @endif
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            @if ($loyaltyEnabled)
                             <button wire:click="openPoints({{ $buyer->id }})" class="text-amber-700 hover:text-amber-900 mr-4">{{ __('Points') }}</button>
+                            @endif
                             @can('buyers.edit')
                             <button wire:click="edit({{ $buyer->id }})" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</button>
                             @endcan

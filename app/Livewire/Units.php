@@ -91,7 +91,7 @@ class Units extends Component
         Permissions::authorize('units.delete');
         $unit = Unit::findOrFail($this->unitIdToDelete);
         if (\App\Models\InvoiceItem::where('unit_id', $unit->id)->exists()) {
-            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Cannot delete'), 'text' => __('This unit is used on invoices, so it cannot be deleted.')]);
+            $this->dispatch('swal:message', ['icon' => 'error', 'title' => __('Cannot delete'), 'text' => __('This unit is used on sales, so it cannot be deleted.')]);
             return;
         }
         if (\App\Models\ItemUnit::where('unit_id', $unit->id)->exists()) {

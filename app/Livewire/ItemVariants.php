@@ -269,7 +269,7 @@ class ItemVariants extends Component
         $this->variantIdToRemove = $variantId;
         $this->dispatch('swal:confirm', [
             'title' => __('Remove this size / colour?'),
-            'text' => __('If it was ever sold or bought, it is only switched off so old invoices still show it.'),
+            'text' => __('If it was ever sold or bought, it is only switched off so old sales still show it.'),
             'icon' => 'warning',
             'confirmButtonText' => __('Remove'),
             'onConfirm' => 'variantRemoveConfirmed',

@@ -1,7 +1,7 @@
 <div>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Edit Invoice') }} #{{ $invoice->invoice_number }}
+            {{ __('Edit Sale') }} #{{ $invoice->invoice_number }}
         </h2>
     </x-slot>
 
@@ -134,7 +134,7 @@
 
                             <!-- Items Section -->
                             <div class="border-b border-gray-900/10 pb-6">
-                                <h3 class="text-base font-semibold leading-7 text-gray-900 mb-4">{{ __('Invoice Items') }}</h3>
+                                <h3 class="text-base font-semibold leading-7 text-gray-900 mb-4">{{ __('Sale Items') }}</h3>
 
                                 <!-- Mobile Card View -->
                                 @error('invoiceItems') <div class="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-200">{{ $message }}</div> @enderror
@@ -172,7 +172,7 @@
                                                     <div>
                                                         <div class="font-semibold text-gray-900">{{ $item['search'] }}</div>
                                                         <div class="text-xs text-gray-500 mt-1">{{ __('Available stock: :n pcs', ['n' => $item['stock']]) }}</div>
-                                                        @include('partials.variant-chips')
+
                                                     </div>
                                                     <button type="button" wire:click="removeItem({{ $index }})" class="text-red-600 hover:text-red-800 p-1">
                                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -182,16 +182,9 @@
                                                 </div>
 
                                                 <div>
-                                                    <label for="mobile-unit-{{ $index }}" class="block text-xs font-medium text-gray-700 mb-1">{{ __('Price') }}</label>
-                                                    <select id="mobile-unit-{{ $index }}" wire:change="selectItemUnit({{ $index }}, $event.target.value)" class="block w-full rounded-md border-0 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                                                        <option value="">{{ __('Select price') }}</option>
-                                                        @foreach($item['availableUnits'] as $unitOption)
-                                                            <option value="{{ $unitOption['unit_id'] }}" @selected($item['unit_id'] == $unitOption['unit_id'])>
-                                                                {{ $unitOption['unit_name'] }} — {{ number_format($unitOption['price'], 2) }}
-                                                            </option>
-                                                        @endforeach
-                                                    </select>
-                                                    @error('invoiceItems.'.$index.'.unit_id') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
+                                                    <label for="mobile-price-{{ $index }}" class="block text-xs font-medium text-gray-700 mb-1">{{ __('Sell price') }}</label>
+                                                    <input id="mobile-price-{{ $index }}" type="number" min="0" step="0.01" inputmode="decimal" wire:model.live.debounce.300ms="invoiceItems.{{ $index }}.price" placeholder="{{ __('Enter sell price') }}" class="block w-full min-w-[120px] rounded-md border-gray-300 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                                    @error('invoiceItems.'.$index.'.price') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
                                                 </div>
 
                                                 <div class="grid grid-cols-2 gap-3 pt-2 border-t">
@@ -221,7 +214,7 @@
                                                 <tr>
                                                     <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">{{ __('Item') }}</th>
                                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Stock') }}</th>
-                                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Price') }}</th>
+                                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Sell price') }}</th>
                                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Qty') }}</th>
                                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Total') }}</th>
                                                     <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
@@ -247,7 +240,7 @@
 
                                                             @if($item['item_id'])
                                                                 <div class="mt-1 text-xs text-gray-500">{{ $item['search'] }}</div>
-                                                                @include('partials.variant-chips')
+
                                                             @endif
 
                                                             @error('invoiceItems.'.$index.'.item_id') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
@@ -261,15 +254,8 @@
                                                         </td>
                                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                                             @if($item['item_id'])
-                                                                <select wire:change="selectItemUnit({{ $index }}, $event.target.value)" class="block w-44 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
-                                                                    <option value="">{{ __('Select price') }}</option>
-                                                                    @foreach($item['availableUnits'] as $unitOption)
-                                                                        <option value="{{ $unitOption['unit_id'] }}" @selected($item['unit_id'] == $unitOption['unit_id'])>
-                                                                            {{ $unitOption['unit_name'] }} — {{ number_format($unitOption['price'], 2) }}
-                                                                        </option>
-                                                                    @endforeach
-                                                                </select>
-                                                                @error('invoiceItems.'.$index.'.unit_id') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
+                                                                <input type="number" min="0" step="0.01" inputmode="decimal" wire:model.live.debounce.300ms="invoiceItems.{{ $index }}.price" placeholder="{{ __('Enter sell price') }}" class="block w-full min-w-[120px] rounded-md border-gray-300 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                                                @error('invoiceItems.'.$index.'.price') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
                                                             @else
                                                                 <span class="text-gray-400">-</span>
                                                             @endif
@@ -355,7 +341,7 @@
                                     {{ __('Cancel') }}
                                 </a>
                                 <button type="submit" class="w-full sm:w-auto rounded-md bg-indigo-600 px-6 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-600">
-                                    {{ __('Update Invoice') }}
+                                    {{ __('Update Sale') }}
                                 </button>
                             </div>
                         </form>
@@ -394,7 +380,7 @@
 
                                             <div class="grid grid-cols-2 gap-3 pt-2 border-t">
                                                 <div>
-                                                    <label class="block text-xs font-medium text-gray-700 mb-1">{{ __('Price') }}</label>
+                                                    <label class="block text-xs font-medium text-gray-700 mb-1">{{ __('Sell price') }}</label>
                                                     <div class="text-sm text-gray-900 py-2">{{ number_format($item['price'], 2) }}</div>
                                                 </div>
                                                 <div>
@@ -416,7 +402,7 @@
                                                         <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">{{ __('Item') }}</th>
                                                         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Sold Qty') }}</th>
                                                         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Return Qty') }}</th>
-                                                        <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Price') }}</th>
+                                                        <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Sell price') }}</th>
                                                         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Total') }}</th>
                                                     </tr>
                                                 </thead>
@@ -484,8 +470,8 @@
                                 <svg class="mx-auto h-12 w-12 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
                                 </svg>
-                                <h3 class="mt-4 text-lg font-medium text-gray-900">{{ __('Original Invoice Not Found') }}</h3>
-                                <p class="mt-2 text-sm text-gray-500">{{ __('Could not find the original invoice for this return.') }}</p>
+                                <h3 class="mt-4 text-lg font-medium text-gray-900">{{ __('Original Sale Not Found') }}</h3>
+                                <p class="mt-2 text-sm text-gray-500">{{ __('Could not find the original sale for this return.') }}</p>
                             </div>
                         @endif
                     </div>

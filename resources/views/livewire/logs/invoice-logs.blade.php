@@ -2,8 +2,8 @@
     <div class="p-4 sm:p-6 lg:p-8">
         <div class="sm:flex sm:items-center">
             <div class="sm:flex-auto">
-                <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Invoice Logs') }}</h1>
-                <p class="mt-2 text-sm text-gray-700">{{ __('A list of all activities performed on invoices.') }}</p>
+                <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Sale Logs') }}</h1>
+                <p class="mt-2 text-sm text-gray-700">{{ __('A list of all activities performed on sales.') }}</p>
             </div>
         </div>
 
@@ -19,7 +19,7 @@
                                 <tr>
                                     <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">{{ __('User') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Action') }}</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Invoice ID') }}</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Sale ID') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Old Data') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('New Data') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Timestamp') }}</th>
@@ -50,7 +50,7 @@
                                 @empty
                                     <tr>
                                         <td colspan="6" class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-center">
-                                            {{ __('No invoice logs found.') }}
+                                            {{ __('No sale logs found.') }}
                                         </td>
                                     </tr>
                                 @endforelse

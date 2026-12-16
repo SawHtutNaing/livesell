@@ -39,7 +39,7 @@ class Permissions
             'payment_types' => ['label' => 'Payment Types', 'group' => 'Sales', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'payment-types.index'],
             'deliveries' => ['label' => 'Deliveries', 'group' => 'Sales', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'deliveries.index'],
             'townships' => ['label' => 'Townships', 'group' => 'Sales', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'townships.index'],
-            'invoice_logs' => ['label' => 'Invoice Logs', 'group' => 'Sales', 'actions' => ['list'], 'default' => ['supervisor' => ['list']], 'route' => 'invoice-logs'],
+            'invoice_logs' => ['label' => 'Sale Logs', 'group' => 'Sales', 'actions' => ['list'], 'default' => ['supervisor' => ['list']], 'route' => 'invoice-logs'],
             'receivables' => ['label' => 'Receivables (create = take payment)', 'group' => 'Sales', 'actions' => ['list', 'create', 'delete'], 'default' => ['staff' => ['list', 'create']], 'route' => 'receivables.index'],
 
             'items' => ['label' => 'Items (incl. stock-in logs)', 'group' => 'Stock', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'items'],

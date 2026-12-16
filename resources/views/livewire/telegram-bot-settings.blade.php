@@ -58,9 +58,9 @@
                     <li class="flex gap-3"><span class="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">2</span>
                         <div>{{ __('Send') }} <code class="rounded bg-gray-100 px-1">/newbot</code></div></li>
                     <li class="flex gap-3"><span class="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">3</span>
-                        <div>{{ __('Send the bot\'s name, as customers will see it. For example: SmartWear Shop') }}</div></li>
+                        <div>{{ __('Send the bot\'s name, as customers will see it. For example: Vehicle POS Shop') }}</div></li>
                     <li class="flex gap-3"><span class="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">4</span>
-                        <div>{{ __('Send a username that ends with "bot", with no spaces. For example: smartwear_shop_bot. If it is taken, try another.') }}</div></li>
+                        <div>{{ __('Send a username that ends with "bot", with no spaces. For example: vehicle_pos_shop_bot. If it is taken, try another.') }}</div></li>
                     <li class="flex gap-3"><span class="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">5</span>
                         <div>{{ __('BotFather sends a token like') }} <code class="rounded bg-gray-100 px-1 text-xs">123456789:AAFk3...</code>. {{ __('Copy all of it and paste it below, then press Connect.') }}
                             <p class="mt-1 rounded bg-red-50 px-2 py-1 text-xs text-red-700">⚠️ {{ __('The token is the key to your bot. Do not share it or post it anywhere. If it leaks, send /revoke to BotFather and connect the new token here.') }}</p></div></li>

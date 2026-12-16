@@ -50,15 +50,11 @@ new class extends Component
     <!-- Logo -->
     <div class="h-16 flex shrink-0 items-center justify-center border-b border-gray-200 px-4">
         <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center justify-center gap-3 w-full">
-            @if ($settings->logo)
-                <img src="{{ Storage::url($settings->logo) }}" alt="{{ $settings->shop_name_title_one ?? 'Cloud POS' }}" class="h-9 w-auto object-contain transition-all duration-300" x-show="$store.sidebar.open" />
-            @else
-                <x-application-logo
-                    class="h-9 w-9 shrink-0 text-gray-900 transition-all duration-300"
-                    x-show="$store.sidebar.open"
-                />
-                <span x-show="$store.sidebar.open" class="truncate font-display text-lg font-bold text-gray-900">{{ $settings->shop_name_title_one ?: 'SmartWear' }}</span>
-            @endif
+            <x-application-logo
+                class="h-9 w-9 shrink-0 text-gray-900 transition-all duration-300"
+                x-show="$store.sidebar.open"
+            />
+            <span x-show="$store.sidebar.open" class="truncate font-display text-lg font-bold text-gray-900">Vehicle POS</span>
             <x-application-logo
                 class="h-9 w-9 shrink-0 text-gray-900 transition-all duration-300"
                 x-show="!$store.sidebar.open"

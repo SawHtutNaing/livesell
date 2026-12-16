@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>Vehicle POS</title>
 
         @include('partials.pwa')
 
@@ -22,7 +22,7 @@
             </div>
             <div class="mt-6 flex items-center gap-3">
                 <x-application-logo class="h-12 w-12 text-gray-900" />
-                <span class="font-display text-xl font-bold text-gray-900">SmartWear</span>
+                <span class="font-display text-xl font-bold text-gray-900">Vehicle POS</span>
             </div>
 
             <div class="w-full sm:max-w-md mt-6 px-6 py-8 bg-white border border-gray-200 shadow-sm overflow-hidden sm:rounded-lg">

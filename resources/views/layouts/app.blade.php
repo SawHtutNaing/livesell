@@ -5,11 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $settings->shop_name_title_one ?? 'Cloud POS' }}</title>
+    <title>Vehicle POS</title>
 
-    @if ($settings->logo)
-    <link rel="icon" href="{{ Storage::url($settings->logo) }}" type="image/png">
-    @endif
 
     @include('partials.pwa')
 
@@ -73,7 +70,7 @@
                     </svg>
                 </button>
 
-                <span class="truncate text-sm font-semibold text-gray-900">{{ $settings->shop_name_title_one ?: 'SmartWear' }}</span>
+                <span class="truncate text-sm font-semibold text-gray-900">Vehicle POS</span>
 
 
                 <!-- Spacer -->

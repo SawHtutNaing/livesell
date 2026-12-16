@@ -1,11 +1,11 @@
 // Vehicle POS service worker.
 // Makes the app installable and shows an offline page when there is no connection.
 // It never caches app pages or data, so every screen always shows live numbers.
-const CACHE = 'vehicle-pos-motorcycle-v1';
+const CACHE = 'vehicle-pos-motorcycle-v2';
 const OFFLINE_URL = '/offline.html';
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([OFFLINE_URL, '/icons/icon-192.png?v=motorcycle-v1'])));
+    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([OFFLINE_URL, '/icons/icon-192.png?v=motorcycle-v2'])));
     self.skipWaiting();
 });
 

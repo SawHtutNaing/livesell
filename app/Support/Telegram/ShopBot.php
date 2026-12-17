@@ -359,7 +359,7 @@ class ShopBot
 
     private function exampleName(): string
     {
-        return Item::query()->orderBy('id')->value('name') ?? 'Polo Shirt';
+        return Item::query()->orderBy('id')->value('name') ?? 'Honda Wave ဘရိတ်ပြား';
     }
 
     private function isGreeting(string $text): bool

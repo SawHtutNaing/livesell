@@ -69,7 +69,6 @@
                                     @if ($with_demo)
                                         <label for="demo-catalog" class="block text-sm text-gray-700">{{ __('Demo catalog') }}</label>
                                         <select id="demo-catalog" wire:model="demo_catalog" class="w-full rounded-md border-gray-300">
-                                            <option value="clothing">{{ __('Clothing demo (24 items and sales history)') }}</option>
                                             <option value="household">{{ __('Household demo (5 items with aliases)') }}</option>
                                             <option value="motorcycle">{{ __('Motorcycle parts demo (24 items and sales history)') }}</option>
                                         </select>

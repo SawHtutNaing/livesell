@@ -46,7 +46,7 @@ class Tenants extends Component
 
     // Fill the new shop with sample items, customers and a year of sales
     public bool $with_demo = true;
-    public string $demo_catalog = 'clothing';
+    public string $demo_catalog = 'motorcycle';
 
     #[Locked]
     public ?int $demoTenantId = null;

@@ -1,26 +1,26 @@
-// Vehicle POS service worker.
-// Makes the app installable and shows an offline page when there is no connection.
-// It never caches app pages or data, so every screen always shows live numbers.
-const CACHE = 'vehicle-pos-motorcycle-v2';
+const CACHE = 'auto-suzie-myat-v1';
 const OFFLINE_URL = '/offline.html';
+const ASSETS = [OFFLINE_URL, '/icons/icon-192.png?v=auto-suzie-myat-v1'];
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([OFFLINE_URL, '/icons/icon-192.png?v=motorcycle-v2'])));
+    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
     self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-    );
+    event.waitUntil(caches.keys().then((keys) => Promise.all(keys
+        .filter((key) => key !== CACHE && /^(auto-suzie-myat|vehicle-pos|smartwear)/.test(key))
+        .map((key) => caches.delete(key)))));
     self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
-    // Only page loads; Livewire requests, form posts and assets go straight to the network.
-    if (event.request.mode !== 'navigate') {
+    const url = new URL(event.request.url);
+    if (url.origin === self.location.origin && ASSETS.includes(url.pathname + url.search)) {
+        event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)));
         return;
     }
-
-    event.respondWith(fetch(event.request).catch(() => caches.match(OFFLINE_URL)));
+    if (event.request.mode === 'navigate') {
+        event.respondWith(fetch(event.request).catch(() => caches.match(OFFLINE_URL)));
+    }
 });

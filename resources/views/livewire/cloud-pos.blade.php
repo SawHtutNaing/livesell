@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cloud POS - Myanmar</title>
+    <title>Auto Suzie Myat</title>
+    @include('partials.pwa')
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap" rel="stylesheet">
     <style>
@@ -31,14 +32,10 @@
             <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
-                        <div class="bg-indigo-600 p-3 rounded-lg">
-                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                            </svg>
-                        </div>
+                        <x-application-logo class="h-14 w-14 rounded-lg" />
                         <div>
-                            <h1 class="text-3xl font-bold text-gray-800">Cloud POS System</h1>
-                            <p class="text-gray-600">Canvas-Based Myanmar Printing</p>
+                            <h1 class="text-3xl font-bold text-gray-800">Auto Suzie Myat</h1>
+                            <p class="text-gray-600">ဆိုင်ကယ်အပိုပစ္စည်း အရောင်းနှင့် ဝန်ဆောင်မှု</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
@@ -175,7 +172,7 @@
 
             <!-- Footer Info -->
             <div class="mt-6 bg-white rounded-lg shadow-lg p-4 text-center text-sm text-gray-600">
-                <p>Cloud POS • Canvas Myanmar Rendering • Zaywell Thermal Printer</p>
+                <p>Auto Suzie Myat</p>
                 <p class="text-xs mt-1">Perfect Myanmar font rendering guaranteed!</p>
             </div>
         </div>

@@ -78,7 +78,7 @@ class InvoiceList extends Component
             'is_refund' => $invoice->invoice_type === 'return',
             'original_invoice_number' => $invoice->originalInvoice->invoice_number ?? null,
             // Same-origin URL, so the receipt canvas can draw it and still be exported/printed
-            'logo_url' => $settings->logo ? Storage::url($settings->logo) : null,
+            'logo_url' => $settings->logo ? Storage::url($settings->logo) : asset('branding/auto-suzie-myat-logo.webp'),
             'logo_print_mode' => $settings->logo_print_mode ?: 'bold',
             'logo_size' => $settings->logo_size ?: 'medium',
             // Lines the shop chose to show or hide (Settings > Receipt)

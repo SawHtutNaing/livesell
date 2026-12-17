@@ -77,6 +77,8 @@
                         @if ($current_logo_path)
                             <p class="mt-2 text-sm text-gray-500">{{ __('Current Logo:') }}</p>
                             <img src="{{ \Storage::url($current_logo_path) }}" class="mt-2 h-20 w-20 object-contain">
+                        @else
+                            <img src="{{ asset('branding/auto-suzie-myat-logo.webp') }}" alt="Auto Suzie Myat" class="mt-2 h-24 w-auto max-w-full object-contain">
                         @endif
 
                         @if ($logo)
@@ -87,7 +89,7 @@
                 </div>
 
                 @php
-                    $previewLogoUrl = $logo ? $logo->temporaryUrl() : ($current_logo_path ? \Storage::url($current_logo_path) : null);
+                    $previewLogoUrl = $logo ? $logo->temporaryUrl() : ($current_logo_path ? \Storage::url($current_logo_path) : asset('branding/auto-suzie-myat-logo.webp'));
                 @endphp
 
                 <div class="border-t border-gray-200 pt-6">

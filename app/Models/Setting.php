@@ -29,7 +29,7 @@ class Setting extends Model
         'customer_address' => ['Customer address', true],
         'delivery' => ['Delivery service', false],
         'township' => ['Township', false],
-        'item_unit' => ['Unit name on each item (e.g. 3ထည်)', false],
+        'item_unit' => ['Unit name on each item (e.g. 3 pcs)', false],
         'subtotal' => ['Subtotal', true],
         'discount' => ['Discount', true],
         'delivery_cost' => ['Delivery cost', true],

@@ -54,7 +54,7 @@ new class extends Component
                 class="h-9 w-9 shrink-0 text-gray-900 transition-all duration-300"
                 x-show="$store.sidebar.open"
             />
-            <span x-show="$store.sidebar.open" class="truncate font-display text-lg font-bold text-gray-900">Vehicle POS</span>
+            <span x-show="$store.sidebar.open" class="truncate font-display text-base font-bold text-gray-900">Auto Suzie Myat</span>
             <x-application-logo
                 class="h-9 w-9 shrink-0 text-gray-900 transition-all duration-300"
                 x-show="!$store.sidebar.open"

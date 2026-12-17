@@ -14,7 +14,7 @@ class ItemSizes
     {
         $id = $item ? $item->unitPrices()->orderBy('price')->value('unit_id') : null;
 
-        return (int) ($id ?? Unit::orderBy('id')->value('id') ?? Unit::create(['name' => 'ထည်'])->id);
+        return (int) ($id ?? Unit::orderBy('id')->value('id') ?? Unit::create(['name' => 'Pcs'])->id);
     }
 
     public const RETAIL = 'လက်လီ';

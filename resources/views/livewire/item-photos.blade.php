@@ -44,7 +44,7 @@
             <canvas x-ref="checkCanvas" class="hidden" aria-hidden="true"></canvas>
             <p role="status" class="rounded-md px-4 py-3 text-sm font-medium"
                 :class="good() ? 'bg-green-50 text-green-800' : 'bg-amber-50 text-amber-900'" x-text="status()"></p>
-            <p class="text-xs text-gray-500">{{ __('Quality readings are estimates. Review each photo; plain fabrics and backgrounds can affect the reading.') }}</p>
+            <p class="text-xs text-gray-500">{{ __('Quality readings are estimates. Review each photo; plain surfaces and backgrounds can affect the reading.') }}</p>
             <div class="cc-toolbar">
                 <button type="button" @click="capture()" :disabled="busy || !stream" @disabled(! $visionReady) class="cc-button cc-button-primary">{{ __('Capture and save') }}</button>
                 <button type="button" @click="stop()" class="cc-button cc-button-ghost">{{ __('Close camera') }}</button>

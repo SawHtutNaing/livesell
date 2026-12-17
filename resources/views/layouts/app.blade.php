@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>Vehicle POS</title>
+    <title>Auto Suzie Myat</title>
 
 
     @include('partials.pwa')
@@ -70,7 +70,7 @@
                     </svg>
                 </button>
 
-                <span class="truncate text-sm font-semibold text-gray-900">Vehicle POS</span>
+                <span class="truncate text-sm font-semibold text-gray-900">Auto Suzie Myat</span>
 
 
                 <!-- Spacer -->

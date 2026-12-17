@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StockFlow - Smart Inventory Management System</title>
+    <title>Auto Suzie Myat - Smart Inventory Management System</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-white">
@@ -16,7 +16,7 @@
                         <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
                         </svg>
-                        <h1 class="ml-2 text-2xl font-bold text-gray-900">StockFlow</h1>
+                        <h1 class="ml-2 text-2xl font-bold text-gray-900">Auto Suzie Myat</h1>
                     </div>
                 </div>
                 <div class="hidden md:flex space-x-8">
@@ -177,7 +177,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
                 <div>
-                    <h3 class="text-4xl font-bold text-gray-900 mb-6">Why Choose StockFlow?</h3>
+                    <h3 class="text-4xl font-bold text-gray-900 mb-6">Why Choose Auto Suzie Myat?</h3>
                     <div class="space-y-6">
                         <div class="flex items-start">
                             <div class="flex-shrink-0">
@@ -417,7 +417,7 @@
                         <svg class="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
                         </svg>
-                        <h4 class="ml-2 text-xl font-bold text-white">StockFlow</h4>
+                        <h4 class="ml-2 text-xl font-bold text-white">Auto Suzie Myat</h4>
                     </div>
                     <p class="text-sm">Smart inventory and voucher management for modern businesses.</p>
                 </div>
@@ -450,7 +450,7 @@
                 </div>
             </div>
             <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center">
-                <p class="text-sm">&copy; 2026 StockFlow. All rights reserved.</p>
+                <p class="text-sm">&copy; 2026 Auto Suzie Myat. All rights reserved.</p>
                 <div class="flex space-x-6 mt-4 md:mt-0 text-sm">
                     <a href="#" class="hover:text-white transition">Privacy Policy</a>
                     <a href="#" class="hover:text-white transition">Terms of Service</a>

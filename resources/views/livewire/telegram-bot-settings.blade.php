@@ -58,7 +58,7 @@
                     <li class="flex gap-3"><span class="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">2</span>
                         <div>{{ __('Send') }} <code class="rounded bg-gray-100 px-1">/newbot</code></div></li>
                     <li class="flex gap-3"><span class="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">3</span>
-                        <div>{{ __('Send the bot\'s name, as customers will see it. For example: Vehicle POS Shop') }}</div></li>
+                        <div>{{ __('Send the bot\'s name, as customers will see it. For example: Auto Suzie Myat Shop') }}</div></li>
                     <li class="flex gap-3"><span class="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">4</span>
                         <div>{{ __('Send a username that ends with "bot", with no spaces. For example: vehicle_pos_shop_bot. If it is taken, try another.') }}</div></li>
                     <li class="flex gap-3"><span class="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">5</span>
@@ -147,17 +147,14 @@
                 <div class="mt-3 grid gap-3 sm:grid-cols-2 text-sm">
                     <div class="rounded-lg bg-gray-50 p-3 ring-1 ring-gray-200">
                         <p class="text-xs text-gray-500">{{ __('Customer') }}</p>
-                        <p class="mt-1 inline-block rounded-lg bg-white px-3 py-2 ring-1 ring-gray-200">polo ရှိလား</p>
+                        <p class="mt-1 inline-block rounded-lg bg-white px-3 py-2 ring-1 ring-gray-200">ဘရိတ်ပြား ရှိလား</p>
                     </div>
                     <div class="rounded-lg bg-indigo-50 p-3 ring-1 ring-indigo-100">
                         <p class="text-xs text-indigo-700">🤖 Bot</p>
-                        <p class="mt-1 whitespace-pre-line rounded-lg bg-white px-3 py-2 ring-1 ring-indigo-100">🛍 Polo Shirt
-💰 13,000 ကျပ်
+                        <p class="mt-1 whitespace-pre-line rounded-lg bg-white px-3 py-2 ring-1 ring-indigo-100">🛵 Honda Wave ဘရိတ်ပြား
+💰 7,500 ကျပ်
 
-ဆိုဒ်များ —
-S  ✅
-M  ✅
-XL  ❌ ကုန်နေပါတယ်</p>
+လက်ကျန် — 50 ခု ✅</p>
                         <p class="mt-1 inline-block rounded border border-indigo-200 bg-white px-2 py-1 text-xs text-indigo-700">📞 ဆက်သွယ်ရန်</p>
                     </div>
                 </div>

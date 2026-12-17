@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>Vehicle POS</title>
+        <title>Auto Suzie Myat</title>
 
         @include('partials.pwa')
 
@@ -20,9 +20,9 @@
             <div class="w-full sm:max-w-md flex justify-end px-6 sm:px-0">
                 @include('partials.locale-switch')
             </div>
-            <div class="mt-6 flex items-center gap-3">
-                <x-application-logo class="h-12 w-12 text-gray-900" />
-                <span class="font-display text-xl font-bold text-gray-900">Vehicle POS</span>
+            <div class="mt-6 flex flex-col items-center gap-2">
+                <x-application-logo :full="true" class="h-auto w-64 max-w-full" />
+                <span class="font-display text-xl font-bold text-gray-900">Auto Suzie Myat</span>
             </div>
 
             <div class="w-full sm:max-w-md mt-6 px-6 py-8 bg-white border border-gray-200 shadow-sm overflow-hidden sm:rounded-lg">

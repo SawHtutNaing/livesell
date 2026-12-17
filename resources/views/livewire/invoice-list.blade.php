@@ -73,9 +73,7 @@
                                     <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">{{ __('Sale #') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Type') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Customer') }}</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Shop') }}</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Township') }}</th>
-                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Order Status') }}</th>
+
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Payment') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Transition ID') }}</th>
                                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Delivery Service') }}</th>
@@ -104,9 +102,7 @@
                                             @endif
                                         </td>
                                         <td data-label="{{ __('Customer') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->buyer_name ?: ($invoice->buyer_phone ?: __('Walk-in')) }}</td>
-                                        <td data-label="{{ __('Shop') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->shop->name ?? 'N/A' }}</td>
-                                        <td data-label="{{ __('Township') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->township->name ?? 'N/A' }}</td>
-                                        <td data-label="{{ __('Order Status') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ __(ucfirst($invoice->order_status)) }}</td>
+
                                         <td data-label="{{ __('Payment') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->paymentSummary() }}</td>
                                         <td data-label="{{ __('Transition ID') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->transition_id ?? 'N/A' }}</td>
                                         <td data-label="{{ __('Delivery Service') }}" class="block sm:table-cell whitespace-nowrap px-3 py-4 text-sm text-gray-500 before:content-[attr(data-label)] before:font-semibold before:text-gray-900 before:mr-2 before:block sm:before:hidden">{{ $invoice->delivery->name ?? 'N/A' }}</td>

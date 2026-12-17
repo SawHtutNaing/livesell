@@ -149,6 +149,10 @@ new class extends Component
             </div>
         </div>
     </div>
+    <footer x-show="$store.sidebar.open" class="shrink-0 border-t border-gray-100 bg-gray-50 px-3 py-2 text-center text-[10px] leading-4 text-gray-500">
+        <span class="block">developed by <span class="font-medium text-gray-600">innovasoftware house</span></span>
+        <a href="tel:09664988136" class="inline-block rounded px-1 text-gray-600 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500">09664988136</a>
+    </footer>
 </aside>
 
 </div>

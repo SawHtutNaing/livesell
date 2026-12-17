@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome');
+Route::redirect('/', '/login');
 
 // English / Myanmar screen language
 Route::get('locale/{locale}', \App\Http\Controllers\LocaleController::class)->name('locale.switch');

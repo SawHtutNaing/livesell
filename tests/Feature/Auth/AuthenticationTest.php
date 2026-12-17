@@ -52,7 +52,9 @@ test('navigation menu can be rendered', function () {
 
     $response
         ->assertOk()
-        ->assertSeeVolt('layout.navigation');
+        ->assertSeeVolt('layout.navigation')
+        ->assertSee('innovasoftware house')
+        ->assertSee('09664988136');
 });
 
 test('users can logout', function () {

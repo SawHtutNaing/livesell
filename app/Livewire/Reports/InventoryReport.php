@@ -38,11 +38,11 @@ class InventoryReport extends Component
     public function render()
     {
         // Global totals (before any filters are applied)
-        $globalTotalQuantity = Item::sum('left_stock');
-        $globalTotalAmount = Item::sum(DB::raw('left_stock * each_price'));
+        $globalTotalQuantity = Item::where('is_service', false)->sum('left_stock');
+        $globalTotalAmount = Item::where('is_service', false)->sum(DB::raw('left_stock * each_price'));
 
         // Filtered query
-        $baseQuery = Item::query()
+        $baseQuery = Item::query()->where('is_service', false)
             ->with('category', 'invoiceItems')
             ->where(function ($query) {
                 $query->where('left_stock', $this->filterQuantityOperator, $this->filterQuantity);

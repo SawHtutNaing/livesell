@@ -86,6 +86,10 @@ class ItemImport
             }
             $names[$key] = true;
             $existing = Item::whereRaw('LOWER(name) = ?', [$key])->first();
+            if ($existing?->is_service) {
+                $error(__('Services do not have stock or purchase costs.'));
+                continue;
+            }
             if ($existing?->has_variants) {
                 $error(__(':name has existing sizes. Import plain items only.', ['name' => $name]));
                 continue;

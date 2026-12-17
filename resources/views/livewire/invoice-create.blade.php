@@ -133,7 +133,7 @@
                             @if($item['item_id'])
                                 <div class="pt-2 border-t">
                                     <div class="text-sm font-semibold text-gray-900">{{ $item['search'] }}</div>
-                                    <div class="text-xs text-gray-500 mt-1">{{ __('Available stock: :n pcs', ['n' => $item['stock']]) }}</div>
+                                    <div class="text-xs text-gray-500 mt-1">{{ ($item['is_service'] ?? false) ? __('Service') : __('Available stock: :n pcs', ['n' => $item['stock']]) }}</div>
                                     @include('partials.item-history-button')
 
                                 </div>
@@ -147,7 +147,7 @@
                                 <div class="grid grid-cols-2 gap-3">
                                     <div>
                                         <label for="mobile-qty-{{ $index }}" class="block text-xs font-medium text-gray-700 mb-1">{{ __('Quantity') }}</label>
-                                        <input type="number" inputmode="numeric" id="mobile-qty-{{ $index }}" wire:model.blur="invoiceItems.{{ $index }}.quantity" class="block w-full rounded-md border-0 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" min="1" max="{{ $item['stock'] }}" @if(!$item['unit_id']) disabled @endif>
+                                        <input type="number" inputmode="numeric" id="mobile-qty-{{ $index }}" wire:model.blur="invoiceItems.{{ $index }}.quantity" class="block w-full rounded-md border-0 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" min="1" @if (! ($item['is_service'] ?? false)) max="{{ $item['stock'] }}" @endif @if(!$item['unit_id']) disabled @endif>
                                         @error('invoiceItems.'.$index.'.quantity') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
                                     </div>
                                     <div>
@@ -203,7 +203,7 @@
                                         </td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                             @if($item['item_id'])
-                                                <span class="font-medium">{{ __(':n pcs', ['n' => $item['stock']]) }}</span>
+                                                <span class="font-medium">{{ ($item['is_service'] ?? false) ? __('Service') : __(':n pcs', ['n' => $item['stock']]) }}</span>
                                             @else
                                                 <span class="text-gray-400">-</span>
                                             @endif
@@ -217,7 +217,7 @@
                                             @endif
                                         </td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                                            <input type="number" inputmode="numeric" wire:model.blur="invoiceItems.{{ $index }}.quantity" class="block w-24 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" min="1" max="{{ $item['stock'] }}" @if(!$item['unit_id']) disabled @endif>
+                                            <input type="number" inputmode="numeric" wire:model.blur="invoiceItems.{{ $index }}.quantity" class="block w-24 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" min="1" @if (! ($item['is_service'] ?? false)) max="{{ $item['stock'] }}" @endif @if(!$item['unit_id']) disabled @endif>
                                             @error('invoiceItems.'.$index.'.quantity') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
                                         </td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm font-medium text-gray-900">{{ number_format($item['total'], 2) }}</td>

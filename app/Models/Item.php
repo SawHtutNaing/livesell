@@ -22,6 +22,7 @@ class Item extends Model
         'total_cost_price',
         'left_stock',
         'has_variants',
+        'is_service',
         'low_stock_alert',
         'image',
     ];
@@ -29,6 +30,7 @@ class Item extends Model
     protected $casts = [
         'input_date' => 'date',
         'has_variants' => 'boolean',
+        'is_service' => 'boolean',
     ];
 
     protected static function booted(): void
@@ -91,6 +93,7 @@ class Item extends Model
      */
     public function scopeLowStock($query)
     {
+        $query->where('is_service', false);
         // Items without sizes: their own alert. Items with sizes: any size at or below its alert.
         return $query->where(fn ($q) => $q
             ->where(fn ($plain) => $plain->where('has_variants', false)
@@ -105,7 +108,7 @@ class Item extends Model
      */
     public static function lowStockRows(int $limit = 9): array
     {
-        $plain = static::query()->where('has_variants', false)
+        $plain = static::query()->where('is_service', false)->where('has_variants', false)
             ->whereNotNull('low_stock_alert')->whereColumn('left_stock', '<=', 'low_stock_alert')
             ->get(['id', 'name', 'code', 'left_stock', 'low_stock_alert'])
             ->map(fn ($i) => (object) ['name' => $i->name, 'code' => $i->code, 'left_stock' => (int) $i->left_stock, 'low_stock_alert' => (int) $i->low_stock_alert]);
@@ -172,6 +175,19 @@ class Item extends Model
     public function getTotalSoldQuantityAttribute()
     {
         return $this->invoiceItems->sum('quantity');
+    }
+
+    public function referencePrices(): array
+    {
+        $levels = \App\Support\ItemSizes::priceUnits()->keyBy('level');
+        $this->loadMissing('unitPrices');
+        $prices = $this->unitPrices->pluck('price', 'unit_id');
+        $result = [];
+        foreach (['retail', 'wholesale'] as $level) {
+            $unitId = $levels->get($level)?->id;
+            $result[$level] = $unitId !== null && isset($prices[$unitId]) ? (float) $prices[$unitId] : null;
+        }
+        return $result;
     }
 
     public function unitPrices()

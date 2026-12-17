@@ -32,6 +32,13 @@
                 @endif
 
                 <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
+                    <div class="sm:col-span-6">
+                        <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-gray-900">
+                            <input type="checkbox" wire:model.live="is_service" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                            {{ __('Service (no stock or buy price)') }}
+                        </label>
+                        @error('is_service') <span class="mt-1 block text-xs text-red-600">{{ $message }}</span> @enderror
+                    </div>
                     <div class="sm:col-span-3">
                         <label for="name" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Item Name') }}</label>
                         <div class="mt-2">
@@ -59,6 +66,7 @@
                         </div>
                     </div>
 
+                    @unless ($is_service)
                     <div class="sm:col-span-3">
                         <label for="low_stock_alert" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Low stock alert') }} <span class="font-normal text-gray-500">{{ __('(optional — warn when pieces left are this or fewer)') }}</span></label>
                         <div class="mt-2">
@@ -66,6 +74,7 @@
                             @error('low_stock_alert') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                         </div>
                     </div>
+                    @endunless
 
                     <div class="sm:col-span-3">
                         <label for="input_date" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Date') }}</label>
@@ -75,6 +84,7 @@
                         </div>
                     </div>
 
+                    @unless ($is_service)
                     <div class="sm:col-span-3">
                         <label for="quantity" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Quantity') }}</label>
                         <div class="mt-2">
@@ -82,6 +92,7 @@
                             @error('quantity') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                         </div>
                     </div>
+                    @endunless
 
                     <div class="sm:col-span-3">
                         <label for="category_id" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Category') }}</label>
@@ -96,6 +107,7 @@
                         </div>
                     </div>
 
+                    @unless ($is_service)
                     <div class="sm:col-span-3">
                         <label for="each_price" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Original Price') }}</label>
                         <div class="mt-2">
@@ -103,14 +115,18 @@
                             @error('each_price') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                         </div>
                     </div>
+                    @endunless
 
+                    @unless ($is_service)
                     <div class="sm:col-span-3">
                         <label for="total_cost_price" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Total Cost Price') }}</label>
                         <div class="mt-2">
                             <input type="number" step="0.01" wire:model.live="total_cost_price" id="total_cost_price" readonly class="block w-full rounded-md border-0 py-1.5 bg-gray-100 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                         </div>
                     </div>
+                    @endunless
 
+                    @include('livewire.partials.item-prices', ['prefix' => ''])
                 </div>
 
                 <div class="flex flex-wrap items-center justify-end gap-3 border-t border-gray-200 pt-6">

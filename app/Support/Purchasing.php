@@ -35,6 +35,9 @@ class Purchasing
 
             foreach ($lines as $line) {
                 $item = Item::lockForUpdate()->findOrFail($line['item_id']);
+                if ($item->is_service) {
+                    throw ValidationException::withMessages(['lines' => __('Services do not have stock or purchase costs.')]);
+                }
                 $qty = (int) $line['quantity'];
                 $cost = round((float) $line['unit_cost'], 2);
 

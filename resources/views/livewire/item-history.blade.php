@@ -17,6 +17,9 @@
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></svg>
                     </button>
                 </header>
+                <div class="px-4 pb-3 sm:px-6">
+                    @include('partials.item-reference-prices', ['prices' => $referencePrices])
+                </div>
                 <div role="tablist" aria-label="{{ __('History type') }}" class="flex gap-2 border-b border-gray-200 px-4 py-3 sm:px-6">
                     @foreach (['purchase' => 'Purchase', 'sell' => 'Sell'] as $key => $label)
                         <button id="history-tab-{{ $key }}" type="button" role="tab" aria-controls="item-history-panel" aria-selected="{{ $tab === $key ? 'true' : 'false' }}" wire:click="switchTab('{{ $key }}')" wire:loading.attr="disabled" wire:target="loadMore,switchTab" class="rounded-lg px-5 py-2 text-sm font-semibold transition {{ $tab === $key ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}">

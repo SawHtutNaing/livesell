@@ -1,11 +1,11 @@
 {{-- Sell prices of an item without sizes (items with sizes have them per size, below) --}}
 @unless ($sizes)
-    @foreach (array_keys(\App\Support\ItemSizes::LEVELS) as $level)
+    @foreach (['retail', 'wholesale'] as $level)
         @php $field = $level . '_price'; $label = \App\Support\ItemSizes::label($level); @endphp
-        <div class="sm:col-span-2">
+        <div class="sm:col-span-3">
             <label for="{{ $prefix }}{{ $field }}" class="block text-sm font-medium leading-6 text-gray-900">
                 {{ $label }}
-                @if ($level !== 'retail')<span class="font-normal text-gray-500">— {{ __('optional') }}</span>@endif
+                <span class="font-normal text-gray-500">— {{ __('optional') }}</span>
             </label>
             <div class="mt-2">
                 <input type="number" min="0" step="0.01" wire:model="{{ $field }}" id="{{ $prefix }}{{ $field }}"

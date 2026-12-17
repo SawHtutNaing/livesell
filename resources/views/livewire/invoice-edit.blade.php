@@ -171,7 +171,7 @@
                                                 <div class="flex justify-between items-start pt-2 border-t">
                                                     <div>
                                                         <div class="font-semibold text-gray-900">{{ $item['search'] }}</div>
-                                                        <div class="text-xs text-gray-500 mt-1">{{ __('Available stock: :n pcs', ['n' => $item['stock']]) }}</div>
+                                                        <div class="text-xs text-gray-500 mt-1">{{ ($item['is_service'] ?? false) ? __('Service') : __('Available stock: :n pcs', ['n' => $item['stock']]) }}</div>
 
                                                     </div>
                                                     <button type="button" wire:click="removeItem({{ $index }})" class="text-red-600 hover:text-red-800 p-1">
@@ -240,6 +240,7 @@
 
                                                             @if($item['item_id'])
                                                                 <div class="mt-1 text-xs text-gray-500">{{ $item['search'] }}</div>
+                                                                @include('partials.item-reference-prices', ['prices' => $item['reference_prices'] ?? []])
 
                                                             @endif
 
@@ -247,7 +248,7 @@
                                                         </td>
                                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                                             @if($item['item_id'])
-                                                                <span class="font-medium">{{ __(':n pcs', ['n' => $item['stock']]) }}</span>
+                                                                <span class="font-medium">{{ ($item['is_service'] ?? false) ? __('Service') : __(':n pcs', ['n' => $item['stock']]) }}</span>
                                                             @else
                                                                 <span class="text-gray-400">-</span>
                                                             @endif

@@ -58,7 +58,7 @@ class PurchaseCreate extends Component
     public function updatedSearch(): void
     {
         $term = trim($this->search);
-        $this->searchResults = strlen($term) < 2 ? [] : Item::query()
+        $this->searchResults = strlen($term) < 2 ? [] : Item::query()->where('is_service', false)
             ->where(fn ($q) => $q->where('name', 'like', "%{$term}%")->orWhere('code', 'like', "%{$term}%")->orWhere('barcode', $term)
                 ->orWhereHas('variants', fn ($v) => $v->where('barcode', $term)))
             ->limit(8)->get(['id', 'name', 'code'])->toArray();
@@ -67,6 +67,10 @@ class PurchaseCreate extends Component
     public function addItem(int $itemId, bool $fromScan = false, ?int $variantId = null): void
     {
         $item = Item::findOrFail($itemId);
+        if ($item->is_service) {
+            $this->addError('lines', __('Services do not have stock or purchase costs.'));
+            return;
+        }
         // Items with sizes / colours: which one is picked on the line (a size barcode picks it)
         $variant = $item->has_variants
             ? ($variantId ? $item->variants()->find($variantId) : null)

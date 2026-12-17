@@ -181,6 +181,13 @@
                             @endif
 
                             <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
+                                <div class="sm:col-span-6">
+                                    <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-gray-900">
+                                        <input type="checkbox" wire:model.live="is_service" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                                        {{ __('Service (no stock or buy price)') }}
+                                    </label>
+                                    @error('is_service') <span class="mt-1 block text-xs text-red-600">{{ $message }}</span> @enderror
+                                </div>
                                 <div class="sm:col-span-3">
                                     <label for="edit_name" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Item Name') }}</label>
                                     <div class="mt-2">
@@ -208,6 +215,7 @@
                                     </div>
                                 </div>
 
+                                @unless ($is_service)
                                 <div class="sm:col-span-3">
                                     <label for="edit_low_stock_alert" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Low stock alert') }} <span class="font-normal text-gray-500">{{ __('(optional — warn when pieces left are this or fewer)') }}</span></label>
                                     <div class="mt-2">
@@ -215,6 +223,7 @@
                                         @error('low_stock_alert') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                                     </div>
                                 </div>
+                                @endunless
 
                                 <div class="sm:col-span-3">
                                     <label for="edit_input_date" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Date') }}</label>
@@ -224,6 +233,7 @@
                                     </div>
                                 </div>
 
+                                @unless ($is_service)
                                 <div class="sm:col-span-3">
                                     <label for="edit_quantity" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Quantity') }}</label>
                                     <div class="mt-2">
@@ -231,6 +241,7 @@
                                         @error('quantity') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                                     </div>
                                 </div>
+                                @endunless
 
                                 <div class="sm:col-span-3">
                                     <label for="edit_category_id" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Category') }}</label>
@@ -245,6 +256,7 @@
                                     </div>
                                 </div>
 
+                                @unless ($is_service)
                                 <div class="sm:col-span-3">
                                     <label for="edit_each_price" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Original Price') }}</label>
                                     <div class="mt-2">
@@ -252,14 +264,18 @@
                                         @error('each_price') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                                     </div>
                                 </div>
+                                @endunless
 
+                                @unless ($is_service)
                                 <div class="sm:col-span-3">
                                     <label for="edit_total_cost_price" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Total Cost Price') }}</label>
                                     <div class="mt-2">
                                         <input type="number" step="0.01" wire:model.live="total_cost_price" id="edit_total_cost_price" readonly class="block w-full rounded-md border-0 py-1.5 bg-gray-100 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                                     </div>
                                 </div>
+                                @endunless
 
+                                @include('livewire.partials.item-prices', ['prefix' => 'edit_'])
                             </div>
 
                             <div class="flex items-center justify-end gap-x-6">
@@ -318,25 +334,27 @@
                                 <tr wire:key="{{ $item->id }}">
                                     @can('items.list')
                                     <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm sm:pl-6">
+                                        @unless ($item->is_service)
                                         <a href="{{ route('items.logs', $item) }}" wire:navigate
                                            class="inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-100">
                                             {{ __('Log') }}
                                         </a>
+                                        @endunless
                                     </td>
                                     @endcan
                                     <td class="py-4 pl-4 pr-3 text-sm font-medium text-gray-900">
-                                        {{ $item->name }}
+                                        {{ $item->name }} @if ($item->is_service)<span class="ml-1 rounded bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">{{ __('Service') }}</span>@endif
                                     </td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->category?->name }}</td>
                                     <td class="whitespace-nowrap px-3 py-4 font-mono text-sm text-gray-500">{{ $item->code }}</td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->input_date->format('d/m/Y') }}</td>
-                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->quantity }}</td>
-                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->left_stock }}
-                                        @if ($item->low_stock_alert !== null && $item->left_stock <= $item->low_stock_alert)
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->is_service ? '—' : $item->quantity }}</td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->is_service ? '—' : $item->left_stock }}
+                                        @if (! $item->is_service && $item->low_stock_alert !== null && $item->left_stock <= $item->low_stock_alert)
                                             <span class="ml-1 inline-flex items-center rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/20" title="Alert at {{ $item->low_stock_alert }}">{{ __('Low') }}</span>
                                         @endif
                                     </td>
-                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($item->each_price, 2) }}</td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->is_service ? '—' : number_format($item->each_price, 2) }}</td>
                                     <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                         @can('items.list')
                                         @can('labels.list')
@@ -370,19 +388,21 @@
                 <div wire:key="mobile-{{ $item->id }}" class="bg-white rounded-lg shadow-sm ring-1 ring-black ring-opacity-5 p-4">
                     <div class="flex gap-3">
                         <div class="min-w-0">
-                            <p class="text-sm font-medium text-gray-900 truncate">{{ $item->name }}</p>
+                            <p class="text-sm font-medium text-gray-900 truncate">{{ $item->name }} @if ($item->is_service)<span class="ml-1 rounded bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">{{ __('Service') }}</span>@endif</p>
                             <p class="text-xs text-gray-500">{{ $item->code }} &middot; {{ $item->category?->name }}</p>
                             <p class="text-xs text-gray-500">{{ $item->input_date->format('d/m/Y') }}</p>
                         </div>
                     </div>
                     <dl class="mt-3 grid grid-cols-3 gap-2 text-sm">
-                        <div><dt class="text-gray-500 text-xs">{{ __('Qty') }}</dt><dd class="font-medium">{{ $item->quantity }}</dd></div>
-                        <div><dt class="text-gray-500 text-xs">{{ __('Left') }}</dt><dd class="font-medium">{{ $item->left_stock }}@if ($item->low_stock_alert !== null && $item->left_stock <= $item->low_stock_alert) <span class="text-xs font-semibold text-red-600">{{ __('Low') }}</span>@endif</dd></div>
-                        <div><dt class="text-gray-500 text-xs">{{ __('Price') }}</dt><dd class="font-medium">{{ number_format($item->each_price, 2) }}</dd></div>
+                        <div><dt class="text-gray-500 text-xs">{{ __('Qty') }}</dt><dd class="font-medium">{{ $item->is_service ? '—' : $item->quantity }}</dd></div>
+                        <div><dt class="text-gray-500 text-xs">{{ __('Left') }}</dt><dd class="font-medium">{{ $item->is_service ? '—' : $item->left_stock }}@if (! $item->is_service && $item->low_stock_alert !== null && $item->left_stock <= $item->low_stock_alert) <span class="text-xs font-semibold text-red-600">{{ __('Low') }}</span>@endif</dd></div>
+                        <div><dt class="text-gray-500 text-xs">{{ __('Price') }}</dt><dd class="font-medium">{{ $item->is_service ? '—' : number_format($item->each_price, 2) }}</dd></div>
                     </dl>
                     @can('items.list')
                     <div class="mt-3 flex justify-end gap-x-4 text-sm font-medium">
-                        <a href="{{ route('items.logs', $item) }}" wire:navigate class="text-gray-700">{{ __('Log') }}</a>
+                        @unless ($item->is_service)
+                                        <a href="{{ route('items.logs', $item) }}" wire:navigate class="text-gray-700">{{ __('Log') }}</a>
+                                        @endunless
                         @can('labels.list')
                         <a href="{{ route('labels.index', ['items' => $item->id]) }}" wire:navigate class="text-gray-700">{{ __('Sticker') }}</a>
                         @endcan

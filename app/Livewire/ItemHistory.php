@@ -21,6 +21,9 @@ class ItemHistory extends Component
     public string $itemName = '';
 
     #[Locked]
+    public array $referencePrices = ['retail' => null, 'wholesale' => null];
+
+    #[Locked]
     public string $tab = 'purchase';
 
     #[Locked]
@@ -39,6 +42,7 @@ class ItemHistory extends Component
         $item = Item::findOrFail($itemId);
         $this->historyItemId = $item->id;
         $this->itemName = $item->name;
+        $this->referencePrices = $item->referencePrices();
         $this->tab = 'purchase';
         $this->rows = [];
         $this->lastId = null;
@@ -92,7 +96,7 @@ class ItemHistory extends Component
 
     public function close(): void
     {
-        $this->reset(['historyItemId', 'itemName', 'rows', 'tab', 'hasMore', 'lastId']);
+        $this->reset(['historyItemId', 'itemName', 'referencePrices', 'rows', 'tab', 'hasMore', 'lastId']);
     }
 
     public function render()

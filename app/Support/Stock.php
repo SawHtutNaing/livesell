@@ -52,7 +52,7 @@ class Stock
         }
 
         $item = Item::lockForUpdate()->find($itemId);
-        if (! $item) {
+        if (! $item || $item->is_service) {
             return;
         }
 
@@ -82,7 +82,7 @@ class Stock
     public static function available(int $itemId, ?int $variantId): int
     {
         $item = Item::find($itemId);
-        if (! $item) {
+        if (! $item || $item->is_service) {
             return 0;
         }
         if (! $item->has_variants || ! $variantId) {
@@ -116,7 +116,7 @@ class Stock
     public static function setCost(int $itemId, ?int $variantId, float $cost): void
     {
         $item = Item::find($itemId);
-        if (! $item) {
+        if (! $item || $item->is_service) {
             return;
         }
         $variant = $variantId ? ItemVariant::where('item_id', $itemId)->find($variantId) : null;

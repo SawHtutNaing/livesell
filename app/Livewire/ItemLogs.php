@@ -66,6 +66,7 @@ class ItemLogs extends Component
     public function save()
     {
         Permissions::authorize($this->editing ? 'items.edit' : 'items.create');
+        abort_if($this->item->is_service, 422, __('Services do not have stock or purchase costs.'));
         if ($this->type !== 'in') {
             $this->baht_exchange_rate = null;
         }

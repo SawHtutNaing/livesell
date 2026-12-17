@@ -148,6 +148,8 @@ class InvoiceEdit extends Component
                     'price' => (float) $invoiceItem->each_price,
                     'total' => $invoiceItem->quantity * $invoiceItem->each_price,
                     'stock' => $availableStock,
+                    'is_service' => (bool) $item->is_service,
+                    'reference_prices' => $item->referencePrices(),
                     'search' => $item->name . ' (' . $item->code . ')',
                     'searchResults' => [],
                     'availableUnits' => $availableUnits,
@@ -201,6 +203,8 @@ class InvoiceEdit extends Component
             'price' => 0,
             'total' => 0,
             'stock' => 0,
+            'is_service' => false,
+            'reference_prices' => ['retail' => null, 'wholesale' => null],
             'search' => '',
             'searchResults' => [],
             'availableUnits' => [],
@@ -226,6 +230,8 @@ class InvoiceEdit extends Component
             $this->invoiceItems[$index]['variant_label'] = '';
             $this->invoiceItems[$index]['variants'] = $this->variantChoices($item);
             $this->invoiceItems[$index]['item_id'] = $item->id;
+            $this->invoiceItems[$index]['is_service'] = (bool) $item->is_service;
+            $this->invoiceItems[$index]['reference_prices'] = $item->referencePrices();
             $this->invoiceItems[$index]['unit_id'] = null;
             $this->invoiceItems[$index]['unit_name'] = '';
             $this->invoiceItems[$index]['price'] = 0;
@@ -468,7 +474,7 @@ class InvoiceEdit extends Component
             $piecesChange = ($after[$key] ?? 0) - ($before[$key] ?? 0);
             $have = Stock::available($item->id, (int) $formItem['item_variant_id']);
 
-            if ($piecesChange > 0 && $have < $piecesChange) {
+            if (! $item->is_service && $piecesChange > 0 && $have < $piecesChange) {
                 $this->addError('invoiceItems.' . $index . '.quantity', __('Not enough stock. Needs :need more pcs, available: :have pcs.', ['need' => $piecesChange, 'have' => $have]));
                 return;
             }
@@ -535,7 +541,7 @@ class InvoiceEdit extends Component
                         'each_price' => $itemData['price'],
                         'unit_id' => $itemData['unit_id'],
                         // keep the cost from the day it was sold; a newly added line takes today's cost
-                        'unit_cost' => $originalItem?->unit_cost ?? (\App\Models\ItemVariant::find($variantId)?->cost() ?? $item->each_price),
+                        'unit_cost' => $item->is_service ? 0 : ($originalItem?->unit_cost ?? (\App\Models\ItemVariant::find($variantId)?->cost() ?? $item->each_price)),
                     ]
                 );
             }

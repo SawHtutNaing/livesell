@@ -84,13 +84,13 @@ test('editing basic item information preserves old hidden fields', function () {
         ->and((float) $item->unitPrices()->where('unit_id', $unit->id)->value('price'))->toBe(7000.0);
 });
 
-test('item pages omit aliases prices sizes and image controls', function () {
+test('item pages omit aliases medium price sizes and image controls', function () {
     vehicleItemForm()->call('save');
     $item = Item::firstOrFail();
     $item->replaceAliases(['SavedAlias']);
     $item->update(['image' => 'items/old-image.png']);
     foreach ([Livewire::test(ItemCreate::class), Livewire::test(Items::class)->call('edit', $item->id)] as $page) {
-        foreach (['Retail price', 'Medium price', 'Wholesale price', 'Item Image', 'Item aliases', 'Each size has its own buy price'] as $label) {
+        foreach (['Medium price', 'Item Image', 'Item aliases', 'Each size has its own buy price'] as $label) {
             $page->assertDontSee($label);
         }
         $page->assertDontSee('wire:model="image"', false)->assertDontSee('wire:model="newAlias"', false);

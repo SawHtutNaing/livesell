@@ -17,6 +17,8 @@ trait EditsItems
 
     public $name = '';
 
+    public bool $is_service = false;
+
     public $code = '';
 
     public $barcode = '';
@@ -77,7 +79,8 @@ trait EditsItems
             'code' => ['required', 'string', 'max:50', TenantRule::unique('items', 'code')],
             'barcode' => ['nullable', 'string', 'max:64', TenantRule::unique('items', 'barcode')],
             'input_date' => 'nullable|date',
-            'quantity' => 'required|integer|min:1',
+            'is_service' => 'boolean',
+            'quantity' => $this->is_service ? 'nullable|integer|min:0' : 'required|integer|min:1',
             'category_id' => ['required', TenantRule::exists('categories')],
             'each_price' => 'required|numeric|min:0',
             'low_stock_alert' => 'nullable|integer|min:0|max:1000000',
@@ -290,6 +293,19 @@ trait EditsItems
     public function save()
     {
         Permissions::authorize($this->editing ? 'items.edit' : 'items.create');
+        if ($this->editing && $this->is_service !== (bool) $this->editing->is_service
+            && ($this->editing->left_stock > 0 || $this->editing->logs()->exists() || $this->editing->invoiceItems()->exists()
+                || \App\Models\PurchaseItem::where('item_id', $this->editing->id)->exists())) {
+            $this->addError('is_service', __('Create a separate service item for an item that already has stock or transactions.'));
+            return;
+        }
+        if ($this->is_service) {
+            $this->quantity = 0;
+            $this->each_price = 0;
+            $this->total_cost_price = 0;
+            $this->low_stock_alert = null;
+            $this->sizes = [];
+        }
         if (trim($this->newAlias) !== '' && ! $this->addAlias()) {
             return;
         }
@@ -312,6 +328,7 @@ trait EditsItems
 
         $data = [
             'name' => $this->name,
+            'is_service' => $this->is_service,
             'code' => $this->code,
             'barcode' => trim((string) $this->barcode) ?: null,
             'input_date' => $this->input_date,
@@ -321,6 +338,11 @@ trait EditsItems
             'total_cost_price' => $this->total_cost_price,
             'low_stock_alert' => $this->low_stock_alert === '' || $this->low_stock_alert === null ? null : (int) $this->low_stock_alert,
         ];
+
+        if ($this->is_service) {
+            $data['has_variants'] = false;
+            $data['left_stock'] = 0;
+        }
 
         if ($this->image && is_object($this->image)) {
             $data['image'] = $this->image->store('items', 'public');
@@ -367,15 +389,17 @@ trait EditsItems
                 $item->replaceAliases($this->aliases);
                 $this->saveItemPrices($item);
 
-                ItemLog::create([
-                    'item_id' => $item->id,
-                    'user_id' => auth()->id(),
-                    'type' => 'in',
-                    'quantity' => $this->quantity,
-                    'each_price' => $this->each_price,
-                    'total_cost_price' => $this->total_cost_price,
-                    'note' => 'Initial stock (item created)',
-                ]);
+                if (! $item->is_service) {
+                    ItemLog::create([
+                        'item_id' => $item->id,
+                        'user_id' => auth()->id(),
+                        'type' => 'in',
+                        'quantity' => $this->quantity,
+                        'each_price' => $this->each_price,
+                        'total_cost_price' => $this->total_cost_price,
+                        'note' => 'Initial stock (item created)',
+                    ]);
+                }
             });
 
             $this->dispatch('swal:message', [
@@ -391,7 +415,7 @@ trait EditsItems
 
     private function saveItemPrices(Item $item): void
     {
-        if (collect([$this->retail_price, $this->medium_price, $this->wholesale_price])->every(fn ($price) => $price === '' || $price === null)) {
+        if (! $this->editing && collect([$this->retail_price, $this->medium_price, $this->wholesale_price])->every(fn ($price) => $price === '' || $price === null)) {
             return;
         }
 
@@ -409,6 +433,7 @@ trait EditsItems
 
         $this->editing = $item;
         $this->name = $item->name;
+        $this->is_service = (bool) $item->is_service;
         $this->code = $item->code;
         $this->barcode = (string) $item->barcode;
         $this->low_stock_alert = $item->low_stock_alert === null ? '' : (string) $item->low_stock_alert;
@@ -461,6 +486,7 @@ trait EditsItems
     {
         $this->reset([
             'editing',
+            'is_service',
             'name',
             'code',
             'barcode',

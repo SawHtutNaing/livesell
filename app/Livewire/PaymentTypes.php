@@ -5,6 +5,9 @@ namespace App\Livewire;
 use App\Support\Permissions;
 use App\Models\PaymentType;
 use App\Support\TenantRule;
+use App\Support\Tenancy;
+use App\Models\Tenant;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -31,6 +34,7 @@ class PaymentTypes extends Component
 
         return view('livewire.payment-types.index', [
             'paymentTypes' => $paymentTypes,
+            'defaultPaymentTypeId' => PaymentType::defaultId(),
         ]);
     }
 
@@ -39,6 +43,17 @@ class PaymentTypes extends Component
         Permissions::authorize('payment_types.create');
         $this->resetInputFields();
         $this->openModal();
+    }
+
+    public function setDefault(int $id): void
+    {
+        Permissions::authorize('payment_types.edit');
+        DB::transaction(function () use ($id) {
+            Tenant::whereKey(Tenancy::id())->lockForUpdate()->firstOrFail();
+            $paymentType = PaymentType::findOrFail($id);
+            PaymentType::where('is_default', true)->update(['is_default' => false]);
+            $paymentType->forceFill(['is_default' => true])->save();
+        });
     }
 
     public function openModal()

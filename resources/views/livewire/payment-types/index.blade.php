@@ -35,6 +35,9 @@
                         {{ __('Sales') }}
                     </th>
                     <th scope="col" class="relative px-6 py-3">
+                        <span>{{ __('Default payment') }}</span>
+                    </th>
+                    <th scope="col" class="relative px-6 py-3">
                         <span class="sr-only">{{ __('Edit') }}</span>
                     </th>
                 </tr>
@@ -46,6 +49,15 @@
                             <div class="text-sm text-gray-900">{{ $paymentType->name }}</div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ number_format($paymentType->invoices_count) }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <button type="button" role="switch" aria-checked="{{ $defaultPaymentTypeId === $paymentType->id ? 'true' : 'false' }}"
+                                aria-label="{{ __('Default payment') }}: {{ $paymentType->name }}"
+                                wire:click="setDefault({{ $paymentType->id }})" wire:loading.attr="disabled" wire:target="setDefault"
+                                @disabled(! auth()->user()->can('payment_types.edit'))
+                                class="relative inline-flex h-6 w-11 items-center rounded-full transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:cursor-not-allowed {{ $defaultPaymentTypeId === $paymentType->id ? 'bg-indigo-600' : 'bg-gray-300' }}">
+                                <span class="inline-block h-4 w-4 rounded-full bg-white transition {{ $defaultPaymentTypeId === $paymentType->id ? 'translate-x-6' : 'translate-x-1' }}"></span>
+                            </button>
+                        </td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                             @can('payment_types.edit')
                             <button wire:click="edit({{ $paymentType->id }})" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</button>
@@ -57,7 +69,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="3" class="px-6 py-8 text-center text-sm text-gray-500">{{ __('No payment types yet. Add one with “Create Payment Type”, e.g. COD or Bank transfer.') }}</td>
+                        <td colspan="4" class="px-6 py-8 text-center text-sm text-gray-500">{{ __('No payment types yet. Add one with “Create Payment Type”, e.g. COD or Bank transfer.') }}</td>
                     </tr>
                 @endforelse
             </tbody>

@@ -1211,5 +1211,6 @@
     "Unit name on each item (e.g. 3 pcs)": "ပစ္စည်းတစ်ခုချင်းတွင် ယူနစ်အမည် (ဥပမာ 3 ခု)",
     "Buy Price": "ဝယ်ဈေး",
     "Empty buy price = the item's Buy Price. Changing a quantity is saved in the item's log as stock in / out.": "ဝယ်ဈေး ဗလာထားလျှင် ပစ္စည်း၏ ဝယ်ဈေးကို သုံးမည်။ အရေအတွက်ပြောင်းလဲမှုကို ပစ္စည်းမှတ်တမ်းတွင် အဝင် / အထွက်အဖြစ် သိမ်းမည်။",
-    "Retail price is filled automatically. You can edit the sell price.": "လက်လီဈေးကို အလိုအလျောက် ဖြည့်ပေးပါမည်။ ရောင်းဈေးကို ပြန်ပြင်နိုင်ပါသည်။"
+    "Retail price is filled automatically. You can edit the sell price.": "လက်လီဈေးကို အလိုအလျောက် ဖြည့်ပေးပါမည်။ ရောင်းဈေးကို ပြန်ပြင်နိုင်ပါသည်။",
+    "Default payment": "ပုံမှန် ငွေပေးချေမှု"
 }

@@ -73,7 +73,7 @@ class InvoiceCreate extends Component
         $this->delivery_cost = 0;
         $this->discount = 0;
         $this->received_date = now()->format('Y-m-d');
-        $this->payment_type_id = PaymentType::orderBy('id')->value('id');
+        $this->payment_type_id = PaymentType::defaultId();
         $this->addPayment();
     }
 
@@ -92,7 +92,7 @@ class InvoiceCreate extends Component
         }
         $this->payments[] = [
             'key' => (string) \Illuminate\Support\Str::uuid(),
-            'payment_type_id' => PaymentType::orderBy('id')->value('id'),
+            'payment_type_id' => PaymentType::defaultId(),
             'amount' => max(0, round($this->net_total - $this->paymentTotal(), 2)),
         ];
         if (count($this->payments) > 1) {

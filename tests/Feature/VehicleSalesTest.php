@@ -4,6 +4,7 @@ use App\Livewire\Buyers;
 use App\Livewire\InvoiceCreate;
 use App\Livewire\InvoiceEdit;
 use App\Livewire\InvoiceList;
+use App\Livewire\PaymentTypes;
 use App\Livewire\Settings;
 use App\Models\Buyer;
 use App\Models\BuyerPointLog;
@@ -42,6 +43,41 @@ function vehicleSaleForm()
         ->set('invoiceItems.0.price', 1000)
         ->set('invoiceItems.0.quantity', 2);
 }
+
+test('the default payment switch selects one payment and prefills new sales', function () {
+    Livewire::test(PaymentTypes::class)->call('setDefault', $this->kpay->id);
+    Livewire::test(PaymentTypes::class)->call('setDefault', $this->cash->id)
+        ->call('setDefault', $this->kpay->id);
+
+    expect(PaymentType::where('is_default', true)->pluck('id')->all())->toBe([$this->kpay->id]);
+
+    vehicleSaleForm()->assertSet('payment_type_id', $this->kpay->id)
+        ->assertSet('payments.0.payment_type_id', $this->kpay->id)
+        ->call('addPayment')->assertSet('payments.1.payment_type_id', $this->kpay->id)
+        ->call('removePayment', 1)->call('save')->assertHasNoErrors();
+
+    $sale = Invoice::firstOrFail();
+    expect($sale->payment_type_id)->toBe($this->kpay->id)
+        ->and($sale->payments()->firstOrFail()->payment_type_id)->toBe($this->kpay->id);
+});
+
+test('default payments belong to one shop and cannot be changed by staff', function () {
+    $otherTenant = Tenant::factory()->create();
+    $otherPayment = Tenancy::runAs($otherTenant->id, fn () => PaymentType::create(['name' => 'Other cash']));
+    $otherPayment->forceFill(['is_default' => true])->save();
+
+    Livewire::test(PaymentTypes::class)->call('setDefault', $this->kpay->id);
+    expect(fn () => Livewire::test(PaymentTypes::class)->call('setDefault', $otherPayment->id))
+        ->toThrow(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+    expect(Tenancy::runAs($otherTenant->id, fn () => $otherPayment->fresh()->is_default))->toBeTrue()
+        ->and(PaymentType::defaultId())->toBe($this->kpay->id);
+
+    $staff = User::factory()->create(['tenant_id' => $this->user->tenant_id,
+        'role_id' => Role::firstOrCreate(['name' => 'staff'])->id]);
+    $this->actingAs($staff);
+    Livewire::test(PaymentTypes::class)->call('setDefault', $this->cash->id)->assertForbidden();
+    expect(PaymentType::defaultId())->toBe($this->kpay->id);
+});
 
 test('new sales default to walk in and discard hidden customer details', function () {
     Livewire::test(InvoiceCreate::class)->assertSet('walk_in', true)

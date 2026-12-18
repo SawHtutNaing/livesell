@@ -16,6 +16,13 @@ class PaymentType extends Model
 
     protected $fillable = ['name'];
 
+    protected $casts = ['is_default' => 'boolean'];
+
+    public static function defaultId(): ?int
+    {
+        return static::orderByDesc('is_default')->orderBy('id')->value('id');
+    }
+
     public function invoices()
     {
         return $this->hasMany(Invoice::class);

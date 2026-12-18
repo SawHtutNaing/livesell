@@ -40,7 +40,7 @@ beforeEach(function () {
 
 function sellLines(array $lines, string $phone = '0911111')
 {
-    $test = Livewire::test(InvoiceCreate::class)
+    $test = Livewire::test(InvoiceCreate::class)->set('walk_in', false)
         ->set('buyer_name', 'Ma Hla')
         ->set('buyer_phone', $phone)
         ->set('shop_id', test()->shop->id)
@@ -76,7 +76,7 @@ test('stock check counts pieces across all lines of the invoice', function () {
 test('scanning stops at the pieces in stock', function () {
     $this->item->update(['barcode' => '111', 'left_stock' => 2]);
 
-    Livewire::test(InvoiceCreate::class)
+    Livewire::test(InvoiceCreate::class)->set('walk_in', false)
         ->set('scanCode', '111')->call('scan')->assertHasNoErrors()
         ->set('scanCode', '111')->call('scan')->assertHasNoErrors()
         ->set('scanCode', '111')->call('scan')->assertHasErrors('scanCode')

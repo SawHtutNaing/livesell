@@ -37,11 +37,55 @@ beforeEach(function () {
 
 function vehicleSaleForm()
 {
-    return Livewire::test(InvoiceCreate::class)
+    return Livewire::test(InvoiceCreate::class)->set('walk_in', false)
         ->call('selectItem', 0, test()->item->id)
         ->set('invoiceItems.0.price', 1000)
         ->set('invoiceItems.0.quantity', 2);
 }
+
+test('new sales default to walk in and discard hidden customer details', function () {
+    Livewire::test(InvoiceCreate::class)->assertSet('walk_in', true)
+        ->set('buyer_name', 'Hidden name')->set('buyer_phone', '0999999')
+        ->call('selectItem', 0, $this->item->id)->call('save')->assertHasNoErrors();
+    $sale = Invoice::firstOrFail();
+    expect($sale->buyer_name)->toBeNull()->and($sale->buyer_phone)->toBeNull()
+        ->and($sale->buyer_id)->toBeNull()->and(Buyer::count())->toBe(0);
+});
+
+test('customers can be searched by name or phone and selected into the sale', function () {
+    $buyer = Buyer::create(['name' => 'Ko Aung', 'phone' => '091234567', 'address' => 'Yangon']);
+    $page = vehicleSaleForm()->set('buyer_name', ' Aung ')
+        ->assertSet('buyerSearchField', 'name')->assertSet('buyerSearchResults.0.id', $buyer->id)
+        ->assertSee('Ko Aung — 091234567')
+        ->call('selectBuyer', $buyer->id)->assertSet('buyerSearchResults', [])
+        ->assertSet('buyer_name', 'Ko Aung')->assertSet('buyer_phone', '091234567')
+        ->assertSet('buyer_address', 'Yangon')->assertSet('buyer_id', $buyer->id)
+        ->call('save')->assertHasNoErrors();
+    expect(Invoice::firstOrFail()->buyer_id)->toBe($buyer->id);
+    Livewire::test(InvoiceCreate::class)->set('walk_in', false)->set('buyer_phone', '1234')
+        ->assertSet('buyerSearchField', 'phone')->assertSet('buyerSearchResults.0.id', $buyer->id);
+});
+
+test('customer search supports Myanmar names and clears short or empty searches', function () {
+    $buyer = Buyer::create(['name' => 'ကိုအောင်', 'phone' => '0922222']);
+    $page = vehicleSaleForm()->set('buyer_name', 'အောင်')->assertSet('buyerSearchResults.0.id', $buyer->id)
+        ->set('buyer_name', ' ')->assertSet('buyerSearchResults', [])
+        ->set('buyer_phone', '22')->assertSet('buyerSearchResults', [])
+        ->set('buyer_name', 'အောင်')->set('walk_in', true)->assertSet('buyerSearchResults', [])
+        ->set('buyer_name', 'အောင်')->assertSet('buyerSearchResults', [])
+        ->call('selectBuyer', $buyer->id)->assertSet('buyer_id', null);
+});
+
+test('customer suggestions are limited and cannot expose another shop customer', function () {
+    for ($i = 0; $i < 7; $i++) {
+        Buyer::create(['name' => 'Aung '.$i, 'phone' => '091000'.$i]);
+    }
+    $otherTenant = Tenant::factory()->create();
+    $other = Tenancy::runAs($otherTenant->id, fn () => Buyer::create(['name' => 'Secret Aung', 'phone' => '0999999']));
+    vehicleSaleForm()->set('buyer_name', 'Aung')->assertCount('buyerSearchResults', 5)
+        ->assertDontSee('Secret Aung')->set('buyer_name', 'Secret')->assertSet('buyerSearchResults', [])
+        ->call('selectBuyer', $other->id)->assertSet('buyer_name', 'Secret')->assertSet('buyer_id', null);
+});
 
 test('walk in sales discard customer details and save nulls without creating a customer', function () {
     vehicleSaleForm()

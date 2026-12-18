@@ -96,7 +96,26 @@ test('supplier purchases copy their rate to each stock entry exactly once', func
         ->and(ItemLog::firstOrFail()->baht_exchange_rate)->toBe('185.750000');
     Livewire::test(ItemHistory::class)->dispatch('open-item-history', itemId: $this->item->id)->assertCount('rows', 1)
         ->assertSet('rows.0.quantity', 3)->assertSet('rows.0.price', 4500.0)
-        ->assertSet('rows.0.baht_exchange_rate', '185.750000');
+        ->assertSet('rows.0.baht_exchange_rate', '185.750000')
+        ->assertSet('rows.0.supplier_name', 'Thai Parts Supplier')->assertSee('Thai Parts Supplier');
+});
+
+test('purchase history uses each purchases supplier and handles stock in without a supplier', function () {
+    $first = Supplier::create(['name' => 'Bangkok Parts']);
+    $second = Supplier::create(['name' => 'Yangon Parts']);
+    foreach ([$first, $second] as $supplier) {
+        Purchasing::create(['supplier_id' => $supplier->id, 'purchase_date' => now()->toDateString()],
+            [['item_id' => $this->item->id, 'quantity' => 2, 'unit_cost' => 4500]], 0, null);
+    }
+    historyStockEntry($this->item);
+    $page = Livewire::test(ItemHistory::class)->call('open', $this->item->id)
+        ->assertSet('rows.0.supplier_name', null)
+        ->assertSet('rows.1.supplier_name', 'Yangon Parts')
+        ->assertSet('rows.2.supplier_name', 'Bangkok Parts')
+        ->assertSee('Supplier')->assertSee('Bangkok Parts')->assertSee('Yangon Parts');
+    historySaleEntry($this->item);
+    $page->call('switchTab', 'sell')->assertSet('rows.0.supplier_name', null)
+        ->assertDontSee('Bangkok Parts')->assertDontSee('Supplier');
 });
 
 test('purchase history is newest first uses unit costs and excludes stock out and other items', function () {

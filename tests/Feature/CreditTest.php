@@ -40,7 +40,7 @@ beforeEach(function () {
 
 function newSale(int $qty, float $paidNow, string $phone = '0911111')
 {
-    return Livewire::test(InvoiceCreate::class)
+    return Livewire::test(InvoiceCreate::class)->set('walk_in', false)
         ->set('buyer_name', 'Ma Hla')
         ->set('buyer_phone', $phone)
         ->set('shop_id', test()->shop->id)
@@ -53,7 +53,7 @@ function newSale(int $qty, float $paidNow, string $phone = '0911111')
 }
 
 test('paid now follows the total until it is changed', function () {
-    Livewire::test(InvoiceCreate::class)
+    Livewire::test(InvoiceCreate::class)->set('walk_in', false)
         ->call('selectItem', 0, $this->item->id)
         ->call('selectItemUnit', 0, $this->piece->id)
         ->set('invoiceItems.0.quantity', 2)

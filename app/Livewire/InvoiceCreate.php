@@ -24,7 +24,7 @@ class InvoiceCreate extends Component
     use \App\Livewire\Concerns\PicksVariants;
 
     // Invoice header
-    public bool $walk_in = false;
+    public bool $walk_in = true;
     public array $payments = [];
     public string $received_date = '';
     public string $buyer_name = '';
@@ -38,6 +38,7 @@ class InvoiceCreate extends Component
     public ?int $township_id = null;
     public ?int $payment_type_id = null;
     public array $buyerSearchResults = [];
+    public string $buyerSearchField = '';
 
     // Loyalty points of the customer found by phone (null = new customer)
     public ?int $buyer_id = null;
@@ -79,7 +80,7 @@ class InvoiceCreate extends Component
     public function updatedWalkIn(): void
     {
         if ($this->walk_in) {
-            $this->reset(['buyer_name', 'buyer_phone', 'buyer_address', 'buyer_id', 'buyer_points', 'buyerSearchResults', 'points_earned', 'points_used', 'pointsEdited']);
+            $this->reset(['buyer_name', 'buyer_phone', 'buyer_address', 'buyer_id', 'buyer_points', 'buyerSearchResults', 'buyerSearchField', 'points_earned', 'points_used', 'pointsEdited']);
         }
         $this->resetValidation();
     }
@@ -131,24 +132,38 @@ class InvoiceCreate extends Component
         }
         $this->findBuyerByPhone();
 
-        if (strlen($this->buyer_phone) > 2) {
-            $this->buyerSearchResults = Buyer::where('phone', 'like', '%' . $this->buyer_phone . '%')
-                ->limit(5)
-                ->get()
-                ->toArray();
-        } else {
-            $this->buyerSearchResults = [];
+        $this->searchBuyers('phone', $this->buyer_phone);
+    }
+
+    public function updatedBuyerName(): void
+    {
+        if (! $this->walk_in) {
+            $this->searchBuyers('name', $this->buyer_name);
         }
+    }
+
+    private function searchBuyers(string $field, string $value): void
+    {
+        $this->buyerSearchField = $field;
+        $term = trim($value);
+        $this->buyerSearchResults = mb_strlen($term) >= ($field === 'name' ? 2 : 3)
+            ? Buyer::where($field, 'like', '%' . $term . '%')->orderBy('name')->orderBy('id')
+                ->limit(5)->get(['id', 'name', 'phone'])->toArray()
+            : [];
     }
 
     public function selectBuyer($buyerId)
     {
+        if ($this->walk_in) {
+            return;
+        }
         $buyer = Buyer::find($buyerId);
         if ($buyer) {
             $this->buyer_name = $buyer->name ?? '';
             $this->buyer_phone = $buyer->phone ?? '';
             $this->buyer_address = $buyer->address ?? '';
             $this->buyerSearchResults = [];
+            $this->buyerSearchField = '';
             $this->findBuyerByPhone();
         }
     }

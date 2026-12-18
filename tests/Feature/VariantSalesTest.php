@@ -41,7 +41,7 @@ beforeEach(function () {
 
 function invoiceForm()
 {
-    return Livewire::test(InvoiceCreate::class)
+    return Livewire::test(InvoiceCreate::class)->set('walk_in', false)
         ->set('buyer_name', 'Ma Hla')->set('buyer_phone', '0911')
         ->set('shop_id', test()->shop->id)->set('township_id', test()->township->id);
 }

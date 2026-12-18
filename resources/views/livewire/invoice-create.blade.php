@@ -29,26 +29,21 @@
                 <div x-show="walkIn" x-cloak x-transition.opacity.duration.200ms class="mt-4 rounded-md bg-indigo-50 px-4 py-3 text-sm text-indigo-800">
                     {{ __('Customer details are not needed for a walk-in sale.') }}
                 </div>
-                <div x-show="!walkIn" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2">
+                <div x-show="!walkIn" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2">
                     <fieldset :disabled="walkIn" class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-6">
                         <div class="sm:col-span-3">
                             <label for="buyer_name" class="block text-sm font-medium text-gray-900">{{ __('Customer Name') }} <span class="font-normal text-gray-500">({{ __('Optional') }})</span></label>
-                            <input wire:model.blur="buyer_name" id="buyer_name" type="text" autocomplete="name" class="mt-2 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            <div class="relative">
+                                <input wire:model.live.debounce.500ms="buyer_name" id="buyer_name" type="text" autocomplete="off" class="mt-2 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                @include('partials.customer-search-results', ['field' => 'name'])
+                            </div>
                             @error('buyer_name') <span class="mt-1 block text-xs text-red-600">{{ $message }}</span> @enderror
                         </div>
                         <div class="sm:col-span-3">
                             <label for="buyer_phone" class="block text-sm font-medium text-gray-900">{{ __('Customer Phone') }} <span class="font-normal text-gray-500">({{ __('Optional') }})</span></label>
                             <div class="relative">
                                 <input wire:model.live.debounce.500ms="buyer_phone" id="buyer_phone" type="tel" autocomplete="tel" class="mt-2 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                                @if ($buyerSearchResults)
-                                    <div class="absolute z-50 mt-1 w-full overflow-hidden rounded-md border border-gray-200 bg-white shadow-lg">
-                                        @foreach ($buyerSearchResults as $buyer)
-                                            <button type="button" wire:click="selectBuyer({{ $buyer['id'] }})" class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-indigo-50">
-                                                {{ $buyer['name'] }} — {{ $buyer['phone'] }}
-                                            </button>
-                                        @endforeach
-                                    </div>
-                                @endif
+                                @include('partials.customer-search-results', ['field' => 'phone'])
                             </div>
                             @error('buyer_phone') <span class="mt-1 block text-xs text-red-600">{{ $message }}</span> @enderror
                         </div>

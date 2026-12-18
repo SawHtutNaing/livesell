@@ -72,7 +72,7 @@ class ItemHistory extends Component
         }
         Item::findOrFail($this->historyItemId);
         $query = $this->tab === 'purchase'
-            ? ItemLog::where('item_id', $this->historyItemId)->where('type', 'in')
+            ? ItemLog::with('purchaseItem.purchase.supplier')->where('item_id', $this->historyItemId)->where('type', 'in')
             : InvoiceItem::with('invoice:id,created_at,received_date')
                 ->where('item_id', $this->historyItemId)
                 ->whereHas('invoice', fn ($invoice) => $invoice->where('invoice_type', 'sell'));
@@ -88,6 +88,7 @@ class ItemHistory extends Component
                 'quantity' => (int) $entry->quantity,
                 'price' => (float) $entry->each_price,
                 'baht_exchange_rate' => $this->tab === 'purchase' && $entry->baht_exchange_rate !== null ? (string) $entry->baht_exchange_rate : null,
+                'supplier_name' => $this->tab === 'purchase' ? $entry->purchaseItem?->purchase?->supplier?->name : null,
                 'date' => $date?->format('d/m/Y H:i') ?? '—',
             ];
             $this->lastId = $entry->id;

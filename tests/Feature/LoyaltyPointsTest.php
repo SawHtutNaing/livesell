@@ -36,7 +36,7 @@ beforeEach(function () {
 
 function sellTo(string $phone, int $earned, int $used, int $qty = 2)
 {
-    return Livewire::test(InvoiceCreate::class)
+    return Livewire::test(InvoiceCreate::class)->set('walk_in', false)
         ->set('buyer_name', 'Wilson')
         ->set('buyer_phone', $phone)
         ->set('shop_id', test()->shop->id)
@@ -63,7 +63,7 @@ test('an existing customer earns and uses points on an invoice, and it is logged
 test('typing the phone shows the balance and the suggested points', function () {
     Setting::firstOrCreate([])->update(['points_per_amount' => 1000]);
 
-    Livewire::test(InvoiceCreate::class)
+    Livewire::test(InvoiceCreate::class)->set('walk_in', false)
         ->set('buyer_phone', '0986946849')
         ->assertSet('buyer_id', $this->buyer->id)
         ->assertSet('buyer_points', 30)
@@ -74,7 +74,7 @@ test('typing the phone shows the balance and the suggested points', function () 
 });
 
 test('a customer cannot use more points than they have', function () {
-    Livewire::test(InvoiceCreate::class)
+    Livewire::test(InvoiceCreate::class)->set('walk_in', false)
         ->set('buyer_phone', '0986946849')
         ->set('points_used', 500)
         ->assertSet('points_used', 30);

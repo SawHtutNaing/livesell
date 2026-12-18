@@ -38,6 +38,7 @@
                                 <th class="whitespace-nowrap px-4 py-3 sm:px-6">{{ __('Quantity') }}</th>
                                 <th class="whitespace-nowrap px-4 py-3">{{ $tab === 'purchase' ? __('Buy price (per item)') : __('Sell price (per item)') }}</th>
                                 @if ($tab === 'purchase')
+                                    <th class="whitespace-nowrap px-4 py-3">{{ __('Supplier') }}</th>
                                     <th class="whitespace-nowrap px-4 py-3">{{ __('Baht exchange rate') }}<span class="block font-normal">1 THB = MMK</span></th>
                                 @endif
                                 <th class="whitespace-nowrap px-4 py-3 sm:pr-6">{{ __('Date') }}</th>
@@ -49,12 +50,13 @@
                                     <td class="px-4 py-3 font-medium text-gray-900 sm:px-6">{{ number_format($row['quantity']) }}</td>
                                     <td class="whitespace-nowrap px-4 py-3 text-gray-700">{{ number_format($row['price'], 2) }}</td>
                                     @if ($tab === 'purchase')
+                                        <td class="min-w-[140px] break-words px-4 py-3 text-gray-700">{{ $row['supplier_name'] ?? '—' }}</td>
                                         <td class="whitespace-nowrap px-4 py-3 text-gray-700">{{ $row['baht_exchange_rate'] !== null ? rtrim(rtrim(number_format((float) $row['baht_exchange_rate'], 6), '0'), '.') : '—' }}</td>
                                     @endif
                                     <td class="whitespace-nowrap px-4 py-3 text-gray-500 sm:pr-6">{{ $row['date'] }}</td>
                                 </tr>
                             @empty
-                                <tr><td colspan="{{ $tab === 'purchase' ? 4 : 3 }}" class="px-4 py-12 text-center text-gray-500">{{ __('No history yet.') }}</td></tr>
+                                <tr><td colspan="{{ $tab === 'purchase' ? 5 : 3 }}" class="px-4 py-12 text-center text-gray-500">{{ __('No history yet.') }}</td></tr>
                             @endforelse
                         </tbody>
                     </table>

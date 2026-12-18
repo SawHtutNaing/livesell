@@ -41,4 +41,9 @@ class ItemLog extends Model
     {
         return $this->belongsTo(ItemVariant::class, 'item_variant_id');
     }
+
+    public function purchaseItem()
+    {
+        return $this->hasOne(PurchaseItem::class, 'item_log_id');
+    }
 }

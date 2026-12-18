@@ -66,7 +66,7 @@
                 </tbody>
             </table>
         </div>
-        <p class="mt-1 text-xs text-gray-500">{{ __('Empty buy price = the item\'s Original Price. Changing a quantity is saved in the item\'s log as stock in / out.') }}</p>
+        <p class="mt-1 text-xs text-gray-500">{{ __('Empty buy price = the item\'s Buy Price. Changing a quantity is saved in the item\'s log as stock in / out.') }}</p>
     @endif
     @error('sizes') <span class="mt-1 block text-sm text-red-600">{{ $message }}</span> @enderror
 </div>

@@ -252,7 +252,7 @@ class InvoiceCreate extends Component
             $unitId = $item->unitPrices()->orderBy('price')->value('unit_id') ?? Unit::firstOrCreate(['name' => 'Pcs'])->id;
             $this->invoiceItems[$index]['unit_id'] = (int) $unitId;
             $this->invoiceItems[$index]['unit_name'] = 'Pcs';
-            $this->invoiceItems[$index]['price'] = '';
+            $this->invoiceItems[$index]['price'] = $this->invoiceItems[$index]['reference_prices']['retail'] ?? '';
             $this->invoiceItems[$index]['total'] = 0;
             $this->calculateTotals();
         }

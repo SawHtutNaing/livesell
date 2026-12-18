@@ -3,5 +3,5 @@
         <span>{{ __('Retail price') }}: <strong>{{ isset($prices['retail']) ? number_format($prices['retail'], 2) : '—' }}</strong></span>
         <span>{{ __('Wholesale price') }}: <strong>{{ isset($prices['wholesale']) ? number_format($prices['wholesale'], 2) : '—' }}</strong></span>
     </div>
-    <p class="mt-1 text-gray-500">{{ __('Reference only. The manual sale price is used.') }}</p>
+    <p class="mt-1 text-gray-500">{{ __('Retail price is filled automatically. You can edit the sell price.') }}</p>
 </div>

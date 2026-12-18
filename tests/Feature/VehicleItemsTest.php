@@ -13,6 +13,7 @@ use App\Models\Setting;
 use App\Models\Tenant;
 use App\Models\Unit;
 use App\Models\User;
+use App\Support\ItemSizes;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -58,6 +59,56 @@ test('manually priced sales work for an item without any saved selling price', f
         ->set('invoiceItems.0.price', 6500)->call('save')->assertHasNoErrors();
     expect((float) $sale->fresh()->net_total)->toBe(13000.0)
         ->and((float) $sale->payments()->sum('amount'))->toBe(13000.0);
+});
+
+test('retail price prefills a sale and manual changes remain authoritative', function () {
+    vehicleItemForm()->set('retail_price', 51000)->set('wholesale_price', 45000)->call('save')->assertHasNoErrors();
+    $item = Item::firstOrFail();
+    Livewire::test(InvoiceCreate::class)->set('walk_in', true)
+        ->set('invoiceItems.0.quantity', 2)->call('selectItem', 0, $item->id)
+        ->assertSet('invoiceItems.0.price', 51000.0)->assertSet('net_total', 102000.0)
+        ->set('invoiceItems.0.price', 49500)->set('invoiceItems.0.quantity', 3)
+        ->assertSet('net_total', 148500.0)->call('save')->assertHasNoErrors();
+    $sale = Invoice::firstOrFail();
+    expect((float) $sale->items()->first()->each_price)->toBe(49500.0);
+
+    $retailUnit = ItemSizes::priceUnits()->firstWhere('level', 'retail');
+    ItemSizes::setUnitPrice($item, $retailUnit->id, 52000);
+    Livewire::test(InvoiceEdit::class, ['invoice' => $sale])
+        ->assertSet('invoiceItems.0.price', 49500.0)
+        ->set('invoiceItems.0.quantity', 2)->assertSet('net_total', 99000.0)
+        ->call('addItem')->call('selectItem', 1, $item->id)
+        ->assertSet('invoiceItems.1.price', 52000.0)
+        ->set('invoiceItems.1.price', 50000)->call('save')->assertHasNoErrors();
+    expect((float) $sale->fresh()->net_total)->toBe(149000.0);
+});
+
+test('selecting another item clears the previous price when retail is absent', function () {
+    vehicleItemForm()->set('retail_price', 51000)->call('save')->assertHasNoErrors();
+    $retailItem = Item::firstOrFail();
+    $withoutPrice = Item::create(['name' => 'Oil', 'code' => 'OIL', 'input_date' => now(),
+        'quantity' => 5, 'left_stock' => 5, 'each_price' => 1000, 'total_cost_price' => 5000]);
+    Livewire::test(InvoiceCreate::class)->call('selectItem', 0, $retailItem->id)
+        ->assertSet('invoiceItems.0.price', 51000.0)->set('invoiceItems.0.price', 49000)
+        ->call('selectItem', 0, $withoutPrice->id)
+        ->assertSet('invoiceItems.0.price', '')->assertSet('net_total', 0.0);
+});
+
+test('a zero retail price stays editable without falling back to wholesale', function () {
+    vehicleItemForm()->set('retail_price', 0)->set('wholesale_price', 45000)->call('save')->assertHasNoErrors();
+    Livewire::test(InvoiceCreate::class)->call('selectItem', 0, Item::firstOrFail()->id)
+        ->assertSet('invoiceItems.0.price', 0.0)->set('invoiceItems.0.price', 1000)
+        ->assertSet('net_total', 1000.0);
+});
+
+test('buy price labels are used on item screens and exports', function () {
+    vehicleItemForm()->call('save')->assertHasNoErrors();
+    Livewire::test(ItemCreate::class)->assertSee('Buy Price')->assertDontSee('Original Price');
+    Livewire::test(Items::class)->call('edit', Item::firstOrFail()->id)
+        ->assertSee('Buy Price')->assertDontSee('Original Price');
+    foreach ([new \App\Exports\ItemsExport('', null, null), new \App\Exports\InventoryReportExport(null, null, null, '')] as $export) {
+        expect($export->headings())->toContain('Buy Price')->not->toContain('Original Price');
+    }
 });
 
 test('manual price is required and rejects negative amounts', function () {

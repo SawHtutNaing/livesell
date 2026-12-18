@@ -258,7 +258,7 @@
 
                                 @unless ($is_service)
                                 <div class="sm:col-span-3">
-                                    <label for="edit_each_price" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Original Price') }}</label>
+                                    <label for="edit_each_price" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Buy Price') }}</label>
                                     <div class="mt-2">
                                         <input type="number" step="0.01" wire:model.live="each_price" id="edit_each_price" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                                         @error('each_price') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
@@ -323,7 +323,7 @@
                                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Date') }}</th>
                                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Quantity') }}</th>
                                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Left Stock') }}</th>
-                                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Original Price') }}</th>
+                                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">{{ __('Buy Price') }}</th>
                                 <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
                                     @can('items.list')<span class="sr-only">{{ __('Edit') }}</span>@endcan
                                 </th>

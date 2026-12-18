@@ -69,7 +69,7 @@ test('service search and barcode scanning work even when stock is zero', functio
         ->assertSet('invoiceItems.0.searchResults.0.id', $service->id);
     Livewire::test(InvoiceCreate::class)->set('scanCode', 'SVC-01')->call('scan')
         ->assertHasNoErrors()->assertSet('invoiceItems.0.is_service', true)
-        ->assertSet('invoiceItems.0.price', '')->set('invoiceItems.0.price', 12500)
+        ->assertSet('invoiceItems.0.price', 30000.0)->set('invoiceItems.0.price', 12500)
         ->set('scanCode', 'SVC-01')->call('scan')->assertHasNoErrors()
         ->assertSet('invoiceItems.0.quantity', 2)->assertSet('invoiceItems.0.price', 12500);
 });
@@ -79,7 +79,7 @@ test('manual sale prices override both reference prices and service cost is alwa
     $page = Livewire::test(InvoiceCreate::class)->set('walk_in', true)
         ->call('selectItem', 0, $service->id)
         ->assertSet('invoiceItems.0.reference_prices', ['retail' => 30000.0, 'wholesale' => 20000.0])
-        ->assertSet('invoiceItems.0.price', '')
+        ->assertSet('invoiceItems.0.price', 30000.0)
         ->assertSeeInOrder(['Retail price', 'Wholesale price', 'History'])
         ->set('invoiceItems.0.price', 12500)->set('invoiceItems.0.quantity', 3)
         ->call('save')->assertHasNoErrors();

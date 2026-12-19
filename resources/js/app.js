@@ -1,4 +1,6 @@
 import './bootstrap';
+import * as ReceiptBrowserPrint from './browser-receipt';
+window.ReceiptBrowserPrint = ReceiptBrowserPrint;
 import Chart from 'chart.js/auto'; // Import Chart.js
 window.Chart = Chart; // Make Chart.js globally accessible
 Chart.defaults.font.family = "'Inter', 'Padauk', 'Pyidaungsu', 'Myanmar Text', sans-serif"; // Myanmar text in charts

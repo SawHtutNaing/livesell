@@ -37,6 +37,7 @@ class InvoiceList extends Component
         $settings = Setting::firstOrCreate([]); // Retrieve settings
 
         $invoiceData = [
+            'invoice_id' => $invoice->id,
             'invoice_number' => $invoice->invoice_number,
             'invoice_type' => ucfirst($invoice->invoice_type),
             'buyer_name' => $invoice->buyer_name ?: ($invoice->buyer_phone ?: __('Walk-in')),

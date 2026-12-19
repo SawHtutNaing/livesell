@@ -1212,5 +1212,11 @@
     "Buy Price": "ဝယ်ဈေး",
     "Empty buy price = the item's Buy Price. Changing a quantity is saved in the item's log as stock in / out.": "ဝယ်ဈေး ဗလာထားလျှင် ပစ္စည်း၏ ဝယ်ဈေးကို သုံးမည်။ အရေအတွက်ပြောင်းလဲမှုကို ပစ္စည်းမှတ်တမ်းတွင် အဝင် / အထွက်အဖြစ် သိမ်းမည်။",
     "Retail price is filled automatically. You can edit the sell price.": "လက်လီဈေးကို အလိုအလျောက် ဖြည့်ပေးပါမည်။ ရောင်းဈေးကို ပြန်ပြင်နိုင်ပါသည်။",
-    "Default payment": "ပုံမှန် ငွေပေးချေမှု"
+    "Default payment": "ပုံမှန် ငွေပေးချေမှု",
+    "Computer Print": "ကွန်ပျူတာဖြင့် ထုတ်မည်",
+    "Bluetooth Print": "Bluetooth ဖြင့် ထုတ်မည်",
+    "Loading receipt...": "ပြေစာကို ပြင်ဆင်နေသည်...",
+    "Allow pop-ups for this site, then try Computer Print again.": "ဤဝက်ဘ်ဆိုက်အတွက် pop-up ခွင့်ပြုပြီး ကွန်ပျူတာဖြင့် ထုတ်မည်ကို ပြန်နှိပ်ပါ။",
+    "Could not load the receipt image. Please try again.": "ပြေစာပုံကို ဖွင့်မရပါ။ ထပ်မံကြိုးစားပါ။",
+    "Select your USB printer. Use 80mm paper, 100% scale, no margins, and turn off headers and footers.": "USB printer ကို ရွေးပါ။ စာရွက် 80mm၊ အရွယ်အစား 100%၊ ဘေးအနားလွတ် မရှိ သတ်မှတ်ပြီး headers နှင့် footers ကို ပိတ်ပါ။"
 }

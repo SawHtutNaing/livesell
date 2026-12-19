@@ -130,13 +130,21 @@
                                                     {{ __('Copy') }}
                                                 </button>
                                                 @endcan
+                                                <button type="button"
+                                                    onclick="printInvoiceOnComputer({{ $invoice->id }})"
+                                                    class="inline-flex items-center rounded-md bg-indigo-600 px-2 py-1 text-white text-xs font-semibold hover:bg-indigo-700 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                                                    </svg>
+                                                    {{ __('Computer Print') }}
+                                                </button>
                                                 <button
                                                     onclick="connectAndPrint({{ $invoice->id }})"
                                                     class="inline-flex items-center rounded-md bg-indigo-600 px-2 py-1 text-white text-xs font-semibold hover:bg-indigo-700 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                                                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
                                                     </svg>
-                                                    {{ __('Print') }}
+                                                    {{ __('Bluetooth Print') }}
                                                 </button>
                                                 <button
                                                     wire:click="prepareInvoicePrint({{ $invoice->id }})"
@@ -322,14 +330,14 @@
         return !invoiceData.show || invoiceData.show[key] !== false;
     }
 
-    function generateInvoiceCanvas() {
+    function generateInvoiceCanvas(canvasHeight = 3500) {
         const canvas = document.getElementById('invoiceCanvas');
         const ctx = canvas.getContext('2d');
 
         // For 80mm thermal printer
         const width = 576;
         canvas.width = width;
-        canvas.height = 3500;
+        canvas.height = canvasHeight;
 
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -604,6 +612,8 @@
         }
         y += 24;
 
+        if (y > canvas.height) return generateInvoiceCanvas(Math.ceil(y));
+
         // Trim canvas
         const trimmedCanvas = document.createElement('canvas');
         trimmedCanvas.width = width;
@@ -757,7 +767,38 @@
         throw new Error('No writable printer characteristic found');
     }
 
+    async function printInvoiceOnComputer(invoiceId) {
+        if (isPrinting) return;
+        isPrinting = true;
+        let popup;
+        const labels = {
+            title: @js(__('Receipt')),
+            print: @js(__('Print')),
+            loading: @js(__('Loading receipt...')),
+            blocked: @js(__('Allow pop-ups for this site, then try Computer Print again.')),
+            imageFailed: @js(__('Could not load the receipt image. Please try again.')),
+            instructions: @js(__('Select your USB printer. Use 80mm paper, 100% scale, no margins, and turn off headers and footers.')),
+        };
+        try {
+            popup = window.ReceiptBrowserPrint.openReceiptWindow(labels);
+            invoiceData = await window.ReceiptBrowserPrint.waitForInvoiceData(invoiceId, () => {
+                Livewire.dispatch('printInvoice', { invoiceId });
+            });
+            await ensureFontsLoaded();
+            invoiceLogo = await loadInvoiceLogo(invoiceData.logo_url);
+            const canvas = generateInvoiceCanvas();
+            await window.ReceiptBrowserPrint.printReceiptCanvas(popup, canvas, invoiceData.invoice_number, labels);
+        } catch (error) {
+            if (popup && !popup.closed) popup.close();
+            showModal(@js(__('Error')), error.message, true);
+        } finally {
+            isPrinting = false;
+        }
+    }
+
     async function connectAndPrint(invoiceId) {
+        if (isPrinting) return;
+        isPrinting = true;
         try {
             if (!navigator.bluetooth) {
                 showModal('Error', 'This browser cannot print via Bluetooth. Please open this page in Google Chrome on Android.', true);
@@ -798,24 +839,10 @@
 
             // --- FIX: wait for the real invoice-data-ready event instead of a fixed
             // setTimeout. Slow phones were printing stale/blank data. ---
-            isPrinting = true;
             invoiceData = null;
-
-            const dataReady = new Promise((resolve) => {
-                const handler = (event) => {
-                    window.removeEventListener('invoice-data-ready', handler);
-                    resolve(event.detail[0]);
-                };
-                window.addEventListener('invoice-data-ready', handler);
+            invoiceData = await window.ReceiptBrowserPrint.waitForInvoiceData(invoiceId, () => {
+                Livewire.dispatch('printInvoice', { invoiceId });
             });
-
-            Livewire.dispatch('printInvoice', { invoiceId: invoiceId });
-
-            const timeout = new Promise((_, reject) =>
-                setTimeout(() => reject(new Error('Timed out waiting for invoice data')), 10000)
-            );
-
-            invoiceData = await Promise.race([dataReady, timeout]);
 
             await printInvoiceCanvas();
 

@@ -14,6 +14,7 @@ use App\Models\Item;
 use App\Models\PaymentType;
 use App\Models\Role;
 use App\Models\Setting;
+use App\Models\Shop;
 use App\Models\Tenant;
 use App\Models\Unit;
 use App\Models\User;
@@ -157,6 +158,30 @@ test('customer fields can be omitted individually including a phone without a na
         ->and($sale->buyer_address)->toBeNull()
         ->and($sale->buyer->phone)->toBe('091234567');
 });
+
+test('invoice receipts use only the current settings for the shop phone', function (bool $linked, ?string $phone, bool $visible) {
+    vehicleSaleForm()->set('buyer_phone', '091234567')->call('save')->assertHasNoErrors();
+    $sale = Invoice::firstOrFail();
+    if ($linked) {
+        $shop = Shop::create(['name' => 'Branch', 'phone' => '099999999']);
+        $sale->update(['shop_id' => $shop->id]);
+    }
+
+    Livewire::test(Settings::class)->set('this_month_target', 1000)
+        ->set('phone_number', $phone)->set('receipt_fields.shop_phone', $visible)
+        ->call('save')->assertHasNoErrors();
+
+    Livewire::test(InvoiceList::class)->call('prepareInvoicePrint', $sale->id)
+        ->assertDispatched('invoice-data-ready', fn ($event, $payload) =>
+            $payload[0]['shop_phone'] === $phone
+            && $payload[0]['show']['shop_phone'] === $visible
+            && $payload[0]['buyer_phone'] === '091234567');
+})->with([
+    'no linked shop' => [false, '09-222333444', true],
+    'different shop phone' => [true, '09-222333444', true],
+    'blank setting does not fall back to the shop' => [true, null, true],
+    'shop phone hidden' => [true, '09-222333444', false],
+]);
 
 test('a cash and mobile payment are saved separately and sum to the paid amount', function () {
     vehicleSaleForm()

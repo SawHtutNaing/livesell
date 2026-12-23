@@ -55,3 +55,5 @@ window.sidebarMenuEditor = function (rows) {
 
 import { itemVisionCamera } from './vision-camera';
 window.itemVisionCamera = itemVisionCamera;
+import { barcodeCamera } from './barcode-camera';
+window.barcodeCamera = barcodeCamera;

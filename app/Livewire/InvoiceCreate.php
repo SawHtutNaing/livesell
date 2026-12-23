@@ -5,7 +5,6 @@ namespace App\Livewire;
 use App\Support\Permissions;
 use App\Support\TenantRule;
 use App\Models\Item;
-use App\Models\Unit;
 use App\Models\Invoice;
 use App\Models\PaymentType;
 use Livewire\Component;
@@ -22,6 +21,7 @@ use App\Support\LoyaltyPoints;
 class InvoiceCreate extends Component
 {
     use \App\Livewire\Concerns\PicksVariants;
+    use \App\Livewire\Concerns\SelectsSaleItems;
 
     // Invoice header
     public bool $walk_in = true;
@@ -51,9 +51,6 @@ class InvoiceCreate extends Component
     public float $paid_now = 0;
     public bool $paidEdited = false; // stop following the total once the user types a number
     public ?string $due_date = null;
-
-    // Barcode scanner input (scanners type the code and press Enter)
-    public string $scanCode = '';
 
     // Delivery fields
     public ?int $delivery_id = null;
@@ -240,37 +237,7 @@ class InvoiceCreate extends Component
 
     public function selectItem($index, $itemId, $variantId = null)
     {
-        $item = Item::with('unitPrices.unit')->find($itemId);
-
-        if ($item) {
-            // Items with sizes / colours: the seller picks one (a scanned size barcode picks it already)
-            $variant = $item->has_variants
-                ? ($variantId ? $item->variants()->find($variantId) : null)
-                : $item->defaultVariant();
-            $availableUnits = $this->unitChoices($item, $variant);
-
-            $this->invoiceItems[$index]['item_variant_id'] = $variant?->id;
-            $this->invoiceItems[$index]['variant_label'] = $variant?->label ?? '';
-            $this->invoiceItems[$index]['variants'] = $this->variantChoices($item);
-            $this->invoiceItems[$index]['item_id'] = $item->id;
-            $this->invoiceItems[$index]['is_service'] = (bool) $item->is_service;
-            $this->invoiceItems[$index]['reference_prices'] = $item->referencePrices();
-            $this->invoiceItems[$index]['unit_id'] = null;
-            $this->invoiceItems[$index]['unit_name'] = '';
-            $this->invoiceItems[$index]['price'] = 0;
-            $this->invoiceItems[$index]['stock'] = $variant ? $variant->stock() : $item->left_stock;
-            $this->invoiceItems[$index]['search'] = $item->name . ' (' . $item->code . ')';
-            $this->invoiceItems[$index]['searchResults'] = [];
-            $this->invoiceItems[$index]['availableUnits'] = $availableUnits;
-            $this->invoiceItems[$index]['total'] = 0;
-
-            $unitId = $item->unitPrices()->orderBy('price')->value('unit_id') ?? Unit::firstOrCreate(['name' => 'Pcs'])->id;
-            $this->invoiceItems[$index]['unit_id'] = (int) $unitId;
-            $this->invoiceItems[$index]['unit_name'] = 'Pcs';
-            $this->invoiceItems[$index]['price'] = $this->invoiceItems[$index]['reference_prices']['retail'] ?? '';
-            $this->invoiceItems[$index]['total'] = 0;
-            $this->calculateTotals();
-        }
+        $this->selectSaleItem($index, $itemId, $variantId);
     }
 
     public function selectItemUnit($index, $unitId)
@@ -397,71 +364,10 @@ class InvoiceCreate extends Component
         $this->paid_now = $this->paymentTotal();
     }
 
-    /**
-     * Add the scanned item (barcode or shop code) in its smallest unit, or one more of it.
-     */
     public function scan(): void
     {
-        $code = trim($this->scanCode);
-        $this->scanCode = '';
-        $this->resetErrorBag('scanCode');
-
-        if ($code === '') {
-            return;
-        }
-
-        $scanned = Item::findVariantByScan($code);
-        $item = $scanned?->item;
-        if (! $item) {
-            $this->addError('scanCode', __('No item with barcode or code ":code".', ['code' => $code]));
-            return;
-        }
-        // A size / colour barcode picks that one; the item's own code leaves the choice to the seller
-        $variantId = $item->has_variants ? ($scanned->is_default ? null : $scanned->id) : $scanned->id;
-        $available = $variantId ? Stock::available($item->id, $variantId) : (int) $item->left_stock;
-
-        $unitId = $item->unitPrices()->orderBy('price')->value('unit_id') ?? Unit::firstOrCreate(['name' => 'Pcs'])->id;
-
-        // Same item and unit already on the invoice: one more
-        foreach ($this->invoiceItems as $i => $line) {
-            if ((int) $line['item_id'] === $item->id && (int) $line['unit_id'] === (int) $unitId
-                && (int) ($line['item_variant_id'] ?? 0) === (int) $variantId && $variantId) {
-                // Everything of this size already on the invoice, plus one more
-                $lines = $this->invoiceItems;
-                $lines[$i]['quantity'] = (int) $line['quantity'] + 1;
-                if (! $item->is_service && (Stock::piecesByVariant($lines)[$item->id . ':' . $variantId] ?? 0) > $available) {
-                    $this->addError('scanCode', __('Only :n pcs of :item in stock.', ['n' => $available, 'item' => trim($item->name . ' ' . $scanned->label)]));
-                    return;
-                }
-                $this->invoiceItems[$i]['quantity'] = (int) $line['quantity'] + 1;
-                $this->invoiceItems[$i]['total'] = $this->invoiceItems[$i]['quantity'] * (float) $line['price'];
-                $this->calculateTotals();
-                $this->dispatch('scanned');
-                return;
-            }
-        }
-
-        $alreadyOnInvoice = $variantId
-            ? (Stock::piecesByVariant($this->invoiceItems)[$item->id . ':' . $variantId] ?? 0)
-            : (Stock::piecesByItem($this->invoiceItems)[$item->id] ?? 0);
-        if (! $item->is_service && $available < $alreadyOnInvoice + 1) {
-            $this->addError('scanCode', $available < 1
-                ? __(':item is out of stock.', ['item' => trim($item->name . ' ' . ($variantId ? $scanned->label : ''))])
-                : __('Only :n pcs of :item in stock.', ['n' => $available, 'item' => $item->name]));
-            return;
-        }
-
-        // Fill the empty line if there is one, otherwise add a line
-        $index = collect($this->invoiceItems)->search(fn ($line) => empty($line['item_id']));
-        if ($index === false) {
-            $this->addItem();
-            $index = count($this->invoiceItems) - 1;
-        }
-
-        $this->selectItem($index, $item->id, $variantId);
-        $this->invoiceItems[$index]['quantity'] = 1;
-        $this->calculateTotals();
-        $this->dispatch('scanned');
+        Permissions::authorize('invoices.create');
+        $this->scanSaleItem();
     }
 
     public function save()

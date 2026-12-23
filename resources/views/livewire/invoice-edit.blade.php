@@ -136,6 +136,8 @@
                             <div class="border-b border-gray-900/10 pb-6">
                                 <h3 class="text-base font-semibold leading-7 text-gray-900 mb-4">{{ __('Sale Items') }}</h3>
 
+                                @include('partials.barcode-scan')
+
                                 <!-- Mobile Card View -->
                                 @error('invoiceItems') <div class="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-200">{{ $message }}</div> @enderror
                                 <div class="mt-4 lg:hidden space-y-4">

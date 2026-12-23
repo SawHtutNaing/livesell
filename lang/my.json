@@ -79,6 +79,7 @@
     "Balance": "ကျန်ငွေ",
     "Balance:": "လက်ကျန် -",
     "Barcode": "ဘားကုဒ်",
+    "Barcode or item code": "ဘားကုဒ် သို့မဟုတ် ပစ္စည်းကုဒ်",
     "Barcode Stickers": "ဘားကုဒ် စတစ်ကာ",
     "Barcode Stickers (print)": "ဘားကုဒ် စတစ်ကာ (ထုတ်ရန်)",
     "Barcodes made for :n item(s).": "ပစ္စည်း :n ခုအတွက် ဘားကုဒ် ပြုလုပ်ပြီးပါပြီ။",
@@ -1218,5 +1219,12 @@
     "Loading receipt...": "ပြေစာကို ပြင်ဆင်နေသည်...",
     "Allow pop-ups for this site, then try Computer Print again.": "ဤဝက်ဘ်ဆိုက်အတွက် pop-up ခွင့်ပြုပြီး ကွန်ပျူတာဖြင့် ထုတ်မည်ကို ပြန်နှိပ်ပါ။",
     "Could not load the receipt image. Please try again.": "ပြေစာပုံကို ဖွင့်မရပါ။ ထပ်မံကြိုးစားပါ။",
-    "Select your USB printer. Use 80mm paper, 100% scale, no margins, and turn off headers and footers.": "USB printer ကို ရွေးပါ။ စာရွက် 80mm၊ အရွယ်အစား 100%၊ ဘေးအနားလွတ် မရှိ သတ်မှတ်ပြီး headers နှင့် footers ကို ပိတ်ပါ။"
+    "Select your USB printer. Use 80mm paper, 100% scale, no margins, and turn off headers and footers.": "USB printer ကို ရွေးပါ။ စာရွက် 80mm၊ အရွယ်အစား 100%၊ ဘေးအနားလွတ် မရှိ သတ်မှတ်ပြီး headers နှင့် footers ကို ပိတ်ပါ။",
+    "Camera access is unavailable. Open this site using HTTPS, or enter the barcode below.": "ကင်မရာ ဖွင့်မရပါ။ HTTPS ဖြင့် ဝင်ပါ သို့မဟုတ် အောက်တွင် ဘားကုဒ် ရိုက်ထည့်ပါ။",
+    "Allow camera access in your browser settings, then try again.": "Browser setting တွင် ကင်မရာအသုံးပြုခွင့် ပေးပြီး ထပ်စမ်းပါ။",
+    "No camera was found. Connect a camera or enter the barcode below.": "ကင်မရာ မတွေ့ပါ။ ကင်မရာ ချိတ်ပါ သို့မဟုတ် အောက်တွင် ဘားကုဒ် ရိုက်ထည့်ပါ။",
+    "The camera is in use. Close other camera apps, then try again.": "ကင်မရာကို အခြား app က သုံးနေပါသည်။ ထို app ကို ပိတ်ပြီး ထပ်စမ်းပါ။",
+    "Could not start scanning. Try again, or enter the barcode below.": "ဘားကုဒ် ဖတ်မရပါ။ ထပ်စမ်းပါ သို့မဟုတ် အောက်တွင် ဘားကုဒ် ရိုက်ထည့်ပါ။",
+    "Starting camera...": "ကင်မရာ ဖွင့်နေသည်...",
+    "Try camera again": "ကင်မရာ ပြန်ဖွင့်မည်"
 }

@@ -3,7 +3,8 @@
 @tailwind utilities;
 @font-face {
     font-family: 'Padauk';
-    src: url('/fonts/myanmar/Padauk-Regular.ttf') format('truetype');
+    /* The bundled file is Padauk-Regular (weight 400) despite its filename. */
+    src: url('/fonts/myanmar/Padauk-Bold.ttf') format('truetype');
     font-weight: 400;
     font-style: normal;
     font-display: swap;

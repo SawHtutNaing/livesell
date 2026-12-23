@@ -86,6 +86,26 @@ test('scanning a size barcode adds that size', function () {
     expect($this->m->fresh()->left_stock)->toBe(3);
 });
 
+test('scanning a new size on edit uses its retail price and preserves manual changes on rescan', function () {
+    $wholesale = Unit::create(['name' => 'လက်ကား']);
+    $this->item->units()->attach($wholesale->id, ['price' => 12000, 'tenant_id' => $this->user->tenant_id]);
+    $this->xl->update(['barcode' => 'XL-CODE']);
+    invoiceForm()->set('scanCode', '2100000000017')->call('scan')->call('save')->assertHasNoErrors();
+
+    Livewire::test(InvoiceEdit::class, ['invoice' => Invoice::firstOrFail()])
+        ->set('scanCode', 'XL-CODE')->call('scan')
+        ->assertSet('invoiceItems.1.item_variant_id', $this->xl->id)
+        ->assertSet('invoiceItems.1.unit_id', $this->piece->id)
+        ->assertSet('invoiceItems.1.price', 17000.0)
+        ->set('invoiceItems.1.price', 16500)
+        ->set('scanCode', 'XL-CODE')->call('scan')
+        ->assertSet('invoiceItems.1.quantity', 2)->assertSet('invoiceItems.1.price', 16500)
+        ->set('scanCode', 'XL-CODE')->call('scan')->assertHasErrors('scanCode')
+        ->call('save')->assertHasNoErrors();
+
+    expect($this->xl->fresh()->left_stock)->toBe(0)->and($this->m->fresh()->left_stock)->toBe(4);
+});
+
 test('editing moves stock between sizes; refunds and deletes go back to the same size', function () {
     invoiceForm()->call('selectItem', 0, $this->item->id)->call('selectVariant', 0, $this->m->id)
         ->call('selectItemUnit', 0, $this->piece->id)->set('invoiceItems.0.quantity', 2)->call('save');

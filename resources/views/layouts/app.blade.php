@@ -21,14 +21,13 @@
 <body class="font-sans antialiased bg-gray-50">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:shadow-md">{{ __('Skip to content') }}</a>
     <div
-        x-data="{ sidebarOpen: window.innerWidth >= 768 }"
-        x-init="
-            Alpine.store('sidebar', { open: window.innerWidth >= 768 });
-            window.addEventListener('resize', () => {
-                if (window.innerWidth >= 768) {
-                    Alpine.store('sidebar', { open: true });
-                }
-            });
+        x-data="{ desktop: window.innerWidth >= 768 }"
+        x-init="Alpine.store('sidebar', { open: desktop })"
+        @resize.window="
+            if (desktop !== (window.innerWidth >= 768)) {
+                desktop = window.innerWidth >= 768;
+                Alpine.store('sidebar', { open: desktop });
+            }
         "
         class="min-h-screen"
     >
@@ -38,11 +37,7 @@
         <!-- Main Content -->
         <div
             class="transition-all duration-300 ease-in-out min-h-screen"
-            :class="{
-                'ml-64': $store.sidebar.open && window.innerWidth >= 768,
-                'ml-20': !$store.sidebar.open && window.innerWidth >= 768,
-                'ml-0': window.innerWidth < 768
-            }"
+            :class="$store.sidebar.open ? 'md:ml-64' : 'md:ml-20'"
         >
 
             <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between gap-4 px-4 md:px-6 sticky top-0 z-30">

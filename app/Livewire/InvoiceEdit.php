@@ -24,6 +24,7 @@ use App\Support\Stock;
 class InvoiceEdit extends Component
 {
     use \App\Livewire\Concerns\PicksVariants;
+    use \App\Livewire\Concerns\SelectsSaleItems;
 
     public Invoice $invoice;
 
@@ -214,39 +215,18 @@ class InvoiceEdit extends Component
         ];
     }
 
-    public function selectItem($index, $itemId)
+    public function scan(): void
     {
-        if ($this->invoice_type !== 'sell' || !isset($this->invoiceItems[$index])) {
-            return;
+        Permissions::authorize('invoices.edit');
+        if ($this->invoice_type === 'sell') {
+            $this->scanSaleItem($this->invoice);
         }
+    }
 
-        $item = Item::with('unitPrices.unit')->find($itemId);
-
-        if ($item) {
-            $variant = $item->has_variants ? null : $item->defaultVariant();
-            $availableUnits = $this->unitChoices($item, $variant);
-
-            $this->invoiceItems[$index]['item_variant_id'] = $variant?->id;
-            $this->invoiceItems[$index]['variant_label'] = '';
-            $this->invoiceItems[$index]['variants'] = $this->variantChoices($item);
-            $this->invoiceItems[$index]['item_id'] = $item->id;
-            $this->invoiceItems[$index]['is_service'] = (bool) $item->is_service;
-            $this->invoiceItems[$index]['reference_prices'] = $item->referencePrices();
-            $this->invoiceItems[$index]['unit_id'] = null;
-            $this->invoiceItems[$index]['unit_name'] = '';
-            $this->invoiceItems[$index]['price'] = 0;
-            $this->invoiceItems[$index]['stock'] = $item->left_stock;
-            $this->invoiceItems[$index]['search'] = $item->name . ' (' . $item->code . ')';
-            $this->invoiceItems[$index]['searchResults'] = [];
-            $this->invoiceItems[$index]['availableUnits'] = $availableUnits;
-            $this->invoiceItems[$index]['total'] = 0;
-
-            $unitId = $item->unitPrices()->orderBy('price')->value('unit_id') ?? Unit::firstOrCreate(['name' => 'Pcs'])->id;
-            $this->invoiceItems[$index]['unit_id'] = (int) $unitId;
-            $this->invoiceItems[$index]['unit_name'] = 'Pcs';
-            $this->invoiceItems[$index]['price'] = $this->invoiceItems[$index]['reference_prices']['retail'] ?? '';
-            $this->invoiceItems[$index]['total'] = 0;
-            $this->calculateTotals();
+    public function selectItem($index, $itemId, $variantId = null)
+    {
+        if ($this->invoice_type === 'sell') {
+            $this->selectSaleItem($index, $itemId, $variantId, $this->invoice);
         }
     }
 

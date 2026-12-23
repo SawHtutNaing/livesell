@@ -63,6 +63,12 @@
                         @error('this_month_target') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
                     </div>
 
+                    <div class="sm:col-span-3">
+                        <label for="shop_address" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Shop address') }}</label>
+                        <textarea wire:model="shop_address" id="shop_address" rows="2" maxlength="500" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm"></textarea>
+                        @error('shop_address') <span class="text-red-600 text-sm mt-1">{{ $message }}</span> @enderror
+                    </div>
+
                     <div class="sm:col-span-6">
                         <label for="thank_you_text" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Thank You Text') }}</label>
                         <textarea wire:model.live="thank_you_text" id="thank_you_text" rows="3" class="mt-2 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm"></textarea>

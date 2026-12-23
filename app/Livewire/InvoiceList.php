@@ -66,7 +66,7 @@ class InvoiceList extends Component
             'delivery_cost' => $invoice->delivery_cost ?? 0, // Add delivery cost
             'shop_name' => $invoice->shop->name ?? null,
             'shop_phone' => $settings->phone_number,
-            'shop_address' => $invoice->shop->address ?? null,
+            'shop_address' => $settings->shop_address,
             'shop_title' => $settings->shop_name_title_one,
             'shop_description' => $invoice->shop->description ?? null,
             'shop_thankyou_text' => $invoice->shop->thankyou_text ?? null, // Added this line

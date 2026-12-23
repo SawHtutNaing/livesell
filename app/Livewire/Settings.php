@@ -35,6 +35,9 @@ class Settings extends Component
     public $phone_number;
 
     #[Validate('nullable|string|max:500')]
+    public $shop_address;
+
+    #[Validate('nullable|string|max:500')]
     public $thank_you_text;
 
     #[Validate('required|integer|min:0')]
@@ -64,6 +67,7 @@ class Settings extends Component
         $this->currency = $this->setting->currency;
         $this->current_logo_path = $this->setting->logo;
         $this->phone_number = $this->setting->phone_number;
+        $this->shop_address = $this->setting->shop_address;
         $this->thank_you_text = $this->setting->thank_you_text;
         $this->this_month_target = $this->setting->this_month_target;
         $this->receipt_fields = $this->setting->receiptFields();
@@ -108,6 +112,7 @@ class Settings extends Component
             'shop_name_title_two' => $this->shop_name_title_two,
             'currency' => $this->currency,
             'phone_number' => $this->phone_number,
+            'shop_address' => filled($this->shop_address) ? trim($this->shop_address) : null,
             'thank_you_text' => $this->thank_you_text,
             'this_month_target' => $this->this_month_target,
             'receipt_fields' => $receiptFields,

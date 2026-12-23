@@ -376,7 +376,10 @@
         }
 
         if (shows('shop_address') && hasText(invoiceData.shop_address)) {
-            y += 4 + drawFittedCentered(ctx, invoiceData.shop_address, centerX, y + 4, headerWidth, 27, 24, 1.25);
+            y += 4;
+            for (const line of invoiceData.shop_address.split(/[\r\n]+/)) {
+                if (line.trim()) y += drawFittedCentered(ctx, line, centerX, y, headerWidth, 27, 24, 1.25);
+            }
         }
 
         if (shows('shop_phone') && hasText(invoiceData.shop_phone)) {

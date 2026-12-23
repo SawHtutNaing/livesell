@@ -159,29 +159,50 @@ test('customer fields can be omitted individually including a phone without a na
         ->and($sale->buyer->phone)->toBe('091234567');
 });
 
-test('invoice receipts use only the current settings for the shop phone', function (bool $linked, ?string $phone, bool $visible) {
-    vehicleSaleForm()->set('buyer_phone', '091234567')->call('save')->assertHasNoErrors();
+test('invoice receipts use only the current settings for the shop phone and address', function (
+    bool $linked, ?string $phone, ?string $address, bool $showPhone, bool $showAddress
+) {
+    vehicleSaleForm()->set('buyer_phone', '091234567')->set('buyer_address', 'Customer address')
+        ->call('save')->assertHasNoErrors();
     $sale = Invoice::firstOrFail();
     if ($linked) {
-        $shop = Shop::create(['name' => 'Branch', 'phone' => '099999999']);
+        $shop = Shop::create(['name' => 'Branch', 'phone' => '099999999', 'address' => 'Branch address']);
         $sale->update(['shop_id' => $shop->id]);
     }
 
     Livewire::test(Settings::class)->set('this_month_target', 1000)
-        ->set('phone_number', $phone)->set('receipt_fields.shop_phone', $visible)
+        ->set('phone_number', $phone)->set('receipt_fields.shop_phone', $showPhone)
+        ->set('shop_address', $address)->set('receipt_fields.shop_address', $showAddress)
         ->call('save')->assertHasNoErrors();
+
+    Livewire::test(Settings::class)->assertSet('shop_address', $address)
+        ->assertSet('receipt_fields.shop_address', $showAddress);
 
     Livewire::test(InvoiceList::class)->call('prepareInvoicePrint', $sale->id)
         ->assertDispatched('invoice-data-ready', fn ($event, $payload) =>
             $payload[0]['shop_phone'] === $phone
-            && $payload[0]['show']['shop_phone'] === $visible
+            && $payload[0]['shop_address'] === $address
+            && $payload[0]['show']['shop_phone'] === $showPhone
+            && $payload[0]['show']['shop_address'] === $showAddress
+            && $payload[0]['buyer_address'] === 'Customer address'
             && $payload[0]['buyer_phone'] === '091234567');
 })->with([
-    'no linked shop' => [false, '09-222333444', true],
-    'different shop phone' => [true, '09-222333444', true],
-    'blank setting does not fall back to the shop' => [true, null, true],
-    'shop phone hidden' => [true, '09-222333444', false],
+    'no linked shop' => [false, '09-222333444', "၈၂ လမ်း\nမန္တလေး", true, true],
+    'different shop details' => [true, '09-222333444', 'Main Street', true, true],
+    'blank settings do not fall back to the shop' => [true, null, null, true, true],
+    'shop phone hidden' => [true, '09-222333444', 'Main Street', false, true],
+    'shop address hidden' => [true, '09-222333444', 'Main Street', true, false],
 ]);
+
+test('the shop address can be cleared without changing the receipt checkbox', function () {
+    Setting::firstOrCreate([])->update(['shop_address' => 'Old address']);
+    Livewire::test(Settings::class)->set('this_month_target', 1000)
+        ->set('shop_address', str_repeat('က', 501))->call('save')->assertHasErrors(['shop_address' => 'max'])
+        ->set('shop_address', '   ')->call('save')->assertHasNoErrors();
+
+    Livewire::test(Settings::class)->assertSet('shop_address', null)
+        ->assertSet('receipt_fields.shop_address', true);
+});
 
 test('a cash and mobile payment are saved separately and sum to the paid amount', function () {
     vehicleSaleForm()

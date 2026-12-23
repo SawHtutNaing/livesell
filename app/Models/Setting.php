@@ -83,6 +83,7 @@ class Setting extends Model
         'currency',
         'logo',
         'phone_number',
+        'shop_address',
         'thank_you_text',
         'this_month_target',
         'receipt_fields',

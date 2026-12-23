@@ -119,7 +119,7 @@ test('an invoice timeout cleans up so a later print can succeed', async () => {
     await assert.rejects(waitForInvoiceData(3, () => { throw new Error('Request failed'); }, target), /Request failed/);
 });
 
-test('long receipts redraw beyond the old canvas limit without losing the total and footer', () => {
+function receiptContext() {
     const view = readFileSync(new URL('../../resources/views/livewire/invoice-list.blade.php', import.meta.url), 'utf8');
     const source = view.split('<script>')[1].split('</script>')[0]
         .replace(/@js\(__\('([^']*)'\)\)/g, (_match, text) => JSON.stringify(text));
@@ -148,6 +148,37 @@ test('long receipts redraw beyond the old canvas limit without losing the total 
         Intl,
     });
     vm.runInContext(source, context);
+    return context;
+}
+
+test('the shop address checkbox controls only the shop lines in preview and print', () => {
+    const context = receiptContext();
+    for (const computerPrint of [false, true]) {
+        context.invoiceData = {
+            items: [], total: 0, subtotal: 0, shop_address: '၈၂ လမ်း\r\nမန္တလေး',
+            buyer_address: 'Customer address', shop_phone: '09-222333444', show: { shop_address: true },
+        };
+        const render = () => vm.runInContext(`generateInvoiceCanvas({ computerPrint: ${computerPrint} })`, context);
+        const shown = render();
+        assert.ok(shown.drawn.includes('၈၂ လမ်း'));
+        assert.ok(shown.drawn.includes('မန္တလေး'));
+
+        context.invoiceData.show.shop_address = false;
+        const hidden = render();
+        assert.ok(!hidden.drawn.includes('၈၂ လမ်း'));
+        assert.ok(!hidden.drawn.includes('မန္တလေး'));
+        assert.ok(hidden.drawn.includes('Customer address'));
+        assert.ok(hidden.drawn.includes('09-222333444'));
+        assert.ok(hidden.height < shown.height);
+
+        context.invoiceData.show.shop_address = true;
+        context.invoiceData.shop_address = null;
+        assert.equal(render().height, hidden.height);
+    }
+});
+
+test('long receipts redraw beyond the old canvas limit without losing the total and footer', () => {
+    const context = receiptContext();
     context.invoiceData = {
         invoice_number: 'LONG-1', items: Array.from({ length: 70 }, (_,i) => ({ name: `Item ${i}`, qty: 1, price: 100, total: 100 })),
         show: { shop_name: false }, total: 7000, subtotal: 7000,

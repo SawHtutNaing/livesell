@@ -7,6 +7,7 @@ import { openReceiptWindow, printReceiptCanvas, waitForInvoiceData } from '../..
 const labels = {
     title: 'Receipt', print: 'Print', loading: 'Loading...', blocked: 'Allow pop-ups',
     imageFailed: 'Image failed', instructions: 'Select USB printer and 80mm paper',
+    fixedPaper: 'Custom paper size: 80 × :height mm',
 };
 
 function popupFixture() {
@@ -51,13 +52,28 @@ test('computer printing waits for the receipt image and supports printing again 
         assert.equal(popup.prints, 1);
         assert.equal(popup.focused, true);
         assert.equal(elements.button.disabled, false);
-        assert.match(styles[0].textContent, /size: 80mm 604mm/);
+        assert.match(styles[0].textContent, /@page\s*\{\s*size: auto; margin: 0;/);
+        assert.doesNotMatch(styles[0].textContent, /size: 80mm/);
+        assert.match(styles[0].textContent, /main \{ width: 72mm; max-width: 100%; margin: 0 auto; padding: 0;/);
+        assert.match(elements.p.textContent, /80 × 601 mm/);
         assert.match(styles[0].textContent, /aside \{ display: none/);
         assert.equal(popup.document.title, 'Receipt <script>alert(1)</script>');
         assert.ok(!popup.document.html.includes('alert(1)'));
         elements.button.click();
         assert.equal(popup.prints, 2);
     } finally { delete globalThis.window; }
+});
+
+test('short receipts show their own paper length without imposing a fixed page on the roll', async () => {
+    const { popup, elements, styles } = popupFixture();
+    const pending = printReceiptCanvas(popup, {
+        width: 576, height: 765, toDataURL: () => 'data:image/png;base64,receipt',
+    }, 'SHORT-1', labels);
+    elements.main.children[0].onload();
+    await pending;
+    assert.equal(elements.p.textContent, labels.instructions + '\nCustom paper size: 80 × 97 mm');
+    assert.doesNotMatch(styles[0].textContent, /97mm/);
+    assert.equal(popup.prints, 1);
 });
 
 test('a failed receipt image never opens the print dialog', async () => {
@@ -108,7 +124,11 @@ test('long receipts redraw beyond the old canvas limit without losing the total 
     const source = view.split('<script>')[1].split('</script>')[0]
         .replace(/@js\(__\('([^']*)'\)\)/g, (_match, text) => JSON.stringify(text));
     function makeCanvas() {
-        const canvas = { width: 0, height: 0, drawn: [] };
+        const canvas = {
+            width: 0, drawn: [],
+            set height(value) { this.rows = value; this.drawn = []; },
+            get height() { return this.rows; },
+        };
         const ctx = {
             measureText: text => ({ width: String(text).length * 15 }),
             fillRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {},
@@ -137,4 +157,11 @@ test('long receipts redraw beyond the old canvas limit without losing the total 
     assert.ok(receipt.drawn.includes('Item 69'));
     assert.ok(receipt.drawn.includes('Total:'));
     assert.ok(receipt.drawn.includes('ကျေးဇူးတင်ပါတယ်'));
+    const computer = vm.runInContext('generateInvoiceCanvas({ computerPrint: true })', context);
+    assert.equal(computer.height, receipt.height - 40);
+    assert.deepEqual(computer.drawn, receipt.drawn);
+    context.invoiceData.show.thank_you = false;
+    const noFooter = vm.runInContext('generateInvoiceCanvas({ computerPrint: true })', context);
+    assert.ok(noFooter.drawn.includes('Total:'));
+    assert.equal(noFooter.height, computer.height - 80);
 });

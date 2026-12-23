@@ -12,23 +12,28 @@ export function openReceiptWindow(labels) {
     return popup;
 }
 
+const PRINT_WIDTH_MM = 72;
+
 export async function printReceiptCanvas(popup, canvas, invoiceNumber, labels) {
     if (popup.closed) return;
     const doc = popup.document;
-    const height = Math.ceil(canvas.height * 72 / canvas.width) + 4;
+    // A custom CSS sheet is vertically centered on the printer's selected paper
+    // by Chromium. Let the roll driver choose the sheet and print from its top.
+    const suggestedHeight = Math.ceil(canvas.height * PRINT_WIDTH_MM / canvas.width) + 1;
     const style = doc.createElement('style');
     style.textContent = `
-        @page { size: 80mm ${height}mm; margin: 0; }
+        @page { size: auto; margin: 0; }
         * { box-sizing: border-box; }
         body { margin: 0; background: #eee; color: #111; font: 14px sans-serif; }
-        aside { padding: 16px; text-align: center; }
+        aside { padding: 16px; text-align: center; line-height: 1.6; }
+        p { margin: 0 auto 12px; max-width: 48rem; white-space: pre-line; }
         button { padding: 10px 20px; cursor: pointer; }
         main { width: 80mm; margin: 0 auto; padding: 2mm 4mm; background: white; }
-        img { display: block; width: 72mm; height: auto; }
+        img { display: block; width: 100%; height: auto; }
         @media print {
-            html, body { width: 80mm; margin: 0; padding: 0; background: white; }
+            html, body { margin: 0; padding: 0; background: white; }
             aside { display: none; }
-            main { margin: 0; }
+            main { width: ${PRINT_WIDTH_MM}mm; max-width: 100%; margin: 0 auto; padding: 0; }
         }
     `;
     doc.head.appendChild(style);
@@ -45,7 +50,10 @@ export async function printReceiptCanvas(popup, canvas, invoiceNumber, labels) {
     doc.querySelector('main').appendChild(image);
     await ready;
     if (popup.closed) return;
-    doc.querySelector('p').textContent = labels.instructions;
+    doc.querySelector('p').textContent = [
+        labels.instructions,
+        labels.fixedPaper?.replace(':height', String(suggestedHeight)),
+    ].filter(Boolean).join('\n');
     doc.querySelector('button').disabled = false;
     popup.focus();
     popup.print();

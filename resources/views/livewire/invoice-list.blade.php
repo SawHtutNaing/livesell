@@ -330,7 +330,7 @@
         return !invoiceData.show || invoiceData.show[key] !== false;
     }
 
-    function generateInvoiceCanvas(canvasHeight = 3500) {
+    function generateInvoiceCanvas({ canvasHeight = 3500, computerPrint = false } = {}) {
         const canvas = document.getElementById('invoiceCanvas');
         const ctx = canvas.getContext('2d');
 
@@ -610,17 +610,18 @@
                 y += ROW;
             }
         }
-        y += 24;
-
-        if (y > canvas.height) return generateInvoiceCanvas(Math.ceil(y));
+        // y already points one line below the last baseline (or the separator).
+        // Keep 24 dots for descenders, without feeding a spare row on USB.
+        const receiptHeight = Math.ceil(y + 24 - (computerPrint ? ROW : 0));
+        if (receiptHeight > canvas.height) return generateInvoiceCanvas({ canvasHeight: receiptHeight, computerPrint });
 
         // Trim canvas
         const trimmedCanvas = document.createElement('canvas');
         trimmedCanvas.width = width;
-        trimmedCanvas.height = y;
+        trimmedCanvas.height = receiptHeight;
         const trimmedCtx = trimmedCanvas.getContext('2d');
         trimmedCtx.fillStyle = '#ffffff';
-        trimmedCtx.fillRect(0, 0, width, y);
+        trimmedCtx.fillRect(0, 0, width, receiptHeight);
         trimmedCtx.drawImage(canvas, 0, 0);
 
         return trimmedCanvas;
@@ -777,7 +778,8 @@
             loading: @js(__('Loading receipt...')),
             blocked: @js(__('Allow pop-ups for this site, then try Computer Print again.')),
             imageFailed: @js(__('Could not load the receipt image. Please try again.')),
-            instructions: @js(__('Select your USB printer. Use 80mm paper, 100% scale, no margins, and turn off headers and footers.')),
+            instructions: @js(__('Select your USB printer and 80 mm receipt roll. Set scale to 100%, margins to None, and turn off Headers and footers.')),
+            fixedPaper: @js(__('If your driver only offers fixed paper sizes, try a custom size of 80 × :height mm for this receipt.')),
         };
         try {
             popup = window.ReceiptBrowserPrint.openReceiptWindow(labels);
@@ -786,7 +788,7 @@
             });
             await ensureFontsLoaded();
             invoiceLogo = await loadInvoiceLogo(invoiceData.logo_url);
-            const canvas = generateInvoiceCanvas();
+            const canvas = generateInvoiceCanvas({ computerPrint: true });
             await window.ReceiptBrowserPrint.printReceiptCanvas(popup, canvas, invoiceData.invoice_number, labels);
         } catch (error) {
             if (popup && !popup.closed) popup.close();

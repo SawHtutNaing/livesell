@@ -215,7 +215,6 @@ class InvoiceCreate extends Component
             'unit_name' => '',
             'quantity' => 1,
             'price' => 0,
-            'total' => 0,
             'stock' => 0,
             'is_service' => false,
             'reference_prices' => ['retail' => null, 'wholesale' => null],
@@ -254,14 +253,10 @@ class InvoiceCreate extends Component
             $itemData['unit_id'] = $unit['unit_id'];
             $itemData['unit_name'] = $unit['unit_name'];
             $itemData['price'] = $unit['price'];
-
-            $quantity = isset($itemData['quantity']) ? (float) $itemData['quantity'] : 0;
-            $itemData['total'] = $quantity * (float) $unit['price'];
         } else {
             $itemData['unit_id'] = null;
             $itemData['unit_name'] = '';
             $itemData['price'] = 0;
-            $itemData['total'] = 0;
         }
 
         $this->calculateTotals();
@@ -306,11 +301,7 @@ class InvoiceCreate extends Component
             }
         }
 
-        // Recalculate total when quantity changes (price only changes via selectItemUnit)
         if (in_array($field, ['quantity', 'price'], true)) {
-            $quantity = isset($itemData['quantity']) ? (float) $itemData['quantity'] : 0;
-            $price = isset($itemData['price']) ? (float) $itemData['price'] : 0;
-            $itemData['total'] = $quantity * $price;
             $this->calculateTotals();
         }
     }
@@ -327,12 +318,7 @@ class InvoiceCreate extends Component
 
     public function calculateTotals()
     {
-        foreach ($this->invoiceItems as &$line) {
-            $line['total'] = is_numeric($line['price'] ?? null) && is_numeric($line['quantity'] ?? null)
-                ? round((float) $line['price'] * (float) $line['quantity'], 2) : 0;
-        }
-        unset($line);
-        $this->total_price = array_sum(array_column($this->invoiceItems, 'total'));
+        $this->total_price = $this->saleSubtotal();
         $this->net_total = round($this->total_price, 2);
         $this->suggestPoints();
 

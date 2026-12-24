@@ -12,6 +12,19 @@ trait SelectsSaleItems
 {
     public string $scanCode = '';
 
+    // Writing derived totals into invoiceItems makes Livewire replace the whole array,
+    // including prices typed while the previous request was in flight.
+    protected function saleLineTotal(array $line): float
+    {
+        return is_numeric($line['price'] ?? null) && is_numeric($line['quantity'] ?? null)
+            ? round((float) $line['price'] * (float) $line['quantity'], 2) : 0.0;
+    }
+
+    protected function saleSubtotal(): float
+    {
+        return array_sum(array_map($this->saleLineTotal(...), $this->invoiceItems));
+    }
+
     /** Both the camera and keyboard scanners submit through the same sale form action. */
     private function scanSaleItem(?Invoice $sale = null): void
     {

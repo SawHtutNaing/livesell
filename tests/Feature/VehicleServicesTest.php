@@ -74,6 +74,31 @@ test('service search and barcode scanning work even when stock is zero', functio
         ->assertSet('invoiceItems.0.quantity', 2)->assertSet('invoiceItems.0.price', 12500);
 });
 
+test('price recalculation leaves the rest of the editable rows untouched on create and edit', function () {
+    $service = makeVehicleService();
+    sellVehicleService($service, 2);
+    $create = Livewire::test(InvoiceCreate::class)->call('selectItem', 0, $service->id)
+        ->set('invoiceItems.0.quantity', 2);
+    $sale = Invoice::firstOrFail();
+    $edit = Livewire::test(InvoiceEdit::class, ['invoice' => $sale]);
+
+    foreach ([$create, $edit] as $form) {
+        $rows = $form->get('invoiceItems');
+        foreach (['', '5', '50', '500', '5000', '5000.25'] as $price) {
+            $rows[0]['price'] = $price;
+            $total = (float) $price * 2;
+            $form->set('invoiceItems.0.price', $price)
+                ->assertSet('invoiceItems', $rows)
+                ->assertSet('net_total', $total)->assertSet('paid_now', $total)
+                ->assertSee(number_format($total, 2));
+        }
+    }
+
+    $edit->set('buyer_name', '')->call('save')->assertHasNoErrors();
+    expect($sale->fresh()->buyer_name)->toBeNull()
+        ->and((float) $sale->items()->firstOrFail()->each_price)->toBe(5000.25);
+});
+
 test('manual sale prices override both reference prices and service cost is always zero', function () {
     $service = makeVehicleService();
     $page = Livewire::test(InvoiceCreate::class)->set('walk_in', true)

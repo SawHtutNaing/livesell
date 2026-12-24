@@ -135,7 +135,7 @@
 
                                 <div>
                                     <label for="mobile-price-{{ $index }}" class="block text-xs font-medium text-gray-700 mb-1">{{ __('Sell price') }}</label>
-                                    <input id="mobile-price-{{ $index }}" type="number" min="0" step="0.01" inputmode="decimal" wire:model.live.debounce.300ms="invoiceItems.{{ $index }}.price" placeholder="{{ __('Enter sell price') }}" class="block w-full min-w-[120px] rounded-md border-gray-300 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                    <input id="mobile-price-{{ $index }}" type="number" min="0" step="0.01" inputmode="decimal" wire:model.live="invoiceItems.{{ $index }}.price" placeholder="{{ __('Enter sell price') }}" class="block w-full min-w-[120px] rounded-md border-gray-300 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                                     @error('invoiceItems.'.$index.'.price') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
                                 </div>
 
@@ -147,7 +147,7 @@
                                     </div>
                                     <div>
                                         <label class="block text-xs font-medium text-gray-700 mb-1">{{ __('Total') }}</label>
-                                        <div class="text-sm font-bold text-gray-900 py-2">{{ number_format($item['total'], 2) }}</div>
+                                        <div class="text-sm font-bold text-gray-900 py-2">{{ number_format($this->saleLineTotal($item), 2) }}</div>
                                     </div>
                                 </div>
 
@@ -205,7 +205,7 @@
                                         </td>
                                         <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                                             @if($item['item_id'])
-                                                <input type="number" min="0" step="0.01" inputmode="decimal" wire:model.live.debounce.300ms="invoiceItems.{{ $index }}.price" placeholder="{{ __('Enter sell price') }}" class="block w-full min-w-[120px] rounded-md border-gray-300 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                                <input type="number" min="0" step="0.01" inputmode="decimal" wire:model.live="invoiceItems.{{ $index }}.price" placeholder="{{ __('Enter sell price') }}" class="block w-full min-w-[120px] rounded-md border-gray-300 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                                                 @error('invoiceItems.'.$index.'.price') <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span> @enderror
                                             @else
                                                 <span class="text-gray-400">-</span>
@@ -215,7 +215,7 @@
                                             <input type="number" inputmode="numeric" wire:model.blur="invoiceItems.{{ $index }}.quantity" class="block w-24 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm" min="1" @if (! ($item['is_service'] ?? false)) max="{{ $item['stock'] }}" @endif @if(!$item['unit_id']) disabled @endif>
                                             @error('invoiceItems.'.$index.'.quantity') <span class="text-red-600 text-sm mt-1 block">{{ $message }}</span> @enderror
                                         </td>
-                                        <td class="whitespace-nowrap px-3 py-4 text-sm font-medium text-gray-900">{{ number_format($item['total'], 2) }}</td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm font-medium text-gray-900">{{ number_format($this->saleLineTotal($item), 2) }}</td>
                                         <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                             <button type="button" wire:click="removeItem({{ $index }})" class="text-red-600 hover:text-red-900 font-medium focus:outline-none focus:underline">
                                                 {{ __('Remove') }}
@@ -296,7 +296,7 @@
                 </div>
                 <div class="mt-4 space-y-3">
                     @foreach ($payments as $index => $payment)
-                        <div wire:key="sale-payment-{{ $payment['key'] ?? $index }}" wire:transition class="grid grid-cols-1 items-start gap-3 rounded-lg border border-gray-200 p-3 sm:grid-cols-12">
+                        <div wire:key="sale-payment-{{ $payment['key'] ?? $index }}" class="grid grid-cols-1 items-start gap-3 rounded-lg border border-gray-200 p-3 sm:grid-cols-12">
                             <div class="sm:col-span-6">
                                 <label for="payment-type-{{ $index }}" class="block text-sm font-medium text-gray-900">{{ __('Payment Type') }}</label>
                                 <select id="payment-type-{{ $index }}" wire:model.live="payments.{{ $index }}.payment_type_id" class="mt-2 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">

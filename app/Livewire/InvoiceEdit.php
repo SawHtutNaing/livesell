@@ -28,7 +28,7 @@ class InvoiceEdit extends Component
 
     public Invoice $invoice;
 
-    #[Validate('required|string|max:255')]
+    #[Validate('nullable|string|max:255')]
     public string $buyer_name = '';
 
     #[Validate('nullable|string|max:255')]
@@ -147,7 +147,6 @@ class InvoiceEdit extends Component
                     'unit_name' => $unitName,
                     'quantity' => $invoiceItem->quantity,
                     'price' => (float) $invoiceItem->each_price,
-                    'total' => $invoiceItem->quantity * $invoiceItem->each_price,
                     'stock' => $availableStock,
                     'is_service' => (bool) $item->is_service,
                     'reference_prices' => $item->referencePrices(),
@@ -202,7 +201,6 @@ class InvoiceEdit extends Component
             'unit_name' => '',
             'quantity' => 1,
             'price' => 0,
-            'total' => 0,
             'stock' => 0,
             'is_service' => false,
             'reference_prices' => ['retail' => null, 'wholesale' => null],
@@ -243,14 +241,10 @@ class InvoiceEdit extends Component
             $itemData['unit_id'] = $unit['unit_id'];
             $itemData['unit_name'] = $unit['unit_name'];
             $itemData['price'] = $unit['price'];
-
-            $quantity = isset($itemData['quantity']) ? (float) $itemData['quantity'] : 0;
-            $itemData['total'] = $quantity * (float) $unit['price'];
         } else {
             $itemData['unit_id'] = null;
             $itemData['unit_name'] = '';
             $itemData['price'] = 0;
-            $itemData['total'] = 0;
         }
 
         $this->calculateTotals();
@@ -296,9 +290,6 @@ class InvoiceEdit extends Component
         }
 
         if (in_array($field, ['quantity', 'price'], true)) {
-            $quantity = isset($itemData['quantity']) ? (float) $itemData['quantity'] : 0;
-            $price = isset($itemData['price']) ? (float) $itemData['price'] : 0;
-            $itemData['total'] = $quantity * $price;
             $this->calculateTotals();
         }
     }
@@ -356,12 +347,7 @@ class InvoiceEdit extends Component
     public function calculateTotals()
     {
         if ($this->invoice_type === 'sell') {
-            foreach ($this->invoiceItems as &$line) {
-                $line['total'] = is_numeric($line['price'] ?? null) && is_numeric($line['quantity'] ?? null)
-                    ? round((float) $line['price'] * (float) $line['quantity'], 2) : 0;
-            }
-            unset($line);
-            $this->total_price = array_sum(array_column($this->invoiceItems, 'total'));
+            $this->total_price = $this->saleSubtotal();
             $this->net_total = $this->total_price - $this->discount + (float) $this->delivery_cost;
         } else {
             $this->total_price = array_sum(array_column($this->returnItems, 'total'));

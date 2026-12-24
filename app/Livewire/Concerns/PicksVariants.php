@@ -8,7 +8,7 @@ use App\Models\ItemVariant;
 /**
  * Invoice lines for items with sizes / colours: the seller picks one, and its own
  * stock and prices are used. Expects $this->invoiceItems lines with item_id, item_variant_id,
- * variant_label, variants, availableUnits, unit_id, price, quantity, total, stock.
+ * variant_label, variants, availableUnits, unit_id, price, quantity, stock.
  */
 trait PicksVariants
 {
@@ -106,7 +106,6 @@ trait PicksVariants
         if ($line['unit_id']) {
             $unit = collect($line['availableUnits'])->firstWhere('unit_id', (int) $line['unit_id']);
             $line['price'] = $unit['price'] ?? $line['price'];
-            $line['total'] = (float) $line['quantity'] * (float) $line['price'];
         }
         unset($line);
         $this->pickFirstUnit((int) $index);

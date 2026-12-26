@@ -118,6 +118,7 @@ Route::view('profile', 'profile')
     Route::get('settings/menu', \App\Livewire\SidebarMenu::class)->middleware('can:settings.edit')->name('menu.edit');
     Route::get('labels', \App\Livewire\Labels::class)->middleware('can:labels.list')->name('labels.index');
     Route::get('purchases', \App\Livewire\Credit\Purchases::class)->middleware('can:purchases.list')->name('purchases.index');
+    Route::get('purchases/{purchase}/edit', \App\Livewire\Credit\PurchaseEdit::class)->middleware('can:purchases.edit')->name('purchases.edit');
     Route::get('purchases/create', \App\Livewire\Credit\PurchaseCreate::class)->middleware('can:purchases.create')->name('purchases.create');
 
     // Buyer Management

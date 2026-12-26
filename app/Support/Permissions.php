@@ -48,7 +48,7 @@ class Permissions
             'units' => ['label' => 'Units', 'group' => 'Stock', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'units'],
             'item_unit_prices' => ['label' => 'Item Unit Prices', 'group' => 'Stock', 'actions' => self::CRUD, 'default' => [], 'route' => 'item-unit-prices.index'],
             'suppliers' => ['label' => 'Suppliers', 'group' => 'Stock', 'actions' => self::CRUD, 'default' => ['supervisor' => self::CRUD], 'route' => 'suppliers.index'],
-            'purchases' => ['label' => 'Purchases (stock bought)', 'group' => 'Stock', 'actions' => ['list', 'create', 'delete'], 'default' => ['supervisor' => ['list', 'create']], 'route' => 'purchases.index'],
+            'purchases' => ['label' => 'Purchases (stock bought)', 'group' => 'Stock', 'actions' => ['list', 'create', 'edit', 'delete'], 'default' => ['supervisor' => ['list', 'create', 'edit']], 'route' => 'purchases.index'],
             'payables' => ['label' => 'Payables (create = pay supplier)', 'group' => 'Money', 'actions' => ['list', 'create', 'delete'], 'default' => [], 'route' => 'payables.index'],
 
             'expenses' => ['label' => 'Expenses', 'group' => 'Money', 'actions' => self::CRUD, 'default' => [], 'route' => 'expense-groups.list'],

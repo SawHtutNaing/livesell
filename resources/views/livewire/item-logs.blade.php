@@ -125,12 +125,20 @@
                                 <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $log->user?->name ?? __('System') }}</td>
                                 <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $log->created_at->format('d/m/Y H:i') }}</td>
                                 <td class="whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium">
-                                    @can('items.edit')
-                                    <button wire:click="edit({{ $log->id }})" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</button>
-                                    @endcan
-                                    @can('items.delete')
-                                    <button wire:click="delete({{ $log->id }})" class="ml-4 text-red-600 hover:text-red-900">{{ __('Delete') }}</button>
-                                    @endcan
+                                    @if ($log->purchaseItem)
+                                        @can('purchases.edit')
+                                            <a href="{{ route('purchases.edit', $log->purchaseItem->purchase_id) }}#line-{{ $log->purchaseItem->id }}" class="inline-flex min-h-10 items-center text-indigo-600">{{ __('Edit') }} · {{ $log->purchaseItem->purchase?->purchase_number }}</a>
+                                        @else
+                                            {{ $log->purchaseItem->purchase?->purchase_number }}
+                                        @endcan
+                                    @else
+                                        @can('items.edit')
+                                        <button wire:click="edit({{ $log->id }})" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</button>
+                                        @endcan
+                                        @can('items.delete')
+                                        <button wire:click="delete({{ $log->id }})" class="ml-4 text-red-600 hover:text-red-900">{{ __('Delete') }}</button>
+                                        @endcan
+                                    @endif
                                 </td>
                             </tr>
                         @empty
@@ -163,12 +171,20 @@
                             <div><dt class="text-gray-500">{{ __('By') }}</dt><dd class="font-medium">{{ $log->user?->name ?? __('System') }}</dd></div>
                         </dl>
                         <div class="mt-3 flex justify-end gap-x-4 text-sm font-medium">
-                            @can('items.edit')
-                            <button wire:click="edit({{ $log->id }})" class="text-indigo-600">{{ __('Edit') }}</button>
-                            @endcan
-                            @can('items.delete')
-                            <button wire:click="delete({{ $log->id }})" class="text-red-600">{{ __('Delete') }}</button>
-                            @endcan
+                            @if ($log->purchaseItem)
+                                @can('purchases.edit')
+                                    <a href="{{ route('purchases.edit', $log->purchaseItem->purchase_id) }}#line-{{ $log->purchaseItem->id }}" class="inline-flex min-h-10 items-center text-indigo-600">{{ __('Edit') }} · {{ $log->purchaseItem->purchase?->purchase_number }}</a>
+                                @else
+                                    {{ $log->purchaseItem->purchase?->purchase_number }}
+                                @endcan
+                            @else
+                                @can('items.edit')
+                                <button wire:click="edit({{ $log->id }})" class="text-indigo-600">{{ __('Edit') }}</button>
+                                @endcan
+                                @can('items.delete')
+                                <button wire:click="delete({{ $log->id }})" class="text-red-600">{{ __('Delete') }}</button>
+                                @endcan
+                            @endif
                         </div>
                     </div>
                 @empty

@@ -1,4 +1,10 @@
 {
+    "Edit purchase": "အဝယ်ပြင်မည်",
+    "Update the original payment to match the new total": "မူလပေးချေငွေကို စုစုပေါင်းအသစ်အတိုင်း ပြင်မည်",
+    "Paid amount exceeds the new total. Correct the payment first.": "ပေးချေငွေက စုစုပေါင်းအသစ်ထက် များနေပါတယ်။ ပေးချေငွေကို အရင်ပြင်ပါ။",
+    "Purchase changed. Reload before editing.": "အဝယ်စာရင်း ပြောင်းသွားပါတယ်။ ပြန်ဖွင့်ပြီးမှ ပြင်ပါ။",
+    "Purchase updated.": "အဝယ်စာရင်း ပြင်ပြီးပါပြီ။",
+    "Check the quantity and price.": "အရေအတွက်နဲ့ ဈေးနှုန်းကို စစ်ပေးပါ။",
     "Name, code or category": "အမည်၊ ကုဒ်၊ အမျိုးအစားဖြင့် ရှာပါ",
     "Enter a new sell price to update retail when you save. Leave it blank to keep the current price.": "ရောင်းဈေးအသစ်ထည့်ပြီး အဝယ်သိမ်းလျှင် လက်လီဈေး ပြောင်းပါမည်။ လက်ရှိဈေးအတိုင်းထားရန် ကွက်လပ်ထားပါ။",
     "Use one sell price for the same item and size.": "ပစ္စည်းနဲ့ အရွယ်အစားတူရင် ရောင်းဈေးတစ်မျိုးတည်း ထည့်ပါ။",

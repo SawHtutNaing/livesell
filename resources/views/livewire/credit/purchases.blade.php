@@ -28,7 +28,10 @@
             <tbody class="divide-y divide-gray-100">
                 @forelse ($purchases as $p)
                     <tr wire:key="pur-{{ $p->id }}">
-                        <td class="px-4 py-3"><button type="button" wire:click="toggle({{ $p->id }})" class="font-medium text-indigo-700">{{ $p->purchase_number }}</button><p class="text-xs text-gray-500">{{ $p->purchase_date->format('d M Y') }}</p></td>
+                        <td class="px-4 py-3"><button type="button" wire:click="toggle({{ $p->id }})" class="font-medium text-indigo-700">{{ $p->purchase_number }}</button>
+                            @can('purchases.edit')
+                                <a class="ml-2 inline-flex min-h-10 items-center font-semibold text-indigo-600" href="{{ route('purchases.edit', $p) }}" wire:navigate>{{ __('Edit') }}</a>
+                            @endcan<p class="text-xs text-gray-500">{{ $p->purchase_date->format('d M Y') }}</p></td>
                         <td class="px-4 py-3 text-gray-900">{{ $p->supplierLabel() }}</td>
                         <td class="hidden sm:table-cell px-4 py-3 text-right">{{ number_format($p->total) }}</td>
                         <td class="hidden sm:table-cell px-4 py-3 text-right">{{ number_format($p->paid_amount) }}</td>

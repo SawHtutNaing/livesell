@@ -1,4 +1,4 @@
-<div class="p-4 sm:p-6 lg:p-8">
+<div class="purchase-create sm:p-4 lg:p-6">
     <div class="sm:flex sm:items-center sm:justify-between">
         <div>
             <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('New purchase') }}</h1>
@@ -8,7 +8,7 @@
     </div>
 
     <form wire:submit.prevent="save" class="mt-6 space-y-6">
-        <div class="grid grid-cols-1 gap-4 rounded-lg bg-white p-4 shadow-sm ring-1 ring-gray-200 sm:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 rounded-lg bg-white p-4 shadow-sm ring-1 ring-gray-200 sm:grid-cols-2 xl:grid-cols-3">
             <div>
                 <label for="purchase-supplier" class="block text-sm font-medium text-gray-900">{{ __('Supplier') }}</label>
                 <select id="purchase-supplier" wire:model="supplier_id" @disabled($unknown_supplier) class="mt-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 sm:text-sm">
@@ -52,7 +52,7 @@
             @include('partials.barcode-scan')
 
             <div class="relative">
-                <input type="text" wire:model.live.debounce.300ms="search" placeholder="{{ __('…or search by name / code') }}" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 sm:text-sm">
+                <input type="text" wire:model.live.debounce.300ms="search" placeholder="{{ __('Name, code or category') }}" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 sm:text-sm">
                 @if ($searchResults)
                     <ul class="absolute z-40 mt-1 w-full rounded-md border border-gray-200 bg-white shadow-lg max-h-60 overflow-y-auto">
                         @foreach ($searchResults as $r)
@@ -63,15 +63,18 @@
             </div>
             @error('lines') <span class="text-sm text-red-600">{{ $message }}</span> @enderror
 
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-sm">
+            @can('items.edit')
+                <p class="text-xs leading-5 text-gray-600">{{ __('Enter a new sell price to update retail when you save. Leave it blank to keep the current price.') }}</p>
+            @endcan
+            <div class="purchase-lines">
+                <table class="w-full text-sm">
                     <thead class="text-left text-xs uppercase text-gray-500">
-                        <tr><th class="py-2 pr-3">{{ __('Item') }}</th><th class="py-2 pr-3">{{ __('In stock') }}</th><th class="py-2 pr-3">{{ __('Qty') }}</th><th class="py-2 pr-3">{{ __('Cost each') }}</th><th class="py-2 pr-3 text-right">{{ __('Total') }}</th><th></th></tr>
+                        <tr><th class="py-2 pr-3">{{ __('Item') }}</th><th class="py-2 pr-3">{{ __('In stock') }}</th><th class="py-2 pr-3">{{ __('Qty') }}</th><th class="py-2 pr-3">{{ __('Cost each') }}</th>@can('items.edit')<th class="py-2 pr-3">{{ __('Sell price') }}</th>@endcan<th class="py-2 pr-3 text-right">{{ __('Total') }}</th><th></th></tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($lines as $i => $line)
                             <tr wire:key="pl-{{ $line['item_id'] }}-{{ $i }}">
-                                <td class="py-2 pr-3"><span class="font-medium text-gray-900">{{ $line['name'] }}</span> <span class="text-xs text-gray-500">{{ $line['code'] }}</span>
+                                <td class="purchase-item py-2 pr-3"><span class="font-medium text-gray-900">{{ $line['name'] }}</span> <span class="text-xs text-gray-500">{{ $line['code'] }}</span>
                                     @if (! $unknown_supplier && ! empty($line['item_supplier']))
                                         <span class="block text-xs text-gray-500">{{ __('Item supplier') }} · {{ $line['item_supplier'] }}</span>
                                     @endif
@@ -85,14 +88,25 @@
                                         @error("lines.$i.item_variant_id") <span class="block text-xs text-red-600">{{ $message }}</span> @enderror
                                     @endif
                                 </td>
-                                <td class="py-2 pr-3 text-gray-600">{{ $line['stock'] }}</td>
-                                <td class="py-2 pr-3"><input type="number" min="1" wire:model.blur="lines.{{ $i }}.quantity" class="w-20 rounded-md border-0 py-1 text-gray-900 ring-1 ring-inset ring-gray-300 sm:text-sm"></td>
-                                <td class="py-2 pr-3"><input type="number" min="0" step="0.01" wire:model.blur="lines.{{ $i }}.unit_cost" class="w-28 rounded-md border-0 py-1 text-gray-900 ring-1 ring-inset ring-gray-300 sm:text-sm"></td>
-                                <td class="py-2 pr-3 text-right font-medium">{{ number_format($line['quantity'] * $line['unit_cost']) }}</td>
-                                <td class="py-2 text-right"><button type="button" wire:click="removeLine({{ $i }})" class="text-xs text-red-600">{{ __('Remove') }}</button></td>
+                                <td class="purchase-stock py-2 pr-3 text-gray-600"><span class="purchase-label">{{ __('In stock') }}</span>{{ $line['stock'] }}</td>
+                                <td class="purchase-quantity py-2 pr-3"><label><span class="purchase-label">{{ __('Qty') }}</span><input type="number" inputmode="numeric" aria-label="{{ __('Qty') }}" min="1" wire:model.blur="lines.{{ $i }}.quantity" class="w-20 rounded-md border-0 py-1 text-gray-900 ring-1 ring-inset ring-gray-300 sm:text-sm"></label></td>
+                                <td class="py-2 pr-3"><label><span class="purchase-label">{{ __('Cost each') }}</span><input type="number" inputmode="decimal" aria-label="{{ __('Cost each') }}" min="0" step="0.01" wire:model.blur="lines.{{ $i }}.unit_cost" class="w-28 rounded-md border-0 py-1 text-gray-900 ring-1 ring-inset ring-gray-300 sm:text-sm"></label></td>
+                                @can('items.edit')
+                                    <td class="py-2 pr-3">
+                                        <label>
+                                            <span class="purchase-label">{{ __('Sell price') }}</span>
+                                            <input type="number" inputmode="decimal" min="0" max="99999999.99" step="0.01"
+                                                wire:model="lines.{{ $i }}.sell_price" aria-label="{{ __('Sell price') }}"
+                                                placeholder="{{ $line['current_price'] ?? '—' }}" class="w-32 rounded-md border-gray-300 py-1 sm:text-sm">
+                                        </label>
+                                        @error("lines.$i.sell_price") <span class="mt-1 block text-xs text-red-600">{{ $message }}</span> @enderror
+                                    </td>
+                                @endcan
+                                <td class="purchase-subtotal py-2 pr-3 text-right font-medium"><span class="purchase-label">{{ __('Total') }}</span>{{ number_format($line['quantity'] * $line['unit_cost'], 2) }}</td>
+                                <td class="purchase-remove py-2 text-right"><button type="button" wire:click="removeLine({{ $i }})" class="text-xs text-red-600">{{ __('Remove') }}</button></td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="py-6 text-center text-gray-500">{{ __('Scan or search to add items.') }}</td></tr>
+                            <tr><td colspan="{{ auth()->user()->can('items.edit') ? 7 : 6 }}" class="py-6 text-center text-gray-500">{{ __('Scan or search to add items.') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>

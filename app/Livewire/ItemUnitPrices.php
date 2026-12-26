@@ -36,12 +36,7 @@ class ItemUnitPrices extends Component
     public function render()
     {
         $items = Item::with('category', 'unitPrices.unit')
-            ->when($this->search, function ($query) {
-                $query->where(function ($q) {
-                    $q->where('name', 'like', "%{$this->search}%")
-                        ->orWhere('code', 'like', "%{$this->search}%");
-                });
-            })
+            ->matchingSearch($this->search)
             ->when($this->category_id, function ($query) {
                 $query->where('category_id', $this->category_id);
             })

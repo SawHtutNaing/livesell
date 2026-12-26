@@ -1,5 +1,5 @@
 <div>
-    <div class="mx-auto max-w-screen-2xl">
+    <div class="item-list mx-auto max-w-screen-2xl">
         <div class="cc-page-header">
             <div class="sm:flex-auto">
                 <h1 class="cc-page-title text-gray-900">{{ __('Items') }}</h1>
@@ -297,17 +297,23 @@
         @endif
         @endcan
 
-        <div class="cc-card mt-8 mb-6 flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
-            <div class="relative flex-1">
-                <label for="item-search" class="sr-only">{{ __('Search items...') }}</label>
-                <input id="item-search" wire:model.live.debounce.300ms="search" type="search" placeholder="{{ __('Search by name or code') }}"
+        <div id="item-filters" class="cc-card mt-5 mb-4 grid grid-cols-1 items-center gap-3 p-3 scroll-mt-20 sm:grid-cols-2 xl:grid-cols-5">
+            <div class="relative min-w-0 sm:col-span-2">
+                <label for="item-search" class="sr-only">{{ __('Name, code or category') }}</label>
+                <input id="item-search" wire:model.live.debounce.300ms="search" type="search" placeholder="{{ __('Name, code or category') }}"
                     class="block w-full pr-10">
                 <svg class="pointer-events-none absolute right-3 top-3 h-4 w-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
             </div>
-            <div class="sm:w-64">
+            <select id="item-category" wire:model.live="categoryFilter" aria-label="{{ __('Category') }}" class="min-w-0 w-full rounded-md border-gray-300 text-sm">
+                <option value="">{{ __('All Categories') }}</option>
+                @foreach ($categories as $category)
+                    <option value="{{ $category->id }}">{{ $category->name }}</option>
+                @endforeach
+            </select>
+            <div class="min-w-0">
                 @include('partials.supplier-filter')
             </div>
-            <label class="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-700">
+            <label class="sm:col-span-2 xl:col-span-1 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md text-sm text-gray-700">
                 <input type="checkbox" wire:model.live="lowStockOnly" class="rounded border-gray-300 text-green-500 focus:ring-green-500">
                 {{ __('Only items running low') }}
             </label>
@@ -353,7 +359,7 @@
                                     </td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->category?->name }}@unless ($item->is_service)<span class="block text-xs text-gray-500">{{ __('Supplier') }} · {{ $item->supplierLabel() }}</span>@endunless</td>
                                     <td class="whitespace-nowrap px-3 py-4 font-mono text-sm text-gray-500">{{ $item->code }}</td>
-                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->input_date->format('d/m/Y') }}</td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->input_date?->format('d/m/Y') ?? '—' }}</td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->is_service ? '—' : $item->quantity }}</td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->is_service ? '—' : $item->left_stock }}
                                         @if (! $item->is_service && $item->low_stock_alert !== null && $item->left_stock <= $item->low_stock_alert)
@@ -383,29 +389,26 @@
                 </div>
             </div>
 
-            <div class="mt-4 rounded-lg border border-gray-200 bg-white px-4 py-3">
-                {{ $items->links() }}
-            </div>
         </div>
 
         {{-- ============ MOBILE CARDS ============ --}}
-        <div class="sm:hidden space-y-3 mt-4">
+        <div class="item-cards sm:hidden space-y-3 mt-4">
             @forelse ($items as $item)
                 <div wire:key="mobile-{{ $item->id }}" class="bg-white rounded-lg shadow-sm ring-1 ring-black ring-opacity-5 p-4">
                     <div class="flex gap-3">
                         <div class="min-w-0">
-                            <p class="text-sm font-medium text-gray-900 truncate">{{ $item->name }} @if ($item->is_service)<span class="ml-1 rounded bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">{{ __('Service') }}</span>@endif</p>
+                            <p class="text-sm font-medium text-gray-900 break-words">{{ $item->name }} @if ($item->is_service)<span class="ml-1 rounded bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">{{ __('Service') }}</span>@endif</p>
                             <p class="text-xs text-gray-500">{{ $item->code }} &middot; {{ $item->category?->name }}@unless ($item->is_service)<span class="block text-xs text-gray-500">{{ __('Supplier') }} · {{ $item->supplierLabel() }}</span>@endunless</p>
-                            <p class="text-xs text-gray-500">{{ $item->input_date->format('d/m/Y') }}</p>
+                            <p class="text-xs text-gray-500">{{ $item->input_date?->format('d/m/Y') ?? '—' }}</p>
                         </div>
                     </div>
                     <dl class="mt-3 grid grid-cols-3 gap-2 text-sm">
                         <div><dt class="text-gray-500 text-xs">{{ __('Qty') }}</dt><dd class="font-medium">{{ $item->is_service ? '—' : $item->quantity }}</dd></div>
                         <div><dt class="text-gray-500 text-xs">{{ __('Left') }}</dt><dd class="font-medium">{{ $item->is_service ? '—' : $item->left_stock }}@if (! $item->is_service && $item->low_stock_alert !== null && $item->left_stock <= $item->low_stock_alert) <span class="text-xs font-semibold text-red-600">{{ __('Low') }}</span>@endif</dd></div>
-                        <div><dt class="text-gray-500 text-xs">{{ __('Price') }}</dt><dd class="font-medium">{{ $item->is_service ? '—' : number_format($item->each_price, 2) }}</dd></div>
+                        <div><dt class="text-gray-500 text-xs">{{ __('Buy Price') }}</dt><dd class="font-medium">{{ $item->is_service ? '—' : number_format($item->each_price, 2) }}</dd></div>
                     </dl>
                     @can('items.list')
-                    <div class="mt-3 flex justify-end gap-x-4 text-sm font-medium">
+                    <div class="item-actions mt-3 flex flex-wrap justify-end gap-x-4 text-sm font-medium">
                         @unless ($item->is_service)
                                         <a href="{{ route('items.logs', $item) }}" wire:navigate class="text-gray-700">{{ __('Log') }}</a>
                                         @endunless
@@ -425,5 +428,11 @@
                 <p class="text-sm text-gray-500 text-center py-4">{{ __('No items found.') }}</p>
             @endforelse
         </div>
+
+        @if ($items->hasPages())
+            <div class="item-pager cc-card mt-4 px-3 py-2">
+                {{ $items->links(data: ['scrollTo' => '#item-filters']) }}
+            </div>
+        @endif
     </div>
 </div>

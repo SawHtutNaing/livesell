@@ -3,8 +3,10 @@
 namespace App\Livewire\Credit;
 
 use App\Models\Item;
+use App\Models\ItemVariant;
 use App\Models\PaymentType;
 use App\Models\Supplier;
+use App\Support\ItemSizes;
 use App\Support\Permissions;
 use App\Support\Purchasing;
 use App\Support\TenantRule;
@@ -25,7 +27,7 @@ class PurchaseCreate extends Component
     public ?string $due_date = null;
     public string $note = '';
 
-    /** @var array<int, array{item_id:int, name:string, code:string, item_supplier:?string, stock:int, quantity:int, unit_cost:float}> */
+    /** @var array<int, array{item_id:int, name:string, code:string, item_supplier:?string, stock:int, quantity:int, unit_cost:float, sell_price:?string, current_price:?float}> */
     public array $lines = [];
 
     public string $search = '';
@@ -67,8 +69,7 @@ class PurchaseCreate extends Component
     {
         $term = trim($this->search);
         $this->searchResults = strlen($term) < 2 ? [] : Item::query()->where('is_service', false)
-            ->where(fn ($q) => $q->where('name', 'like', "%{$term}%")->orWhere('code', 'like', "%{$term}%")->orWhere('barcode', $term)
-                ->orWhereHas('variants', fn ($v) => $v->where('barcode', $term)))
+            ->matchingSearch($term)
             ->limit(8)->get(['id', 'name', 'code'])->toArray();
     }
 
@@ -81,7 +82,7 @@ class PurchaseCreate extends Component
         }
         // Items with sizes / colours: which one is picked on the line (a size barcode picks it)
         $variant = $item->has_variants
-            ? ($variantId ? $item->variants()->find($variantId) : null)
+            ? ($variantId ? $item->variants()->where('active', true)->where('is_default', false)->find($variantId) : null)
             : $item->defaultVariant();
 
         foreach ($this->lines as $i => $line) {
@@ -104,19 +105,39 @@ class PurchaseCreate extends Component
             'item_supplier' => $item->supplier?->name,
             'stock' => $variant ? $variant->stock() : (int) $item->left_stock,
             'quantity' => 1,
+            'sell_price' => null,
+            'current_price' => $this->currentPrice($item, $variant),
             'unit_cost' => $variant ? $variant->cost() : (float) $item->each_price, // last cost price
         ];
         $this->afterChange($fromScan);
     }
 
-    /** A size / colour picked on a line: its stock and last cost price. */
+    private function currentPrice(Item $item, ?ItemVariant $variant): ?float
+    {
+        if (! $item->has_variants) {
+            return $item->referencePrices()['retail'];
+        }
+
+        $retail = ItemSizes::priceUnits()->firstWhere('level', 'retail');
+
+        return $retail ? $variant?->priceFor($retail->id) : null;
+    }
+
+    /** A price entered for one size must not be applied to another. */
     public function setLineVariant(int $index, $variantId): void
     {
         if (! isset($this->lines[$index])) {
             return;
         }
-        $variant = \App\Models\ItemVariant::where('item_id', $this->lines[$index]['item_id'])->find((int) $variantId);
+        $item = Item::findOrFail($this->lines[$index]['item_id']);
+        $variant = $item->variants()->where('active', true)->where('is_default', false)->find((int) $variantId);
+        if ($this->lines[$index]['item_variant_id'] !== $variant?->id) {
+            $this->lines[$index]['sell_price'] = null;
+            $this->resetValidation("lines.$index.sell_price");
+        }
+        $this->resetValidation("lines.$index.item_variant_id");
         $this->lines[$index]['item_variant_id'] = $variant?->id;
+        $this->lines[$index]['current_price'] = $this->currentPrice($item, $variant);
         if ($variant) {
             $this->lines[$index]['stock'] = $variant->stock();
             $this->lines[$index]['unit_cost'] = $variant->cost();
@@ -155,11 +176,16 @@ class PurchaseCreate extends Component
     {
         unset($this->lines[$index]);
         $this->lines = array_values($this->lines);
+        $this->resetValidation('lines.*');
         $this->syncPaid();
     }
 
-    public function updatedLines(): void
+    public function updatedLines($value, $key): void
     {
+        if (str_ends_with((string) $key, '.sell_price')) {
+            $this->resetValidation('lines.'.$key);
+            return;
+        }
         foreach ($this->lines as $i => $l) {
             $this->lines[$i]['quantity'] = max(1, (int) $l['quantity']);
             $this->lines[$i]['unit_cost'] = max(0, round((float) $l['unit_cost'], 2));
@@ -196,15 +222,19 @@ class PurchaseCreate extends Component
             'lines.*.item_id' => ['required', TenantRule::exists('items')],
             'lines.*.quantity' => 'required|integer|min:1',
             'lines.*.unit_cost' => 'required|numeric|min:0',
+            'lines.*.sell_price' => 'nullable|numeric|min:0|max:99999999.99|decimal:0,2',
             'paid_now' => 'required|numeric|min:0|max:' . $this->total(),
             'payment_type_id' => ['nullable', TenantRule::exists('payment_types')],
         ], [
             'lines.required' => 'Add at least one item.',
             'supplier_id.required' => __('Choose a supplier or check "Unknown supplier".'),
             'supplier_id.exists' => __('This supplier is unavailable. Choose another supplier.'),
-        ]);
+        ], ['lines.*.sell_price' => __('Sell price')]);
 
         foreach ($this->lines as $i => $line) {
+            if (filled($line['sell_price'] ?? null)) {
+                Permissions::authorize('items.edit');
+            }
             if (Item::find($line['item_id'])?->has_variants && ! ($line['item_variant_id'] ?? null)) {
                 $this->addError("lines.$i.item_variant_id", __('Choose a size / colour.'));
                 return;

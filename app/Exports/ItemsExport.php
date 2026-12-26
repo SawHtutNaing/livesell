@@ -13,7 +13,7 @@ class ItemsExport implements FromCollection, WithHeadings
     protected $startDate;
     protected $endDate;
 
-    public function __construct($search, $startDate, $endDate, protected $lowStockOnly = false, protected string $supplierFilter = '')
+    public function __construct($search, $startDate, $endDate, protected $lowStockOnly = false, protected string $supplierFilter = '', protected ?int $categoryId = null)
     {
         $this->search = $search;
         $this->startDate = $startDate;
@@ -28,8 +28,8 @@ class ItemsExport implements FromCollection, WithHeadings
         $retailId = ItemSizes::priceUnits()->firstWhere('level', 'retail')?->id;
 
         return Item::with('supplier', 'units')
-            ->forItemList($this->search, $this->startDate, $this->endDate, $this->lowStockOnly, $this->supplierFilter)
-            ->latest()->get()
+            ->forItemList($this->search, $this->startDate, $this->endDate, $this->lowStockOnly, $this->supplierFilter, $this->categoryId)
+            ->latest()->latest('id')->get()
             ->map(function ($item) use ($retailId) {
                 $retail = $item->units->firstWhere('id', $retailId);
 

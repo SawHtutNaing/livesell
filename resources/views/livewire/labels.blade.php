@@ -70,7 +70,7 @@
                         </div>
                         <div class="relative">
                             <label for="labelSearch" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Or search') }}</label>
-                            <input id="labelSearch" type="text" wire:model.live.debounce.300ms="search" placeholder="{{ __('Item name or code') }}" autocomplete="off"
+                            <input id="labelSearch" type="text" wire:model.live.debounce.300ms="search" placeholder="{{ __('Name, code or category') }}" autocomplete="off"
                                    class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                             @if ($results)
                                 <ul class="absolute z-20 mt-1 w-full rounded-md bg-white shadow-lg ring-1 ring-black/5 max-h-72 overflow-y-auto">

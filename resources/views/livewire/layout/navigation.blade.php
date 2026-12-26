@@ -39,7 +39,7 @@ new class extends Component
 
 <!-- Sidebar -->
 <aside
-    id="app-sidebar" class="fixed top-0 left-0 z-50 flex h-screen flex-col bg-white border-r border-gray-200 transition-all duration-300 ease-in-out"
+    id="app-sidebar" x-cloak class="fixed top-0 left-0 z-50 flex h-screen flex-col bg-white border-r border-gray-200 transition-all duration-300 ease-in-out"
     :class="{
         'w-64': $store.sidebar.open,
         'w-20': !$store.sidebar.open && window.innerWidth >= 768,

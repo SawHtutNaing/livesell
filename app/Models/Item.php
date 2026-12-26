@@ -52,15 +52,27 @@ class Item extends Model
         });
     }
 
-    public function scopeForItemList(Builder $query, $search, $startDate, $endDate, $lowStockOnly, string $supplierFilter): Builder
+    public function scopeMatchingSearch(Builder $query, ?string $search): Builder
+    {
+        $term = trim((string) $search);
+        if ($term === '') {
+            return $query;
+        }
+
+        return $query->where(fn ($q) => $q->where('name', 'like', "%{$term}%")
+            ->orWhere('code', 'like', "%{$term}%")
+            ->orWhere('barcode', $term)
+            ->orWhereHas('category', fn ($category) => $category->where('name', 'like', "%{$term}%"))
+            ->orWhereHas('variants', fn ($variant) => $variant->where('barcode', $term)->where('active', true)));
+    }
+
+    public function scopeForItemList(Builder $query, $search, $startDate, $endDate, $lowStockOnly, string $supplierFilter, ?int $categoryId = null): Builder
     {
         return $query->when($supplierFilter !== '', fn ($q) => $q->where('is_service', false)->filterSupplier($supplierFilter))
-            ->where(function ($query) use ($search) {
-                $query->where('name', 'like', "%{$search}%")
-                    ->orWhere('code', 'like', "%{$search}%")
-                    ->orWhere('barcode', $search)
-                    ->orWhereHas('aliases', fn ($q) => $q->where('normalized', 'like', '%'.ItemAlias::normalize($search).'%'));
-            })
+            ->when($categoryId, fn ($q) => $q->where('category_id', $categoryId))
+            ->when(filled($search), fn ($q) => $q->where(fn ($matches) => $matches
+                ->matchingSearch($search)
+                ->orWhereHas('aliases', fn ($alias) => $alias->where('normalized', 'like', '%'.ItemAlias::normalize($search).'%'))))
             ->when($startDate && $endDate, function ($query) use ($startDate, $endDate) {
                 $query->whereBetween('input_date', [$startDate, $endDate]);
             })

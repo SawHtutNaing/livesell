@@ -32,6 +32,8 @@ class Items extends Component
 
     public string $supplierFilter = '';
 
+    public ?int $categoryFilter = null;
+
     public $startDate = '';
 
     public $endDate = '';
@@ -54,12 +56,18 @@ class Items extends Component
 
     public function render()
     {
-        $items = Item::with('category', 'aliases', 'supplier')
-            ->forItemList($this->search, $this->startDate, $this->endDate, $this->lowStockOnly, $this->supplierFilter)
-            ->latest()
-            ->paginate(10);
+        $query = Item::with('category', 'aliases', 'supplier')
+            ->forItemList($this->search, $this->startDate, $this->endDate, $this->lowStockOnly, $this->supplierFilter, $this->categoryFilter)
+            ->latest()->latest('id');
+        $items = (clone $query)->paginate(10);
 
-        $categories = Category::all();
+        // The final row of a page can be removed or stop matching after an edit.
+        if ($items->currentPage() > $items->lastPage()) {
+            $this->setPage($items->lastPage());
+            $items = $query->paginate(10);
+        }
+
+        $categories = Category::orderBy('name')->get();
 
         $variantOptions = \App\Models\Setting::firstOrCreate([])->variantOptions();
 
@@ -99,14 +107,11 @@ class Items extends Component
         $this->dispatch('swal:message', ['icon' => 'success', 'title' => __('Barcodes made for :n item(s).', ['n' => $count])]);
     }
 
-    public function updatedSupplierFilter(): void
+    public function updating($name): void
     {
-        $this->resetPage();
-    }
-
-    public function updatingLowStockOnly(): void
-    {
-        $this->resetPage();
+        if (in_array($name, ['search', 'categoryFilter', 'supplierFilter', 'lowStockOnly', 'startDate', 'endDate'], true)) {
+            $this->resetPage();
+        }
     }
 
     // ------------------------------------------------------------ Delete all items
@@ -218,7 +223,7 @@ class Items extends Component
 
     public function export()
     {
-        return Excel::download(new ItemsExport($this->search, $this->startDate, $this->endDate, $this->lowStockOnly, $this->supplierFilter), 'items.xlsx');
+        return Excel::download(new ItemsExport($this->search, $this->startDate, $this->endDate, $this->lowStockOnly, $this->supplierFilter, $this->categoryFilter), 'items.xlsx');
     }
 
     public function delete($itemId)

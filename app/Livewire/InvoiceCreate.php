@@ -279,12 +279,7 @@ class InvoiceCreate extends Component
             $searchTerm = trim($itemData['search'] ?? '');
 
             if (strlen($searchTerm) > 1) {
-                $items = Item::where(function ($query) use ($searchTerm) {
-                    $query->where('name', 'like', '%' . $searchTerm . '%')
-                        ->orWhere('code', 'like', '%' . $searchTerm . '%')
-                        ->orWhere('barcode', $searchTerm)
-                        ->orWhereHas('variants', fn ($v) => $v->where('barcode', $searchTerm));
-                })
+                $items = Item::matchingSearch($searchTerm)
                     ->where(fn ($stock) => $stock->where('left_stock', '>', 0)->orWhere('is_service', true))
                     ->limit(5)
                     ->get();

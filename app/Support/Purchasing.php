@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Item;
 use App\Models\ItemLog;
+use App\Models\ItemVariantPrice;
 use App\Models\Purchase;
 use App\Models\PurchaseItem;
 use App\Models\Supplier;
@@ -19,7 +20,7 @@ class Purchasing
 {
     /**
      * @param  array{supplier_id:?int, purchase_date:string, due_date:?string, note:?string}  $header
-     * @param  array<int, array{item_id:int, quantity:int, unit_cost:float}>  $lines
+     * @param  array<int, array{item_id:int, quantity:int, unit_cost:float, sell_price?:numeric-string|float|null}>  $lines
      */
     public static function create(array $header, array $lines, float $paidNow, ?int $paymentTypeId): Purchase
     {
@@ -38,7 +39,9 @@ class Purchasing
             $purchase->update(['purchase_number' => 'PO' . str_pad($purchase->id, 6, '0', STR_PAD_LEFT)]);
             $supplierName = $purchase->setRelation('supplier', $supplier)->supplierLabel();
 
-            foreach ($lines as $line) {
+            $retailId = null;
+            $updatedPrices = [];
+            foreach ($lines as $index => $line) {
                 $item = Item::lockForUpdate()->findOrFail($line['item_id']);
                 if ($item->is_service) {
                     throw ValidationException::withMessages(['lines' => __('Services do not have stock or purchase costs.')]);
@@ -46,8 +49,31 @@ class Purchasing
                 $qty = (int) $line['quantity'];
                 $cost = round((float) $line['unit_cost'], 2);
 
-                $variantId = $item->has_variants ? (int) ($line['item_variant_id'] ?? 0) ?: null : null;
-                $variantId ??= $item->defaultVariant()->id;
+                $variantId = $item->has_variants ? (int) ($line['item_variant_id'] ?? 0) : 0;
+                if ($item->has_variants && ! $item->variants()->where('active', true)->where('is_default', false)
+                    ->whereKey($variantId)->lockForUpdate()->first()) {
+                    throw ValidationException::withMessages(["lines.$index.item_variant_id" => __('Choose a size / colour.')]);
+                }
+                $variantId = $variantId ?: $item->defaultVariant()->id;
+
+                // Only explicit prices change the catalog. The purchase and its debt always use unit_cost.
+                if (filled($line['sell_price'] ?? null)) {
+                    $price = round((float) $line['sell_price'], 2);
+                    if (isset($updatedPrices[$variantId]) && $updatedPrices[$variantId] !== $price) {
+                        throw ValidationException::withMessages(["lines.$index.sell_price" => __('Use one sell price for the same item and size.')]);
+                    }
+                    $updatedPrices[$variantId] = $price;
+                    $retailId ??= ItemSizes::priceUnits(true)->firstWhere('level', 'retail')->id;
+                    if ($item->has_variants) {
+                        ItemSizes::ensureUnitPrice($item, $retailId, $price);
+                        ItemVariantPrice::updateOrCreate(
+                            ['item_variant_id' => $variantId, 'unit_id' => $retailId],
+                            ['price' => $price]
+                        );
+                    } else {
+                        ItemSizes::setUnitPrice($item, $retailId, $price);
+                    }
+                }
 
                 $log = ItemLog::create([
                     'item_id' => $item->id,

@@ -13,17 +13,13 @@ class ItemsSearch extends Component
 
     public function updatedQuery()
     {
-        if (strlen($this->query) < 2) {
+        if (strlen(trim($this->query)) < 2) {
             $this->results = [];
             $this->showDropdown = false;
             return;
         }
 
-        $this->results = Item::where('name', 'like', '%' . $this->query . '%')
-                             ->orWhere('code', 'like', '%' . $this->query . '%')
-                             ->limit(10)
-                             ->get()
-                             ->toArray();
+        $this->results = Item::matchingSearch($this->query)->limit(10)->get()->toArray();
         $this->showDropdown = true;
     }
 

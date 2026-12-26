@@ -7,7 +7,7 @@
     {{-- ═══════════════════════════════════════════════
          MONTH-OVER-MONTH COMPARISON TABLE
     ═══════════════════════════════════════════════ --}}
-    <div class="mt-8 p-6 bg-white rounded-lg shadow-md">
+    <div class="mt-8 p-3 sm:p-6 bg-white rounded-lg shadow-md break-words">
         <h3 class="text-xl font-bold text-gray-900 mb-1">
              {{ __('Month-over-Month Category Comparison') }}
         </h3>
@@ -158,12 +158,12 @@
             <p class="text-gray-500 text-sm">{{ __('No data found for selected months.') }}</p>
         @endif
     </div>
-      <div class="mt-8 p-6 bg-white rounded-lg shadow-md">
+      <div class="mt-8 p-3 sm:p-6 bg-white rounded-lg shadow-md break-words">
         <h3 class="text-lg font-semibold text-gray-900 mb-4">
             📊 {{ __('Monthly Expense Trend') }}
         </h3>
         {{-- Drawn by Alpine so it also renders after wire:navigate, not only on a full page load --}}
-        <div wire:ignore
+        <div wire:ignore class="relative h-60 sm:h-80 w-full min-w-0"
              x-data="{
                 chart: null,
                 init() {
@@ -185,6 +185,7 @@
                             },
                             options: {
                                 responsive: true,
+                                maintainAspectRatio: false,
                                 animation: false, // an animation still running after wire:navigate draws on a removed canvas
                                 plugins: {
                                     title: { display: true, text: 'Monthly Expense Trend' },
@@ -205,7 +206,7 @@
                 },
                 destroy() { this.chart?.destroy(); },
              }">
-            <canvas x-ref="canvas"></canvas>
+            <canvas class="max-w-full" x-ref="canvas"></canvas>
         </div>
     </div>
 </div>

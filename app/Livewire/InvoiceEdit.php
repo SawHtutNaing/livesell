@@ -270,10 +270,7 @@ class InvoiceEdit extends Component
             $searchTerm = trim($itemData['search'] ?? '');
 
             if (strlen($searchTerm) > 1) {
-                $items = Item::where(function ($query) use ($searchTerm) {
-                    $query->whereRaw('LOWER(name) LIKE ?', ['%' . strtolower($searchTerm) . '%'])
-                        ->orWhereRaw('LOWER(code) LIKE ?', ['%' . strtolower($searchTerm) . '%']);
-                })
+                $items = Item::matchingSearch($searchTerm)
                     ->limit(5)
                     ->get();
 

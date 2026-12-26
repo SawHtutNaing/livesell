@@ -37,8 +37,11 @@ class ExpenseReport extends Component
     // ── Chart: total expense per month for last 12 months ──────────────────
     public function loadChartData(): void
     {
+        $month = DB::connection()->getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', date)"
+            : "DATE_FORMAT(date, '%Y-%m')";
         $rows = ExpenseDetail::select(
-                DB::raw("DATE_FORMAT(date, '%Y-%m') as month"),
+                DB::raw($month.' as month'),
                 DB::raw('SUM(amount) as total')
             )
             ->where('date', '>=', Carbon::now()->subMonths(11)->startOfMonth())

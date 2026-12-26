@@ -40,7 +40,7 @@
             :class="$store.sidebar.open ? 'md:ml-64' : 'md:ml-20'"
         >
 
-            <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between gap-4 px-4 md:px-6 sticky top-0 z-30">
+            <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between gap-2 sm:gap-4 px-2 sm:px-4 md:px-6 sticky top-0 z-30">
 
                 <button
                     @click="$store.sidebar.open = !$store.sidebar.open"
@@ -69,10 +69,10 @@
 
 
                 <!-- Spacer -->
-                <div class="flex-grow"></div>
+                <div class="hidden sm:block flex-grow"></div>
 
                 <!-- Optional: Add quick actions, notifications, esidebartc. here -->
-                <div class="flex items-center space-x-4">
+                <div class="flex shrink-0 items-center space-x-4">
                     @include('partials.locale-switch')
                 </div>
             </header>

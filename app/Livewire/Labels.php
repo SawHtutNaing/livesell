@@ -107,10 +107,7 @@ class Labels extends Component
     public function updatedSearch(): void
     {
         $term = trim($this->search);
-        $this->results = mb_strlen($term) < 2 ? [] : Item::query()
-            ->where(fn ($q) => $q->where('name', 'like', "%{$term}%")
-                ->orWhere('code', 'like', "%{$term}%")
-                ->orWhere('barcode', $term))
+        $this->results = mb_strlen($term) < 2 ? [] : Item::matchingSearch($term)
             ->orderBy('name')->limit(8)
             ->get(['id', 'name', 'code', 'barcode', 'left_stock'])
             ->map(fn ($i) => ['id' => $i->id, 'name' => $i->name, 'code' => $i->code, 'barcode' => $i->barcode, 'stock' => $i->left_stock])

@@ -217,6 +217,9 @@
 
                                 @unless ($is_service)
                                 <div class="sm:col-span-3">
+                                    @include('partials.optional-supplier')
+                                </div>
+                                <div class="sm:col-span-3">
                                     <label for="edit_low_stock_alert" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Low stock alert') }} <span class="font-normal text-gray-500">{{ __('(optional — warn when pieces left are this or fewer)') }}</span></label>
                                     <div class="mt-2">
                                         <input type="number" min="0" step="1" inputmode="numeric" wire:model="low_stock_alert" id="edit_low_stock_alert" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" placeholder="{{ __('e.g. 5') }}">
@@ -237,7 +240,7 @@
                                 <div class="sm:col-span-3">
                                     <label for="edit_quantity" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Quantity') }}</label>
                                     <div class="mt-2">
-                                        <input type="number" wire:model.live="quantity" id="edit_quantity"   class="block w-full rounded-md border-0 py-1.5  text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                                        <input type="number" min="0" step="1" wire:model.live="quantity" id="edit_quantity"   class="block w-full rounded-md border-0 py-1.5  text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
                                         @error('quantity') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                                     </div>
                                 </div>
@@ -301,6 +304,9 @@
                     class="block w-full pr-10">
                 <svg class="pointer-events-none absolute right-3 top-3 h-4 w-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
             </div>
+            <div class="sm:w-64">
+                @include('partials.supplier-filter')
+            </div>
             <label class="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-700">
                 <input type="checkbox" wire:model.live="lowStockOnly" class="rounded border-gray-300 text-green-500 focus:ring-green-500">
                 {{ __('Only items running low') }}
@@ -345,7 +351,7 @@
                                     <td class="py-4 pl-4 pr-3 text-sm font-medium text-gray-900">
                                         {{ $item->name }} @if ($item->is_service)<span class="ml-1 rounded bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">{{ __('Service') }}</span>@endif
                                     </td>
-                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->category?->name }}</td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->category?->name }}@unless ($item->is_service)<span class="block text-xs text-gray-500">{{ __('Supplier') }} · {{ $item->supplierLabel() }}</span>@endunless</td>
                                     <td class="whitespace-nowrap px-3 py-4 font-mono text-sm text-gray-500">{{ $item->code }}</td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->input_date->format('d/m/Y') }}</td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $item->is_service ? '—' : $item->quantity }}</td>
@@ -389,7 +395,7 @@
                     <div class="flex gap-3">
                         <div class="min-w-0">
                             <p class="text-sm font-medium text-gray-900 truncate">{{ $item->name }} @if ($item->is_service)<span class="ml-1 rounded bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">{{ __('Service') }}</span>@endif</p>
-                            <p class="text-xs text-gray-500">{{ $item->code }} &middot; {{ $item->category?->name }}</p>
+                            <p class="text-xs text-gray-500">{{ $item->code }} &middot; {{ $item->category?->name }}@unless ($item->is_service)<span class="block text-xs text-gray-500">{{ __('Supplier') }} · {{ $item->supplierLabel() }}</span>@endunless</p>
                             <p class="text-xs text-gray-500">{{ $item->input_date->format('d/m/Y') }}</p>
                         </div>
                     </div>

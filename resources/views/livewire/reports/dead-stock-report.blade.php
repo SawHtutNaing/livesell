@@ -27,6 +27,10 @@
                             @endforeach
                         </select>
                     </div>
+                    <div class="min-w-0">
+                        <span class="block text-sm font-medium text-gray-700 mb-1">{{ __('Item supplier') }}</span>
+                        @include('partials.supplier-filter')
+                    </div>
                     <div>
                         <x-input-label for="deadSort" :value="__('Sort by')" />
                         <select wire:model.live="sort" id="deadSort" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
@@ -94,7 +98,7 @@
                                         @else
                                             <span class="font-medium">{{ $item->name }}</span>
                                         @endcan
-                                        <span class="block text-xs text-gray-500">{{ $item->code }}</span>
+                                        <span class="block text-xs text-gray-500">{{ $item->code }} · {{ $item->supplierLabel() }}</span>
                                     </td>
                                     <td class="px-3 py-2 text-gray-600">{{ $item->category->name ?? '—' }}</td>
                                     <td class="px-3 py-2 whitespace-nowrap">
@@ -126,7 +130,7 @@
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
                                     <p class="truncate font-medium text-gray-900">{{ $item->name }}</p>
-                                    <p class="text-xs text-gray-500">{{ $item->code }} · {{ $item->category->name ?? '—' }}</p>
+                                    <p class="text-xs text-gray-500">{{ $item->code }} · {{ $item->category->name ?? '—' }} · {{ $item->supplierLabel() }}</p>
                                     <p class="text-xs text-gray-600 mt-1">
                                         {{ $item->last_sold_at ? __('Last sold :date', ['date' => \Illuminate\Support\Carbon::parse($item->last_sold_at)->format('d M Y')]) : __('Never sold') }}
                                         · {{ __(':n days', ['n' => $item->idle_days ?? '—']) }}

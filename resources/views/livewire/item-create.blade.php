@@ -68,6 +68,9 @@
 
                     @unless ($is_service)
                     <div class="sm:col-span-3">
+                        @include('partials.optional-supplier')
+                    </div>
+                    <div class="sm:col-span-3">
                         <label for="low_stock_alert" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Low stock alert') }} <span class="font-normal text-gray-500">{{ __('(optional — warn when pieces left are this or fewer)') }}</span></label>
                         <div class="mt-2">
                             <input type="number" min="0" step="1" inputmode="numeric" wire:model="low_stock_alert" id="low_stock_alert" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" placeholder="{{ __('e.g. 5') }}">
@@ -88,7 +91,8 @@
                     <div class="sm:col-span-3">
                         <label for="quantity" class="block text-sm font-medium leading-6 text-gray-900">{{ __('Quantity') }}</label>
                         <div class="mt-2">
-                            <input type="number" wire:model.live="quantity" id="quantity"   class="block w-full rounded-md border-0 py-1.5  text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                            <input type="number" min="0" step="1" wire:model.live="quantity" id="quantity"   class="block w-full rounded-md border-0 py-1.5  text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                            <p class="mt-1 text-xs text-gray-500">{{ __('Enter 0 if you will buy this item later.') }}</p>
                             @error('quantity') <span class="text-red-600 text-sm mt-2">{{ $message }}</span> @enderror
                         </div>
                     </div>

@@ -6,6 +6,7 @@ use App\Models\Item;
 use App\Models\ItemLog;
 use App\Models\Purchase;
 use App\Models\PurchaseItem;
+use App\Models\Supplier;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -17,12 +18,16 @@ use Illuminate\Validation\ValidationException;
 class Purchasing
 {
     /**
-     * @param  array{supplier_id:int, purchase_date:string, due_date:?string, note:?string}  $header
+     * @param  array{supplier_id:?int, purchase_date:string, due_date:?string, note:?string}  $header
      * @param  array<int, array{item_id:int, quantity:int, unit_cost:float}>  $lines
      */
     public static function create(array $header, array $lines, float $paidNow, ?int $paymentTypeId): Purchase
     {
         return DB::transaction(function () use ($header, $lines, $paidNow, $paymentTypeId) {
+            $supplier = isset($header['supplier_id']) ? Supplier::sharedLock()->find($header['supplier_id']) : null;
+            if (isset($header['supplier_id']) && ! $supplier) {
+                throw ValidationException::withMessages(['supplier_id' => __('This supplier is unavailable. Choose another supplier.')]);
+            }
             $total = round(collect($lines)->sum(fn ($l) => (int) $l['quantity'] * (float) $l['unit_cost']), 2);
 
             $purchase = Purchase::create($header + [
@@ -31,7 +36,7 @@ class Purchasing
                 'user_id' => Auth::id(),
             ]);
             $purchase->update(['purchase_number' => 'PO' . str_pad($purchase->id, 6, '0', STR_PAD_LEFT)]);
-            $supplierName = $purchase->supplier->name ?? '';
+            $supplierName = $purchase->setRelation('supplier', $supplier)->supplierLabel();
 
             foreach ($lines as $line) {
                 $item = Item::lockForUpdate()->findOrFail($line['item_id']);
@@ -53,7 +58,7 @@ class Purchasing
                     'each_price' => $cost,
                     'baht_exchange_rate' => $purchase->baht_exchange_rate,
                     'total_cost_price' => round($qty * $cost, 2),
-                    'note' => trim("Purchase {$purchase->purchase_number} · {$supplierName}"),
+                    'note' => mb_substr("Purchase {$purchase->purchase_number} · {$supplierName}", 0, 255),
                 ]);
 
                 // Same effect as a stock-in on the item's log page: stock up, latest cost price

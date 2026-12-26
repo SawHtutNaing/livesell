@@ -4,6 +4,7 @@ namespace App\Livewire\Reports;
 
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\Supplier;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
@@ -32,18 +33,21 @@ class DeadStockReport extends Component
     public string $search = '';
 
     #[Url]
+    public string $supplierFilter = '';
+
+    #[Url]
     public string $sort = 'value'; // value | days | stock
 
     public function updating($name): void
     {
-        if (in_array($name, ['days', 'categoryId', 'search', 'sort'], true)) {
+        if (in_array($name, ['days', 'categoryId', 'supplierFilter', 'search', 'sort'], true)) {
             $this->resetPage();
         }
     }
 
     public function resetFilters(): void
     {
-        $this->reset(['days', 'categoryId', 'search', 'sort']);
+        $this->reset(['days', 'categoryId', 'supplierFilter', 'search', 'sort']);
         $this->resetPage();
     }
 
@@ -65,7 +69,8 @@ class DeadStockReport extends Component
 
         return Item::query()
             ->from(fn ($q) => $q->from('items')->select('items.*')->selectSub($lastSold, 'last_sold_at'), 'items')
-            ->with('category')
+            ->with('category', 'supplier')
+            ->filterSupplier($this->supplierFilter)
             ->where('items.left_stock', '>', 0)
             ->whereRaw("$since < ?", [$cutoff])
             ->when($this->categoryId, fn ($q) => $q->where('items.category_id', $this->categoryId))
@@ -103,6 +108,7 @@ class DeadStockReport extends Component
         return view('livewire.reports.dead-stock-report', [
             'items' => $items,
             'totals' => $totals,
+            'suppliers' => Supplier::orderBy('name')->get(['id', 'name']),
             'categories' => Category::orderBy('name')->get(['id', 'name']),
         ]);
     }

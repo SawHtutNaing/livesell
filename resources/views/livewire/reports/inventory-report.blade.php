@@ -13,7 +13,7 @@
                         <h3 class="font-semibold text-lg mb-2">{{ __('Filters') }}</h3>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
-                                <x-input-label for="filterDate" :value="__('Input Date Less Than or Equal To')" />
+                                <x-input-label for="filterDate" :value="__('Input date on or after')" />
                                 <x-text-input wire:model.live="filterDate" id="filterDate" class="block mt-1 w-full" type="date" />
                             </div>
                             <div>
@@ -42,6 +42,10 @@
                                         <option value="{{ $category->id }}">{{ $category->name }}</option>
                                     @endforeach
                                 </select>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="block text-sm font-medium text-gray-700 mb-1">{{ __('Item supplier') }}</span>
+                                @include('partials.supplier-filter')
                             </div>
                             <div class="flex flex-col sm:flex-row items-end space-y-2 sm:space-y-0 sm:space-x-2">
                                 <x-secondary-button wire:click="resetFilters">
@@ -74,6 +78,7 @@
                                     <th class="px-4 py-2">{{ __('Name') }}</th>
                                     <th class="px-4 py-2">{{ __('Code') }}</th>
                                     <th class="px-4 py-2">{{ __('Category') }}</th>
+                                    <th class="px-4 py-2">{{ __('Item supplier') }}</th>
                                     <th class="px-4 py-2">{{ __('Input Date') }}</th>
                                     <th class="px-4 py-2">{{ __('Original Quantity') }}</th>
                                     <th class="px-4 py-2">{{ __('Sold Quantity') }}</th>
@@ -89,6 +94,7 @@
                                         <td class="border px-4 py-2">{{ $item->name }}</td>
                                         <td class="border px-4 py-2">{{ $item->code }}</td>
                                         <td class="border px-4 py-2">{{ $item->category?->name }}</td>
+                                        <td class="border px-4 py-2">{{ $item->supplierLabel() }}</td>
                                         <td class="border px-4 py-2">{{ $item->input_date->format('Y-m-d') }}</td>
                                         <td class="border px-4 py-2 text-center">{{ $item->quantity }}</td>
                                         <td class="border px-4 py-2 text-center">{{ $item->total_sold_quantity }}</td>

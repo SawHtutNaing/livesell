@@ -3,7 +3,7 @@
         <div x-data="{ previousFocus: document.activeElement, previousOverflow: document.body.style.overflow, init() { document.body.style.overflow = 'hidden'; }, destroy() { document.body.style.overflow = this.previousOverflow; } }"
              x-init="$nextTick(() => $refs.closeButton.focus())"
              @keydown.escape.window.prevent.stop="$wire.close().then(() => previousFocus?.focus())"
-             @keydown.tab="const buttons = [...$el.querySelectorAll('button, [tabindex]')].filter(el => !el.disabled && el.offsetParent !== null); if ($event.shiftKey && document.activeElement === buttons[0]) { $event.preventDefault(); buttons.at(-1)?.focus(); } else if (!$event.shiftKey && document.activeElement === buttons.at(-1)) { $event.preventDefault(); buttons[0]?.focus(); }"
+             @keydown.tab="const buttons = [...$el.querySelectorAll('button, select, [tabindex]')].filter(el => !el.disabled && el.offsetParent !== null); if ($event.shiftKey && document.activeElement === buttons[0]) { $event.preventDefault(); buttons.at(-1)?.focus(); } else if (!$event.shiftKey && document.activeElement === buttons.at(-1)) { $event.preventDefault(); buttons[0]?.focus(); }"
              class="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6"
              role="dialog" aria-modal="true" aria-labelledby="item-history-title">
             <div class="absolute inset-0 bg-gray-900/50" @click="$wire.close().then(() => previousFocus?.focus())" aria-hidden="true"></div>
@@ -27,9 +27,14 @@
                         </button>
                     @endforeach
                 </div>
+                @if ($tab === 'purchase')
+                    <div class="px-4 py-2 sm:px-6 sm:w-64">
+                        @include('partials.supplier-filter')
+                    </div>
+                @endif
                 <div id="item-history-panel" role="tabpanel" aria-labelledby="history-tab-{{ $tab }}" tabindex="0"
                      x-data="{ loading: false, resetKey: '' }"
-                     x-effect="const key = $wire.historyItemId + ':' + $wire.tab; if (resetKey !== key) { resetKey = key; $el.scrollTop = 0; }"
+                     x-effect="const key = $wire.historyItemId + ':' + $wire.tab + ':' + $wire.supplierFilter; if (resetKey !== key) { resetKey = key; $el.scrollTop = 0; }"
                      @scroll.debounce.100ms="if ($el.scrollHeight - $el.scrollTop - $el.clientHeight < 120 && !loading && $wire.hasMore) { loading = true; $wire.loadMore().finally(() => loading = false); }"
                      class="min-h-0 overflow-auto overscroll-contain" style="max-height: 60dvh;">
                     <table class="w-full text-sm">
@@ -50,7 +55,7 @@
                                     <td class="px-4 py-3 font-medium text-gray-900 sm:px-6">{{ number_format($row['quantity']) }}</td>
                                     <td class="whitespace-nowrap px-4 py-3 text-gray-700">{{ number_format($row['price'], 2) }}</td>
                                     @if ($tab === 'purchase')
-                                        <td class="min-w-[140px] break-words px-4 py-3 text-gray-700">{{ $row['supplier_name'] ?? '—' }}</td>
+                                        <td class="min-w-[140px] break-words px-4 py-3 text-gray-700">{{ $row['supplier_name'] ?? __('Unknown supplier') }}</td>
                                         <td class="whitespace-nowrap px-4 py-3 text-gray-700">{{ $row['baht_exchange_rate'] !== null ? rtrim(rtrim(number_format((float) $row['baht_exchange_rate'], 6), '0'), '.') : '—' }}</td>
                                     @endif
                                     <td class="whitespace-nowrap px-4 py-3 text-gray-500 sm:pr-6">{{ $row['date'] }}</td>

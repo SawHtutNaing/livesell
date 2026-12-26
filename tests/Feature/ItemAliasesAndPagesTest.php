@@ -46,7 +46,8 @@ test('the item list links to a separate create page and has no inline creation f
     $list = $this->get(route('items'))->assertOk()->assertSee(route('items.create'), false)
         ->assertDontSee('wire:model.live="name"', false);
     $this->get(route('items.create'))->assertOk()->assertSee('wire:model.live="name"', false)
-        ->assertSee('wire:model.live="each_price"', false)->assertSee('Add alias')->assertSee('Back to items')
+        ->assertSee('wire:model.live="each_price"', false)->assertSee('Supplier (optional)')->assertSee('Back to items')
+        ->assertDontSee('Add alias')
         ->assertDontSee('wire:model.live="owner_id_form"', false)->assertDontSee('Search items...');
 
     $dom = new DOMDocument;
@@ -107,9 +108,10 @@ test('invalid alias rows prevent the item from being saved', function ($aliases)
     'too many' => [array_map(fn ($n) => 'alias '.$n, range(1, 31))],
 ]);
 
-test('item list search finds and displays aliases', function () {
+test('item list searches saved aliases without displaying them on the vehicle shop list', function () {
     $this->item->replaceAliases(['ပိုလို', 'polo tee']);
-    Livewire::test(Items::class)->set('search', 'ပိုလို')->assertSee('Polo Shirt')->assertSee('polo tee')
+    Livewire::test(Items::class)->set('search', 'ပိုလို')->set('supplierFilter', 'unknown')
+        ->assertSee('Polo Shirt')->assertDontSee('polo tee')
         ->assertViewHas('items', fn ($items) => $items->count() === 1);
 });
 

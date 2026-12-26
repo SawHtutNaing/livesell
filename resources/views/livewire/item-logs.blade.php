@@ -61,6 +61,7 @@
                     <input type="number" step="0.01" readonly wire:model="total_cost_price" class="mt-1 block w-full rounded-md border-0 py-1.5 bg-gray-100 ring-1 ring-inset ring-gray-300 sm:text-sm">
                 </div>
                 @if ($type === 'in')
+                    @include('partials.optional-supplier')
                     <div class="sm:col-span-2">
                         <label for="stock-baht-rate" class="block text-sm font-medium text-gray-900">{{ __('Baht exchange rate') }}</label>
                         <div class="mt-1 flex items-center gap-2">
@@ -88,6 +89,9 @@
         </div>
 
         <div class="mt-8">
+            <div class="mb-4 sm:w-64">
+                @include('partials.supplier-filter')
+            </div>
             <!-- Desktop table -->
             <div class="hidden sm:block overflow-x-auto shadow-sm ring-1 ring-black ring-opacity-5 rounded-lg">
                 <table class="min-w-full divide-y divide-gray-300">
@@ -110,6 +114,9 @@
                                     <span class="inline-flex rounded-full px-2 text-xs font-semibold {{ $log->type === 'in' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
                                         {{ strtoupper($log->type) }}
                                     </span>
+                                    @if ($log->type === 'in')
+                                        <p class="mt-1 text-xs text-gray-500">{{ $log->stockSupplierName() ?? __('Unknown supplier') }}</p>
+                                    @endif
                                 </td>
                                 <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ $log->quantity }}@if ($item->has_variants && $log->variant?->label) <span class="ml-1 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-700">{{ $log->variant->label }}</span>@endif</td>
                                 <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ number_format($log->each_price, 2) }}</td>
@@ -137,6 +144,9 @@
             <div class="sm:hidden space-y-3">
                 @forelse ($logs as $log)
                     <div wire:key="mobile-{{ $log->id }}" class="bg-white rounded-lg shadow-sm ring-1 ring-black ring-opacity-5 p-4">
+                        @if ($log->type === 'in')
+                            <p class="mb-2 text-sm text-gray-700">{{ __('Supplier') }} · {{ $log->stockSupplierName() ?? __('Unknown supplier') }}</p>
+                        @endif
                         @if ($log->baht_exchange_rate !== null)
                             <p class="mb-2 text-sm text-gray-700">{{ __('Baht exchange rate') }}: 1 THB = {{ rtrim(rtrim(number_format((float) $log->baht_exchange_rate, 6), '0'), '.') }} MMK</p>
                         @endif

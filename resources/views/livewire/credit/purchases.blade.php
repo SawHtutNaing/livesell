@@ -10,10 +10,7 @@
     </div>
 
     <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <select wire:model.live="supplier_id" class="rounded-md border-0 py-1.5 text-gray-900 ring-1 ring-inset ring-gray-300 sm:text-sm">
-            <option value="">{{ __('All suppliers') }}</option>
-            @foreach ($suppliers as $s)<option value="{{ $s->id }}">{{ $s->name }}</option>@endforeach
-        </select>
+        @include('partials.supplier-filter', ['filterModel' => 'supplier_id'])
         <select wire:model.live="status" class="rounded-md border-0 py-1.5 text-gray-900 ring-1 ring-inset ring-gray-300 sm:text-sm">
             <option value="">{{ __('Paid and unpaid') }}</option>
             <option value="unpaid">{{ __('Not fully paid') }}</option>
@@ -23,7 +20,7 @@
         <input type="date" wire:model.live="endDate" class="rounded-md border-0 py-1.5 text-gray-900 ring-1 ring-inset ring-gray-300 sm:text-sm">
     </div>
 
-    <div class="mt-4 overflow-hidden bg-white shadow-sm ring-1 ring-gray-200 sm:rounded-lg">
+    <div class="mt-4 overflow-x-auto bg-white shadow-sm ring-1 ring-gray-200 sm:rounded-lg">
         <table class="min-w-full divide-y divide-gray-200 text-sm">
             <thead class="bg-gray-50 text-left text-xs font-semibold uppercase text-gray-500">
                 <tr><th class="px-4 py-3">{{ __('Purchase') }}</th><th class="px-4 py-3">{{ __('Supplier') }}</th><th class="hidden sm:table-cell px-4 py-3 text-right">{{ __('Total') }}</th><th class="hidden sm:table-cell px-4 py-3 text-right">{{ __('Paid') }}</th><th class="px-4 py-3 text-right">{{ __('To pay') }}</th><th class="px-4 py-3"></th></tr>
@@ -32,13 +29,15 @@
                 @forelse ($purchases as $p)
                     <tr wire:key="pur-{{ $p->id }}">
                         <td class="px-4 py-3"><button type="button" wire:click="toggle({{ $p->id }})" class="font-medium text-indigo-700">{{ $p->purchase_number }}</button><p class="text-xs text-gray-500">{{ $p->purchase_date->format('d M Y') }}</p></td>
-                        <td class="px-4 py-3 text-gray-900">{{ $p->supplier->name ?? '' }}</td>
+                        <td class="px-4 py-3 text-gray-900">{{ $p->supplierLabel() }}</td>
                         <td class="hidden sm:table-cell px-4 py-3 text-right">{{ number_format($p->total) }}</td>
                         <td class="hidden sm:table-cell px-4 py-3 text-right">{{ number_format($p->paid_amount) }}</td>
                         <td class="px-4 py-3 text-right font-semibold {{ $p->balance() > 0 ? 'text-amber-700' : 'text-green-700' }}">{{ $p->balance() > 0 ? number_format($p->balance()) : __('Paid') }}</td>
                         <td class="px-4 py-3 text-right whitespace-nowrap">
                             @if ($p->balance() > 0)
-                                @can('payables.list')<a href="{{ route('payables.index', ['supplier' => $p->supplier_id]) }}" wire:navigate class="text-xs font-semibold text-indigo-600">{{ __('Pay') }}</a>@endcan
+                                @can('payables.list')<a href="{{ route('payables.index', $p->supplier_id === null ? ['purchase' => $p->id] : ['supplier' => $p->supplier_id]) }}" wire:navigate class="text-xs font-semibold text-indigo-600">{{ __('Pay') }}</a>@endcan
+                            @elseif ($p->supplier_id === null && $p->paid_amount > 0)
+                                @can('payables.list')<a href="{{ route('payables.index', ['purchase' => $p->id]) }}" wire:navigate class="text-xs font-semibold text-indigo-600">{{ __('Payments') }}</a>@endcan
                             @endif
                             @can('labels.list')<a href="{{ route('labels.index', ['purchase' => $p->id]) }}" wire:navigate class="ml-3 text-xs font-semibold text-gray-700">{{ __('Stickers') }}</a>@endcan
                             @can('purchases.delete')<button type="button" wire:click="delete({{ $p->id }})" class="ml-3 text-xs text-red-600">{{ __('Delete') }}</button>@endcan

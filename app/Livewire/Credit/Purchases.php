@@ -17,7 +17,7 @@ class Purchases extends Component
 {
     use WithPagination;
 
-    public ?int $supplier_id = null;
+    public ?string $supplier_id = '';
     public string $status = ''; // '' | unpaid | paid
     public string $startDate = '';
     public string $endDate = '';
@@ -75,7 +75,7 @@ class Purchases extends Component
     {
         $purchases = Purchase::query()
             ->with('supplier', 'items.item', 'user')
-            ->when($this->supplier_id, fn ($q) => $q->where('supplier_id', $this->supplier_id))
+            ->filterSupplier($this->supplier_id)
             ->when($this->status === 'unpaid', fn ($q) => $q->unpaid())
             ->when($this->status === 'paid', fn ($q) => $q->whereColumn('paid_amount', '>=', 'total'))
             ->when($this->startDate, fn ($q) => $q->whereDate('purchase_date', '>=', $this->startDate))

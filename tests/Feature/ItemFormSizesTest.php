@@ -164,9 +164,14 @@ test('a size needs at least one sell price', function () {
     expect(Item::count())->toBe(0);
 });
 
-test('an item without sizes: retail price is needed, wholesale is optional, both used when selling', function () {
-    itemForm(['retail_price' => ''])->call('save')->assertHasErrors(['retail_price' => 'required']);
+test('a future item without sizes can start with no supplier or retail price', function () {
+    itemForm(['retail_price' => '', 'quantity' => 0, 'each_price' => ''])->call('save')->assertHasNoErrors();
+    $item = Item::sole();
+    expect($item->unitPrices()->count())->toBe(0)->and($item->supplier_id)->toBeNull()
+        ->and($item->left_stock)->toBe(0)->and($item->logs()->exists())->toBeFalse();
+});
 
+test('an item without sizes keeps supplied retail and wholesale prices when selling', function () {
     itemForm(['retail_price' => 15000, 'wholesale_price' => 12000])->call('save')->assertHasNoErrors();
     $item = Item::first();
     $wholesale = Unit::where('name', 'လက်ကား')->first();

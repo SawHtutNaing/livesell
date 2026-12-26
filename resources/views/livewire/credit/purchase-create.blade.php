@@ -10,13 +10,17 @@
     <form wire:submit.prevent="save" class="mt-6 space-y-6">
         <div class="grid grid-cols-1 gap-4 rounded-lg bg-white p-4 shadow-sm ring-1 ring-gray-200 sm:grid-cols-3">
             <div>
-                <label class="block text-sm font-medium text-gray-900">{{ __('Supplier') }}</label>
-                <select wire:model="supplier_id" class="mt-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 sm:text-sm">
-                    <option value="">{{ __('Choose…') }}</option>
+                <label for="purchase-supplier" class="block text-sm font-medium text-gray-900">{{ __('Supplier') }}</label>
+                <select id="purchase-supplier" wire:model="supplier_id" @disabled($unknown_supplier) class="mt-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 sm:text-sm">
+                    <option value="">{{ $unknown_supplier ? __('Unknown supplier') : __('Choose…') }}</option>
                     @foreach ($suppliers as $s)
                         <option value="{{ $s->id }}">{{ $s->name }}</option>
                     @endforeach
                 </select>
+                <label class="mt-2 flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+                    <input type="checkbox" wire:model.live="unknown_supplier" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                    {{ __('Unknown supplier') }}
+                </label>
                 @error('supplier_id') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
                 @can('suppliers.create')
                     <a href="{{ route('suppliers.index') }}" wire:navigate class="mt-1 inline-block text-xs text-indigo-600">{{ __('+ Add supplier') }}</a>
@@ -66,8 +70,11 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($lines as $i => $line)
-                            <tr wire:key="pl-{{ $line['item_id'] }}">
+                            <tr wire:key="pl-{{ $line['item_id'] }}-{{ $i }}">
                                 <td class="py-2 pr-3"><span class="font-medium text-gray-900">{{ $line['name'] }}</span> <span class="text-xs text-gray-500">{{ $line['code'] }}</span>
+                                    @if (! $unknown_supplier && ! empty($line['item_supplier']))
+                                        <span class="block text-xs text-gray-500">{{ __('Item supplier') }} · {{ $line['item_supplier'] }}</span>
+                                    @endif
                                     @if (! empty($line['variants']))
                                         <select wire:change="setLineVariant({{ $i }}, $event.target.value)" class="mt-1 block w-40 rounded-md border-0 py-1 text-sm ring-1 ring-inset {{ ($line['item_variant_id'] ?? null) ? 'ring-gray-300' : 'ring-amber-400' }}">
                                             <option value="">{{ __('Size / Colour') }}…</option>

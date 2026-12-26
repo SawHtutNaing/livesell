@@ -119,16 +119,25 @@ class Credit
     }
 
     /**
-     * Record money paid to a supplier. Without a purchase, it pays off the oldest purchases first.
+     * Pay a specific purchase, or settle a known supplier's oldest purchases first.
      *
      * @return Collection<int, SupplierPayment>
      */
-    public static function pay(Supplier $supplier, float $amount, ?int $paymentTypeId, string $date, ?string $note = null, ?Purchase $purchase = null, string $errorKey = 'amount'): Collection
+    public static function pay(?Supplier $supplier, float $amount, ?int $paymentTypeId, string $date, ?string $note = null, ?Purchase $purchase = null, string $errorKey = 'amount'): Collection
     {
         return DB::transaction(function () use ($supplier, $amount, $paymentTypeId, $date, $note, $purchase, $errorKey) {
-            $purchases = $purchase
-                ? collect([Purchase::whereKey($purchase->id)->lockForUpdate()->firstOrFail()])
-                : static::unpaidPurchases($supplier);
+            // Unknown suppliers do not share an account. A payment must target one specific purchase.
+            if ($purchase) {
+                $target = Purchase::where('supplier_id', $supplier?->id)->whereKey($purchase->id)->lockForUpdate()->first();
+                if (! $target) {
+                    throw ValidationException::withMessages([$errorKey => __('Choose a valid purchase.')]);
+                }
+                $purchases = collect([$target]);
+            } elseif ($supplier) {
+                $purchases = static::unpaidPurchases($supplier);
+            } else {
+                throw ValidationException::withMessages([$errorKey => __('Choose a valid purchase.')]);
+            }
 
             $owed = round($purchases->sum(fn ($p) => $p->balance()), 2);
             $amount = round($amount, 2);

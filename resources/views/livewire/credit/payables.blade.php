@@ -4,7 +4,10 @@
             <h1 class="text-base font-semibold leading-6 text-gray-900">{{ __('Payables') }}</h1>
             <p class="mt-1 text-sm text-gray-600">{{ __('What the shop still owes its suppliers.') }}</p>
         </div>
-        <input wire:model.live.debounce.300ms="search" type="text" placeholder="{{ __('Search name or phone') }}" class="mt-3 sm:mt-0 w-full sm:w-64 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+        <div class="mt-3 sm:mt-0 sm:w-64">
+            @include('partials.supplier-filter')
+        </div>
+        <input wire:model.live.debounce.300ms="search" type="text" placeholder="{{ __('Search name, phone or PO number') }}" class="mt-3 sm:mt-0 w-full sm:w-64 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
     </div>
 
     <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -17,12 +20,12 @@
             <p class="mt-1 text-2xl font-bold {{ $overdue > 0 ? 'text-red-600' : 'text-gray-900' }}">{{ number_format($overdue) }}</p>
         </div>
         <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-gray-200">
-            <p class="text-sm text-gray-500">{{ __('Suppliers to pay') }}</p>
+            <p class="text-sm text-gray-500">{{ __('Outstanding balances') }}</p>
             <p class="mt-1 text-2xl font-bold text-gray-900">{{ $rows->count() }}</p>
         </div>
     </div>
 
-    <div class="mt-6 overflow-hidden bg-white shadow-sm ring-1 ring-gray-200 sm:rounded-lg">
+    <div class="mt-6 overflow-x-auto bg-white shadow-sm ring-1 ring-gray-200 sm:rounded-lg">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
@@ -35,10 +38,10 @@
             </thead>
             <tbody class="divide-y divide-gray-100">
                 @forelse ($rows as $row)
-                    <tr wire:key="pay-{{ $row->supplier->id }}">
+                    <tr wire:key="pay-{{ $row->key }}">
                         <td class="px-4 py-3">
-                            <p class="text-sm font-medium text-gray-900">{{ $row->supplier->name }}</p>
-                            <p class="text-xs text-gray-500">{{ $row->supplier->phone }}</p>
+                            <p class="text-sm font-medium text-gray-900">{{ $row->supplier?->name ?? __('Unknown supplier') }}</p>
+                            <p class="text-xs text-gray-500">{{ $row->supplier?->phone ?? $row->unknownPurchase?->purchase_number }}</p>
                         </td>
                         <td class="hidden sm:table-cell px-4 py-3 text-sm text-gray-700">{{ $row->count }}</td>
                         <td class="hidden sm:table-cell px-4 py-3 text-sm text-gray-700">{{ optional($row->oldest)->format('d M Y') }}</td>
@@ -49,7 +52,7 @@
                             @endif
                         </td>
                         <td class="px-4 py-3 text-right">
-                            <button wire:click="open({{ $row->supplier->id }})" class="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500">
+                            <button wire:click="{{ $row->unknownPurchase ? 'openPurchase' : 'open' }}({{ $row->unknownPurchase?->id ?? $row->supplier->id }})" class="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500">
                                 @can('payables.create') {{ __('Pay') }} @else {{ __('View') }} @endcan
                             </button>
                         </td>
@@ -62,15 +65,15 @@
     </div>
 
     {{-- Supplier ledger + pay --}}
-    @if ($supplier)
+    @if ($supplier || $unknownPurchase)
         <div class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
             <div class="fixed inset-0 bg-gray-500/75" wire:click="close"></div>
             <div class="flex min-h-full items-center justify-center p-4">
                 <div class="relative w-full max-w-3xl rounded-lg bg-white shadow-xl">
                     <div class="flex items-start justify-between border-b px-6 py-4">
                         <div>
-                            <h3 class="text-lg font-semibold text-gray-900">{{ $supplier->name }}</h3>
-                            <p class="text-sm text-gray-500">{{ $supplier->phone }}</p>
+                            <h3 class="text-lg font-semibold text-gray-900">{{ $supplier?->name ?? __('Unknown supplier') }}</h3>
+                            <p class="text-sm text-gray-500">{{ $supplier?->phone ?? $unknownPurchase?->purchase_number }}</p>
                         </div>
                         <div class="text-right">
                             <p class="text-xs uppercase text-gray-500">{{ __('To pay') }}</p>
@@ -115,13 +118,17 @@
                                     </div>
                                     <div>
                                         <label class="block text-xs font-medium text-gray-700">{{ __('For') }}</label>
-                                        <select wire:model.live="purchase_id" class="mt-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 sm:text-sm">
-                                            <option value="">{{ __('Oldest purchases first') }}</option>
-                                            @foreach ($openPurchases as $inv)
-                                                <option value="{{ $inv->id }}">{{ $inv->purchase_number }} — {{ __('To pay :amount', ['amount' => number_format($inv->balance())]) }}</option>
-                                            @endforeach
-                                        </select>
-@error('purchase_id') <span class="block text-xs text-red-600 mt-1">{{ $message }}</span> @enderror
+                                        @if ($unknownPurchase)
+                                            <p class="mt-1 text-sm font-semibold">{{ $unknownPurchase->purchase_number }}</p>
+                                        @else
+                                            <select wire:model.live="purchase_id" class="mt-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 sm:text-sm">
+                                                <option value="">{{ __('Oldest purchases first') }}</option>
+                                                @foreach ($openPurchases as $inv)
+                                                    <option value="{{ $inv->id }}">{{ $inv->purchase_number }} — {{ __('To pay :amount', ['amount' => number_format($inv->balance())]) }}</option>
+                                                @endforeach
+                                            </select>
+                                        @endif
+                                        @error('purchase_id') <span class="block text-xs text-red-600 mt-1">{{ $message }}</span> @enderror
                                     </div>
                                     <div>
                                         <label class="block text-xs font-medium text-gray-700">{{ __('Paid with') }}</label>

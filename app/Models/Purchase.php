@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
+use App\Models\Concerns\HasSupplier;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Purchase extends Model
 {
     use BelongsToTenant;
+    use HasSupplier;
 
     protected $fillable = ['purchase_number', 'supplier_id', 'purchase_date', 'baht_exchange_rate', 'due_date', 'total', 'paid_amount', 'note', 'user_id'];
 
@@ -24,11 +26,6 @@ class Purchase extends Model
         'total' => 'decimal:2',
         'paid_amount' => 'decimal:2',
     ];
-
-    public function supplier(): BelongsTo
-    {
-        return $this->belongsTo(Supplier::class);
-    }
 
     public function items(): HasMany
     {

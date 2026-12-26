@@ -19,19 +19,20 @@ use Livewire\Component;
 class PurchaseCreate extends Component
 {
     public ?int $supplier_id = null;
+    public bool $unknown_supplier = false;
     public string $purchase_date = '';
     public $baht_exchange_rate = null;
     public ?string $due_date = null;
     public string $note = '';
 
-    /** @var array<int, array{item_id:int, name:string, code:string, stock:int, quantity:int, unit_cost:float}> */
+    /** @var array<int, array{item_id:int, name:string, code:string, item_supplier:?string, stock:int, quantity:int, unit_cost:float}> */
     public array $lines = [];
 
     public string $search = '';
     public array $searchResults = [];
     public string $scanCode = '';
 
-    public float $paid_now = 0;
+    public ?float $paid_now = 0;
     public bool $paidEdited = false;
     public ?int $payment_type_id = null;
 
@@ -40,7 +41,14 @@ class PurchaseCreate extends Component
         Permissions::authorize('purchases.create');
         $this->purchase_date = now()->toDateString();
         $this->payment_type_id = PaymentType::orderBy('id')->value('id');
-        $this->supplier_id = Supplier::orderBy('name')->value('id');
+    }
+
+    public function updatedUnknownSupplier(): void
+    {
+        if ($this->unknown_supplier) {
+            $this->supplier_id = null;
+        }
+        $this->resetValidation('supplier_id');
     }
 
     public function total(): float
@@ -93,6 +101,7 @@ class PurchaseCreate extends Component
                 : [],
             'name' => $item->name,
             'code' => (string) $item->code,
+            'item_supplier' => $item->supplier?->name,
             'stock' => $variant ? $variant->stock() : (int) $item->left_stock,
             'quantity' => 1,
             'unit_cost' => $variant ? $variant->cost() : (float) $item->each_price, // last cost price
@@ -173,8 +182,12 @@ class PurchaseCreate extends Component
     public function save()
     {
         Permissions::authorize('purchases.create');
+        if ($this->unknown_supplier) {
+            $this->supplier_id = null;
+        }
+
         $this->validate([
-            'supplier_id' => ['required', TenantRule::exists('suppliers')],
+            'supplier_id' => [$this->unknown_supplier ? 'nullable' : 'required', 'integer', TenantRule::exists('suppliers')],
             'purchase_date' => 'required|date',
             'baht_exchange_rate' => 'nullable|numeric|gt:0|max:9999999999|decimal:0,6',
             'due_date' => 'nullable|date',
@@ -187,7 +200,8 @@ class PurchaseCreate extends Component
             'payment_type_id' => ['nullable', TenantRule::exists('payment_types')],
         ], [
             'lines.required' => 'Add at least one item.',
-            'supplier_id.required' => 'Choose a supplier (add one on the Suppliers page first).',
+            'supplier_id.required' => __('Choose a supplier or check "Unknown supplier".'),
+            'supplier_id.exists' => __('This supplier is unavailable. Choose another supplier.'),
         ]);
 
         foreach ($this->lines as $i => $line) {

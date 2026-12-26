@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
+use App\Models\Concerns\HasSupplier;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Item extends Model
 {
     use BelongsToTenant;
+    use HasSupplier;
 
     protected array $visionPhotoPaths = [];
 
@@ -18,6 +21,7 @@ class Item extends Model
         'input_date',
         'quantity',
         'category_id',
+        'supplier_id',
         'each_price',
         'total_cost_price',
         'left_stock',
@@ -46,6 +50,31 @@ class Item extends Model
         static::created(function (Item $item) {
             $item->variants()->firstOrCreate(['option_key' => ''], ['is_default' => true, 'left_stock' => (int) $item->left_stock]);
         });
+    }
+
+    public function scopeForItemList(Builder $query, $search, $startDate, $endDate, $lowStockOnly, string $supplierFilter): Builder
+    {
+        return $query->when($supplierFilter !== '', fn ($q) => $q->where('is_service', false)->filterSupplier($supplierFilter))
+            ->where(function ($query) use ($search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('code', 'like', "%{$search}%")
+                    ->orWhere('barcode', $search)
+                    ->orWhereHas('aliases', fn ($q) => $q->where('normalized', 'like', '%'.ItemAlias::normalize($search).'%'));
+            })
+            ->when($startDate && $endDate, function ($query) use ($startDate, $endDate) {
+                $query->whereBetween('input_date', [$startDate, $endDate]);
+            })
+            ->when($lowStockOnly, fn ($query) => $query->lowStock());
+    }
+
+    public function scopeForInventory(Builder $query, $date, $quantity, $operator, $search, $categoryId, string $supplierFilter): Builder
+    {
+        return $query->where('is_service', false)->filterSupplier($supplierFilter)
+            ->where('left_stock', in_array($operator, ['>', '>=', '<', '<=', '='], true) ? $operator : '>', $quantity ?: 0)
+            ->when($date, fn ($q) => $q->whereDate('input_date', '>=', $date))
+            ->when($categoryId, fn ($q) => $q->where('category_id', $categoryId))
+            ->when($search !== '', fn ($q) => $q->where(fn ($names) => $names
+                ->where('name', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%")));
     }
 
     public function variants()

@@ -39,6 +39,8 @@ trait EditsItems
 
     public $category_id = null;
 
+    public $supplier_id = null;
+
     public $each_price = 0;
 
     public $total_cost_price = 0;
@@ -68,7 +70,7 @@ trait EditsItems
 
     private function calculateTotalCost()
     {
-        $this->total_cost_price = (float) $this->quantity * (float) $this->each_price;
+        $this->total_cost_price = max(0, (float) $this->quantity) * max(0, (float) $this->each_price);
     }
 
     private function getValidationRules(): array
@@ -80,8 +82,9 @@ trait EditsItems
             'barcode' => ['nullable', 'string', 'max:64', TenantRule::unique('items', 'barcode')],
             'input_date' => 'nullable|date',
             'is_service' => 'boolean',
-            'quantity' => $this->is_service ? 'nullable|integer|min:0' : 'required|integer|min:1',
+            'quantity' => $this->is_service ? 'nullable|integer|min:0' : 'required|integer|min:0',
             'category_id' => ['required', TenantRule::exists('categories')],
+            'supplier_id' => ['nullable', 'integer', TenantRule::exists('suppliers')],
             'each_price' => 'required|numeric|min:0',
             'low_stock_alert' => 'nullable|integer|min:0|max:1000000',
             'image' => 'nullable|image|max:4096', // 4 MB
@@ -268,6 +271,7 @@ trait EditsItems
                 ItemLog::create([
                     'item_id' => $item->id,
                     'item_variant_id' => $variant->id,
+                    'supplier_id' => ! $this->editing && $diff > 0 ? $item->supplier_id : null,
                     'user_id' => auth()->id(),
                     'type' => $diff > 0 ? 'in' : 'out',
                     'quantity' => abs($diff),
@@ -300,6 +304,7 @@ trait EditsItems
             return;
         }
         if ($this->is_service) {
+            $this->supplier_id = null;
             $this->quantity = 0;
             $this->each_price = 0;
             $this->total_cost_price = 0;
@@ -310,7 +315,11 @@ trait EditsItems
             return;
         }
         $this->syncQuantityFromSizes();
+        if (in_array($this->quantity, [0, '0'], true) && blank($this->each_price)) {
+            $this->each_price = 0;
+        }
         $this->validate($this->getValidationRules(), [], [
+            'supplier_id' => __('Supplier'),
             'sizes.*.size' => __('Size'),
             'sizes.*.cost' => __('Buy price'),
             'sizes.*.prices.*' => __('Sell price'),
@@ -322,6 +331,11 @@ trait EditsItems
             'aliases.*' => __('Alias'),
             'newAlias' => __('Alias'),
         ]);
+        if ($this->editing && ! $this->editing->has_variants && ! $this->sizes
+            && $this->quantity < $this->editing->quantity && $this->editing->quantity - $this->quantity > $this->editing->left_stock) {
+            $this->addError('quantity', __('Not enough stock available. Only :n left.', ['n' => $this->editing->left_stock]));
+            return;
+        }
         if ($this->sizes && ! $this->checkSizes()) {
             return;
         }
@@ -334,6 +348,7 @@ trait EditsItems
             'input_date' => $this->input_date,
             'quantity' => $this->quantity,
             'category_id' => $this->category_id,
+            'supplier_id' => $this->supplier_id === '' ? null : $this->supplier_id,
             'each_price' => $this->each_price,
             'total_cost_price' => $this->total_cost_price,
             'low_stock_alert' => $this->low_stock_alert === '' || $this->low_stock_alert === null ? null : (int) $this->low_stock_alert,
@@ -389,9 +404,10 @@ trait EditsItems
                 $item->replaceAliases($this->aliases);
                 $this->saveItemPrices($item);
 
-                if (! $item->is_service) {
+                if (! $item->is_service && $item->quantity > 0) {
                     ItemLog::create([
                         'item_id' => $item->id,
+                        'supplier_id' => $item->supplier_id,
                         'user_id' => auth()->id(),
                         'type' => 'in',
                         'quantity' => $this->quantity,
@@ -440,6 +456,7 @@ trait EditsItems
         $this->input_date = $item->input_date ? $item->input_date->format('Y-m-d') : now()->format('Y-m-d');
         $this->quantity = $item->quantity;
         $this->category_id = $item->category_id;
+        $this->supplier_id = $item->supplier_id;
         $this->each_price = $item->each_price;
         $this->total_cost_price = $item->total_cost_price;
         $this->image = null;
@@ -494,6 +511,7 @@ trait EditsItems
             'input_date',
             'quantity',
             'category_id',
+            'supplier_id',
             'each_price',
             'total_cost_price',
             'image',

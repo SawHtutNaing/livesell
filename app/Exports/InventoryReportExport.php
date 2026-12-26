@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Item;
+use App\Support\ItemSizes;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 
@@ -13,7 +14,7 @@ class InventoryReportExport implements FromCollection, WithHeadings
     protected $filterQuantityOperator;
     protected $search;
 
-    public function __construct($filterDate, $filterQuantity, $filterQuantityOperator, $search)
+    public function __construct($filterDate, $filterQuantity, $filterQuantityOperator, $search, protected $categoryId = null, protected string $supplierFilter = '')
     {
         $this->filterDate = $filterDate;
         $this->filterQuantity = $filterQuantity;
@@ -26,29 +27,26 @@ class InventoryReportExport implements FromCollection, WithHeadings
     */
     public function collection()
     {
-        return Item::query()
-            ->where(function ($query) {
-                $query->where('left_stock', $this->filterQuantityOperator, $this->filterQuantity)
-                      ->whereDate('input_date', '<=', $this->filterDate);
-                if (!empty($this->search)) {
-                    $query->where(function ($q) {
-                        $q->where('name', 'like', "%{$this->search}%")
-                          ->orWhere('code', 'like', "%{$this->search}%");
-                    });
-                }
-            })
-            ->get()
-            ->map(function ($item) {
+        $retailId = ItemSizes::priceUnits()->firstWhere('level', 'retail')?->id;
+
+        return Item::with('supplier', 'units')
+            ->forInventory($this->filterDate, $this->filterQuantity, $this->filterQuantityOperator,
+                $this->search, $this->categoryId, $this->supplierFilter)
+            ->latest()->get()
+            ->map(function ($item) use ($retailId) {
+                $retail = $item->units->firstWhere('id', $retailId);
+
                 return [
                     'ID' => $item->id,
                     'Name' => $item->name,
                     'Code' => $item->code,
+                    'Supplier' => $item->is_service ? '' : $item->supplierLabel(),
                     'Input Date' => $item->input_date ? $item->input_date->format('Y-m-d') : '',
                     'Quantity' => $item->quantity,
                     'Left Stock' => $item->left_stock,
                     'Buy Price' => $item->each_price,
                     'Total Cost Price' => $item->total_cost_price,
-                    'Sell Price' => $item->sell_price,
+                    'Sell Price' => $retail?->pivot->price,
                     'Created At' => $item->created_at->format('Y-m-d H:i:s'),
                     'Updated At' => $item->updated_at->format('Y-m-d H:i:s'),
                 ];
@@ -64,6 +62,7 @@ class InventoryReportExport implements FromCollection, WithHeadings
             'ID',
             'Name',
             'Code',
+            'Supplier',
             'Input Date',
             'Quantity',
             'Left Stock',

@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Livewire\Concerns\EditsItems;
 use App\Models\Category;
+use App\Models\Supplier;
 use App\Support\ItemSizes;
 use App\Support\Permissions;
 use Livewire\Attributes\Layout;
@@ -38,6 +39,7 @@ class ItemCreate extends Component
         Permissions::authorize('items.create');
 
         return view('livewire.item-create', [
+            'suppliers' => Supplier::orderBy('name')->get(['id', 'name']),
             'categories' => Category::all(),
             'priceUnits' => ItemSizes::priceUnits(),
         ]);

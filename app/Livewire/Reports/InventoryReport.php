@@ -2,14 +2,15 @@
 
 namespace App\Livewire\Reports;
 
-use App\Models\Item;
+use App\Exports\InventoryReportExport;
 use App\Models\Category;
+use App\Models\Item;
+use App\Models\Supplier;
+use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Livewire\Attributes\Layout;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Exports\InventoryReportExport;
-use Illuminate\Support\Facades\DB;
 
 #[Layout('layouts.app')]
 class InventoryReport extends Component
@@ -21,6 +22,7 @@ class InventoryReport extends Component
     public $filterQuantityOperator = '>';
     public string $search = '';
     public $filterCategoryId = null;
+    public string $supplierFilter = '';
 
     protected $queryString = [
         'filterDate' => ['except' => null],
@@ -28,11 +30,14 @@ class InventoryReport extends Component
         'filterQuantityOperator' => ['except' => '>'],
         'search' => ['except' => ''],
         'filterCategoryId' => ['except' => null],
+        'supplierFilter' => ['except' => ''],
     ];
 
-    public function mount()
+    public function updating($name): void
     {
-        //
+        if (array_key_exists($name, $this->queryString)) {
+            $this->resetPage();
+        }
     }
 
     public function render()
@@ -42,26 +47,9 @@ class InventoryReport extends Component
         $globalTotalAmount = Item::where('is_service', false)->sum(DB::raw('left_stock * each_price'));
 
         // Filtered query
-        $baseQuery = Item::query()->where('is_service', false)
-            ->with('category', 'invoiceItems')
-            ->where(function ($query) {
-                $query->where('left_stock', $this->filterQuantityOperator, $this->filterQuantity);
-
-                if (!empty($this->filterDate)) {
-                    $query->whereDate('input_date', '>=', $this->filterDate);
-                }
-
-                if (!empty($this->search)) {
-                    $query->where(function ($q) {
-                        $q->where('name', 'like', "%{$this->search}%")
-                          ->orWhere('code', 'like', "%{$this->search}%");
-                    });
-                }
-
-                if ($this->filterCategoryId) {
-                    $query->where('category_id', $this->filterCategoryId);
-                }
-            });
+        $baseQuery = Item::with('category', 'invoiceItems', 'supplier')
+            ->forInventory($this->filterDate, $this->filterQuantity, $this->filterQuantityOperator,
+                $this->search, $this->filterCategoryId, $this->supplierFilter);
 
         $totalQuantity = (clone $baseQuery)->sum('left_stock');
         $totalAmount = (clone $baseQuery)->sum(DB::raw('left_stock * each_price'));
@@ -76,6 +64,7 @@ class InventoryReport extends Component
             'totalAmount' => $totalAmount,
             'globalTotalQuantity' => $globalTotalQuantity,
             'globalTotalAmount' => $globalTotalAmount,
+            'suppliers' => Supplier::orderBy('name')->get(['id', 'name']),
             'categories' => $categories,
         ]);
     }
@@ -87,11 +76,13 @@ class InventoryReport extends Component
         $this->filterQuantityOperator = '>';
         $this->search = '';
         $this->filterCategoryId = null;
+        $this->supplierFilter = '';
         $this->resetPage();
     }
 
     public function export()
     {
-        return Excel::download(new InventoryReportExport($this->filterDate, $this->filterQuantity, $this->filterQuantityOperator, $this->search), 'inventory_report.xlsx');
+        return Excel::download(new InventoryReportExport($this->filterDate, $this->filterQuantity, $this->filterQuantityOperator,
+            $this->search, $this->filterCategoryId, $this->supplierFilter), 'inventory_report.xlsx');
     }
 }

@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Exports\ItemsExport;
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\Supplier;
 use App\Support\Barcodes;
 use App\Support\Permissions;
 use Illuminate\Support\Facades\Storage;
@@ -29,6 +30,8 @@ class Items extends Component
     // Filters
     public $search = '';
 
+    public string $supplierFilter = '';
+
     public $startDate = '';
 
     public $endDate = '';
@@ -51,17 +54,8 @@ class Items extends Component
 
     public function render()
     {
-        $items = Item::with('category', 'aliases')
-            ->where(function ($query) {
-                $query->where('name', 'like', "%{$this->search}%")
-                    ->orWhere('code', 'like', "%{$this->search}%")
-                    ->orWhere('barcode', $this->search)
-                    ->orWhereHas('aliases', fn ($q) => $q->where('normalized', 'like', '%'.\App\Models\ItemAlias::normalize($this->search).'%'));
-            })
-            ->when($this->startDate && $this->endDate, function ($query) {
-                $query->whereBetween('input_date', [$this->startDate, $this->endDate]);
-            })
-            ->when($this->lowStockOnly, fn ($query) => $query->lowStock())
+        $items = Item::with('category', 'aliases', 'supplier')
+            ->forItemList($this->search, $this->startDate, $this->endDate, $this->lowStockOnly, $this->supplierFilter)
             ->latest()
             ->paginate(10);
 
@@ -73,6 +67,7 @@ class Items extends Component
             'variantsOn' => $variantOptions['size'] || $variantOptions['color'],
             'priceUnits' => \App\Support\ItemSizes::priceUnits(),
             'items' => $items,
+            'suppliers' => Supplier::orderBy('name')->get(['id', 'name']),
             'categories' => $categories,
         ]);
     }
@@ -102,6 +97,11 @@ class Items extends Component
         Permissions::authorize('items.edit');
         $count = Barcodes::fillMissing();
         $this->dispatch('swal:message', ['icon' => 'success', 'title' => __('Barcodes made for :n item(s).', ['n' => $count])]);
+    }
+
+    public function updatedSupplierFilter(): void
+    {
+        $this->resetPage();
     }
 
     public function updatingLowStockOnly(): void
@@ -218,7 +218,7 @@ class Items extends Component
 
     public function export()
     {
-        return Excel::download(new ItemsExport($this->search, $this->startDate, $this->endDate), 'items.xlsx');
+        return Excel::download(new ItemsExport($this->search, $this->startDate, $this->endDate, $this->lowStockOnly, $this->supplierFilter), 'items.xlsx');
     }
 
     public function delete($itemId)

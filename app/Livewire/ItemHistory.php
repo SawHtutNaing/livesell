@@ -14,6 +14,8 @@ class ItemHistory extends Component
 {
     private const PAGE_SIZE = 20;
 
+    public string $supplierFilter = '';
+
     #[Locked]
     public ?int $historyItemId = null;
 
@@ -44,10 +46,8 @@ class ItemHistory extends Component
         $this->itemName = $item->name;
         $this->referencePrices = $item->referencePrices();
         $this->tab = 'purchase';
-        $this->rows = [];
-        $this->lastId = null;
-        $this->hasMore = true;
-        $this->loadMore();
+        $this->supplierFilter = '';
+        $this->reloadRows();
     }
 
     public function switchTab(string $tab): void
@@ -58,6 +58,19 @@ class ItemHistory extends Component
             return;
         }
         $this->tab = $tab;
+        $this->supplierFilter = '';
+        $this->reloadRows();
+    }
+
+    public function updatedSupplierFilter(): void
+    {
+        if ($this->historyItemId && $this->tab === 'purchase') {
+            $this->reloadRows();
+        }
+    }
+
+    private function reloadRows(): void
+    {
         $this->rows = [];
         $this->lastId = null;
         $this->hasMore = true;
@@ -72,7 +85,8 @@ class ItemHistory extends Component
         }
         Item::findOrFail($this->historyItemId);
         $query = $this->tab === 'purchase'
-            ? ItemLog::with('purchaseItem.purchase.supplier')->where('item_id', $this->historyItemId)->where('type', 'in')
+            ? ItemLog::with('supplier', 'purchaseItem.purchase.supplier')->where('item_id', $this->historyItemId)
+                ->where('type', 'in')->forStockSupplier($this->supplierFilter)
             : InvoiceItem::with('invoice:id,created_at,received_date')
                 ->where('item_id', $this->historyItemId)
                 ->whereHas('invoice', fn ($invoice) => $invoice->where('invoice_type', 'sell'));
@@ -88,7 +102,7 @@ class ItemHistory extends Component
                 'quantity' => (int) $entry->quantity,
                 'price' => (float) $entry->each_price,
                 'baht_exchange_rate' => $this->tab === 'purchase' && $entry->baht_exchange_rate !== null ? (string) $entry->baht_exchange_rate : null,
-                'supplier_name' => $this->tab === 'purchase' ? $entry->purchaseItem?->purchase?->supplier?->name : null,
+                'supplier_name' => $this->tab === 'purchase' ? $entry->stockSupplierName() : null,
                 'date' => $date?->format('d/m/Y H:i') ?? '—',
             ];
             $this->lastId = $entry->id;
@@ -97,7 +111,7 @@ class ItemHistory extends Component
 
     public function close(): void
     {
-        $this->reset(['historyItemId', 'itemName', 'referencePrices', 'rows', 'tab', 'hasMore', 'lastId']);
+        $this->reset(['historyItemId', 'itemName', 'referencePrices', 'rows', 'tab', 'hasMore', 'lastId', 'supplierFilter']);
     }
 
     public function render()

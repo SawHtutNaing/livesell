@@ -29,7 +29,7 @@ class ItemsExport implements FromCollection, WithHeadings
             ->when($this->startDate && $this->endDate, fn ($q) => $q->whereBetween('items.input_date', [$this->startDate, $this->endDate]))
             ->get()->map(fn ($r) => [$r->id, $r->name, $r->code, $r->category?->name, $r->input_date?->format('Y-m-d'),
                 $r->quantity, $r->left_stock, $r->unit_name, $r->each_price, $r->left_stock * $r->each_price,
-                $r->retail_price, $r->medium_price, $r->wholesale_price]);
+                $r->retail_price, $r->medium_price, $r->wholesale_price, $r->special_price]);
     }
 
     /**
@@ -37,6 +37,6 @@ class ItemsExport implements FromCollection, WithHeadings
      */
     public function headings(): array
     {
-        return ['ID', 'Name', 'Code', 'Category', 'Input Date', 'Quantity', 'Left Stock', 'Unit', 'Buy price', 'Stock value', 'Retail price', 'Medium price', 'Wholesale price'];
+        return ['ID', 'Name', 'Code', 'Category', 'Input Date', 'Quantity', 'Left Stock', 'Unit', 'Buy price', 'Stock value', ...array_values(\App\Support\ItemSizes::LEVELS)];
     }
 }

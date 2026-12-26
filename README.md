@@ -9,7 +9,7 @@ Clothing-shop sales and inventory application for [eainoonar.sawhtutnaing.com](h
 
 ## Inventory and sales
 
-Each item has one code and barcode, with two independent stock records: `Dz` and `Pcs`. Each unit has its own quantity, remaining stock, buy price, and retail / medium / wholesale selling prices. Dz stock does not automatically convert into Pcs. The same item sold in different units appears on separate invoice rows.
+Each item has one code and barcode, with two independent stock records: `Dz` and `Pcs`. Each unit has its own quantity, remaining stock, buy price, and retail / medium / wholesale / special selling prices. Retail is the default. The other three prices are optional. Older Excel files without a Special price column preserve that price. A blank cell in that column clears it. Dz stock does not automatically convert into Pcs. The same item sold in different units appears on separate invoice rows.
 
 Company / brand names are categories. Supplier management, credit purchases, payables, variants, monthly targets and township selection are absent from the working UI. Historical migrations and compatibility models remain so existing databases can still upgrade safely.
 
@@ -74,7 +74,7 @@ Important implementation files:
 
 ## Opening-stock catalog
 
-`database/data/eainoonar-stock-2026-11-21.json` contains the reviewed 242 item codes and 52 brand categories. Opening totals are 2,954 Dz and 3,755 Pcs. PDF Page and No. fields are excluded. The listed quantity goes directly into its listed unit: 60 Dz means 60 Dz. Buy/retail prices initially start at zero; medium/wholesale prices are empty and editable.
+`database/data/eainoonar-stock-2026-11-21.json` contains the reviewed 242 item codes and 52 brand categories. Opening totals are 2,954 Dz and 3,755 Pcs. PDF Page and No. fields are excluded. The listed quantity goes directly into its listed unit: 60 Dz means 60 Dz. Buy/retail prices initially start at zero; medium/wholesale/special prices are empty and editable.
 
 The one-time import migration handles accounts previously imported with the old mapping. The maintenance command `php artisan app:eainoonar-stock` previews a catalog import; `--tenant=ID` selects an account when there are several. Its explicit `--reset --yes` operation is an administrative recovery tool that backs up and replaces business data while preserving accounts and settings. Re-running an already successful catalog import leaves later business activity untouched. It is not part of normal deployments or daily use.
 

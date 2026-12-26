@@ -39,3 +39,32 @@ test('sample and item exports download from the editor', function () {
     Livewire::test(\App\Livewire\Items::class)->call('downloadSample')->assertFileDownloaded('items-import-sample.xlsx');
     Livewire::test(\App\Livewire\Items::class)->call('export')->assertFileDownloaded('items.xlsx');
 });
+
+test('the fourth price exports by unit and older sheets preserve it', function () {
+    $import = new ItemImport(ItemImport::sample());
+    expect($import->check())->toBeTrue();
+    $import->save();
+
+    $legacy = new ItemImport([['Name', 'Unit', 'Quantity', 'Buy price', 'Retail price', 'Medium price', 'Wholesale price', 'Category', 'Code'],
+        ['Book', 'Pcs', 1, 1000, 1800, 1700, 1600, 'General', 'BOOK-1']]);
+    expect($legacy->check())->toBeTrue();
+    $legacy->save();
+    foreach ([new \App\Exports\ItemsExport('', null, null), new \App\Exports\InventoryReportExport()] as $export) {
+        $rows = $export->collection()->map(fn ($row) => array_combine($export->headings(), $row))->keyBy('Unit');
+        expect((float) $rows['Pcs']['Special price'])->toBe(1550.0)
+            ->and((float) $rows['Dz']['Special price'])->toBe(15500.0)
+            ->and((float) $rows['Pcs']['Wholesale price'])->toBe(1600.0);
+    }
+});
+
+test('invalid special prices reject the import and Myanmar prices are accepted', function () {
+    $headings = ['Name', 'Unit', 'Quantity', 'Buy price', 'Retail price', 'Special price'];
+    foreach ([-1, 'abc', '10000000000'] as $invalid) {
+        $import = new ItemImport([$headings, ['Pen', 'Pcs', 2, 100, 200, $invalid]]);
+        expect($import->check())->toBeFalse();
+    }
+    $import = new ItemImport([$headings, ['Pen', 'Pcs', 2, 100, 200, '၁၅၀']]);
+    expect($import->check())->toBeTrue();
+    $import->save();
+    expect((float) Item::first()->unitPrices()->max('special_price'))->toBe(150.0);
+});

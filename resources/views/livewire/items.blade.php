@@ -65,7 +65,7 @@
                             <li>{{ __('Download the sample Excel file and fill it in. Keep the first row as it is.') }}</li>
                             <li>{{ __('One row per item and unit. Use Pcs or Dz in the Unit column.') }}</li>
                             <li>{{ __('A name already in the shop: its quantity is added to stock, and prices you write replace the old ones.') }}</li>
-                            <li>{{ __('Each row has a retail, medium and wholesale price. Medium and wholesale can be left empty.') }}</li>
+                            <li>{{ __('Enter a retail price for each unit. Medium, wholesale and special prices are optional.') }}</li>
                             <li>{{ __('Category and Code can be left empty: a code is made, and the category is General.') }}</li>
                         </ol>
 

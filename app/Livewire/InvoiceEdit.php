@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Support\Permissions;
+use App\Support\ItemSizes;
 use App\Support\TenantRule;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
@@ -383,7 +384,7 @@ class InvoiceEdit extends Component
             'invoiceItems.*.unit_id' => ['required', TenantRule::exists('units')],
             'invoiceItems.*.quantity' => 'required|integer|min:1',
             'invoiceItems.*.price' => 'required|numeric|min:0',
-            'invoiceItems.*.price_level' => 'required|in:retail,medium,wholesale',
+            'invoiceItems.*.price_level' => ['required', \Illuminate\Validation\Rule::in(array_keys(ItemSizes::LEVELS))],
             'paid_now' => 'required|numeric|min:0|max:' . $this->net_total,
             'due_date' => 'nullable|date',
         ], [

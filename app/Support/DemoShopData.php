@@ -148,7 +148,7 @@ class DemoShopData
             ]);
         });
 
-        // Items with their retail / wholesale prices; clothes come in sizes, each with its own price and stock.
+        // Demo prices are examples for Pcs only.
         // Every size (or the item itself, without sizes) is one "sku" for the year of sales below.
         $skus = collect();
         foreach (self::ITEMS as [$code, $name, $category, $cost, $price, $stock]) {
@@ -165,11 +165,12 @@ class DemoShopData
                 'owner_id' => $owners[mt_rand(0, $owners->count() - 1)],
             ]);
             $row = $item->unitPrices()->where('unit_id', $pcs->id)->firstOrFail();
-            $row->update(['price' => $price, 'medium_price' => self::medium($price), 'wholesale_price' => self::wholesale($price)]);
+            $special = (int) round($price * 0.8, -2);
+            $row->update(['special_price' => $special, 'price' => $price, 'medium_price' => self::medium($price), 'wholesale_price' => self::wholesale($price)]);
             ItemLog::create(['item_id' => $item->id, 'unit_id' => $pcs->id, 'user_id' => $admin->id, 'type' => 'in',
                 'quantity' => $stock, 'each_price' => $cost, 'total_cost_price' => $cost * $stock, 'note' => 'Initial stock']);
             $skus->push(['item' => $item, 'unit_id' => $pcs->id, 'retail' => $price, 'medium' => self::medium($price),
-                'wholesale' => self::wholesale($price), 'cost' => $cost, 'stock' => $stock, 'start' => $stock]);
+                'wholesale' => self::wholesale($price), 'special' => $special, 'cost' => $cost, 'stock' => $stock, 'start' => $stock]);
         }
 
         $this->invoices($admin, $skus, $buyers, $shops, $townships, $deliveries, [], $start);
@@ -211,11 +212,16 @@ class DemoShopData
             for ($n = 0; $n < mt_rand(max(1, $perDay - 1), $perDay + 1); $n++) {
                 // Most sales are retail; about one in eight is medium (3-5 pieces) and one in ten wholesale (6-12)
                 $roll = mt_rand(1, 40);
-                $level = $roll <= 4 ? 'wholesale' : ($roll <= 9 ? 'medium' : 'retail');
+                $level = match (true) {
+                    $roll <= 4 => 'wholesale',
+                    $roll <= 9 => 'medium',
+                    $roll <= 11 => 'special',
+                    default => 'retail',
+                };
                 $lines = [];
                 foreach ((array) array_rand($skus->all(), mt_rand(1, 3)) as $k) {
                     $sku = $skus[$k];
-                    $qty = ['retail' => mt_rand(1, 3), 'medium' => mt_rand(3, 5), 'wholesale' => mt_rand(6, 12)][$level];
+                    $qty = ['retail' => mt_rand(1, 3), 'medium' => mt_rand(3, 5), 'wholesale' => mt_rand(6, 12), 'special' => mt_rand(1, 3)][$level];
                     if ($stock[$k] - $qty < 2) {
                         continue;
                     }
@@ -352,6 +358,7 @@ class DemoShopData
                 'unit_id' => $line->unit_id,
                 'quantity' => $qty,
                 'each_price' => $line->each_price,
+                'price_level' => $line->price_level,
                 'unit_cost' => $line->unit_cost,
             ]);
 

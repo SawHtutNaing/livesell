@@ -34,7 +34,7 @@ function unitSale(array $lines)
     return $test->call('save');
 }
 
-test('one item has two independent physical units and three prices for each', function () {
+test('one item can sell by dozen at wholesale and by piece at medium price', function () {
     unitSale([[$this->dozen, 2, 'wholesale'], [$this->pcs, 3, 'medium']])->assertHasNoErrors();
     expect($this->dozen->fresh()->left_stock)->toBe(10)->and($this->pcs->fresh()->left_stock)->toBe(1);
     $invoice = Invoice::first();
@@ -160,4 +160,35 @@ test('sales rankings retain each unit instead of mixing dozens with pieces', fun
     unitSale([[$this->dozen, 2, 'retail'], [$this->pcs, 3, 'retail']]);
     Livewire::test(\App\Livewire\Reports\TopSellReport::class)->assertSee('Book / Pcs')->assertSee('Book / Dz')
         ->assertViewHas('topSellingItems', fn ($rows) => $rows->count() === 2);
+});
+
+test('special prices are per unit and saved prices survive edits, printing and refunds', function () {
+    $this->pcs->update(['special_price' => 1450.50]);
+    $this->dozen->update(['special_price' => 17500]);
+    unitSale([[$this->pcs, 2, 'special'], [$this->dozen, 1, 'special']])->assertHasNoErrors();
+    $invoice = Invoice::firstOrFail();
+    expect((float) $invoice->net_total)->toBe(20401.0)
+        ->and($invoice->items->pluck('price_level')->all())->toBe(['special', 'special']);
+    $this->pcs->update(['special_price' => 1500]);
+    Livewire::test(InvoiceEdit::class, ['invoice' => $invoice])
+        ->assertSee('value="special"', false)->assertSet('invoiceItems.0.price_level', 'special')
+        ->assertSet('invoiceItems.0.price', 1450.5)
+        ->call('selectPriceLevel', 1, 'medium')->assertSet('invoiceItems.1.price', 21000.0)
+        ->call('selectPriceLevel', 1, 'special')->assertSet('invoiceItems.1.price', 17500.0)
+        ->call('save')->assertHasNoErrors();
+    $invoice->refresh();
+    $this->get(route('invoices.print', $invoice))->assertOk()
+        ->assertViewHas('receipt', fn ($receipt) => (float) $receipt['items'][0]['price'] === 1450.5
+            && (float) $receipt['total'] === 20401.0);
+    Livewire::test(InvoiceRefund::class, ['invoice' => $invoice])
+        ->set('lines.0.quantity', 1)->call('save')->assertHasNoErrors();
+    $refund = Invoice::where('invoice_type', 'return')->firstOrFail()->items()->firstOrFail();
+    expect($refund->price_level)->toBe('special')->and((float) $refund->each_price)->toBe(1450.5)
+        ->and($this->pcs->fresh()->left_stock)->toBe(3)->and($this->dozen->fresh()->left_stock)->toBe(11);
+});
+
+test('a missing special price cannot produce a free sale or use the other units price', function () {
+    $this->dozen->update(['special_price' => 17500]);
+    unitSale([[$this->pcs, 1, 'special']])->assertHasErrors('invoiceItems.0.unit_id');
+    expect(Invoice::count())->toBe(0)->and($this->pcs->fresh()->left_stock)->toBe(4);
 });

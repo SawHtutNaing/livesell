@@ -12,7 +12,8 @@ trait PicksUnits
         return $item->unitPrices()->with('unit')->get()->map(fn ($row) => [
             'unit_id' => $row->unit_id, 'unit_name' => $row->unit->name,
             'price' => (float) $row->price, 'medium_price' => $row->medium_price,
-            'wholesale_price' => $row->wholesale_price, 'stock' => $row->left_stock,
+            'wholesale_price' => $row->wholesale_price, 'special_price' => $row->special_price,
+            'stock' => $row->left_stock,
         ])->all();
     }
 

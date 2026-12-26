@@ -151,3 +151,15 @@ test('backup is admin only and bulk reset and township routes are gone', functio
     $this->post('/database/backup')->assertForbidden();
     $this->get('/dashboard')->assertOk()->assertDontSee('Download data backup')->assertDontSee('Reset Shop Data');
 });
+
+test('item forms create, reload and clear special prices independently', function () {
+    Livewire::test(ItemForm::class)->assertSee('stockUnits.Dz.special', false)->assertSee('stockUnits.Pcs.special', false)
+        ->set('name', 'Pen')->set('code', 'PEN')->set('category_id', $this->category->id)
+        ->set('stockUnits.Pcs.special', -1)->call('save')->assertHasErrors('stockUnits.Pcs.special')
+        ->set('stockUnits.Pcs.special', 120.50)->set('stockUnits.Dz.special', 1250)->call('save')->assertHasNoErrors();
+    $item = Item::where('code', 'PEN')->firstOrFail();
+    Livewire::test(ItemForm::class, ['item' => $item])->assertSet('stockUnits.Pcs.special', '120.50')
+        ->assertSet('stockUnits.Dz.special', '1250.00')->set('stockUnits.Pcs.special', '')->call('save')->assertHasNoErrors();
+    Livewire::test(ItemForm::class, ['item' => $item->fresh()])->assertSet('stockUnits.Pcs.special', '')
+        ->assertSet('stockUnits.Dz.special', '1250.00');
+});

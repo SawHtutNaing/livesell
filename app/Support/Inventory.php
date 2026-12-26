@@ -15,7 +15,7 @@ class Inventory
             ->join('units', 'units.id', '=', 'item_unit.unit_id')
             ->select('items.*', 'item_unit.id as stock_row_id', 'item_unit.unit_id', 'units.name as unit_name',
                 'item_unit.left_stock', 'item_unit.quantity', 'item_unit.cost_price as each_price',
-                'item_unit.price as retail_price', 'item_unit.medium_price', 'item_unit.wholesale_price')
+                'item_unit.price as retail_price', 'item_unit.medium_price', 'item_unit.wholesale_price', 'item_unit.special_price')
             ->selectSub($sold, 'last_sold_at');
     }
 

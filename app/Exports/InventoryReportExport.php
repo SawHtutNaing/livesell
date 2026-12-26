@@ -18,11 +18,11 @@ class InventoryReportExport implements FromCollection, WithHeadings
             ->when($this->owner, fn ($q) => $q->where('items.owner_id', $this->owner))
             ->when($this->category, fn ($q) => $q->where('items.category_id', $this->category))
             ->get()->map(fn ($r) => [$r->name, $r->code, $r->unit_name, $r->quantity, $r->left_stock,
-                $r->each_price, round($r->left_stock * $r->each_price, 2), $r->retail_price, $r->medium_price, $r->wholesale_price]);
+                $r->each_price, round($r->left_stock * $r->each_price, 2), $r->retail_price, $r->medium_price, $r->wholesale_price, $r->special_price]);
     }
 
     public function headings(): array
     {
-        return ['Name', 'Code', 'Unit', 'Quantity', 'Left Stock', 'Buy price', 'Stock value', 'Retail price', 'Medium price', 'Wholesale price'];
+        return ['Name', 'Code', 'Unit', 'Quantity', 'Left Stock', 'Buy price', 'Stock value', ...array_values(\App\Support\ItemSizes::LEVELS)];
     }
 }

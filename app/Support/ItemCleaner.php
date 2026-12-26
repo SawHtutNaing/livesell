@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 /**
  * "Delete all items": removes every item of the current shop and everything that belongs to them:
  *
- * - their sizes / colours, retail and wholesale prices, barcodes, images and stock log
+ * - their sizes / colours, unit selling prices, barcodes, images and stock log
  * - every sale and refund invoice (they are made of items), with payments and loyalty points
  *
  * Customers, categories, owners, units, expenses and settings are kept.

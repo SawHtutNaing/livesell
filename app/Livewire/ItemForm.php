@@ -60,7 +60,7 @@ class ItemForm extends Component
         $this->stockUnits = [];
         $this->savedStocks = [];
         foreach (['Pcs', 'Dz'] as $name) {
-            $this->stockUnits[$name] = ['stock' => 0, 'cost' => 0, 'retail' => 0, 'medium' => '', 'wholesale' => ''];
+            $this->stockUnits[$name] = ['stock' => 0, 'cost' => 0, 'retail' => 0, 'medium' => '', 'wholesale' => '', 'special' => ''];
         }
     }
 
@@ -84,6 +84,7 @@ class ItemForm extends Component
             'stockUnits.*.retail' => 'required|numeric|min:0',
             'stockUnits.*.medium' => 'nullable|numeric|min:0',
             'stockUnits.*.wholesale' => 'nullable|numeric|min:0',
+            'stockUnits.*.special' => 'nullable|numeric|min:0|max:9999999999.99',
         ]);
         $data = ['name' => trim($this->name), 'code' => trim($this->code),
             'barcode' => trim((string) $this->barcode) ?: null, 'category_id' => $this->category_id,
@@ -103,6 +104,7 @@ class ItemForm extends Component
                 }
                 $row->update(['price' => $form['retail'], 'medium_price' => $form['medium'] === '' ? null : $form['medium'],
                     'wholesale_price' => $form['wholesale'] === '' ? null : $form['wholesale'], 'cost_price' => $form['cost'],
+                    'special_price' => filled($form['special'] ?? null) ? $form['special'] : null,
                     'quantity' => max(0, $row->quantity + $diff), 'left_stock' => $row->left_stock + $diff]);
                 if ($diff) {
                     ItemLog::create(['item_id' => $item->id, 'unit_id' => $unit->id, 'user_id' => auth()->id(),
@@ -128,7 +130,8 @@ class ItemForm extends Component
         foreach ($this->editing->unitPrices as $row) {
             $this->savedStocks[$row->unit->name] = $row->left_stock;
             $this->stockUnits[$row->unit->name] = ['stock' => $row->left_stock, 'cost' => $row->cost_price,
-                'retail' => $row->price, 'medium' => $row->medium_price ?? '', 'wholesale' => $row->wholesale_price ?? ''];
+                'retail' => $row->price, 'medium' => $row->medium_price ?? '', 'wholesale' => $row->wholesale_price ?? '',
+                'special' => $row->special_price ?? ''];
         }
     }
 

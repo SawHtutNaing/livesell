@@ -11,7 +11,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class ItemImport
 {
     public const MAX_ROWS = 2000;
-    public const HEADINGS = ['Name', 'Unit', 'Quantity', 'Buy price', 'Retail price', 'Medium price', 'Wholesale price', 'Category', 'Code'];
+    public const HEADINGS = ['Name', 'Unit', 'Quantity', 'Buy price', 'Retail price', 'Medium price', 'Wholesale price', 'Special price', 'Category', 'Code'];
     public array $errors = [];
     private array $rows = [];
     public function __construct(private array $sheet) {}
@@ -24,8 +24,8 @@ class ItemImport
     public static function sample(): array
     {
         return [self::HEADINGS,
-            ['Book', 'Dz', 12, 12000, 18000, 17000, 16000, 'General', 'BOOK-1'],
-            ['Book', 'Pcs', 4, 1000, 1800, 1700, 1600, 'General', 'BOOK-1']];
+            ['Book', 'Dz', 12, 12000, 18000, 17000, 16000, 15500, 'General', 'BOOK-1'],
+            ['Book', 'Pcs', 4, 1000, 1800, 1700, 1600, 1550, 'General', 'BOOK-1']];
     }
 
     public function check(): bool
@@ -49,9 +49,13 @@ class ItemImport
             $key = mb_strtolower($name) . ':' . $unit;
             if (isset($seen[$key])) { $error(__('The same item and unit appear twice.')); continue; }
             $seen[$key] = true;
-            foreach (['quantity', 'buy price', 'retail price', 'medium price', 'wholesale price'] as $col) {
+            foreach (['quantity', 'buy price', 'retail price', 'medium price', 'wholesale price', 'special price'] as $col) {
+                if ($col === 'special price' && ! isset($cols[$col])) { continue; }
                 $value = static::number(static::digits($get($col)));
-                if ($value === false || ($value === null && in_array($col, ['quantity', 'buy price', 'retail price'])) || ($col === 'quantity' && ($value != floor((float) $value) || $value > 1000000))) {
+                if ($value === false
+                    || ($col === 'special price' && $value > 9999999999.99)
+                    || ($value === null && in_array($col, ['quantity', 'buy price', 'retail price']))
+                    || ($col === 'quantity' && ($value != floor((float) $value) || $value > 1000000))) {
                     $error(__('Enter valid quantities and prices.')); continue 2;
                 }
                 $row[$col] = $value;
@@ -91,8 +95,13 @@ class ItemImport
                 }
                 if (! isset($done[$item->id])) { $summary[$new ? 'created' : 'updated']++; $done[$item->id] = true; }
                 $row = $item->unitPrices()->whereHas('unit', fn ($q) => $q->where('name', $data['unit']))->firstOrFail();
-                $row->update(['cost_price' => $data['buy price'], 'price' => $data['retail price'],
-                    'medium_price' => $data['medium price'], 'wholesale_price' => $data['wholesale price']]);
+                $prices = ['cost_price' => $data['buy price'], 'price' => $data['retail price'],
+                    'medium_price' => $data['medium price'], 'wholesale_price' => $data['wholesale price']];
+                // Legacy sheets have no Special price column. Keep the stored price in that case.
+                if (array_key_exists('special price', $data)) {
+                    $prices['special_price'] = $data['special price'];
+                }
+                $row->update($prices);
                 $qty = (int) $data['quantity'];
                 if ($qty) {
                     ItemLog::create(['item_id' => $item->id, 'unit_id' => $row->unit_id, 'user_id' => auth()->id(),

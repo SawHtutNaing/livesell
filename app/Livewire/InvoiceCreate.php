@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Support\Permissions;
 use App\Support\InvoiceNumbers;
+use App\Support\ItemSizes;
 use App\Support\TenantRule;
 use App\Models\Item;
 use App\Models\Unit;
@@ -314,7 +315,7 @@ class InvoiceCreate extends Component
             'invoiceItems.*.unit_id' => ['required', TenantRule::exists('units')],
             'invoiceItems.*.quantity' => 'required|integer|min:1',
             'invoiceItems.*.price' => 'required|numeric|min:0',
-            'invoiceItems.*.price_level' => 'required|in:retail,medium,wholesale',
+            'invoiceItems.*.price_level' => ['required', \Illuminate\Validation\Rule::in(array_keys(ItemSizes::LEVELS))],
             'points_earned' => 'required|integer|min:0',
             'points_used' => 'required|integer|min:0',
             'paid_now' => 'required|numeric|min:0|max:' . round($this->net_total, 2),

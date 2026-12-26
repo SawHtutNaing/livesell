@@ -4,6 +4,7 @@ use App\Livewire\ItemCreate;
 use App\Livewire\Items;
 use App\Livewire\InvoiceCreate;
 use App\Livewire\InvoiceEdit;
+use App\Livewire\InvoiceList;
 use App\Livewire\Settings;
 use App\Models\Category;
 use App\Models\Invoice;
@@ -59,6 +60,20 @@ test('manually priced sales work for an item without any saved selling price', f
         ->set('invoiceItems.0.price', 6500)->call('save')->assertHasNoErrors();
     expect((float) $sale->fresh()->net_total)->toBe(13000.0)
         ->and((float) $sale->payments()->sum('amount'))->toBe(13000.0);
+});
+
+test('new and copied sales use AUM while existing DD numbers stay unchanged', function () {
+    vehicleItemForm()->call('save')->assertHasNoErrors();
+    Livewire::test(InvoiceCreate::class)->set('walk_in', true)->call('selectItem', 0, Item::sole()->id)
+        ->set('invoiceItems.0.price', 6250)->call('save')->assertHasNoErrors();
+    $sale = Invoice::sole();
+    expect($sale->invoice_number)->toBe(sprintf('AUM%06d', $sale->id));
+
+    $sale->update(['invoice_number' => 'DD000835']);
+    Livewire::test(InvoiceList::class)->call('copyInvoice', $sale->id)->assertHasNoErrors();
+    $copy = Invoice::whereKeyNot($sale->id)->sole();
+    expect($copy->invoice_number)->toBe(sprintf('AUM%06d', $copy->id))
+        ->and($sale->fresh()->invoice_number)->toBe('DD000835');
 });
 
 test('retail price prefills a sale and manual changes remain authoritative', function () {

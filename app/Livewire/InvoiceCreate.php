@@ -469,8 +469,7 @@ class InvoiceCreate extends Component
                 'points_used' => $buyer ? $this->points_used : 0,
             ]);
 
-            $generatedInvoiceNumber = 'DD' . str_pad($invoice->id, 6, '0', STR_PAD_LEFT);
-            $invoice->update(['invoice_number' => $generatedInvoiceNumber]);
+            $invoice->update(['invoice_number' => $invoice->generateSaleNumber()]);
 
             // What the customer paid now; the rest is owed (Receivables)
             foreach ($this->payments as $payment) {

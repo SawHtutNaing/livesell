@@ -263,8 +263,7 @@ class InvoiceList extends Component
             ]);
 
             // Generate invoice number
-            $generatedInvoiceNumber = 'DD' . str_pad($newInvoice->id, 6, '0', STR_PAD_LEFT);
-            $newInvoice->update(['invoice_number' => $generatedInvoiceNumber]);
+            $newInvoice->update(['invoice_number' => $newInvoice->generateSaleNumber()]);
 
             $this->dispatch('swal:message', [
                 'icon' => 'success',

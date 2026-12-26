@@ -402,7 +402,7 @@ class DemoShopData
                 // Backdate the invoice; saveQuietly so the audit log only shows "created".
                 $time = $date->copy()->setTime(mt_rand(9, 20), mt_rand(0, 59));
                 $invoice->forceFill([
-                    'invoice_number' => 'DD' . str_pad($invoice->id, 6, '0', STR_PAD_LEFT),
+                    'invoice_number' => $invoice->generateSaleNumber(),
                     'created_at' => $time,
                     'updated_at' => $time,
                 ])->saveQuietly();

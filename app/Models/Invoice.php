@@ -9,6 +9,11 @@ class Invoice extends Model
 {
     use BelongsToTenant;
 
+    public function generateSaleNumber(): string
+    {
+        return 'AUM'.str_pad((string) $this->getKey(), 6, '0', STR_PAD_LEFT);
+    }
+
     protected $fillable = [
         'invoice_number',
         'invoice_type',
